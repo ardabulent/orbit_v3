@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { userFacingErrorText } from "@/lib/userFacingError";
-import { createClient } from "@supabase/supabase-js";
+import { AuthClient } from "@supabase/auth-js";
 import { supabase, supabaseConfigured } from "@/lib/supabaseClient";
 import { isDemoMode } from "@/auth/runtime";
 import { AuthContext } from "@/auth/AuthContext";
@@ -358,13 +358,18 @@ export async function revokeParkedSession(
 
   const secondaryClient = customClientFactory
     ? customClientFactory(supabaseUrl ?? "", supabaseAnonKey ?? "")
-    : createClient(supabaseUrl!, supabaseAnonKey!, {
-        auth: {
+    : {
+        auth: new AuthClient({
+          url: `${supabaseUrl!.replace(/\/+$/, "")}/auth/v1`,
+          headers: {
+            Authorization: `Bearer ${supabaseAnonKey!}`,
+            apikey: supabaseAnonKey!,
+          },
           persistSession: false,
           autoRefreshToken: false,
           detectSessionInUrl: false,
-        },
-      });
+        }),
+      };
 
   const { error: setSessionError } = await secondaryClient.auth.setSession({
     access_token: parked.access_token,

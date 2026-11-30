@@ -1,4 +1,4 @@
-import type { User } from "@supabase/supabase-js";
+import type { User } from "@supabase/auth-js";
 import type { EducationRole } from "@/components/educationAccess";
 import { supabase } from "@/lib/supabaseClient";
 import type {

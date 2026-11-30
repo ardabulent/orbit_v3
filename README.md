@@ -19,16 +19,16 @@ ORBIT; devamsızlık takibi, ders programı, deneme sınavı analizleri, veli il
 
 ## 🛠️ Teknoloji Yığını (Tech Stack)
 
-| Katman                 | Teknoloji                           | Açıklama                                                              |
-| :--------------------- | :---------------------------------- | :-------------------------------------------------------------------- |
-| **Frontend**           | React + TypeScript + Vite           | Maksimum tip güvenliği, hızlı derleme ve modüler SPA                  |
-| **Stil & Tasarım**     | Tailwind CSS + Radix UI + shadcn/ui | Erişilebilir headless bileşenler (`components/ui/`), modern tipografi |
-| **Yönlendirme**        | `wouter`                            | Hafif ve performanslı istemci yönlendirici                            |
-| **BaaS / Veri**        | `@supabase/supabase-js`             | Doğrudan istemciden Supabase BaaS bağlantısı                          |
-| **State Yönetimi**     | `@tanstack/react-query`             | Sunucu durumu senkronizasyonu                                         |
-| **İkonlar & Bildirim** | `lucide-react`, `sonner`            | Tutarlı arayüz ikonları ve zengin bildirimler                         |
-| **Test**               | Vitest + pgTAP                      | Birim, yetkilendirme (RBAC) ve veritabanı politikası testleri         |
-| **Paket Yöneticisi**   | `pnpm`                              | Hızlı ve disk tasarruflu paket yönetimi                               |
+| Katman                 | Teknoloji                                                          | Açıklama                                                                                  |
+| :--------------------- | :----------------------------------------------------------------- | :---------------------------------------------------------------------------------------- |
+| **Frontend**           | React + TypeScript + Vite                                          | Maksimum tip güvenliği, hızlı derleme ve modüler SPA                                      |
+| **Stil & Tasarım**     | Tailwind CSS + Radix UI + shadcn/ui                                | Erişilebilir headless bileşenler (`components/ui/`), modern tipografi                     |
+| **Yönlendirme**        | `wouter`                                                           | Hafif ve performanslı istemci yönlendirici                                                |
+| **BaaS / Veri**        | `@supabase/auth-js`, `postgrest-js`, `functions-js`, `realtime-js` | Doğrudan istemciden Supabase bağlantısı; `supabase-js` yerine alt paketler (ana plan 4.4) |
+| **State Yönetimi**     | `@tanstack/react-query`                                            | Sunucu durumu senkronizasyonu                                                             |
+| **İkonlar & Bildirim** | `lucide-react`, `sonner`                                           | Tutarlı arayüz ikonları ve zengin bildirimler                                             |
+| **Test**               | Vitest + pgTAP                                                     | Birim, yetkilendirme (RBAC) ve veritabanı politikası testleri                             |
+| **Paket Yöneticisi**   | `pnpm`                                                             | Hızlı ve disk tasarruflu paket yönetimi                                                   |
 
 > **Sürüm numaraları burada tutulmuyor, `package.json`'da yaşıyor.** Bu tablo bir süre sürüm de yazıyordu ve ayrıştı: 2026-09-19'da _"Vitest 2.1"_ ve _"TypeScript 5.9"_ yazarken kurulu olanlar **5.0** ve **6.0**'dı. Aynı gerekçe aşağıdaki klasör ağacı için de geçerli — iki yerde tutulan bilginin biri her zaman eskir.
 

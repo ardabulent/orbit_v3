@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import React, { useContext } from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Session, User } from "@supabase/supabase-js";
+import type { Session, User } from "@supabase/auth-js";
 import { AuthContext } from "./AuthContext";
 // Tipin adı `AuthContextValue`; burada 2026-09-09'a kadar var olmayan bir
 // ad yazılıydı ve kimse görmedi çünkü `pnpm check` test dosyalarını

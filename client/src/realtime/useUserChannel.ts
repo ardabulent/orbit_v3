@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/auth/useAuth";
 import { isDemoMode } from "@/auth/runtime";
 import { supabase } from "@/lib/supabaseClient";
+import { realtime } from "@/lib/realtimeClient";
 import { reportError } from "@/errorReporting/installErrorReporting";
 import { communicationKeys } from "@/communication/communicationQueries";
 
@@ -31,13 +32,13 @@ export function useUserChannel(): void {
     // Kanal jeton verildikten SONRA açılır: `setAuth` asenkron ve özel kanal
     // jetonsuz katılırsa yetki kuralı onu reddeder (2026-10-12'de ölçüldü:
     // beklemeden abone olan istemciye dürtme hiç gelmedi).
-    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let channel: ReturnType<typeof realtime.channel> | null = null;
     void (async () => {
       try {
         const { data } = await supabase.auth.getSession();
         if (!active) return;
         if (data?.session?.access_token) {
-          await supabase.realtime.setAuth(data.session.access_token);
+          await realtime.setAuth(data.session.access_token);
         }
       } catch (err: unknown) {
         // Jeton verilemezse kanal açılmaz (fail-closed); sessiz kalmaz.
@@ -48,7 +49,7 @@ export function useUserChannel(): void {
         return;
       }
       if (!active) return;
-      channel = supabase.channel(`user:${userId}`, {
+      channel = realtime.channel(`user:${userId}`, {
         config: { private: true },
       });
       channel.on("broadcast", { event: "notify" }, () => {
@@ -72,7 +73,7 @@ export function useUserChannel(): void {
 
     return () => {
       active = false;
-      if (channel) void supabase.removeChannel(channel);
+      if (channel) void realtime.removeChannel(channel);
     };
   }, [userId, queryClient]);
 }

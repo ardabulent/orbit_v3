@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Session } from "@supabase/supabase-js";
+import type { Session } from "@supabase/auth-js";
 import { educationKeys } from "@/education/educationQueries";
 import type {
   OrganizationChannelState,
@@ -188,17 +188,20 @@ vi.mock("@/errorReporting/installErrorReporting", () => ({
   reportError: (...args: unknown[]) => reportErrorMock(...args),
 }));
 
-vi.mock("@/lib/supabaseClient", () => ({
-  supabase: {
+vi.mock("@/lib/realtimeClient", () => ({
+  realtime: {
     channel: (topic: string, opts: unknown) => createMockChannel(topic, opts),
     removeChannel: () => {
       removeChannelCount++;
     },
-    realtime: {
-      setAuth: (token?: string) => {
-        setAuthCalls.push(token);
-      },
+    setAuth: (token?: string) => {
+      setAuthCalls.push(token);
     },
+  },
+}));
+
+vi.mock("@/lib/supabaseClient", () => ({
+  supabase: {
     auth: {
       getSession: vi.fn(async () => ({
         data: {
