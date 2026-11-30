@@ -64,16 +64,17 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         {
-          paths: [
-            {
-              name: "@supabase/supabase-js",
-              message:
-                "Ekran bileşenleri Supabase istemcisini doğrudan kullanamaz. Veri erişimini bir servis modülüne taşıyın (bkz. .ai/DECISION_LOG.md — Taşınabilirlik sınırı).",
-            },
-          ],
           patterns: [
             {
-              group: ["**/lib/supabaseClient", "@/lib/supabaseClient"],
+              // 2026-11-30 (ana plan 4.4): istemci tek paket yerine
+              // alt paketlerden kuruluyor; sınır hepsini kapsar.
+              group: [
+                "@supabase/*",
+                "**/lib/supabaseClient",
+                "@/lib/supabaseClient",
+                "**/lib/realtimeClient",
+                "@/lib/realtimeClient",
+              ],
               message:
                 "Ekran bileşenleri Supabase istemcisini doğrudan kullanamaz. Veri erişimini bir servis modülüne taşıyın (bkz. .ai/DECISION_LOG.md — Taşınabilirlik sınırı).",
             },

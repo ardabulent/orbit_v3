@@ -1,4 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
+import { AuthClient } from "@supabase/auth-js";
+import { FunctionsClient } from "@supabase/functions-js";
+import { PostgrestClient } from "@supabase/postgrest-js";
 import { createClockSkewRetryFetch } from "./clockSkewRetryFetch";
 import {
   newTabId,
@@ -20,11 +22,10 @@ if (!supabaseConfigured) {
 /**
  * Kullanıcı bu sayfaya bir şifre sıfırlama bağlantısıyla mı geldi.
  *
- * `createClient`, varsayılan `detectSessionInUrl` davranışıyla adres
- * çubuğundaki hash'i okuyup temizler. `PASSWORD_RECOVERY` olayı ise kısa bir
- * gecikmeyle gelir. Bu bayrak istemci oluşturulmadan ÖNCE okunur; aksi halde
- * şifre belirleme ekranı, olay gelene kadar kısa süreliğine "bağlantı
- * geçersiz" gösterirdi.
+ * Oturum istemcisi, `detectSessionInUrl` ile adres çubuğundaki hash'i okuyup
+ * temizler. `PASSWORD_RECOVERY` olayı ise kısa bir gecikmeyle gelir. Bu bayrak
+ * istemci oluşturulmadan ÖNCE okunur; aksi halde şifre belirleme ekranı, olay
+ * gelene kadar kısa süreliğine "bağlantı geçersiz" gösterirdi.
  *
  * Modül gövdesindeki ifadeler sırayla çalıştığı için bu okuma deterministiktir.
  */
@@ -36,7 +37,11 @@ export const arrivedWithRecoveryLink =
 // uygulamanın çökmemesi için sözdizimsel olarak geçerli bir yer tutucu (placeholder).
 // Üretim derlemesinde (production build) bu iki değişkenin varlığı vite.config.ts
 // tarafından zorunlu kılındığı için üretimde buraya düşmek imkânsızdır (K-04, v1.3-00).
-//
+export const SUPABASE_URL = (
+  supabaseUrl || "https://placeholder.supabase.co"
+).replace(/\/+$/, "");
+export const SUPABASE_ANON_KEY = supabaseAnonKey || "placeholder-anon-key";
+
 // Paylaşılan dershane bilgisayarında ikinci sekme açıldığında önceki
 // kullanıcının oturumunun devralınmasını engellemek için oturum jetonu
 // `sessionStorage`'da saklanır. Böylece her sekme kendi bağımsız oturumunu
@@ -50,21 +55,66 @@ const tabStorage =
   typeof window !== "undefined" ? window.sessionStorage : undefined;
 removeLegacyAuthTokens(tabStorage);
 
-export const supabase = createClient(
-  supabaseUrl || "https://placeholder.supabase.co",
-  supabaseAnonKey || "placeholder-anon-key",
-  {
-    auth: {
-      storage: tabStorage,
-      storageKey: tabAuthStorageKey(tabStorage, newTabId),
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-    },
-    // Girişten hemen sonraki istek, sunucu saat farkı yüzünden 401 alabiliyor
-    // ve oturum kapanıyordu (2026-10-16). Ayrıntı `clockSkewRetryFetch.ts`.
-    global: {
-      fetch: createClockSkewRetryFetch((input, init) => fetch(input, init)),
-    },
-  }
+// Girişten hemen sonraki istek, sunucu saat farkı yüzünden 401 alabiliyor
+// ve oturum kapanıyordu (2026-10-16). Ayrıntı `clockSkewRetryFetch.ts`.
+const baseFetch = createClockSkewRetryFetch((input, init) =>
+  fetch(input, init)
 );
+
+const auth = new AuthClient({
+  url: `${SUPABASE_URL}/auth/v1`,
+  headers: {
+    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    apikey: SUPABASE_ANON_KEY,
+  },
+  storage: tabStorage,
+  storageKey: tabAuthStorageKey(tabStorage, newTabId),
+  persistSession: true,
+  autoRefreshToken: true,
+  detectSessionInUrl: true,
+  fetch: baseFetch,
+});
+
+/** Oturum varsa kullanıcının jetonu, yoksa null. */
+export async function currentAccessToken(): Promise<string | null> {
+  const { data } = await auth.getSession();
+  return data.session?.access_token ?? null;
+}
+
+/**
+ * Veri ve fonksiyon isteklerine anahtarı ve oturum jetonunu ekler; oturum
+ * yoksa anonim anahtarla gider. `@supabase/supabase-js` istemcisinin
+ * `fetchWithAuth` davranışının aynısıdır (2.118.0).
+ */
+const fetchWithAuth: typeof fetch = async (input, init) => {
+  const token = await currentAccessToken();
+  const headers = new Headers(init?.headers);
+  if (!headers.has("apikey")) headers.set("apikey", SUPABASE_ANON_KEY);
+  if (!headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token ?? SUPABASE_ANON_KEY}`);
+  }
+  return baseFetch(input, { ...init, headers });
+};
+
+const rest = new PostgrestClient(`${SUPABASE_URL}/rest/v1`, {
+  fetch: fetchWithAuth,
+});
+
+/**
+ * Uygulamanın tek Supabase istemcisi: oturum, veri (PostgREST) ve Edge
+ * Function çağrıları.
+ *
+ * `@supabase/supabase-js`'in `createClient`'ı yerine alt paketlerden kurulur
+ * (ana plan 4.4): `createClient` canlı kanal (`realtime-js`) ve hiç
+ * kullanmadığımız dosya depolama (`storage-js`) istemcilerini de kurduğu için
+ * ikisi giriş ekranının paketine giriyordu. Canlı kanal `realtimeClient.ts`'te
+ * ve yalnız giriş sonrası panelin parçasında yüklenir.
+ */
+export const supabase = {
+  auth,
+  from: (relation: string) => rest.from(relation),
+  rpc: rest.rpc.bind(rest),
+  functions: new FunctionsClient(`${SUPABASE_URL}/functions/v1`, {
+    customFetch: fetchWithAuth,
+  }),
+};

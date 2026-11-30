@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { User } from "@supabase/supabase-js";
+import type { User } from "@supabase/auth-js";
 
 const fromMock = vi.fn();
 

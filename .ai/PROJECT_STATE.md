@@ -59,6 +59,7 @@
 - **Postgres eklentileri:** Supabase varsayılanı `pgcrypto`, `uuid-ossp`, `pg_stat_statements`, `supabase_vault` · **göçle açılan:** `pg_cron` (2026-10-23, #495)
 - **Zamanlanmış işler (`pg_cron`):** `orbit-saklama-temizligi` — her gün 00:00 UTC, 30 günü dolan kayıtları siler ve sildiğini platform denetim kaydına yazar (#495, #496); ayrıntı `PLATFORM_SETTINGS.md` §3.4
 - **Form / Doğrulama:** `react-hook-form` + `zod`
+- **Supabase istemcisi:** `@supabase/auth-js`, `postgrest-js`, `functions-js`, `realtime-js` 2.118 — `supabase-js` yerine alt paketler; dosya depolama (`storage-js`) hiç yüklenmez, canlı kanal yalnız panelin parçasında (2026-11-30, ana plan 4.4; karar `DECISION_LOG.md` "Supabase istemcisi alt paketlerden kurulur")
 - **Sunucu State:** `@tanstack/react-query` v5
 - **Veri Saklama:** Supabase Postgres (eu-central-1, Frankfurt — karar: `DECISION_LOG.md` "Veri şimdilik Supabase'de (Frankfurt) kalır"), yetki RLS'te; demo kipi yerel örnek veriyle çalışır
 - **Test:** Vitest 5.0 — 134 dosya, **1399 test** + pgTAP **100 dosya, 1451 iddia** (2026-10-25'te koşuldu) + HTTP zincir testleri (`create_member_chain.sh`, `bulk_accounts_chain.mjs`)
@@ -212,6 +213,8 @@ client/src/
 ├── yumusak-palet.css       # Açık tema: yedi renkli ailenin canlılığı kısılmış değerleri (slate dokunulmaz) — 2026-10-17
 ├── hooks/                  # useComposition (IME yazımı), usePersistFn — ikisi de `components/ui/` için
 ├── lib/                    # supabaseClient, utils, demoStorage (+ test), useDebouncedValue
+│   ├── supabaseClient.ts   # Oturum + veri + Edge Function istemcisi, alt paketlerden kurulur (ana plan 4.4)
+│   ├── realtimeClient.ts   # Canlı kanal istemcisi; yalnız kanal kancaları içe aktarır, panelin parçasına düşer (ana plan 4.4)
 │   ├── clockSkewRetryFetch.ts # Girişte "JWT issued at future" (401 PGRST303) alan isteği 1 sn sonra yeniden gönderir (2026-10-16)
 │   ├── postgrestLimits.ts  # POSTGREST_MAX_ROWS — platform geneli tavan, tek kaynak (v1.5-09)
 │   ├── cspConnectSrc.ts    # CSP connect-src ↔ VITE_SUPABASE_URL denetleyicisi; `vite.config.ts` çağırır (v1.5-09)

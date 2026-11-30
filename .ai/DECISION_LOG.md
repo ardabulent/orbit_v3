@@ -174,6 +174,7 @@
 - Personelde de kurum listeleri onları kullanan sekme açılınca okunur
 - Büyük dosyalar konu dosyalarına bölünür; eski adı toplayıcı olarak kalır
 - Takip sekmesi: sınırları kullanıcı yazar, bant istemcide hesaplanır
+- Supabase istemcisi alt paketlerden kurulur
 
 ---
 
@@ -4450,7 +4451,7 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 
 ### Karar: Takip sekmesi: sınırları kullanıcı yazar, bant istemcide hesaplanır
 
-**Durum:** Kabul edildi · 1. dilim uygulandı (4.10a PR'ı); 4.10b ve 4.10c bekliyor
+**Durum:** Kabul edildi · uygulandı (#509, #511, #512)
 **Tarih:** 2026-11-24
 **Onaylayan:** Arda Bülent (keşif konuşması; her soru ayrı ayrı yanıtlandı, tasarım üç bölümde onaylandı)
 
@@ -4474,3 +4475,24 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 - _Sınırları sunucuya göndermek._ Her sınır değişikliği yeni sorgu olurdu; karşılığında güvenlik kazancı yok, çünkü sınır bir görünüm, yetki değil.
 - _Ham tabloları istemciye çekip orada hesaplamak._ Çok veri taşır ve öğretmen kapsamını istemcide yeniden kurmak gerekir ("istemciye güvenilmez").
 - _Tek sayı + sabit pay ya da sınıf ortalamasına göre orta bant._ Kurum sahibi iki sınırı kendisi yazmayı seçti.
+
+---
+
+### Karar: Supabase istemcisi alt paketlerden kurulur
+
+**Durum:** Kabul edildi · uygulandı (ana plan 4.4 PR'ı)
+**Tarih:** 2026-11-30
+**Onaylayan:** Arda Bülent (sıradaki iş olarak 4.4'ü seçti)
+
+**Bağlam:** `createClient` (`@supabase/supabase-js`) kurulurken beş istemcinin hepsini kurar: oturum, veri, Edge Function, canlı kanal ve dosya depolama. Bu yüzden beşi de giriş ekranının paketine giriyordu (≈ 210 kB, paketin %37'si). Canlı kanal yalnız giriş sonrası panelde kullanılıyor; dosya depolama hiç kullanılmıyor (4.7 açılmadı).
+
+**Karar:** `client/src/lib/supabaseClient.ts` istemciyi alt paketlerden kurar (`auth-js`, `postgrest-js`, `functions-js`); dışa verdiği nesne yalnız kullandığımız yüzeydir (`auth`, `from`, `rpc`, `functions`). Canlı kanal `lib/realtimeClient.ts`'tedir ve yalnız kanal kancaları içe aktarır; panel tembel yüklendiği için `realtime-js` panelin parçasına düşer. `@supabase/supabase-js` çalışma bağımlılıklarından geliştirme bağımlılıklarına taşındı: istemci onu artık içe aktarmıyor, ama Edge Function sürüm pini (`_shared/deps.ts`, K-19) ondan okunuyor ve Dependabot onu yükseltmeye devam etmeli. Ekran bileşenleri için ESLint sınırı `@supabase/*` ve iki istemci modülünü kapsar.
+
+**Ölçüldü (üretim derlemesi):** giriş paketi 584 → 489 kB, sıkıştırılmış 166 → 141 kB (−%15). Panel parçası 237 → 293 kB büyüdü (canlı kanal oraya geçti); dosya depolama (≈ 27 kB) hiç inmiyor.
+
+**Bedeli ve koşulu:** `supabase-js`'in 40 satırlık yapıştırıcısı bizde yeniden yazıldı: isteklere jeton ekleme (`fetchWithAuth`) ve oturum olaylarında canlı kanala jeton verme. Kaynağı 2.118.0'dır ve dosyalarda belirtilmiştir. Alt paketler aynı sürümde tutulmalıdır; Dependabot npm güncellemelerini tek grupta açtığı için birlikte yükselirler. Supabase yeni anahtar biçimine (`sb_publishable_…`, 2.10) geçilirken `fetchWithAuth`'un Edge Function çağrısında anahtarı `Bearer` olarak göndermeme kuralı (`omitApiKeyAsBearer`) yeniden değerlendirilir; bugünkü eski biçim anahtarda davranış aynıdır.
+
+**Reddedilen:**
+
+- _Bütün istemciyi dinamik içe aktarmak._ Oturum ilk ekranda gerekiyor; 46 servis dosyasının `await` ile istemci beklemesi gerekirdi ve kazanç yalnız açılış sırasının değişmesi olurdu.
+- _`storage-js`'i Vite takma adıyla boş modüle yönlendirmek._ Daha küçük bir değişiklik ama yalnız 27 kB kazandırır ve derleme ayarında görünmez bir hile bırakır.

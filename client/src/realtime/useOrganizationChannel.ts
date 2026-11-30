@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/auth/useAuth";
 import { isDemoMode } from "@/auth/runtime";
 import { supabase } from "@/lib/supabaseClient";
+import { realtime } from "@/lib/realtimeClient";
 import { reportError } from "@/errorReporting/installErrorReporting";
 import { educationKeys } from "@/education/educationQueries";
 import {
@@ -44,7 +45,7 @@ export type UseOrganizationChannelOptions = {
  * 2. **Kanal adı ve gizlilik:** `org:<organizationId>` konu adı ve `private: true` zorunludur.
  * 3. **⛔ Yükten cache'e yazılmaz:** Yayın satır düzeyinde RLS'ten geçmez; veri taşımaz,
  *    yalnızca boş bir dürtmedir. `setQueryData` kesinlikle çağrılmaz; yalnızca `invalidateQueries` yapılır.
- * 4. **Jeton tazelenmesi:** `private: true` kanallar için `supabase.realtime.setAuth(token)`
+ * 4. **Jeton tazelenmesi:** `private: true` kanallar için `realtime.setAuth(token)`
  *    başlangıçta ve her oturum/jeton yenilenmesinde (`TOKEN_REFRESHED`) tekrar verilir.
  * 5. **`<StrictMode>` uyumluluğu:** Kurulum ve sökme çiftleri tamdır; unmount sırasında kanal kaldırılır.
  * 6. **Birleştirme (Debounce):** Arka arkaya gelen mesajlar 300 ms penceresinde toplanıp tekilleştirilir.
@@ -99,7 +100,7 @@ export function useOrganizationChannel(
       .then(({ data }) => {
         if (!active) return;
         if (data?.session?.access_token) {
-          supabase.realtime.setAuth(data.session.access_token);
+          realtime.setAuth(data.session.access_token);
         }
       })
       .catch((err: unknown) => {
@@ -118,13 +119,13 @@ export function useOrganizationChannel(
       (_event, session) => {
         if (!active) return;
         if (session?.access_token) {
-          supabase.realtime.setAuth(session.access_token);
+          realtime.setAuth(session.access_token);
         }
       }
     );
 
     // 3. Özel kurum kanalını aç
-    const channel = supabase.channel(`org:${organizationId}`, {
+    const channel = realtime.channel(`org:${organizationId}`, {
       config: { private: true },
     });
 
@@ -208,7 +209,7 @@ export function useOrganizationChannel(
       }
       pendingTables.clear();
       authListener.subscription.unsubscribe();
-      supabase.removeChannel(channel);
+      realtime.removeChannel(channel);
       setChannelStatus(null);
       setError(null);
     };
