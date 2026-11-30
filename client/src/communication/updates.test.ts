@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import type { AppNotification } from "./notificationService";
+import { groupUpdates, markUpdatesShown, wasUpdatesShown } from "./updates";
+
+let seq = 0;
+const note = (over: Partial<AppNotification>): AppNotification => ({
+  id: `n${++seq}`,
+  kind: "announcement",
+  title: "Duyuru",
+  body: null,
+  section: "İletişim",
+  entityId: null,
+  createdAt: `2026-11-30T10:${String(seq).padStart(2, "0")}:00Z`,
+  readAt: null,
+  ...over,
+});
+
+class MemoryStorage {
+  private map = new Map<string, string>();
+  getItem(key: string) {
+    return this.map.get(key) ?? null;
+  }
+  setItem(key: string, value: string) {
+    this.map.set(key, value);
+  }
+}
+
+describe("Gelişmeler penceresi (4.11, 2026-11-30)", () => {
+  it("yalnız okunmamışlar, türe göre sabit sırada gruplanır; yaklaşan sınav önde", () => {
+    const rows = [
+      note({ kind: "homework", title: "Yeni ödev" }),
+      note({ kind: "exam", title: "Yeni sınav" }),
+      note({ kind: "announcement", title: "Okunmuş", readAt: "2026-11-30" }),
+      note({ kind: "announcement", title: "Toplantı" }),
+    ];
+    const view = groupUpdates(rows, 3);
+    expect(view.groups.map(g => g.label)).toEqual([
+      "Yaklaşan sınavlar",
+      "Duyurular",
+      "Ödevler",
+    ]);
+    expect(view.groups[1].items.map(i => i.title)).toEqual(["Toplantı"]);
+    expect(view.shownIds).toHaveLength(3);
+    expect(view.hiddenCount).toBe(0);
+  });
+
+  it("yer kısıtlıysa yaklaşan sınav, daha yeni ödevlerin önüne geçer", () => {
+    const sinav = note({ kind: "exam", title: "Yeni sınav: TYT 7" });
+    const odevler = Array.from({ length: 12 }, () =>
+      note({ kind: "homework" })
+    );
+    const view = groupUpdates([sinav, ...odevler], 13);
+    expect(view.shownIds).toContain(sinav.id);
+    expect(view.groups[0].label).toBe("Yaklaşan sınavlar");
+    expect(view.hiddenCount).toBe(3);
+  });
+
+  it("aynı türde en yeni 10 kayıt gösterilir, sığmayan okunmamışlar sayılır", () => {
+    const rows = Array.from({ length: 14 }, () => note({}));
+    const view = groupUpdates(rows, 20);
+    expect(view.shownIds).toHaveLength(10);
+    expect(view.shownIds[0]).toBe(rows[13].id);
+    // 30'luk sayfanın dışında kalanlar dahil: 20 okunmamıştan 10'u gösterildi.
+    expect(view.hiddenCount).toBe(10);
+  });
+
+  it("oturumda bir kez: işaret yazılınca bir daha açılmaz, kişiye özeldir", () => {
+    const storage = new MemoryStorage() as unknown as Storage;
+    expect(wasUpdatesShown(storage, "u1")).toBe(false);
+    expect(markUpdatesShown(storage, "u1")).toBe(true);
+    expect(wasUpdatesShown(storage, "u1")).toBe(true);
+    expect(wasUpdatesShown(storage, "u2")).toBe(false);
+  });
+
+  it("sekme depolaması yoksa ya da okunamıyorsa pencere açılmaz (her tazelemede açılmasın)", () => {
+    expect(wasUpdatesShown(undefined, "u1")).toBe(true);
+    const broken = {
+      getItem: () => {
+        throw new Error("erişim yok");
+      },
+    } as unknown as Storage;
+    expect(wasUpdatesShown(broken, "u1")).toBe(true);
+  });
+});
