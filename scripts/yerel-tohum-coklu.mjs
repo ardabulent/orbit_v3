@@ -753,7 +753,7 @@ async function kurumKur(OP, kurum, kurumSira) {
         organization_id: org,
         class_id: sinif.id,
         subject_id: d.dersId,
-        name: `${d.ders} 1. Yazılı (${sinif.name})`,
+        name: `${d.ders} 1. Yazılı`,
         exam_date: gun(fark),
         max_score: 100,
       });

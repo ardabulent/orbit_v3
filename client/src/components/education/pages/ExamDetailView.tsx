@@ -58,6 +58,11 @@ export type ExamDetailViewProps = {
    */
   embedded?: boolean;
   onBack?: () => void;
+  /**
+   * Listedeki güncel sonuç sayısı (4.12). Verilirse başlıktaki katılımcı
+   * sayısı bundan okunur; sınav açıldığı andaki kopya kayıttan sonra eskir.
+   */
+  liveParticipantCount?: number | null;
 };
 
 /**
@@ -86,6 +91,7 @@ export function ExamDetailView({
   initialSheet,
   embedded = false,
   onBack,
+  liveParticipantCount,
 }: ExamDetailViewProps) {
   const activeDemo = isDemoMode && isDemo;
   const isPersonal = role === "student" || role === "parent";
@@ -306,7 +312,12 @@ export function ExamDetailView({
 
   // Gelen veri render sırasında eşitlenir (OrganizationProfileDialog kalıbı;
   // effect içinde durum yazmak zincirleme render demek).
-  const [seenSheetData, setSeenSheetData] = useState(sheetQuery.data);
+  // Başlangıç değeri bilerek boş: sınav daha önce açıldıysa veri önbellekten
+  // ilk çizimde gelir ve "görülmüş" sayılsaydı tabloya hiç yazılmazdı —
+  // ikinci açılışta "Öğrenci bulunamadı" görünüyordu (4.12, 2026-11-30).
+  const [seenSheetData, setSeenSheetData] = useState<
+    typeof sheetQuery.data | undefined
+  >(undefined);
   if (sheetQuery.data !== seenSheetData) {
     setSeenSheetData(sheetQuery.data);
     if (sheetQuery.data) {
@@ -564,7 +575,14 @@ export function ExamDetailView({
                   {activeExam.name}
                 </h2>
                 <p className="mt-1 text-[11px] text-slate-500">
-                  {formatExamSummary(activeExam)}
+                  {formatExamSummary(
+                    liveParticipantCount !== undefined
+                      ? {
+                          ...activeExam,
+                          participantCount: liveParticipantCount,
+                        }
+                      : activeExam
+                  )}
                 </p>
               </div>
               <div className="flex items-center gap-2">

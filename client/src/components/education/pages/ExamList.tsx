@@ -23,20 +23,19 @@ export function ExamList({
   today,
   onOpen,
   classStudentCounts = new Map(),
+  emptyTitle = "Henüz sınav kaydı yok",
+  emptyDescription = "Sayfa başlığındaki 'Yeni sınav' ile ilk sınavı ekleyin.",
 }: {
   rows: ExamListItem[];
   today: string;
   onOpen: (exam: ExamListItem) => void;
   /** Sınıf kimliği → öğrenci sayısı; "2/4" ilerlemesinin paydası. */
   classStudentCounts?: Map<string, number>;
+  emptyTitle?: string;
+  emptyDescription?: string;
 }) {
   if (rows.length === 0)
-    return (
-      <EmptyState
-        title="Henüz sınav kaydı yok"
-        description="Sayfa başlığındaki 'Yeni sınav' ile ilk sınavı ekleyin."
-      />
-    );
+    return <EmptyState title={emptyTitle} description={emptyDescription} />;
 
   const { upcoming, past } = splitExams(rows, today);
   return (

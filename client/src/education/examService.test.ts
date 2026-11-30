@@ -655,6 +655,11 @@ describe("examService", () => {
       expect(msg).toContain("sınav kaydını düzenleyin");
     });
 
+    it("23505 aynı kapsamda aynı gün aynı adlı sınavı söyler (4.12)", () => {
+      const msg = translateExamError({ code: "23505" });
+      expect(msg).toContain("aynı gün aynı adlı bir sınav zaten var");
+    });
+
     it("ORB02 kayıt dışı öğrenci hatasında sınıf ekranına yönlendirir", () => {
       const msg = translateExamError({ code: "ORB02" });
       expect(msg).toContain("Öğrenci bu sınavın sınıfına kayıtlı değil.");
