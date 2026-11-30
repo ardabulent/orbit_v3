@@ -207,6 +207,7 @@ export function translateExamError(error: unknown): string {
       "ORB02",
       "42501",
       "23503",
+      "23505",
       "23514",
     ]) {
       if (error.message.includes(known)) {
@@ -237,6 +238,10 @@ export function translateExamError(error: unknown): string {
   }
   if (code === "23503") {
     return "Sınav bulunamadı veya arşivlenmiş. Listeyi tazeleyip tekrar deneyin.";
+  }
+  if (code === "23505") {
+    // Tekillik kapsam içinde (4.12): aynı sınıf/şube/kurum, aynı ad ve gün.
+    return "Bu sınıfta (ya da kapsamda) aynı gün aynı adlı bir sınav zaten var. Adı değiştirin ya da mevcut sınavı açın.";
   }
   if (code === "23514") {
     return "Sınav adı 1 ile 160 karakter arasında olmalıdır.";

@@ -175,6 +175,7 @@
 - Büyük dosyalar konu dosyalarına bölünür; eski adı toplayıcı olarak kalır
 - Takip sekmesi: sınırları kullanıcı yazar, bant istemcide hesaplanır
 - Supabase istemcisi alt paketlerden kurulur
+- Deneme ile okul sınavı puanlamadan ayrılır; sınav adı kapsamında tekildir
 
 ---
 
@@ -4496,3 +4497,20 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 
 - _Bütün istemciyi dinamik içe aktarmak._ Oturum ilk ekranda gerekiyor; 46 servis dosyasının `await` ile istemci beklemesi gerekirdi ve kazanç yalnız açılış sırasının değişmesi olurdu.
 - _`storage-js`'i Vite takma adıyla boş modüle yönlendirmek._ Daha küçük bir değişiklik ama yalnız 27 kB kazandırır ve derleme ayarında görünmez bir hile bırakır.
+
+---
+
+### Karar: Deneme ile okul sınavı puanlamadan ayrılır; sınav adı kapsamında tekildir
+
+**Durum:** Kabul edildi · uygulandı (ana plan 4.12 PR'ı)
+**Tarih:** 2026-11-30
+**Onaylayan:** Arda Bülent (_"hepsi uygun"_; Sınavlar sayfasının "Deneme sınavları / Okul sınavları" diye ayrılması)
+
+**Bağlam:** Sınavlar sayfası YKS/LGS denemelerini ve yazılıları tek listede karışık gösteriyordu. Çok kurumlu örnek veri (5.6) kurulurken ayrıca iki sınıfın aynı gün aynı adlı yazılı açamadığı görüldü: `exams_organization_name_date_idx` adı ve tarihi kurum genelinde tekil tutuyordu.
+
+**Karar:**
+
+1. Sayfa iki sekmeye ayrılır. Ders ders netli sınav (`net_penalty` dolu) **deneme**, tek puanlı sınav **okul sınavı**dır. Ayrı bir "tür" sütunu tutulmaz; ayrım puanlamadan türetilir, yani iki bilgi birbirinden kopamaz. Yeni denemenin varsayılan puanlaması kurumun son denemesinden gelir (LGS kurumunda LGS).
+2. Sınav adı ve tarihi **kapsamı içinde** tekildir: sınıf sınavı sınıfında, şube geneli şubesinde, kurum geneli kurumunda (`exams_scope_name_date_idx`). Tekilliğin amacı aynı sınavın iki kez açılmasını önlemekti; bu amaç kapsam içinde korunur.
+
+**Reddedilen:** _Ayrı bir `exam_kind` sütunu._ "Okul sınavı ama netli" gibi tutarsız bir satıra izin verirdi; bugün böyle bir ihtiyaç yok. Quiz ile yazılı ayrımı istenirse o gün eklenir.

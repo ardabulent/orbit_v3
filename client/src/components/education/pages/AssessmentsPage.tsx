@@ -7,6 +7,13 @@ import { CardSkeleton, ErrorState, PageHeader } from "../shared";
 import { ExamDetailView, type ExamDetailViewProps } from "./ExamDetailView";
 import { ExamFormDialog } from "./ExamFormDialog";
 import { ExamList } from "./ExamList";
+import {
+  EXAM_KIND_LABELS,
+  defaultExamKind,
+  defaultTrialScoring,
+  examKindOf,
+  type ExamKind,
+} from "./examSections";
 import { StudentExamsView } from "./StudentExamsView";
 
 export type AssessmentsPageProps = ExamDetailViewProps & {
@@ -36,7 +43,8 @@ function toDetail(exam: ExamListItem): LatestExamDetail {
 /**
  * Sınavlar (karar 2026-09-28, C-07).
  *
- * Yönetici ve öğretmen: yaklaşan/geçmiş sınav listesi (sınıf süzgeçli);
+ * Yönetici ve öğretmen: "Deneme sınavları" ve "Okul sınavları" sekmeleri
+ * (4.12, 2026-11-30), her birinde yaklaşan/geçmiş liste (sınıf süzgeçli);
  * sınava tıklayınca detay — tek puanlı sınavda puan tablosu, netli sınavda
  * ders ders doğru/yanlış. "Yeni sınav" yalnız sayfa başlığında; eskiden bir
  * sınavın düğmeleri arasında durup o sınava aitmiş gibi görünüyordu.
@@ -62,15 +70,23 @@ export function AssessmentsPage(props: AssessmentsPageProps) {
   const [selected, setSelected] = useState<LatestExamDetail | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [classFilter, setClassFilter] = useState("");
+  const [chosenKind, setChosenKind] = useState<ExamKind | null>(null);
+  const kind = chosenKind ?? defaultExamKind(exams);
 
   if (activeDemo) return <ExamDetailView {...props} />;
   // Öğrenci ve veli: kendi sınavları, netleri ve sınıf ortalaması.
   if (!isStaff) return <StudentExamsView role={role} />;
 
   const today = getOrbitToday();
+  const ofKind = exams.filter(exam => examKindOf(exam) === kind);
   const shown = classFilter
-    ? exams.filter(exam => exam.classId === classFilter)
-    : exams;
+    ? ofKind.filter(exam => exam.classId === classFilter)
+    : ofKind;
+  // Açık sınavın başlığındaki katılımcı sayısı listeden canlı okunur;
+  // açıldığı andaki kopya sonuç kaydından sonra eskiyordu.
+  const liveSelected = selected
+    ? exams.find(exam => exam.id === selected.id)
+    : undefined;
 
   return (
     <>
@@ -87,6 +103,7 @@ export function AssessmentsPage(props: AssessmentsPageProps) {
           {...props}
           key={selected.id}
           exam={selected}
+          liveParticipantCount={liveSelected?.resultCount}
           embedded
           onBack={() => setSelected(null)}
         />
@@ -103,6 +120,43 @@ export function AssessmentsPage(props: AssessmentsPageProps) {
         />
       ) : (
         <div className="mt-6">
+          <div
+            role="tablist"
+            aria-label="Sınav türü"
+            className="mb-3 inline-flex gap-1 rounded-xl border border-slate-200 bg-white p-1"
+          >
+            {(["trial", "school"] as const).map(value => {
+              const count = exams.filter(
+                exam => examKindOf(exam) === value
+              ).length;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={kind === value}
+                  onClick={() => setChosenKind(value)}
+                  className={`rounded-lg px-4 py-1.5 text-[12px] font-bold transition ${
+                    kind === value
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  {EXAM_KIND_LABELS[value]}
+                  <span
+                    className={`ml-1.5 font-semibold ${kind === value ? "text-slate-300" : "text-slate-400"}`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mb-4 text-[11px] text-slate-500">
+            {kind === "trial"
+              ? "YKS ve LGS denemeleri: ders ders doğru / yanlış, net hesabı. Sonuçlar elle ya da optik okuyucunun Excel dosyasından girilir."
+              : "Yazılı ve quiz gibi tek puanlı sınavlar: her öğrenciye bir puan."}
+          </p>
           {classes.length > 1 ? (
             <label className="mb-4 flex items-center gap-2 text-[11px] font-bold text-slate-500">
               Sınıf
@@ -127,6 +181,19 @@ export function AssessmentsPage(props: AssessmentsPageProps) {
           ) : null}
           <ExamList
             rows={shown}
+            // Hiç sınav yoksa genel boş durum; öbür türde sınav varsa sekmeye özgü.
+            {...(exams.length > 0
+              ? {
+                  emptyTitle:
+                    kind === "trial"
+                      ? "Henüz deneme yok"
+                      : "Henüz okul sınavı yok",
+                  emptyDescription:
+                    kind === "trial"
+                      ? "'Yeni sınav'da puanlamayı \"Ders ders net\" seçin."
+                      : "'Yeni sınav'da puanlamayı \"Tek puan\" seçin.",
+                }
+              : {})}
             today={today}
             onOpen={exam => setSelected(toDetail(exam))}
             classStudentCounts={
@@ -142,8 +209,10 @@ export function AssessmentsPage(props: AssessmentsPageProps) {
         organizationId={organizationId}
         classes={classes}
         canChooseWide={role === "admin"}
+        defaultScoring={kind === "trial" ? defaultTrialScoring(exams) : "score"}
         onDone={exam => {
           void onSaved?.();
+          setChosenKind(examKindOf(exam));
           setSelected(exam);
         }}
       />

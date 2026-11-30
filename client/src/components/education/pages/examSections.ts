@@ -43,6 +43,43 @@ export function totalQuestions(drafts: SectionDraft[]): number {
   return drafts.reduce((sum, d) => sum + (d.questionCount || 0), 0);
 }
 
+/**
+ * Sınavlar sayfasının iki sekmesi (ana plan 4.12, karar 2026-11-30):
+ * ders ders netli sınav deneme (YKS / LGS), tek puanlı sınav okul sınavıdır
+ * (yazılı, quiz). Ayrım puanlama türünden çıkar; ayrı bir alan tutulmaz.
+ */
+export type ExamKind = "trial" | "school";
+
+export const EXAM_KIND_LABELS: Record<ExamKind, string> = {
+  trial: "Deneme sınavları",
+  school: "Okul sınavları",
+};
+
+export function examKindOf(exam: { netPenalty?: number | null }): ExamKind {
+  return exam.netPenalty ? "trial" : "school";
+}
+
+/** Açılışta seçili sekme: deneme varsa deneme, yoksa okul sınavları. */
+export function defaultExamKind(rows: { netPenalty?: number | null }[]) {
+  return rows.some(r => examKindOf(r) === "school") &&
+    !rows.some(r => examKindOf(r) === "trial")
+    ? "school"
+    : "trial";
+}
+
+/**
+ * Yeni denemenin varsayılan puanlaması: kurumun son denemesinin kuralı
+ * (LGS kurumunda LGS, YKS kurumunda YKS); hiç deneme yoksa YKS.
+ */
+export function defaultTrialScoring(
+  rows: { netPenalty?: number | null; examDate: string }[]
+): ScoringChoice {
+  const latest = rows
+    .filter(r => r.netPenalty)
+    .sort((a, b) => b.examDate.localeCompare(a.examDate))[0];
+  return latest?.netPenalty === 3 ? "3" : "4";
+}
+
 /** Yaklaşan (en yakın önce) ve geçmiş (en yeni önce) sınavlar. */
 export function splitExams(rows: ExamListItem[], today: string) {
   return {

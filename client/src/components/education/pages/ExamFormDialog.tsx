@@ -50,6 +50,8 @@ export type ExamFormDialogProps = {
   classes: ClassGroup[];
   /** Yönetici: şube ve kurum geneli kapsamı seçilebilir (asıl sınır RLS'te). */
   canChooseWide?: boolean;
+  /** Yeni sınavın açılıştaki puanlaması (4.12): açık sekmeye göre. */
+  defaultScoring?: ScoringChoice;
 };
 
 /** Şube listesini okuyup bildirir; yalnız açık pencerede çizilir. */
@@ -75,6 +77,7 @@ export function ExamFormDialog({
   classes = [],
   exam = null,
   canChooseWide = false,
+  defaultScoring = "score",
 }: ExamFormDialogProps) {
   const [name, setName] = useState("");
   // Kapsam (1.5, 2026-10-23): "class:<id>", "branch:<id>" ya da "org".
@@ -115,14 +118,14 @@ export function ExamFormDialog({
       );
       setExamDate(exam?.examDate ?? getOrbitToday());
       setMaxScore(exam?.maxScore != null ? String(exam.maxScore) : "");
-      setScoring(choiceOf(exam?.netPenalty));
+      setScoring(exam ? choiceOf(exam.netPenalty) : defaultScoring);
       setSectionsLoading(Boolean(exam?.netPenalty));
       setDrafts([]);
       setExistingSections([]);
       setError(null);
       setSubmitting(false);
     }
-  }, [open, classes, exam, isAdmin]);
+  }, [open, classes, exam, isAdmin, defaultScoring]);
 
   // Düzenlenen netli sınavın bölümleri.
   const editingNetExamId = open && exam?.netPenalty ? exam.id : null;
