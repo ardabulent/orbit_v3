@@ -18,206 +18,24 @@
 // Bütün örnek hesapların şifresi aynıdır (ORBIT_YEREL_SIFRE, yoksa README'deki
 // varsayılan). Şifreler ekrana yazılmaz; giriş numaraları yazılır.
 
-import { execSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import {
+  OPERATOR_EPOSTA,
+  TohumHatasi,
+  bugun,
+  edge,
+  gun,
+  haftaninGunu,
+  ilkGiris,
+  kurumVarMi,
+  operatoruHazirla,
+  rpc,
+  tablo,
+} from "./yerel/ortak.mjs";
 
-const VARSAYILAN_SIFRE = "Yerel-Orbit-2026";
-const SIFRE = process.env.ORBIT_YEREL_SIFRE || VARSAYILAN_SIFRE;
-const OPERATOR_EPOSTA = "operator@orbit.test";
 const KURUM_KISA_AD = "ornek-dershane";
-const ORIGIN = "http://127.0.0.1:5173";
-
-function anahtarlariOku() {
-  const ortam = {
-    API_URL: process.env.API_URL,
-    ANON_KEY: process.env.ANON_KEY,
-    SERVICE_ROLE_KEY: process.env.SERVICE_ROLE_KEY,
-  };
-  if (ortam.API_URL && ortam.ANON_KEY && ortam.SERVICE_ROLE_KEY) return ortam;
-
-  const cli = process.env.SUPABASE_CLI || "npx --yes supabase";
-  let cikti;
-  try {
-    cikti = execSync(`${cli} status -o env`, {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-  } catch (error) {
-    console.error(
-      "[tohum] `supabase status` çalışmadı. Yerel yığın ayakta mı (`supabase start`)? CLI başka bir yoldaysa SUPABASE_CLI ile verin."
-    );
-    console.error(String(error.stderr || error.message).slice(0, 400));
-    process.exit(1);
-  }
-  const degerler = Object.fromEntries(
-    cikti
-      .split(/\r?\n/)
-      .map(satir => satir.match(/^([A-Z_]+)="?(.*?)"?$/))
-      .filter(Boolean)
-      .map(eslesme => [eslesme[1], eslesme[2]])
-  );
-  return {
-    API_URL: degerler.API_URL,
-    // Yeni CLI sürümleri anahtarları PUBLISHABLE_KEY / SECRET_KEY adıyla da verir.
-    ANON_KEY: degerler.ANON_KEY || degerler.PUBLISHABLE_KEY,
-    SERVICE_ROLE_KEY: degerler.SERVICE_ROLE_KEY || degerler.SECRET_KEY,
-  };
-}
-
-const { API_URL, ANON_KEY, SERVICE_ROLE_KEY } = anahtarlariOku();
-if (!API_URL || !ANON_KEY || !SERVICE_ROLE_KEY) {
-  console.error("[tohum] API adresi veya anahtarlar okunamadı.");
-  process.exit(1);
-}
-const host = new URL(API_URL).hostname;
-if (!["127.0.0.1", "localhost", "[::1]", "::1"].includes(host)) {
-  // Bu betik bilinen bir şifreyle hesap açar; yerel dışında koşması bir arka
-  // kapı açmak demektir.
-  console.error(
-    `[tohum] ${API_URL} yerel bir adres değil. Tohum yalnız yerel veritabanına yazılır.`
-  );
-  process.exit(1);
-}
-
-// --- HTTP yardımcıları -----------------------------------------------------
-
-class TohumHatasi extends Error {}
-
-async function cagir(adim, url, secenekler) {
-  const yanit = await fetch(url, secenekler);
-  const metin = await yanit.text();
-  let govde;
-  try {
-    govde = metin ? JSON.parse(metin) : null;
-  } catch {
-    govde = metin;
-  }
-  if (!yanit.ok) {
-    throw new TohumHatasi(
-      `${adim}: HTTP ${yanit.status} ${JSON.stringify(govde).slice(0, 300)}`
-    );
-  }
-  return govde;
-}
-
-const json = (yetki, anahtar = ANON_KEY) => ({
-  apikey: anahtar,
-  Authorization: `Bearer ${yetki}`,
-  "Content-Type": "application/json",
-});
-
-const tablo = (adim, jeton, yontem, yol, govde) =>
-  cagir(adim, `${API_URL}/rest/v1/${yol}`, {
-    method: yontem,
-    headers: { ...json(jeton), Prefer: "return=representation" },
-    body: govde === undefined ? undefined : JSON.stringify(govde),
-  });
-
-const rpc = (adim, jeton, fonksiyon, argumanlar = {}) =>
-  cagir(adim, `${API_URL}/rest/v1/rpc/${fonksiyon}`, {
-    method: "POST",
-    headers: json(jeton),
-    body: JSON.stringify(argumanlar),
-  });
-
-const edge = async (adim, jeton, fonksiyon, govde) =>
-  (
-    await cagir(adim, `${API_URL}/functions/v1/${fonksiyon}`, {
-      method: "POST",
-      headers: {
-        ...json(jeton),
-        Origin: ORIGIN,
-        "Idempotency-Key": randomUUID(),
-      },
-      body: JSON.stringify(govde),
-    })
-  )?.data ?? {};
-
-async function girisYap(adim, eposta, sifre) {
-  const oturum = await cagir(
-    adim,
-    `${API_URL}/auth/v1/token?grant_type=password`,
-    {
-      method: "POST",
-      headers: { apikey: ANON_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: eposta, password: sifre }),
-    }
-  );
-  return oturum.access_token;
-}
-
-// Geçici şifreyle girip ortak yerel şifreye geçer; kilit tetikleyiciyle kalkar.
-async function ilkGiris(ad, girisNumarasi, geciciSifre) {
-  const eposta = `${girisNumarasi}@orbit.invalid`;
-  const jeton = await girisYap(`${ad} ilk giriş`, eposta, geciciSifre);
-  await cagir(`${ad} şifre değişimi`, `${API_URL}/auth/v1/user`, {
-    method: "PUT",
-    headers: json(jeton),
-    body: JSON.stringify({ password: SIFRE }),
-  });
-  await rpc(`${ad} şifre denetim kaydı`, jeton, "log_own_password_change");
-  return girisYap(`${ad} yeni şifreyle giriş`, eposta, SIFRE);
-}
-
-// --- Tarih yardımcıları (Türkiye saati) ------------------------------------
-
-const bugun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-const gun = fark =>
-  new Date(Date.parse(bugun) + fark * 864e5).toISOString().slice(0, 10);
-const haftaninGunu = ((new Date(bugun).getUTCDay() + 6) % 7) + 1;
-
-// --- Tohum ----------------------------------------------------------------
-
-async function operatoruHazirla() {
-  const servis = json(SERVICE_ROLE_KEY, SERVICE_ROLE_KEY);
-  const mevcut = await cagir(
-    "operatör arama",
-    `${API_URL}/auth/v1/admin/users?per_page=1000`,
-    { headers: servis }
-  );
-  let kullanici = mevcut.users?.find(u => u.email === OPERATOR_EPOSTA);
-  if (!kullanici) {
-    kullanici = await cagir(
-      "operatör hesabı",
-      `${API_URL}/auth/v1/admin/users`,
-      {
-        method: "POST",
-        headers: servis,
-        body: JSON.stringify({
-          email: OPERATOR_EPOSTA,
-          password: SIFRE,
-          email_confirm: true,
-          user_metadata: { full_name: "Yerel Operatör" },
-        }),
-      }
-    );
-  }
-  await cagir(
-    "operatör kaydı",
-    `${API_URL}/rest/v1/platform_operators?on_conflict=user_id`,
-    {
-      method: "POST",
-      headers: { ...servis, Prefer: "resolution=ignore-duplicates" },
-      body: JSON.stringify({
-        user_id: kullanici.id,
-        note: "Yerel geliştirme tohumu",
-      }),
-    }
-  );
-  return girisYap("operatör girişi", OPERATOR_EPOSTA, SIFRE);
-}
-
-async function kurumVarMi() {
-  const kurumlar = await cagir(
-    "kurum arama",
-    `${API_URL}/rest/v1/organizations?slug=eq.${KURUM_KISA_AD}&select=id`,
-    { headers: json(SERVICE_ROLE_KEY, SERVICE_ROLE_KEY) }
-  );
-  return kurumlar.length > 0;
-}
 
 async function tohumla() {
-  if (await kurumVarMi()) {
+  if (await kurumVarMi(KURUM_KISA_AD)) {
     console.log(
       `[tohum] "${KURUM_KISA_AD}" zaten var; hiçbir şey yazılmadı. Sıfırdan kurmak için: supabase db reset && pnpm yerel:tohum`
     );
@@ -407,7 +225,7 @@ async function tohumla() {
     class_id: sinifA.id,
     subject_id: mat,
     membership_id: murat.uyelik,
-    day_of_week: haftaninGunu,
+    day_of_week: haftaninGunu(bugun),
     starts_at: "09:00",
     ends_at: "09:40",
     room_id: derslik1.id,

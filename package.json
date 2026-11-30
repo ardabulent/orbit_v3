@@ -12,7 +12,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "yerel:tohum": "node scripts/yerel-tohum.mjs"
+    "yerel:tohum": "node scripts/yerel-tohum.mjs",
+    "yerel:tohum:coklu": "node scripts/yerel-tohum-coklu.mjs",
+    "yerel:dogrula": "node scripts/yerel-dogrula.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.0",
