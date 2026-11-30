@@ -1,0 +1,169 @@
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { useAuth } from "@/auth/useAuth";
+import {
+  communicationKeys,
+  useUnreadNotifications,
+} from "@/communication/communicationQueries";
+import {
+  markNotificationsRead,
+  type AppNotification,
+} from "@/communication/notificationService";
+import {
+  groupUpdates,
+  markUpdatesShown,
+  wasUpdatesShown,
+} from "@/communication/updates";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import type { Section } from "./types";
+
+const KNOWN_SECTIONS: Section[] = [
+  "İletişim",
+  "Ödevler",
+  "Sınavlar",
+  "Yoklama",
+];
+
+const tabStorage = () =>
+  typeof window !== "undefined" ? window.sessionStorage : undefined;
+
+/**
+ * "Gelişmeler" (ana plan 4.11, karar 2026-11-30): girişte, okunmamış
+ * bildirim varsa bu sekmenin oturumunda bir kez açılır. Bütün roller.
+ * "Gördüm" gösterilenleri okundu sayar; pencereyi başka yoldan kapatmak
+ * hiçbir şeyi okundu saymaz (çanda okunmamış kalır). Bir kayda tıklamak
+ * onu okundu sayar ve sekmesini açar.
+ */
+export function UpdatesDialog({
+  onNavigate,
+}: {
+  onNavigate: (section: Section) => void;
+}) {
+  const queryClient = useQueryClient();
+  const { identity } = useAuth();
+  const userId = identity?.userId ?? "";
+  const notifications = useUnreadNotifications();
+  const [decided, setDecided] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  // İlk veri geldiğinde bir kez karar verilir (render sırasında eşitleme;
+  // effect içinde durum yazmak zincirleme render demek).
+  if (!decided && userId && notifications.data) {
+    setDecided(true);
+    if (
+      notifications.data.unreadCount > 0 &&
+      !wasUpdatesShown(tabStorage(), userId)
+    ) {
+      setOpen(true);
+    }
+  }
+
+  useEffect(() => {
+    if (open && userId) markUpdatesShown(tabStorage(), userId);
+  }, [open, userId]);
+
+  if (!open || !notifications.data) return null;
+  const view = groupUpdates(
+    notifications.data.rows,
+    notifications.data.unreadCount
+  );
+
+  const markRead = async (ids: string[]) => {
+    await markNotificationsRead(ids);
+    await queryClient.invalidateQueries({ queryKey: communicationKeys.all });
+  };
+
+  const acknowledge = async () => {
+    setSaving(true);
+    try {
+      if (view.shownIds.length > 0) await markRead(view.shownIds);
+      setOpen(false);
+    } catch (err: unknown) {
+      toast.error("Bildirimler güncellenemedi", {
+        description: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const openItem = (item: AppNotification) => {
+    setOpen(false);
+    markRead([item.id]).catch((err: unknown) => {
+      toast.error("Bildirim güncellenemedi", {
+        description: err instanceof Error ? err.message : undefined,
+      });
+    });
+    const section = KNOWN_SECTIONS.find(s => s === item.section);
+    if (section) onNavigate(section);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-[480px]">
+        <DialogHeader>
+          <DialogTitle>Gelişmeler</DialogTitle>
+          <DialogDescription>
+            Son girişinizden bu yana sizi ilgilendiren yenilikler.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="max-h-[60vh] space-y-4 overflow-y-auto">
+          {view.groups.map(group => (
+            <section key={group.kind}>
+              <h3 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500">
+                {group.label}
+                <span className="ml-1.5 font-semibold text-slate-400">
+                  {group.items.length}
+                </span>
+              </h3>
+              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                {group.items.map(item => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => openItem(item)}
+                      className="block w-full px-3 py-2.5 text-left transition hover:bg-slate-50"
+                    >
+                      <span className="block text-[12px] font-bold text-slate-800">
+                        {item.title}
+                      </span>
+                      {item.body ? (
+                        <span className="mt-0.5 line-clamp-2 block text-[11px] text-slate-500">
+                          {item.body}
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {view.hiddenCount > 0 ? (
+            <p className="text-[11px] text-slate-500">
+              {view.hiddenCount} bildirim daha var; sağ üstteki zilde.
+            </p>
+          ) : null}
+        </div>
+        <DialogFooter>
+          <button
+            type="button"
+            onClick={() => void acknowledge()}
+            disabled={saving}
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-slate-900 px-4 text-[12px] font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
+          >
+            {saving ? "Kaydediliyor…" : "Gördüm"}
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

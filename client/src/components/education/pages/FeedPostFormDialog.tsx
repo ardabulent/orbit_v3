@@ -61,7 +61,8 @@ export function FeedPostFormDialog({
   );
   const [pinned, setPinned] = useState<boolean>(() => post?.pinned ?? false);
   // Tür ve gün (karar 2026-09-30): sınav duyurusu da burada yapılır; günü
-  // olan duyuru Gün Planı takviminde görünür. Gün yalnız Genel dışında sorulur.
+  // olan duyuru Gün Planı takviminde görünür. Genel duyuruda gün isteğe
+  // bağlıdır (4.11, 2026-11-30): verilirse o da takvime düşer.
   const [kind, setKind] = useState<FeedKind>(() => post?.kind ?? "general");
   const [eventDate, setEventDate] = useState<string>(
     () => post?.eventDate ?? ""
@@ -95,7 +96,7 @@ export function FeedPostFormDialog({
 
     setLoading(true);
     setError(null);
-    const dayOrNull = kind === "general" ? null : eventDate;
+    const dayOrNull = eventDate || null;
 
     try {
       if (isEditing && post?.id) {
@@ -222,27 +223,29 @@ export function FeedPostFormDialog({
                 ))}
               </select>
             </div>
-            {kind !== "general" ? (
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="feed-event-date"
-                  className="text-[12px] font-semibold"
-                >
-                  {FEED_KIND_LABELS[kind]} günü
-                </Label>
-                <input
-                  id="feed-event-date"
-                  type="date"
-                  value={eventDate}
-                  onChange={e => setEventDate(e.target.value)}
-                  disabled={loading || isTeacherWithoutClasses}
-                  className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[12px] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-                <p className="text-[10px] text-slate-500">
-                  Bu gün Gün Planı takviminde görünür.
-                </p>
-              </div>
-            ) : null}
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="feed-event-date"
+                className="text-[12px] font-semibold"
+              >
+                {kind === "general"
+                  ? "Takvim günü (isteğe bağlı)"
+                  : `${FEED_KIND_LABELS[kind]} günü`}
+              </Label>
+              <input
+                id="feed-event-date"
+                type="date"
+                value={eventDate}
+                onChange={e => setEventDate(e.target.value)}
+                disabled={loading || isTeacherWithoutClasses}
+                className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[12px] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+              <p className="text-[10px] text-slate-500">
+                {kind === "general"
+                  ? "Gün seçerseniz duyuru Gün Planı takviminde de görünür."
+                  : "Bu gün Gün Planı takviminde görünür."}
+              </p>
+            </div>
           </div>
 
           {/* Hedef kitle ve önemli */}

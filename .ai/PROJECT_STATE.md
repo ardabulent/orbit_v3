@@ -174,6 +174,7 @@ client/src/
 ├── communication/          # Birebir mesajlaşma ve uygulama içi bildirim (2026-10-12)
 │   ├── messageService.ts   # Kişiler, konuşmalar, mesajlar (yalnız RPC + RLS okuma)
 │   ├── notificationService.ts # Zil: son 30 bildirim, okunmamış sayısı, okundu işaretleme
+│   ├── updates.ts          # Girişteki "Gelişmeler" penceresi: okunmamışları türe göre grupla, oturumda bir kez (4.11). Ekranı `components/education/UpdatesDialog.tsx`
 │   └── communicationQueries.ts # Kullanıcıya özel anahtarlar (`communication`)
 ├── realtime/               # Kurum kanalı aboneliği (v1.3-05)
 │   ├── useOrganizationChannel.ts  # `org:<id>` özel kanalı; tek abonelik, tek yer

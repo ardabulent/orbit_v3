@@ -176,6 +176,7 @@
 - Takip sekmesi: sınırları kullanıcı yazar, bant istemcide hesaplanır
 - Supabase istemcisi alt paketlerden kurulur
 - Deneme ile okul sınavı puanlamadan ayrılır; sınav adı kapsamında tekildir
+- Yeni sınav bildirilir; girişte "Gelişmeler" penceresi açılır
 
 ---
 
@@ -4514,3 +4515,21 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 2. Sınav adı ve tarihi **kapsamı içinde** tekildir: sınıf sınavı sınıfında, şube geneli şubesinde, kurum geneli kurumunda (`exams_scope_name_date_idx`). Tekilliğin amacı aynı sınavın iki kez açılmasını önlemekti; bu amaç kapsam içinde korunur.
 
 **Reddedilen:** _Ayrı bir `exam_kind` sütunu._ "Okul sınavı ama netli" gibi tutarsız bir satıra izin verirdi; bugün böyle bir ihtiyaç yok. Quiz ile yazılı ayrımı istenirse o gün eklenir.
+
+---
+
+### Karar: Yeni sınav bildirilir; girişte "Gelişmeler" penceresi açılır
+
+**Durum:** Kabul edildi · uygulandı (ana plan 4.11 PR'ı)
+**Tarih:** 2026-11-30
+**Onaylayan:** Arda Bülent (_"duyuru ve sınav eklendiğinde diğer kullanıcılara bildirim gitsin, bildirim uygulamaya giriş yapıldığında Gelişmeler olarak bir pop-up sayfası olarak gelsin ek olarak sağ üstteki çan simgesinde de çıksın"_; ayrıntılar _"hepsi uygun, 2b olsun"_)
+
+**Bağlam:** Duyuru, ödev, sınav sonucu ve devamsızlık 2026-10-12'den beri çana bildirim düşürüyordu; Sınavlar sekmesinde açılan sınav düşürmüyordu. Genel duyurunun günü sorulmadığı için Gün Planı takviminde görünmüyordu. Bildirim yalnız çandaydı; kullanıcı zile bakmazsa görmüyordu.
+
+**Karar:**
+
+1. **Yeni sınav bildirimi** (`exams_notify_new`, tür `exam`): sınıf sınavı → sınıfın öğrencileri, velileri ve okutan öğretmenleri; şube geneli → şubenin yöneticisi, öğretmenleri ve şubedeki sınıfların aileleri; kurum geneli → bütün etkin üyeler. Açan kişiye gitmez. Yalnız bugün ya da ileri tarihli sınav bildirilir; geçmiş tarihle açılan sınav sonuç girmek içindir ve onun bildirimi sonuçla gelir.
+2. **Genel duyuruya isteğe bağlı gün** (karar 2b): gün verilirse takvime düşer. Her duyuruyu yayın gününde takvime koymak (2a) takvimi kalabalıklaştırırdı.
+3. **"Gelişmeler" penceresi:** okunmamış bildirim varsa sekmenin oturumunda bir kez açılır; en yeni 10 kayıt türüne göre gruplanır (yaklaşan sınavlar önde). "Gördüm" yalnız gösterilenleri okundu sayar; pencereyi başka yoldan kapatmak hiçbir şeyi okundu saymaz. Bütün roller. "Gösterildi" bilgisi sekme depolamasında; okunamazsa pencere açılmaz (her tazelemede açılmaktansa bir kez kaçırmak).
+
+**Reddedilen:** _Pencerenin her girişte, okunmamış olmasa da açılması._ Boş pencere alışkanlıkla kapatılır ve dolu olduğunda da okunmaz.

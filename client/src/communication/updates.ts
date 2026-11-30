@@ -1,0 +1,97 @@
+import type { AppNotification, NotificationKind } from "./notificationService";
+
+/**
+ * Girişte açılan "Gelişmeler" penceresi (ana plan 4.11, karar 2026-11-30).
+ *
+ * Okunmamış bildirim varsa oturumda bir kez açılır; 10 kayıt seçilir ve
+ * türüne göre gruplanır. Seçim önce türün önceliğine (yaklaşan sınav eski bir
+ * ödevden önemlidir), sonra yeniliğe göredir. "Gördüm" gösterilenleri okundu sayar; geçmiş çanda kalır.
+ * Bu modül saf: gruplama ve "bu oturumda gösterildi mi" bilgisi.
+ */
+
+export const UPDATES_LIMIT = 10;
+
+/** Grupların sırası: önce yaklaşan şeyler, sonra olup bitenler. */
+export const UPDATE_GROUPS: { kind: NotificationKind; label: string }[] = [
+  { kind: "exam", label: "Yaklaşan sınavlar" },
+  { kind: "announcement", label: "Duyurular" },
+  { kind: "homework", label: "Ödevler" },
+  { kind: "exam_result", label: "Sınav sonuçları" },
+  { kind: "attendance", label: "Devam" },
+  { kind: "message", label: "Mesajlar" },
+];
+
+export type UpdateGroup = {
+  kind: NotificationKind;
+  label: string;
+  items: AppNotification[];
+};
+
+export type UpdatesView = {
+  groups: UpdateGroup[];
+  /** Pencerede gösterilen bildirimler; "Gördüm" yalnız bunları okundu sayar. */
+  shownIds: string[];
+  /** Okunmamış olup pencereye sığmayanlar; çanda durur. */
+  hiddenCount: number;
+};
+
+export function groupUpdates(
+  rows: AppNotification[],
+  unreadCount: number,
+  limit = UPDATES_LIMIT
+): UpdatesView {
+  const priority = (kind: NotificationKind) => {
+    const index = UPDATE_GROUPS.findIndex(group => group.kind === kind);
+    return index === -1 ? UPDATE_GROUPS.length : index;
+  };
+  const shown = rows
+    .filter(row => !row.readAt)
+    .sort(
+      (a, b) =>
+        priority(a.kind) - priority(b.kind) ||
+        b.createdAt.localeCompare(a.createdAt)
+    )
+    .slice(0, limit);
+  const groups = UPDATE_GROUPS.map(group => ({
+    ...group,
+    items: shown.filter(row => row.kind === group.kind),
+  })).filter(group => group.items.length > 0);
+  return {
+    groups,
+    shownIds: shown.map(row => row.id),
+    hiddenCount: Math.max(0, unreadCount - shown.length),
+  };
+}
+
+const shownKey = (userId: string) => `orbit:gelismeler:${userId}`;
+
+/**
+ * Bu sekmenin oturumunda pencere gösterildi mi. Sekme depolaması
+ * okunamıyorsa (gizli pencere, kapalı depolama) "gösterildi" sayılır:
+ * pencereyi her tazelemede yeniden açmaktansa bir kez kaçırmak yeğdir.
+ */
+export function wasUpdatesShown(
+  storage: Storage | undefined,
+  userId: string
+): boolean {
+  if (!storage) return true;
+  try {
+    return storage.getItem(shownKey(userId)) === "1";
+  } catch {
+    return true;
+  }
+}
+
+/** Gösterildi işaretini yazar; yazılamazsa pencere bu oturumda bir kez daha açılabilir. */
+export function markUpdatesShown(
+  storage: Storage | undefined,
+  userId: string
+): boolean {
+  if (!storage) return false;
+  try {
+    storage.setItem(shownKey(userId), "1");
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -68,6 +68,7 @@ import {
 import { StudentDetail } from "./StudentDetail";
 import { EducationSidebar } from "./EducationSidebar";
 import { EducationTopBar } from "./EducationTopBar";
+import { UpdatesDialog } from "./UpdatesDialog";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { useRecordActions } from "./useRecordActions";
 import { useEducationLists } from "./useEducationLists";
@@ -795,6 +796,8 @@ export function EducationPlatform({
               canSwitchRole={canSwitchRole}
               onChangeRole={changeRole}
             />
+            {/* Gelişmeler (4.11): okunmamış bildirim varsa oturumda bir kez. */}
+            {!isDemoMode ? <UpdatesDialog onNavigate={navigate} /> : null}
             <div className="sm:hidden">
               <ChildSwitcher variant="compact" />
             </div>

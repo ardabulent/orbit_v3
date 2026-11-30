@@ -6,7 +6,10 @@ import {
   loadMessageContacts,
   loadMessages,
 } from "./messageService";
-import { loadNotifications } from "./notificationService";
+import {
+  loadNotifications,
+  loadUnreadNotifications,
+} from "./notificationService";
 
 /**
  * Mesaj ve bildirim sorguları. Anahtarlar kullanıcıya özeldir (kurum değil):
@@ -16,6 +19,8 @@ export const communicationKeys = {
   all: ["communication"] as const,
   notifications: (userId: string) =>
     ["communication", "notifications", { userId }] as const,
+  unreadNotifications: (userId: string) =>
+    ["communication", "notifications", "unread", { userId }] as const,
   conversations: (userId: string) =>
     ["communication", "conversations", { userId }] as const,
   messages: (conversationId: string) =>
@@ -35,6 +40,16 @@ export function useNotifications() {
   return useQuery({
     queryKey: communicationKeys.notifications(userId ?? ""),
     queryFn: loadNotifications,
+    enabled: Boolean(userId),
+  });
+}
+
+/** "Gelişmeler" penceresi: okunmamışların tamamına yakını (4.11). */
+export function useUnreadNotifications() {
+  const userId = useLiveUserId();
+  return useQuery({
+    queryKey: communicationKeys.unreadNotifications(userId ?? ""),
+    queryFn: loadUnreadNotifications,
     enabled: Boolean(userId),
   });
 }
