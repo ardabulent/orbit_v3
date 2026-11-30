@@ -84,6 +84,14 @@ npx supabase start
 pnpm yerel:tohum
 ```
 
+**Çok kurumlu örnek veri** (ana plan 5.6): 4 kurum (2 YKS, 1 LGS, 1 iki şubeli karma), her birinde 1 yönetici, 10 öğretmen, 30 öğrenci, 30 veli; 8 haftalık yoklama, denemeler, yazılılar, ödevler, ödemeler, duyurular, mesajlar, takip notları ve hedefler. Öğrencilerin bir kısmı bilerek riskli. Yaklaşık bir dakika sürer; ardından doğrulama dört rolle giriş yapıp kim neyi görüyor, kurumlar birbirini görüyor mu diye 92 kontrol koşar:
+
+```bash
+npx supabase db reset && pnpm yerel:tohum:coklu && pnpm yerel:dogrula
+```
+
+Örnek girişler ekrana ve `temp/ornek-hesaplar.json`'a (git'e girmez) yazılır. Bu tohum 284 hesapla tek tek ilk giriş yapmak yerine şifreleri servis anahtarıyla ortak şifreye çeker (yerel giriş sınırı 5 dakikada 30).
+
 Tohum, giriş numaralarını ekrana yazar. **Bütün örnek hesapların şifresi `Yerel-Orbit-2026`** (yalnız yerel; `ORBIT_YEREL_SIFRE` ile değiştirilebilir). Operatör e-postayla girer: `operator@orbit.test`. Tohum yerel olmayan bir adreste çalışmayı reddeder.
 
 ```bash
@@ -113,6 +121,7 @@ pnpm dev                        # http://localhost:5173
 | :------------------------------------ | :------------------------------------------------------------------------- |
 | Yığını başlat / durdur                | `npx supabase start` / `npx supabase stop` (veri korunur)                  |
 | Veritabanını sıfırla + örnek veri     | `npx supabase db reset && pnpm yerel:tohum`                                |
+| Sıfırla + 4 kurumlu örnek veri        | `npx supabase db reset && pnpm yerel:tohum:coklu && pnpm yerel:dogrula`    |
 | Gönderilen e-postaları gör            | `npx supabase status` → Mailpit adresi (varsayılan http://127.0.0.1:54324) |
 | Veritabanı panosu (Studio)            | `npx supabase status` → Studio adresi (varsayılan http://127.0.0.1:54323)  |
 | Edge Function değişikliğini yükle     | `docker restart supabase_edge_runtime_orbit_v3`                            |
@@ -152,16 +161,18 @@ git update-index --skip-worktree supabase/config.toml   # git artık bu dosyadak
 
 ## 📋 Kullanılabilir Komutlar
 
-| Komut              | Açıklama                                                                                          |
-| :----------------- | :------------------------------------------------------------------------------------------------ |
-| `pnpm dev`         | Vite geliştirme sunucusunu başlatır (`.env.local` yoksa demo kipi)                                |
-| `pnpm build`       | Production derlemesi oluşturur (yalnızca Vite — tip kontrolü için ayrıca `pnpm check` çalıştırın) |
-| `pnpm preview`     | Üretilen derlemeyi yerelde önizler                                                                |
-| `pnpm check`       | TypeScript tip kontrollerini çalıştırır (`tsc --noEmit`)                                          |
-| `pnpm lint`        | ESLint ile kod kalitesi kontrollerini çalıştırır                                                  |
-| `pnpm test`        | Vitest ile birim testlerini çalıştırır                                                            |
-| `pnpm format`      | Prettier ile tüm kodları formatlar                                                                |
-| `pnpm yerel:tohum` | Boş yerel veritabanına örnek kurumu kurar (yalnız yerel adreste çalışır)                          |
+| Komut                    | Açıklama                                                                                          |
+| :----------------------- | :------------------------------------------------------------------------------------------------ |
+| `pnpm dev`               | Vite geliştirme sunucusunu başlatır (`.env.local` yoksa demo kipi)                                |
+| `pnpm build`             | Production derlemesi oluşturur (yalnızca Vite — tip kontrolü için ayrıca `pnpm check` çalıştırın) |
+| `pnpm preview`           | Üretilen derlemeyi yerelde önizler                                                                |
+| `pnpm check`             | TypeScript tip kontrollerini çalıştırır (`tsc --noEmit`)                                          |
+| `pnpm lint`              | ESLint ile kod kalitesi kontrollerini çalıştırır                                                  |
+| `pnpm test`              | Vitest ile birim testlerini çalıştırır                                                            |
+| `pnpm format`            | Prettier ile tüm kodları formatlar                                                                |
+| `pnpm yerel:tohum`       | Boş yerel veritabanına örnek kurumu kurar (yalnız yerel adreste çalışır)                          |
+| `pnpm yerel:tohum:coklu` | Boş yerel veritabanına 4 kurumlu örnek veriyi kurar (ana plan 5.6)                                |
+| `pnpm yerel:dogrula`     | Çok kurumlu örnek veriyi dört rolle sınar: görünürlük, kurum yalıtımı, Takip, bildirim            |
 
 ---
 
