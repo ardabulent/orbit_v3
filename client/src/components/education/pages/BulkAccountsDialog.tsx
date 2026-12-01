@@ -336,7 +336,7 @@ export function BulkAccountsDialog({
                 type="button"
                 onClick={() => void start()}
                 disabled={chosen.length === 0}
-                className="inline-flex h-9 items-center rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                className="inline-flex h-9 items-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {chosen.length} öğrenciye hesap aç
               </button>
@@ -357,7 +357,7 @@ export function BulkAccountsDialog({
                 type="button"
                 onClick={finish}
                 disabled={created.length > 0 && !acknowledged}
-                className="inline-flex h-9 items-center rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+                className="inline-flex h-9 items-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
               >
                 Kapat
               </button>

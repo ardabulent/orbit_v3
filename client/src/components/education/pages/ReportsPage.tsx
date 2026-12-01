@@ -250,6 +250,8 @@ export function ReportsPage({
               <ReportCard
                 title="Devam görünümü"
                 subtitle={weekSubtitle}
+                description="Her hafta, yoklaması alınan derslerde öğrencilerin yüzde kaçı derse geldi (geç gelen gelmiş sayılır; izinliler hesaba katılmaz)."
+                unit="%"
                 values={attendanceValues}
                 labels={attendanceLabels}
                 color="bg-emerald-500"
@@ -257,13 +259,16 @@ export function ReportsPage({
               <ReportCard
                 title="Deneme gelişimi"
                 subtitle={examSubtitle}
+                description="Her deneme için öğrencilerin ortalama toplam neti (doğru − yanlış cezası). Çubuk ne kadar yüksekse ortalama o kadar iyi."
+                unit="net"
                 values={examValues}
                 labels={examLabels}
                 color="bg-violet-500"
                 {...(activeDemo
                   ? {}
                   : {
-                      scaleMax: netMax * 1.15,
+                      // Ölçek yuvarlak bir sayıda biter (72,8 değil 80).
+                      scaleMax: Math.ceil((netMax * 1.1) / 10) * 10,
                       valueLabels: netExams.map(e =>
                         e.averageNet !== undefined
                           ? formatNet(e.averageNet)
@@ -274,6 +279,8 @@ export function ReportsPage({
               <ReportCard
                 title="Ödev tamamlama"
                 subtitle={weekSubtitle}
+                description="Her hafta, teslim günü o haftaya düşen ve öğretmenin teslimleri işlediği ödevlerde, beklenen teslimlerin yüzde kaçı yapıldı."
+                unit="%"
                 values={homeworkValues}
                 labels={homeworkLabels}
                 color="bg-blue-500"
@@ -281,6 +288,8 @@ export function ReportsPage({
               {scoredExams.length > 0 ? (
                 <ReportCard
                   title="Puanlı sınavlar"
+                  description="Tek puanlı okul sınavlarında ortalama başarı: alınan puanın tam puana oranı."
+                  unit="%"
                   subtitle={`Son ${range?.weeks ?? 4} sınav · başarı yüzdesi · ${scopeLabel}`}
                   values={scoredExams.map(e => e.averagePercent)}
                   labels={scoredExams.map(examLabel)}

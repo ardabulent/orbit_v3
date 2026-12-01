@@ -3,6 +3,7 @@ import { AccountSwitchMenu } from "@/components/auth/AccountSwitchMenu";
 import { isDemoMode } from "@/auth/runtime";
 import { ChildSwitcher } from "./guardianChild/ChildSwitcher";
 import { NotificationBell } from "./NotificationBell";
+import { ProfileMenu } from "./ProfileMenu";
 import { roleMeta } from "./roleMeta";
 import type { Role, Section } from "./types";
 
@@ -22,6 +23,7 @@ export function EducationTopBar({
   onNavigate,
   canSwitchRole,
   onChangeRole,
+  onLogout,
 }: {
   role: Role;
   displayName: string;
@@ -33,6 +35,7 @@ export function EducationTopBar({
   onNavigate: (section: Section) => void;
   canSwitchRole: boolean;
   onChangeRole: (role: Role) => void;
+  onLogout?: () => void | Promise<void>;
 }) {
   const meta = roleMeta[role];
   return (
@@ -118,15 +121,14 @@ export function EducationTopBar({
               : "O"}
           </button>
         ) : (
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-slate-900 text-[11px] font-extrabold text-white">
-            {displayName
-              ? displayName
-                  .split(" ")
-                  .filter(Boolean)
-                  .map(word => word[0])
-                  .join("")
-              : "O"}
-          </span>
+          <ProfileMenu
+            role={role}
+            displayName={displayName}
+            organizationName={organizationName}
+            branchName={branchName}
+            onNavigate={onNavigate}
+            onLogout={onLogout}
+          />
         )}
       </div>
     </header>

@@ -262,7 +262,7 @@ export function NewStudentDialog({
                 <button
                   type="button"
                   onClick={close}
-                  className="inline-flex h-9 items-center rounded-lg bg-slate-900 px-4 text-white hover:bg-slate-800"
+                  className="inline-flex h-9 items-center rounded-lg bg-blue-600 px-4 text-white hover:bg-blue-700"
                 >
                   <span className="text-[12px] font-bold">Tamam</span>
                 </button>

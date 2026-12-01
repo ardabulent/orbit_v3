@@ -556,7 +556,6 @@ export function EducationPlatform({
           }}
           onOpen={cls => setSelectedClassId(cls.id)}
           summaries={classSummaries}
-          subjectUsage={subjectUsage}
         />
       );
     if (active === "Ders Programı")
@@ -574,6 +573,7 @@ export function EducationPlatform({
           organizationId={organizationId}
           classes={activeClasses}
           covers={scheduleCovers}
+          subjectUsage={subjectUsage}
         />
       );
     if (active === "Yoklama")
@@ -834,6 +834,7 @@ export function EducationPlatform({
               onNavigate={navigate}
               canSwitchRole={canSwitchRole}
               onChangeRole={changeRole}
+              onLogout={onLogout}
             />
             {/* Gelişmeler (4.11): okunmamış bildirim varsa oturumda bir kez. */}
             {!isDemoMode ? <UpdatesDialog onNavigate={navigate} /> : null}

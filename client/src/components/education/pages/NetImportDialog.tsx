@@ -433,7 +433,7 @@ export function NetImportDialog({
               onApply(result.cells, result.matchedStudents);
               close(false);
             }}
-            className="rounded-lg bg-slate-900 px-3.5 py-2 text-[12px] font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="rounded-lg bg-blue-600 px-3.5 py-2 text-[12px] font-bold text-white hover:bg-blue-700 disabled:opacity-50"
           >
             Tabloya aktar
           </button>
