@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BarChart3, ClipboardCheck, X } from "lucide-react";
+import { BarChart3, ClipboardCheck } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/popover";
 import { isDemoMode } from "@/auth/runtime";
 import { formatTrDate } from "@/education/trDate";
+import { DetailModal } from "./DetailModal";
 import { Badge, StatCard } from "./shared";
 import { StudentProfileSummary } from "./StudentProfileSummary";
 import type { Role, Student } from "./types";
@@ -156,24 +157,10 @@ export function StudentDetail({
   isLinkGuardianOpen,
 }: StudentDetailProps) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-950/30 p-0 sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${student.name} öğrenci profili`}
-    >
-      <button
-        onClick={onClose}
-        aria-label="Profili kapat"
-        className="absolute inset-0"
-      />
-      <aside className="relative h-full w-full max-w-[480px] overflow-y-auto bg-white p-6 shadow-2xl sm:rounded-2xl">
-        <button
-          onClick={onClose}
-          className="absolute right-5 top-5 grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100"
-        >
-          <X className="h-4 w-4" />
-        </button>
+    <DetailModal
+      label={`${student.name} öğrenci profili`}
+      onClose={onClose}
+      header={
         <div className="flex items-center gap-3 pr-10">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-blue-50 text-[14px] font-extrabold text-blue-700">
             {student.name
@@ -205,47 +192,50 @@ export function StudentDetail({
             </div>
           </div>
         </div>
-        {isDemoMode ? (
-          <>
-            {student.attendance !== undefined || student.score !== undefined ? (
-              <div className="mt-6 grid grid-cols-2 gap-3">
-                {student.attendance !== undefined ? (
-                  <StatCard
-                    label="Devam"
-                    value={`%${student.attendance}`}
-                    detail="Bu dönem"
-                    icon={ClipboardCheck}
-                    tone={student.attendance < 90 ? "amber" : "green"}
-                  />
-                ) : null}
-                {student.score !== undefined ? (
-                  <StatCard
-                    label="Son sınav"
-                    value={
-                      student.latestExamMaxScore !== null &&
-                      student.latestExamMaxScore !== undefined
-                        ? `${student.score} / ${student.latestExamMaxScore}`
-                        : String(student.score)
-                    }
-                    detail={
-                      [
-                        student.latestExamName,
-                        formatTrDate(student.latestExamDate),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ") || undefined
-                    }
-                    icon={BarChart3}
-                    tone="violet"
-                  />
-                ) : null}
-              </div>
-            ) : null}
-          </>
-        ) : (
-          <StudentProfileSummary studentId={student.id} />
-        )}
-        <section className="mt-6 rounded-xl border border-slate-200 p-4">
+      }
+    >
+      {isDemoMode ? (
+        <>
+          {student.attendance !== undefined || student.score !== undefined ? (
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              {student.attendance !== undefined ? (
+                <StatCard
+                  label="Devam"
+                  value={`%${student.attendance}`}
+                  detail="Bu dönem"
+                  icon={ClipboardCheck}
+                  tone={student.attendance < 90 ? "amber" : "green"}
+                />
+              ) : null}
+              {student.score !== undefined ? (
+                <StatCard
+                  label="Son sınav"
+                  value={
+                    student.latestExamMaxScore !== null &&
+                    student.latestExamMaxScore !== undefined
+                      ? `${student.score} / ${student.latestExamMaxScore}`
+                      : String(student.score)
+                  }
+                  detail={
+                    [
+                      student.latestExamName,
+                      formatTrDate(student.latestExamDate),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") || undefined
+                  }
+                  icon={BarChart3}
+                  tone="violet"
+                />
+              ) : null}
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <StudentProfileSummary studentId={student.id} />
+      )}
+      <div className="mt-6 grid gap-4 md:grid-cols-2 md:items-start">
+        <section className="rounded-xl border border-slate-200 p-4">
           <h3 className="text-[12px] font-extrabold text-slate-800">
             Takip özeti
           </h3>
@@ -278,7 +268,7 @@ export function StudentDetail({
           </div>
         </section>
         {(studentGuardians !== undefined || role === "admin") && (
-          <section className="mt-6 rounded-xl border border-slate-200 p-4">
+          <section className="rounded-xl border border-slate-200 p-4">
             <div className="flex items-center justify-between">
               <h3 className="text-[12px] font-extrabold text-slate-800">
                 Veliler
@@ -348,7 +338,7 @@ export function StudentDetail({
             )}
           </section>
         )}
-      </aside>
-    </div>
+      </div>
+    </DetailModal>
   );
 }

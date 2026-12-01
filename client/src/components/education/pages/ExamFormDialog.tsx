@@ -4,12 +4,17 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  FORM_INPUT,
+  FormField,
+  FormFooter,
+  FormStep,
+  PRIMARY_BUTTON,
+} from "../FormLayout";
 import {
   createExam,
   updateExam,
@@ -263,8 +268,8 @@ export function ExamFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[520px]">
-        <form onSubmit={handleSubmit}>
+      <DialogContent className="bg-slate-50 sm:max-w-[620px]">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>
               {exam ? "Sınavı Düzenle" : "Yeni Sınav Oluştur"}
@@ -275,36 +280,36 @@ export function ExamFormDialog({
                 : "Bir sınıf, bir şube ya da bütün kurum için sınav kaydı oluşturun ve sonuç girişini başlatın."}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="exam-name"
-                className="text-xs font-bold text-slate-700"
-              >
-                Sınav Adı <span className="text-rose-500">*</span>
-              </Label>
+
+          <FormStep
+            step={1}
+            title="Sınav ve katılanlar"
+            description="Sınavın adı ve kimlerin gireceği."
+          >
+            <FormField label="Sınav adı *">
               <Input
                 id="exam-name"
                 value={name}
                 onChange={e => setName(e.target.value)}
                 placeholder="Örn. TYT Deneme 01"
                 disabled={submitting}
-                className="text-xs"
+                className={FORM_INPUT}
               />
-            </div>
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="exam-class"
-                className="text-xs font-bold text-slate-700"
-              >
-                Kimler girecek <span className="text-rose-500">*</span>
-              </Label>
+            </FormField>
+            <FormField
+              label="Kimler girecek *"
+              hint={
+                scope && !classId
+                  ? `Sonuç ekranında ${branchId ? "bu şubenin" : "kurumun"} bütün öğrencileri listelenir; sınıfa göre süzebilirsiniz. Dosyadan aktarma numarayla hepsini eşler.`
+                  : undefined
+              }
+            >
               <select
                 id="exam-class"
                 value={scope}
                 onChange={e => setScope(e.target.value)}
                 disabled={submitting || (classes.length === 0 && !isAdmin)}
-                className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs shadow-sm outline-none focus:border-blue-500"
+                className={FORM_INPUT}
               >
                 {classes.length === 0 && !isAdmin ? (
                   <option value="">Kayıtlı sınıf yok</option>
@@ -331,50 +336,57 @@ export function ExamFormDialog({
                   </optgroup>
                 ) : null}
               </select>
-              {isAdmin ? (
-                <BranchLoader
-                  organizationId={organizationId}
-                  onLoaded={setBranches}
+            </FormField>
+            {isAdmin ? (
+              <BranchLoader
+                organizationId={organizationId}
+                onLoaded={setBranches}
+              />
+            ) : null}
+          </FormStep>
+
+          <FormStep
+            step={2}
+            title="Tarih ve puanlama"
+            description="Deneme sınavında ders ders doğru/yanlış ve net; okul sınavında tek puan."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Tarih *">
+                <Input
+                  id="exam-date"
+                  type="date"
+                  value={examDate}
+                  onChange={e => setExamDate(e.target.value)}
+                  disabled={submitting}
+                  className={FORM_INPUT}
                 />
-              ) : null}
-              {scope && !classId ? (
-                <p className="text-[11px] text-slate-500">
-                  Sonuç ekranında {branchId ? "bu şubenin" : "kurumun"} bütün
-                  öğrencileri listelenir; sınıfa göre süzebilirsiniz. Dosyadan
-                  aktarma numarayla hepsini eşler.
-                </p>
-              ) : null}
-            </div>
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="exam-scoring"
-                className="text-xs font-bold text-slate-700"
+              </FormField>
+              <FormField
+                label="Puanlama"
+                hint={
+                  exam
+                    ? "Sonuç girildikten sonra tek puan ile net arasında geçiş yapılamaz."
+                    : undefined
+                }
               >
-                Puanlama
-              </Label>
-              <select
-                id="exam-scoring"
-                value={scoring}
-                onChange={e => setScoring(e.target.value as ScoringChoice)}
-                disabled={submitting}
-                className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs shadow-sm outline-none focus:border-blue-500"
-              >
-                {SCORING_OPTIONS.map(option => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              {exam ? (
-                <p className="text-[10px] text-slate-500">
-                  Sonuç girildikten sonra tek puan ile net arasında geçiş
-                  yapılamaz.
-                </p>
-              ) : null}
+                <select
+                  id="exam-scoring"
+                  value={scoring}
+                  onChange={e => setScoring(e.target.value as ScoringChoice)}
+                  disabled={submitting}
+                  className={FORM_INPUT}
+                >
+                  {SCORING_OPTIONS.map(option => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
             </div>
             {isNet ? (
               sectionsLoading ? (
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[12px] text-slate-500">
                   Dersler yükleniyor…
                 </p>
               ) : (
@@ -385,60 +397,41 @@ export function ExamFormDialog({
                   disabled={submitting}
                 />
               )
-            ) : null}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="exam-date"
-                  className="text-xs font-bold text-slate-700"
-                >
-                  Tarih <span className="text-rose-500">*</span>
-                </Label>
-                <Input
-                  id="exam-date"
-                  type="date"
-                  value={examDate}
-                  onChange={e => setExamDate(e.target.value)}
-                  disabled={submitting}
-                  className="text-xs"
-                />
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label="Tam puan" hint="İsteğe bağlı.">
+                  <Input
+                    id="exam-max-score"
+                    type="number"
+                    step="any"
+                    value={maxScore}
+                    onChange={e => setMaxScore(e.target.value)}
+                    placeholder="Örn. 100 veya 500"
+                    disabled={submitting}
+                    className={FORM_INPUT}
+                  />
+                </FormField>
               </div>
-              <div className={`space-y-1.5 ${isNet ? "hidden" : ""}`}>
-                <Label
-                  htmlFor="exam-max-score"
-                  className="text-xs font-bold text-slate-700"
-                >
-                  Tam Puan (Opsiyonel)
-                </Label>
-                <Input
-                  id="exam-max-score"
-                  type="number"
-                  step="any"
-                  value={maxScore}
-                  onChange={e => setMaxScore(e.target.value)}
-                  placeholder="Örn. 100 veya 500"
-                  disabled={submitting}
-                  className="text-xs"
-                />
-              </div>
-            </div>
-            {error ? (
-              <p className="text-[11px] font-semibold text-rose-600">{error}</p>
-            ) : null}
-          </div>
-          <DialogFooter>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={submitting}
-              className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+            )}
+          </FormStep>
+
+          {error ? (
+            <p
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-bold text-rose-700"
             >
-              Vazgeç
-            </button>
+              {error}
+            </p>
+          ) : null}
+
+          <FormFooter
+            onCancel={() => onOpenChange(false)}
+            cancelDisabled={submitting}
+          >
             <button
               type="submit"
               disabled={submitting || !name.trim() || !scope}
-              className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+              className={PRIMARY_BUTTON}
             >
               {submitting
                 ? exam
@@ -448,7 +441,7 @@ export function ExamFormDialog({
                   ? "Değişiklikleri Kaydet"
                   : "Sınavı Oluştur"}
             </button>
-          </DialogFooter>
+          </FormFooter>
         </form>
       </DialogContent>
     </Dialog>

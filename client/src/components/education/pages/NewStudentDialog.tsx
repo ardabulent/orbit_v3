@@ -11,7 +11,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  FORM_INPUT,
+  FormField,
+  FormFooter,
+  FormStep,
+  PRIMARY_BUTTON,
+} from "../FormLayout";
 import { CredentialsPanel } from "@/components/credentials/CredentialsPanel";
 import {
   educationKeys,
@@ -37,9 +43,6 @@ import { settingsKeys, useSettingsBranches } from "@/settings/settingsQueries";
  * gösterilir ve kullanıcı "kaydettim" demeden pencere kapanmaz
  * (`CredentialsPanel`).
  */
-
-const SELECT_CLASS =
-  "h-10 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-50";
 
 type GuardianMode = NewStudentGuardian["mode"];
 
@@ -195,7 +198,7 @@ export function NewStudentDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[560px]">
+      <DialogContent className="bg-slate-50 sm:max-w-[620px]">
         {result ? (
           <>
             <DialogHeader>
@@ -279,7 +282,7 @@ export function NewStudentDialog({
             {error ? (
               <div
                 role="alert"
-                className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-[12px] font-medium text-rose-700"
+                className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-bold text-rose-700"
               >
                 {error}
               </div>
@@ -305,185 +308,184 @@ export function NewStudentDialog({
               />
             ) : null}
 
-            <fieldset className="space-y-3" disabled={submitting}>
-              <legend className="text-[11px] font-extrabold uppercase tracking-[.1em] text-slate-400">
-                Öğrenci
-              </legend>
-              <div className="grid gap-1.5">
-                <Label htmlFor="ns-name">
-                  Ad-soyad <span className="text-rose-500">*</span>
-                </Label>
-                <Input
-                  id="ns-name"
-                  value={fullName}
-                  onChange={e => setFullName(e.target.value)}
-                  placeholder="Örn. Zeynep Kaya"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="grid gap-1.5">
-                  <Label htmlFor="ns-number">Öğrenci numarası</Label>
-                  <Input
-                    id="ns-number"
-                    value={studentNumber}
-                    onChange={e => setStudentNumber(e.target.value)}
-                    placeholder="İsteğe bağlı"
-                    maxLength={32}
-                  />
-                </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor="ns-branch">Şube</Label>
-                  <select
-                    id="ns-branch"
-                    value={effectiveBranchId}
-                    onChange={e => setBranchId(e.target.value)}
-                    className={SELECT_CLASS}
-                  >
-                    <option value="">Şube seçin…</option>
-                    {branches.map(b => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="ns-class">Sınıf</Label>
-                <select
-                  id="ns-class"
-                  value={classId}
-                  onChange={e => setClassId(e.target.value)}
-                  className={SELECT_CLASS}
-                >
-                  <option value="">Şimdilik sınıfsız</option>
-                  {(classesQuery.data?.rows ?? []).map(c => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </fieldset>
-
-            <fieldset className="space-y-3" disabled={submitting}>
-              <legend className="text-[11px] font-extrabold uppercase tracking-[.1em] text-slate-400">
-                Veli
-              </legend>
-              <div className="flex flex-wrap gap-2" role="radiogroup">
-                {(
-                  [
-                    ["new", "Yeni veli"],
-                    ["existing", "Kayıtlı veli"],
-                    ["none", "Şimdilik velisiz"],
-                  ] as const
-                ).map(([mode, label]) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    role="radio"
-                    aria-checked={guardianMode === mode}
-                    onClick={() => setGuardianMode(mode)}
-                    className={`rounded-full px-3 py-1.5 ${
-                      guardianMode === mode
-                        ? "bg-slate-900 text-white"
-                        : "border border-slate-200 text-slate-600"
-                    }`}
-                  >
-                    <span className="text-[11px] font-bold">{label}</span>
-                  </button>
-                ))}
-              </div>
-              {guardianMode === "new" ? (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="grid gap-1.5">
-                    <Label htmlFor="ns-guardian-name">
-                      Velinin ad-soyadı <span className="text-rose-500">*</span>
-                    </Label>
-                    <Input
-                      id="ns-guardian-name"
-                      value={guardianName}
-                      onChange={e => setGuardianName(e.target.value)}
-                    />
-                  </div>
-                  <div className="grid gap-1.5">
-                    <Label htmlFor="ns-guardian-phone">Telefon</Label>
-                    <Input
-                      id="ns-guardian-phone"
-                      value={guardianPhone}
-                      onChange={e => setGuardianPhone(e.target.value)}
-                      placeholder="İsteğe bağlı"
-                    />
-                  </div>
-                </div>
-              ) : null}
-              {guardianMode === "existing" ? (
-                <div className="grid gap-1.5">
-                  <Label htmlFor="ns-guardian">Veli</Label>
-                  <select
-                    id="ns-guardian"
-                    value={existingGuardianId}
-                    onChange={e => setExistingGuardianId(e.target.value)}
-                    className={SELECT_CLASS}
-                  >
-                    <option value="">Veli seçin…</option>
-                    {guardians.map(g => (
-                      <option key={g.id} value={g.id}>
-                        {g.fullName}
-                        {g.studentNames?.length
-                          ? ` — ${g.studentNames.join(", ")}`
-                          : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-[11px] text-muted-foreground">
-                    Kardeş kaydında aynı veliyi seçin; ikinci bir veli kaydı
-                    açılmaz.
-                  </p>
-                </div>
-              ) : null}
-            </fieldset>
-
-            <fieldset className="space-y-2" disabled={submitting}>
-              <legend className="text-[11px] font-extrabold uppercase tracking-[.1em] text-slate-400">
-                Giriş hesapları
-              </legend>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={studentAccount}
-                  onChange={e => setStudentAccount(e.target.checked)}
-                />
-                <span className="text-[12px]">Öğrenciye giriş hesabı aç</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={hasGuardian && guardianAccount}
-                  disabled={!hasGuardian || guardianAlreadyHasAccount}
-                  onChange={e => setGuardianAccount(e.target.checked)}
-                />
-                <span className="text-[12px]">
-                  {guardianAlreadyHasAccount
-                    ? "Velinin zaten giriş hesabı var"
-                    : "Veliye giriş hesabı aç"}
-                </span>
-              </label>
-              <p className="text-[11px] text-muted-foreground">
-                Giriş numarası ve geçici şifre işlem sonunda bir kez gösterilir;
-                ilk girişte şifre değiştirilir.
-              </p>
-            </fieldset>
-
-            <DialogFooter>
-              <button
-                type="button"
-                onClick={() => handleOpenChange(false)}
-                disabled={submitting}
-                className="h-9 rounded-lg border border-slate-200 px-4 text-slate-700 hover:bg-slate-50"
+            <fieldset className="space-y-4" disabled={submitting}>
+              <FormStep
+                step={1}
+                title="Öğrenci"
+                description="Kimlik bilgisi ve kaydın bağlı olduğu şube ile sınıf."
               >
-                <span className="text-[12px] font-semibold">Vazgeç</span>
-              </button>
+                <FormField label="Ad-soyad *">
+                  <Input
+                    id="ns-name"
+                    value={fullName}
+                    onChange={e => setFullName(e.target.value)}
+                    placeholder="Örn. Zeynep Kaya"
+                    className={FORM_INPUT}
+                  />
+                </FormField>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField label="Öğrenci numarası" hint="İsteğe bağlı.">
+                    <Input
+                      id="ns-number"
+                      value={studentNumber}
+                      onChange={e => setStudentNumber(e.target.value)}
+                      maxLength={32}
+                      className={FORM_INPUT}
+                    />
+                  </FormField>
+                  <FormField label="Şube">
+                    <select
+                      id="ns-branch"
+                      value={effectiveBranchId}
+                      onChange={e => setBranchId(e.target.value)}
+                      className={FORM_INPUT}
+                    >
+                      <option value="">Şube seçin…</option>
+                      {branches.map(b => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  </FormField>
+                </div>
+                <FormField label="Sınıf" hint="Sonra da eklenebilir.">
+                  <select
+                    id="ns-class"
+                    value={classId}
+                    onChange={e => setClassId(e.target.value)}
+                    className={FORM_INPUT}
+                  >
+                    <option value="">Şimdilik sınıfsız</option>
+                    {(classesQuery.data?.rows ?? []).map(c => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+              </FormStep>
+
+              <FormStep
+                step={2}
+                title="Veli"
+                description="Yeni bir veli açın ya da kardeş kaydında kayıtlı veliyi seçin."
+              >
+                <div
+                  role="radiogroup"
+                  aria-label="Veli"
+                  className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-50 p-1"
+                >
+                  {(
+                    [
+                      ["new", "Yeni veli"],
+                      ["existing", "Kayıtlı veli"],
+                      ["none", "Şimdilik velisiz"],
+                    ] as const
+                  ).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="radio"
+                      aria-checked={guardianMode === mode}
+                      onClick={() => setGuardianMode(mode)}
+                      className={
+                        guardianMode === mode
+                          ? "rounded-lg bg-white px-3 py-1.5 text-[12px] font-bold text-slate-900 shadow-sm"
+                          : "rounded-lg px-3 py-1.5 text-[12px] font-bold text-slate-500 transition hover:text-slate-700"
+                      }
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {guardianMode === "new" ? (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <FormField label="Velinin ad-soyadı *">
+                      <Input
+                        id="ns-guardian-name"
+                        value={guardianName}
+                        onChange={e => setGuardianName(e.target.value)}
+                        className={FORM_INPUT}
+                      />
+                    </FormField>
+                    <FormField label="Telefon" hint="İsteğe bağlı.">
+                      <Input
+                        id="ns-guardian-phone"
+                        value={guardianPhone}
+                        onChange={e => setGuardianPhone(e.target.value)}
+                        inputMode="tel"
+                        className={FORM_INPUT}
+                      />
+                    </FormField>
+                  </div>
+                ) : null}
+                {guardianMode === "existing" ? (
+                  <FormField
+                    label="Veli"
+                    hint="Kardeş kaydında aynı veliyi seçin; ikinci bir veli kaydı açılmaz."
+                  >
+                    <select
+                      id="ns-guardian"
+                      value={existingGuardianId}
+                      onChange={e => setExistingGuardianId(e.target.value)}
+                      className={FORM_INPUT}
+                    >
+                      <option value="">Veli seçin…</option>
+                      {guardians.map(g => (
+                        <option key={g.id} value={g.id}>
+                          {g.fullName}
+                          {g.studentNames?.length
+                            ? ` — ${g.studentNames.join(", ")}`
+                            : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </FormField>
+                ) : null}
+              </FormStep>
+
+              <FormStep
+                step={3}
+                title="Giriş hesapları"
+                description="Giriş numarası ve geçici şifre işlem sonunda bir kez gösterilir; ilk girişte şifre değiştirilir."
+              >
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5">
+                    <input
+                      type="checkbox"
+                      checked={studentAccount}
+                      onChange={e => setStudentAccount(e.target.checked)}
+                      className="h-4 w-4"
+                    />
+                    <span className="text-[13px] font-semibold text-slate-700">
+                      Öğrenciye giriş hesabı aç
+                    </span>
+                  </label>
+                  <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5">
+                    <input
+                      type="checkbox"
+                      checked={hasGuardian && guardianAccount}
+                      disabled={!hasGuardian || guardianAlreadyHasAccount}
+                      onChange={e => setGuardianAccount(e.target.checked)}
+                      className="h-4 w-4"
+                    />
+                    <span className="text-[13px] font-semibold text-slate-700">
+                      {guardianAlreadyHasAccount
+                        ? "Velinin zaten giriş hesabı var"
+                        : "Veliye giriş hesabı aç"}
+                    </span>
+                  </label>
+                </div>
+              </FormStep>
+            </fieldset>
+
+            <FormFooter
+              summary={validation && fullName ? validation : undefined}
+              summaryTone="warn"
+              onCancel={() => handleOpenChange(false)}
+              cancelDisabled={submitting}
+            >
               <button
                 type="button"
                 onClick={() => void handleSubmit()}
@@ -495,18 +497,11 @@ export function NewStudentDialog({
                   guardiansQuery.isError
                 }
                 title={validation ?? undefined}
-                className="inline-flex h-9 items-center rounded-lg bg-slate-900 px-4 text-white hover:bg-slate-800 disabled:opacity-50"
+                className={PRIMARY_BUTTON}
               >
-                <span className="text-[12px] font-bold">
-                  {submitting ? "Kaydediliyor…" : "Öğrenciyi ekle"}
-                </span>
+                {submitting ? "Kaydediliyor…" : "Öğrenciyi ekle"}
               </button>
-            </DialogFooter>
-            {validation && fullName ? (
-              <p className="text-right text-[11px] text-slate-500">
-                {validation}
-              </p>
-            ) : null}
+            </FormFooter>
           </>
         )}
       </DialogContent>

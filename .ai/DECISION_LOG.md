@@ -178,6 +178,7 @@
 - Deneme ile okul sınavı puanlamadan ayrılır; sınav adı kapsamında tekildir
 - Yeni sınav bildirilir; girişte "Gelişmeler" penceresi açılır
 - Tarayıcının geri tuşu sekmeler arasında gezer; adres değişmez
+- Ayrıntılar ortada açılan pencerede; form pencereleri numaralı adımlarla
 
 ---
 
@@ -4559,3 +4560,24 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 - _İlk sekmede geri tuşunu yakalayıp uygulamada tutmak._ Kullanıcıyı sayfada hapsetmek tarayıcının beklenen davranışına aykırı.
 
 **Açık kalan:** İçeri girilen görünümler (sınav detayı, yoklama listesi, yazışma, Takip öğrenci profili) kendi "listeye dön" düğmesiyle kapanır; tarayıcının geri tuşu bunların içindeyken bir önceki **sekmeye** gider, listeye değil. Gerekirse ayrı bir iş olarak bu görünümler de geçmişe yazılır.
+
+---
+
+### Karar: Ayrıntılar ortada açılan pencerede; form pencereleri numaralı adımlarla
+
+**Durum:** Kabul edildi · uygulandı (ana plan 4.15, ilk PR)
+**Tarih:** 2026-12-01
+**Onaylayan:** Arda Bülent (_"tıklandığında pop-up sekmesi gibi direkt ekranın ortasında çıksın"_; örnekler gösterildikten sonra _"Evet, hepsine uygula"_ ve _"Uygun"_)
+
+**Bağlam:** Öğrenci profili ve sınıf detayı 2026-09-28'den beri sağdan açılan panelde duruyordu; sınıfın ders programı düz satırlarla yazılıydı. Kurum sahibi örnek veriyle gezerken kayıt, ödeme ve ders ekleme pencerelerini "çok karışık" buldu: alanlar küçük ve sıkışık, adımlar belli değil, özet ve düğme formun içinde kayboluyordu.
+
+**Karar:**
+
+1. **Ayrıntı penceresi** (`DetailModal`): öğrenci profili ve sınıf detayı ekranın ortasında açılır; Esc, dışarı tıklama ve × ile kapanır. Sınıfın haftalık programı Ders Programı sayfasının tablosuyla (`ScheduleWeekGrid`, salt okunur) çizilir. Hazır `Dialog` bilerek kullanılmadı: içeriği portal ile taşıdığı için profilin "uydurma veri çizmez" testleri boş çıktı görürdü.
+2. **Form düzeni** (`FormLayout`): uzun formlar numaralı adımlara (`FormStep`) bölünür; alanlar büyük, etiket üstte, ipucu altta (`FormField`); alt şerit sabit, solda durum özeti, sağda Vazgeç ve ana düğme (`FormFooter`). Uygulananlar: ödeme planı, ders programı satırı, yeni öğrenci, sınav, ödev, duyuru, sınıf, görev, takvim etkinliği, üye.
+3. **Bütün pencereler için ortak görünüm** `ui/dialog.tsx`'te: yumuşak köşe, okunaklı başlık, alt şeridin üstünde ayırıcı, pencere içindeki `Input` ve `Label` aynı boyda. Seçici pencere içiyle sınırlı (`[&_[data-slot=input]]`); giriş ekranı ve sayfa içi arama kutuları etkilenmez.
+4. Ortak `Input`/`Textarea` korunur (IME bileşim desteği); yalnız görünüm `FORM_INPUT` ile verilir.
+
+**Reddedilen:** _Alt şeridi `DialogFooter`'da bütün pencerelerde sabitlemek._ Beş pencerede alt şeridin altında başka içerik (doğrulama satırı, giriş bilgisi paneli) var; sabit şerit onları örterdi. Sabit şerit yalnız `FormFooter` kullanan pencerelerde.
+
+**Sonradan düzeltme notu:** 2026-09-28 tarihli "sağdan açılan panel" kararı bu kayıtla değişti; eski kayıt yerinde kalır.

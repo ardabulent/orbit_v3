@@ -1,16 +1,19 @@
-import { X } from "lucide-react";
 import {
   useClassEnrollments,
   useClassTeachers,
 } from "@/education/educationQueries";
+import { getTodayWeekDay } from "@/education/weekDays";
+import { DetailModal } from "./DetailModal";
 import { Badge, CardSkeleton, ErrorState } from "./shared";
+import { ScheduleWeekGrid } from "./pages/ScheduleWeekGrid";
 import type { ClassGroup, Role, ScheduleItem } from "./types";
 import { TodayAttendanceBadge } from "./pages/TodayAttendanceBadge";
 import type { ClassSummary } from "./pages/classSummaries";
 
 /**
- * Sınıf detayı — sağdan açılan panel (karar 2026-09-28; öğrenci profiliyle
- * aynı düzen).
+ * Sınıf detayı — ortada açılan pencere (4.15, 2026-12-01; önce sağdan açılan
+ * paneldi, karar 2026-09-28). Öğrenci profiliyle aynı kabuk (`DetailModal`).
+ * Haftalık program, Ders Programı sayfasının tablosuyla salt okunur çizilir.
  *
  * Kartta sıkışan işlemler buraya taşındı: öğrenci ekleme, öğretmen atama,
  * düzenleme, arşivleme. Öğretmen paneli açar ama yalnız okur.
@@ -48,83 +51,82 @@ export function ClassDetail({
   const teachersQuery = useClassTeachers(cls.id, { enabled: isAdmin });
 
   const hasCapacity = cls.capacity !== null && cls.capacity !== undefined;
-  const sortedLessons = [...lessons].sort(
-    (a, b) =>
-      (a.dayOfWeek ?? 8) - (b.dayOfWeek ?? 8) ||
-      (a.time ?? "").localeCompare(b.time ?? "")
-  );
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-950/30 p-0 sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${cls.name} sınıf detayı`}
-    >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Sınıf detayını kapat"
-        className="absolute inset-0"
-      />
-      <aside className="relative h-full w-full max-w-[520px] overflow-y-auto bg-white p-6 shadow-2xl sm:rounded-2xl">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Kapat"
-          className="absolute right-5 top-5 grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100"
-        >
-          <X className="h-4 w-4" />
-        </button>
-
-        <p className="text-[10px] font-extrabold uppercase tracking-[.13em] text-blue-600">
-          Sınıf
-        </p>
-        <h2 className="mt-1 pr-10 font-display text-[22px] font-extrabold tracking-[-.04em] text-slate-900">
-          {cls.name}
-        </h2>
-        <p className="mt-1 text-[11px] text-slate-500">
-          {[
-            cls.branch,
-            cls.program,
-            cls.mentor ? `Rehber: ${cls.mentor}` : null,
-          ]
-            .filter(Boolean)
-            .join(" · ") || "—"}
-        </p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          <Badge tone="slate">
-            {hasCapacity
-              ? `${cls.studentCount}/${cls.capacity} öğrenci`
-              : `${cls.studentCount} öğrenci`}
-          </Badge>
-          <Badge tone="slate">Haftada {summary.weeklyLessons} ders</Badge>
-          <TodayAttendanceBadge summary={summary} />
-        </div>
-
-        {isAdmin ? (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {onManageEnrollments ? (
-              <PanelAction onClick={() => onManageEnrollments(cls)}>
-                Öğrenci ekle / çıkar
-              </PanelAction>
-            ) : null}
-            {onManageTeachers ? (
-              <PanelAction onClick={() => onManageTeachers(cls)}>
-                Öğretmen ata
-              </PanelAction>
-            ) : null}
-            {onEdit ? (
-              <PanelAction onClick={() => onEdit(cls)}>Düzenle</PanelAction>
-            ) : null}
-            {onArchive ? (
-              <PanelAction tone="rose" onClick={() => onArchive(cls)}>
-                Arşivle
-              </PanelAction>
-            ) : null}
+    <DetailModal
+      label={`${cls.name} sınıf detayı`}
+      size="xl"
+      onClose={onClose}
+      header={
+        <>
+          <p className="text-[10px] font-extrabold uppercase tracking-[.13em] text-blue-600">
+            Sınıf
+          </p>
+          <h2 className="mt-1 pr-10 font-display text-[22px] font-extrabold tracking-[-.04em] text-slate-900">
+            {cls.name}
+          </h2>
+          <p className="mt-1 text-[11px] text-slate-500">
+            {[
+              cls.branch,
+              cls.program,
+              cls.mentor ? `Rehber: ${cls.mentor}` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ") || "—"}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <Badge tone="slate">
+              {hasCapacity
+                ? `${cls.studentCount}/${cls.capacity} öğrenci`
+                : `${cls.studentCount} öğrenci`}
+            </Badge>
+            <Badge tone="slate">Haftada {summary.weeklyLessons} ders</Badge>
+            <TodayAttendanceBadge summary={summary} />
           </div>
-        ) : null}
 
+          {isAdmin ? (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {onManageEnrollments ? (
+                <PanelAction onClick={() => onManageEnrollments(cls)}>
+                  Öğrenci ekle / çıkar
+                </PanelAction>
+              ) : null}
+              {onManageTeachers ? (
+                <PanelAction onClick={() => onManageTeachers(cls)}>
+                  Öğretmen ata
+                </PanelAction>
+              ) : null}
+              {onEdit ? (
+                <PanelAction onClick={() => onEdit(cls)}>Düzenle</PanelAction>
+              ) : null}
+              {onArchive ? (
+                <PanelAction tone="rose" onClick={() => onArchive(cls)}>
+                  Arşivle
+                </PanelAction>
+              ) : null}
+            </div>
+          ) : null}
+        </>
+      }
+    >
+      <Section title="Haftalık program" first>
+        {lessons.length === 0 ? (
+          <Empty>Bu sınıfın ders programı boş.</Empty>
+        ) : (
+          <ScheduleWeekGrid
+            items={lessons}
+            showClass={false}
+            today={getTodayWeekDay()}
+          />
+        )}
+      </Section>
+
+      {/* Öğretmen atamaları yalnız yöneticide; tek bölüm kalırsa tam genişlik. */}
+      <div
+        className={
+          isAdmin ? "grid gap-4 md:grid-cols-2 md:items-start" : undefined
+        }
+      >
         <Section title="Öğrenciler">
           {enrollmentsQuery.isPending ? (
             <CardSkeleton />
@@ -152,31 +154,6 @@ export function ClassDetail({
                       {item.studentNumber ?? ""}
                     </span>
                   </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Section>
-
-        <Section title="Haftalık program">
-          {sortedLessons.length === 0 ? (
-            <Empty>Bu sınıfın ders programı boş.</Empty>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {sortedLessons.map((lesson, index) => (
-                <li
-                  key={lesson.id ?? `${lesson.day}-${lesson.time}-${index}`}
-                  className="flex items-center justify-between gap-3 py-2"
-                >
-                  <span className="w-24 shrink-0 text-[11px] font-bold text-slate-500">
-                    {lesson.day} {lesson.time}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-slate-800">
-                    {lesson.title}
-                  </span>
-                  <span className="shrink-0 text-[11px] text-slate-500">
-                    {lesson.teacher ?? "Öğretmensiz"}
-                  </span>
                 </li>
               ))}
             </ul>
@@ -213,20 +190,25 @@ export function ClassDetail({
             )}
           </Section>
         ) : null}
-      </aside>
-    </div>
+      </div>
+    </DetailModal>
   );
 }
 
 function Section({
   title,
   children,
+  first = false,
 }: {
   title: string;
   children: React.ReactNode;
+  /** Gövdenin ilk bölümü üst boşluk almaz; ızgara içindekiler de. */
+  first?: boolean;
 }) {
   return (
-    <section className="mt-6 rounded-xl border border-slate-200 p-4">
+    <section
+      className={`rounded-xl border border-slate-200 p-4 ${first ? "mb-4" : ""}`}
+    >
       <h3 className="mb-2 text-[12px] font-extrabold text-slate-800">
         {title}
       </h3>

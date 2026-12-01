@@ -5,12 +5,17 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  FORM_INPUT,
+  FormField,
+  FormFooter,
+  FormStep,
+  PRIMARY_BUTTON,
+} from "../FormLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useSettingsBranches,
@@ -226,7 +231,7 @@ export function ClassFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="bg-slate-50 sm:max-w-[600px]">
         <DialogHeader>
           <DialogTitle>
             {isEditMode ? "Sınıfı düzenle" : "Yeni sınıf ekle"}
@@ -238,12 +243,12 @@ export function ClassFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-4 py-2">
-          {/* Sınıf Adı */}
-          <div className="grid gap-2">
-            <Label htmlFor="class-name">
-              Sınıf adı <span className="text-rose-500">*</span>
-            </Label>
+        <FormStep
+          step={1}
+          title="Sınıf"
+          description="Sınıfın adı, bağlı olduğu şube ve programı."
+        >
+          <FormField label="Sınıf adı *">
             <Input
               id="class-name"
               value={name}
@@ -251,132 +256,111 @@ export function ClassFormDialog({
               placeholder="Örn. 12-A Sayısal"
               autoComplete="off"
               disabled={submitting}
+              className={FORM_INPUT}
             />
-          </div>
-
-          {/* Şube */}
-          <div className="grid gap-2">
-            <Label htmlFor="class-branch">
-              Şube <span className="text-rose-500">*</span>
-            </Label>
-            <select
-              id="class-branch"
-              value={selectedBranchId}
-              onChange={event => setSelectedBranchId(event.target.value)}
-              disabled={submitting || branchLoading || Boolean(branchError)}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <option value="" disabled>
-                Şube seçin…
-              </option>
-              {branchList.map(branch => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </select>
-            {branchLoading ? (
-              <div
-                role="status"
-                aria-busy="true"
-                className="flex items-center gap-2 pt-1"
+          </FormField>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label="Şube *">
+              <select
+                id="class-branch"
+                value={selectedBranchId}
+                onChange={event => setSelectedBranchId(event.target.value)}
+                disabled={submitting || branchLoading || Boolean(branchError)}
+                className={FORM_INPUT}
               >
-                <Skeleton className="h-3.5 w-28 bg-slate-100" />
-                <span className="sr-only">Şubeler yükleniyor…</span>
-              </div>
-            ) : null}
-            {branchError ? (
-              <p className="text-[11px] font-bold text-rose-600">
-                {branchError}
-              </p>
-            ) : null}
+                <option value="" disabled>
+                  Şube seçin…
+                </option>
+                {branchList.map(branch => (
+                  <option key={branch.id} value={branch.id}>
+                    {branch.name}
+                  </option>
+                ))}
+              </select>
+              {branchLoading ? (
+                <div
+                  role="status"
+                  aria-busy="true"
+                  className="flex items-center gap-2 pt-1"
+                >
+                  <Skeleton className="h-3.5 w-28 bg-slate-100" />
+                  <span className="sr-only">Şubeler yükleniyor…</span>
+                </div>
+              ) : null}
+              {branchError ? (
+                <p className="text-[11px] font-bold text-rose-600">
+                  {branchError}
+                </p>
+              ) : null}
+            </FormField>
+            <FormField label="Program" hint="İsteğe bağlı.">
+              <Input
+                id="class-program"
+                value={program}
+                onChange={event => setProgram(event.target.value)}
+                placeholder="Örn. YKS, LGS, 11. Sınıf"
+                autoComplete="off"
+                disabled={submitting}
+                className={FORM_INPUT}
+              />
+            </FormField>
           </div>
+        </FormStep>
 
-          {/* Program */}
-          <div className="grid gap-2">
-            <Label htmlFor="class-program">
-              Program{" "}
-              <span className="text-[11px] font-normal text-muted-foreground">
-                (isteğe bağlı)
-              </span>
-            </Label>
-            <Input
-              id="class-program"
-              value={program}
-              onChange={event => setProgram(event.target.value)}
-              placeholder="Örn. YKS, LGS, 11. Sınıf"
-              autoComplete="off"
-              disabled={submitting}
-            />
-          </div>
-
-          {/* Rehber Öğretmen */}
-          <div className="grid gap-2">
-            <Label htmlFor="class-mentor">
-              Rehber öğretmen{" "}
-              <span className="text-[11px] font-normal text-muted-foreground">
-                (isteğe bağlı)
-              </span>
-            </Label>
-            <select
-              id="class-mentor"
-              value={mentorMembershipId}
-              onChange={event => setMentorMembershipId(event.target.value)}
-              disabled={submitting || membersLoading}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+        <FormStep
+          step={2}
+          title="Rehber ve kontenjan"
+          description="İkisi de isteğe bağlı; sonra da eklenebilir."
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label="Rehber öğretmen"
+              hint="Yalnızca öğretmen veya yönetici rolündeki üyeler seçilebilir."
             >
-              <option value="">Seçilmedi</option>
-              <TeacherOptionGroups members={eligibleMentors} />
-            </select>
-            <p className="text-[11px] text-muted-foreground">
-              Yalnızca öğretmen veya yönetici rolündeki üyeler seçilebilir.
-            </p>
-          </div>
-
-          {/* Kontenjan */}
-          <div className="grid gap-2">
-            <Label htmlFor="class-capacity">
-              Kontenjan{" "}
-              <span className="text-[11px] font-normal text-muted-foreground">
-                (isteğe bağlı, 1–1000)
-              </span>
-            </Label>
-            <Input
-              id="class-capacity"
-              type="number"
-              min={1}
-              max={1000}
-              value={capacity}
-              onChange={event => setCapacity(event.target.value)}
-              placeholder="Örn. 24"
-              autoComplete="off"
-              disabled={submitting}
-            />
-            <p className="text-[11px] text-muted-foreground">
-              Boş bırakılabilir. Derslik seçimi ders programı modülündedir.
-            </p>
-          </div>
-
-          {/* Hata bildirimi */}
-          {error ? (
-            <div
-              role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
+              <select
+                id="class-mentor"
+                value={mentorMembershipId}
+                onChange={event => setMentorMembershipId(event.target.value)}
+                disabled={submitting || membersLoading}
+                className={FORM_INPUT}
+              >
+                <option value="">Seçilmedi</option>
+                <TeacherOptionGroups members={eligibleMentors} />
+              </select>
+            </FormField>
+            <FormField
+              label="Kontenjan (1–1000)"
+              hint="Derslik seçimi ders programı modülündedir."
             >
-              {error}
-            </div>
-          ) : null}
-        </div>
+              <Input
+                id="class-capacity"
+                type="number"
+                min={1}
+                max={1000}
+                value={capacity}
+                onChange={event => setCapacity(event.target.value)}
+                placeholder="Örn. 24"
+                autoComplete="off"
+                disabled={submitting}
+                className={FORM_INPUT}
+              />
+            </FormField>
+          </div>
+        </FormStep>
 
-        <DialogFooter className="gap-2 sm:gap-0">
-          <button
-            type="button"
-            onClick={() => handleOpenChange(false)}
-            disabled={submitting}
-            className="rounded-lg border border-slate-200 px-4 py-2 text-[12px] font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+        {error ? (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-bold text-rose-700"
           >
-            Vazgeç
-          </button>
+            {error}
+          </div>
+        ) : null}
+
+        <FormFooter
+          onCancel={() => handleOpenChange(false)}
+          cancelDisabled={submitting}
+        >
           <button
             type="button"
             onClick={() => void handleSubmit()}
@@ -386,23 +370,17 @@ export function ClassFormDialog({
               Boolean(branchError) ||
               Boolean(formValidationError)
             }
-            className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-[12px] font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50"
+            className={PRIMARY_BUTTON}
           >
-            {submitting ? (
-              <div className="flex items-center gap-1.5">
-                <span
-                  className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"
-                  aria-hidden="true"
-                />
-                <span>{isEditMode ? "Kaydediliyor…" : "Ekleniyor…"}</span>
-              </div>
-            ) : (
-              <span>
-                {isEditMode ? "Değişiklikleri kaydet" : "Sınıfı ekle"}
-              </span>
-            )}
+            {submitting
+              ? isEditMode
+                ? "Kaydediliyor…"
+                : "Ekleniyor…"
+              : isEditMode
+                ? "Değişiklikleri kaydet"
+                : "Sınıfı ekle"}
           </button>
-        </DialogFooter>
+        </FormFooter>
       </DialogContent>
     </Dialog>
   );

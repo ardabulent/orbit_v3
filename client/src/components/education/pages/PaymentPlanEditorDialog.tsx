@@ -23,6 +23,15 @@ import {
   type ScheduleRow,
 } from "@/education/paymentSchedule";
 import { addDaysIso, getOrbitToday } from "@/education/trDate";
+import {
+  FORM_INPUT,
+  FormField,
+  FormFooter,
+  FormStep,
+  PRIMARY_BUTTON,
+  SECONDARY_BUTTON,
+  type FooterTone,
+} from "../FormLayout";
 import { CardSkeleton } from "../shared";
 import { InstallmentScheduleTable } from "./InstallmentScheduleTable";
 
@@ -32,10 +41,6 @@ export type EditablePlan = {
   name: string;
   totalAmount: number;
 };
-
-const FIELD =
-  "h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[12px] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
-const LABEL = "grid gap-1 text-[11px] font-bold text-slate-600";
 
 /**
  * Ödeme planı TEK ekran (2026-09-30). Plan, peşinat ve taksitler aynı
@@ -77,7 +82,7 @@ export function PaymentPlanEditorDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-[640px]">
+      <DialogContent className="max-h-[92vh] overflow-y-auto bg-slate-50 sm:max-w-[680px]">
         <DialogHeader>
           <DialogTitle>
             {plan ? "Ödeme planını düzenle" : "Yeni ödeme planı"}
@@ -104,6 +109,7 @@ export function PaymentPlanEditorDialog({
               onOpenChange(false);
               onDone?.();
             }}
+            onCancel={() => onOpenChange(false)}
           />
         )}
       </DialogContent>
@@ -117,12 +123,14 @@ function PlanEditorForm({
   plan,
   existing,
   onSaved,
+  onCancel,
 }: {
   organizationId: string;
   students: { id: string; name: string }[];
   plan: EditablePlan | null;
   existing: Installment[];
   onSaved: () => void;
+  onCancel: () => void;
 }) {
   const queryClient = useQueryClient();
   const today = getOrbitToday();
@@ -221,164 +229,171 @@ function PlanEditorForm({
     }
   };
 
+  const summaryTone: FooterTone =
+    total === "" ? "neutral" : difference === 0 && rowsValid ? "ok" : "warn";
+  const summary =
+    total === ""
+      ? "Toplam tutarı girin."
+      : `Taksitler ${formatCurrency(scheduled)} / Paket ${formatCurrency(
+          Number.isFinite(totalNumber) ? totalNumber : 0
+        )}${
+          difference !== 0
+            ? ` · ${difference > 0 ? "eksik" : "fazla"} ${formatCurrency(Math.abs(difference))}`
+            : " · tutuyor"
+        }${!rowsValid ? " · her satırın tarihi ve tutarı olmalı" : ""}`;
+
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className={LABEL}>
-          Öğrenci
-          <select
-            value={studentId}
-            onChange={e => setStudentId(e.target.value)}
-            disabled={Boolean(plan) || saving}
-            className={FIELD}
+      <FormStep
+        step={1}
+        title="Öğrenci ve paket"
+        description="Planın kime ait olduğu ve toplam tutar."
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            label="Öğrenci"
+            hint={
+              plan ? "Var olan planın öğrencisi değiştirilemez." : undefined
+            }
           >
-            <option value="">Öğrenci seçin…</option>
-            {students.map(s => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={LABEL}>
-          Paket adı
-          <input
-            value={name}
-            onChange={e => setName(e.target.value)}
-            placeholder="ör. YKS Paketi 2026-27"
-            disabled={saving}
-            className={FIELD}
-          />
-        </label>
-        <label className={LABEL}>
-          Toplam tutar (₺)
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            value={total}
-            onChange={e => setTotal(e.target.value)}
-            disabled={saving}
-            className={FIELD}
-          />
-        </label>
-      </div>
-
-      <section className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
-        <p className="text-[12px] font-extrabold text-slate-800">
-          {paid.length > 0
-            ? `Kalan ${formatCurrency(totalNumber - paidTotal)} tutarı taksitlere böl`
-            : "Taksitlere böl"}
-        </p>
-        <div className="mt-2 grid gap-3 sm:grid-cols-4">
-          <label className={LABEL}>
-            Peşinat (₺)
+            <select
+              value={studentId}
+              onChange={e => setStudentId(e.target.value)}
+              disabled={Boolean(plan) || saving}
+              className={FORM_INPUT}
+            >
+              <option value="">Öğrenci seçin…</option>
+              {students.map(s => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </FormField>
+          <FormField label="Paket adı">
+            <input
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder="ör. YKS Paketi 2026-27"
+              disabled={saving}
+              className={FORM_INPUT}
+            />
+          </FormField>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Toplam tutar (₺)">
             <input
               type="number"
               min="0"
               step="0.01"
+              inputMode="decimal"
+              value={total}
+              onChange={e => setTotal(e.target.value)}
+              placeholder="0"
+              disabled={saving}
+              className={FORM_INPUT}
+            />
+          </FormField>
+        </div>
+      </FormStep>
+
+      <FormStep
+        step={2}
+        title={
+          paid.length > 0
+            ? `Kalan ${formatCurrency(totalNumber - paidTotal)} tutarı taksitlere bölün`
+            : "Taksitlere bölün"
+        }
+        description="Taksitler aylık ve tam liradır; kuruş farkı son taksite eklenir. Oluşan tabloyu satır satır düzeltebilirsiniz."
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Peşinat (₺)" hint="Yoksa boş bırakın.">
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
               value={downPayment}
               onChange={e => setDownPayment(e.target.value)}
               placeholder="0"
               disabled={saving}
-              className={FIELD}
+              className={FORM_INPUT}
             />
-          </label>
-          <label className={LABEL}>
-            Peşinat günü
+          </FormField>
+          <FormField label="Peşinat günü">
             <input
               type="date"
               value={downPaymentDate}
               onChange={e => setDownPaymentDate(e.target.value)}
               disabled={saving || !(Number(downPayment) > 0)}
-              className={FIELD}
+              className={FORM_INPUT}
             />
-          </label>
-          <label className={LABEL}>
-            Taksit sayısı
+          </FormField>
+          <FormField label="Taksit sayısı">
             <input
               type="number"
               min="1"
               max="60"
+              inputMode="numeric"
               value={count}
               onChange={e => setCount(e.target.value)}
               disabled={saving}
-              className={FIELD}
+              className={FORM_INPUT}
             />
-          </label>
-          <label className={LABEL}>
-            İlk taksit günü
+          </FormField>
+          <FormField label="İlk taksit günü">
             <input
               type="date"
               value={firstDueDate}
               onChange={e => setFirstDueDate(e.target.value)}
               disabled={saving}
-              className={FIELD}
+              className={FORM_INPUT}
             />
-          </label>
+          </FormField>
         </div>
         <button
           type="button"
           onClick={generate}
           disabled={saving || !(totalNumber > 0)}
-          className="mt-3 h-9 rounded-lg bg-slate-900 px-4 text-white hover:bg-slate-800 disabled:opacity-40"
+          className={SECONDARY_BUTTON}
         >
-          <span className="text-[12px] font-bold">
-            {rows.length > 0
-              ? "Tabloyu yeniden oluştur"
-              : "Taksit tablosunu oluştur"}
-          </span>
+          {rows.length > 0
+            ? "Tabloyu yeniden oluştur"
+            : "Taksit tablosunu oluştur"}
         </button>
-        <p className="mt-1.5 text-[10px] text-slate-500">
-          Taksitler aylık ve tam lira; kuruş farkı son taksite eklenir. Tabloyu
-          aşağıda satır satır düzeltebilirsiniz.
-        </p>
-      </section>
-
-      {paid.length > 0 || rows.length > 0 ? (
-        <InstallmentScheduleTable
-          paid={paid}
-          rows={rows}
-          onChange={setRows}
-          disabled={saving}
-        />
-      ) : null}
-
-      <div
-        className={`rounded-lg px-3 py-2 text-[12px] font-bold ${
-          total === ""
-            ? "bg-slate-50 text-slate-500"
-            : difference === 0
-              ? "bg-emerald-50 text-emerald-800"
-              : "bg-amber-50 text-amber-800"
-        }`}
-      >
-        Taksitler toplamı {formatCurrency(scheduled)} · Paket{" "}
-        {formatCurrency(Number.isFinite(totalNumber) ? totalNumber : 0)}
-        {total !== "" && difference !== 0
-          ? ` · ${difference > 0 ? "eksik" : "fazla"} ${formatCurrency(Math.abs(difference))}`
-          : ""}
-        {!rowsValid ? " · her satırın tarihi ve tutarı olmalı" : ""}
-      </div>
+        {paid.length > 0 || rows.length > 0 ? (
+          <InstallmentScheduleTable
+            paid={paid}
+            rows={rows}
+            onChange={setRows}
+            disabled={saving}
+          />
+        ) : null}
+      </FormStep>
 
       {error ? (
-        <p role="alert" className="text-[12px] font-bold text-rose-600">
+        <p
+          role="alert"
+          className="rounded-xl bg-rose-50 px-3 py-2 text-[12px] font-bold text-rose-700"
+        >
           {error}
         </p>
       ) : null}
 
-      <div className="flex justify-end">
+      <FormFooter
+        summary={summary}
+        summaryTone={summaryTone}
+        onCancel={onCancel}
+      >
         <button
           type="button"
           onClick={() => void save()}
           disabled={!canSave}
-          className="h-10 rounded-lg bg-blue-600 px-5 text-white hover:bg-blue-700 disabled:opacity-40"
+          className={PRIMARY_BUTTON}
         >
-          <span className="text-[13px] font-bold">
-            {saving ? "Kaydediliyor…" : "Planı kaydet"}
-          </span>
+          {saving ? "Kaydediliyor…" : "Planı kaydet"}
         </button>
-      </div>
+      </FormFooter>
     </div>
   );
 }
