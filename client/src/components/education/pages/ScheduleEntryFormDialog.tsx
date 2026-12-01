@@ -6,12 +6,17 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  FORM_INPUT,
+  FormField,
+  FormFooter,
+  FormStep,
+  PRIMARY_BUTTON,
+} from "../FormLayout";
 import {
   educationKeys,
   useRooms,
@@ -223,8 +228,8 @@ export function ScheduleEntryFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px]">
-        <form onSubmit={handleSubmit}>
+      <DialogContent className="bg-slate-50 sm:max-w-[600px]">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>
               {isEditing
@@ -236,16 +241,25 @@ export function ScheduleEntryFormDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 py-4">
-            {/* Sınıf Seçimi */}
-            <div className="grid gap-2">
-              <Label htmlFor="schedule-class">Sınıf</Label>
+          <FormStep
+            step={1}
+            title="Sınıf ve zaman"
+            description="Dersin hangi sınıfa, hangi gün ve saatte olduğu."
+          >
+            <FormField
+              label="Sınıf"
+              hint={
+                isEditing
+                  ? "Program satırının sınıfı değiştirilemez; farklı sınıf için yeni satır ekleyin."
+                  : undefined
+              }
+            >
               <select
                 id="schedule-class"
                 value={classId}
                 onChange={e => setClassId(e.target.value)}
                 disabled={loading || isEditing}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-[12px] text-slate-800 disabled:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={FORM_INPUT}
               >
                 <option value="">Sınıf seçin…</option>
                 {classes.map(c => (
@@ -254,26 +268,15 @@ export function ScheduleEntryFormDialog({
                   </option>
                 ))}
               </select>
-              {isEditing ? (
-                <span className="text-[10px] text-slate-400">
-                  Program satırının sınıfı değiştirilemez; farklı sınıf için
-                  yeni satır ekleyin.
-                </span>
-              ) : null}
-            </div>
-
-            {/* Gün ve Saatler */}
-            <div className="grid grid-cols-3 gap-2">
-              <div className="grid gap-1">
-                <Label htmlFor="schedule-day" className="text-[11px]">
-                  Gün
-                </Label>
+            </FormField>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <FormField label="Gün">
                 <select
                   id="schedule-day"
                   value={day}
                   onChange={e => setDay(e.target.value as WeekDay)}
                   disabled={loading}
-                  className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={FORM_INPUT}
                 >
                   {WEEK_DAYS.map(d => (
                     <option key={d} value={d}>
@@ -281,12 +284,8 @@ export function ScheduleEntryFormDialog({
                     </option>
                   ))}
                 </select>
-              </div>
-
-              <div className="grid gap-1">
-                <Label htmlFor="schedule-starts-at" className="text-[11px]">
-                  Başlangıç
-                </Label>
+              </FormField>
+              <FormField label="Başlangıç">
                 <Input
                   id="schedule-starts-at"
                   type="time"
@@ -294,109 +293,122 @@ export function ScheduleEntryFormDialog({
                   onChange={e => setStartsAt(e.target.value)}
                   disabled={loading}
                   required
+                  className={FORM_INPUT}
                 />
-              </div>
-
-              <div className="grid gap-1">
-                <Label htmlFor="schedule-ends-at" className="text-[11px]">
-                  Bitiş (Opsiyonel)
-                </Label>
+              </FormField>
+              <FormField label="Bitiş (isteğe bağlı)">
                 <Input
                   id="schedule-ends-at"
                   type="time"
                   value={endsAt}
                   onChange={e => setEndsAt(e.target.value)}
                   disabled={loading}
+                  className={FORM_INPUT}
                 />
-              </div>
+              </FormField>
             </div>
+          </FormStep>
 
-            {/* Ders veya Özel Başlık */}
-            <div className="space-y-2 rounded-xl border border-slate-200 p-3 bg-slate-50/50">
-              <div className="flex items-center gap-4 text-[12px]">
-                <label className="flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+          <FormStep
+            step={2}
+            title="Ders"
+            description="Kurumun ders listesinden seçin ya da etüt, deneme gibi özel bir başlık yazın."
+          >
+            <div
+              role="radiogroup"
+              aria-label="Ders türü"
+              className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-50 p-1"
+            >
+              {(
+                [
+                  ["subject", "Kurum dersi"],
+                  ["title", "Özel başlık (etüt, sınav vb.)"],
+                ] as const
+              ).map(([value, text]) => (
+                <label
+                  key={value}
+                  className={
+                    subjectMode === value
+                      ? "cursor-pointer rounded-lg bg-white px-3 py-1.5 text-[12px] font-bold text-slate-900 shadow-sm"
+                      : "cursor-pointer rounded-lg px-3 py-1.5 text-[12px] font-bold text-slate-500 transition hover:text-slate-700"
+                  }
+                >
                   <input
                     type="radio"
                     name="subjectMode"
-                    value="subject"
-                    checked={subjectMode === "subject"}
-                    onChange={() => setSubjectMode("subject")}
-                    className="text-blue-600"
+                    value={value}
+                    checked={subjectMode === value}
+                    onChange={() => setSubjectMode(value)}
+                    className="sr-only"
                   />
-                  Kurum Dersi
+                  {text}
                 </label>
-                <label className="flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
-                  <input
-                    type="radio"
-                    name="subjectMode"
-                    value="title"
-                    checked={subjectMode === "title"}
-                    onChange={() => setSubjectMode("title")}
-                    className="text-blue-600"
-                  />
-                  Özel Başlık (Etüt, Sınav vb.)
-                </label>
-              </div>
-
-              {subjectMode === "subject" ? (
-                <div className="grid gap-1 pt-1">
-                  <select
-                    id="schedule-subject"
-                    value={subjectId}
-                    onChange={e => setSubjectId(e.target.value)}
-                    disabled={loading || subjectsQuery.isLoading}
-                    className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">Ders seçin…</option>
-                    {subjects.map(s => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : (
-                <div className="grid gap-1 pt-1">
-                  <Input
-                    id="schedule-title"
-                    value={title}
-                    onChange={e => setTitle(e.target.value)}
-                    placeholder="Örn: Rehberlik Saati, Genel Deneme, Soru Çözümü"
-                    maxLength={120}
-                    disabled={loading}
-                  />
-                </div>
-              )}
+              ))}
             </div>
+            {subjectMode === "subject" ? (
+              <FormField label="Ders">
+                <select
+                  id="schedule-subject"
+                  value={subjectId}
+                  onChange={e => setSubjectId(e.target.value)}
+                  disabled={loading || subjectsQuery.isLoading}
+                  className={FORM_INPUT}
+                >
+                  <option value="">Ders seçin…</option>
+                  {subjects.map(s => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+            ) : (
+              <FormField label="Başlık">
+                <Input
+                  id="schedule-title"
+                  value={title}
+                  onChange={e => setTitle(e.target.value)}
+                  placeholder="Örn: Rehberlik Saati, Genel Deneme, Soru Çözümü"
+                  maxLength={120}
+                  disabled={loading}
+                  className={FORM_INPUT}
+                />
+              </FormField>
+            )}
+          </FormStep>
 
-            {/* Öğretmen ve Derslik */}
-            <div className="grid grid-cols-2 gap-2">
-              <div className="grid gap-1">
-                <Label htmlFor="schedule-teacher" className="text-[11px]">
-                  Öğretmen (Opsiyonel)
-                </Label>
+          <FormStep
+            step={3}
+            title="Öğretmen ve derslik"
+            description="İkisi de isteğe bağlı; sonra da atanabilir."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Öğretmen">
                 <select
                   id="schedule-teacher"
                   value={membershipId}
                   onChange={e => setMembershipId(e.target.value)}
                   disabled={loading || membersQuery.isLoading}
-                  className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={FORM_INPUT}
                 >
                   <option value="">Öğretmensiz</option>
                   <TeacherOptionGroups members={eligibleMembers} />
                 </select>
-              </div>
-
-              <div className="grid gap-1">
-                <Label htmlFor="schedule-room" className="text-[11px]">
-                  Derslik (Opsiyonel)
-                </Label>
+              </FormField>
+              <FormField
+                label="Derslik"
+                hint={
+                  roomsQuery.data && rooms.length === 0
+                    ? "Henüz derslik yok; Ders Programı → Derslikler sekmesinden ekleyin."
+                    : undefined
+                }
+              >
                 <select
                   id="schedule-room"
                   value={roomId}
                   onChange={e => setRoomId(e.target.value)}
                   disabled={loading || roomsQuery.isLoading}
-                  className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className={FORM_INPUT}
                 >
                   <option value="">Dersliksiz</option>
                   {rooms.map(r => (
@@ -407,25 +419,18 @@ export function ScheduleEntryFormDialog({
                     </option>
                   ))}
                 </select>
-                {roomsQuery.data && rooms.length === 0 ? (
-                  <span className="text-[10px] text-slate-400">
-                    Henüz derslik yok; Ders Programı → Derslikler sekmesinden
-                    ekleyin.
-                  </span>
-                ) : null}
-              </div>
+              </FormField>
             </div>
+          </FormStep>
 
-            {error ? (
-              <div
-                role="alert"
-                className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-[12px] text-rose-700"
-              >
-                {error}
-              </div>
-            ) : null}
-          </div>
-
+          {error ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-bold text-rose-700"
+            >
+              {error}
+            </div>
+          ) : null}
           {subjectsQuery.isError ? (
             <QueryLoadAlert
               what="Ders listesi"
@@ -444,15 +449,11 @@ export function ScheduleEntryFormDialog({
               onRetry={() => void membersQuery.refetch()}
             />
           ) : null}
-          <DialogFooter>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={loading}
-              className="h-9 rounded-lg border border-slate-200 px-4 text-[12px] font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Vazgeç
-            </button>
+
+          <FormFooter
+            onCancel={() => onOpenChange(false)}
+            cancelDisabled={loading}
+          >
             <button
               type="submit"
               disabled={
@@ -461,7 +462,7 @@ export function ScheduleEntryFormDialog({
                 membersQuery.isError ||
                 roomsQuery.isError
               }
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-blue-600 px-4 text-[12px] font-bold text-white transition hover:bg-blue-700 disabled:opacity-50"
+              className={PRIMARY_BUTTON}
             >
               {loading
                 ? isEditing
@@ -471,7 +472,7 @@ export function ScheduleEntryFormDialog({
                   ? "Kaydet"
                   : "Ders Programı Ekle"}
             </button>
-          </DialogFooter>
+          </FormFooter>
         </form>
       </DialogContent>
     </Dialog>

@@ -5,12 +5,18 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  FORM_INPUT,
+  FORM_TEXTAREA,
+  FormField,
+  FormFooter,
+  FormStep,
+  PRIMARY_BUTTON,
+} from "../FormLayout";
 import { educationKeys } from "@/education/educationQueries";
 import {
   createFeedPost,
@@ -148,7 +154,7 @@ export function FeedPostFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[520px]">
+      <DialogContent className="bg-slate-50 sm:max-w-[620px]">
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>
@@ -164,7 +170,7 @@ export function FeedPostFormDialog({
           {error ? (
             <div
               role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-[12px] text-rose-700 font-medium"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-bold text-rose-700"
             >
               {error}
             </div>
@@ -173,107 +179,121 @@ export function FeedPostFormDialog({
           {isTeacherWithoutClasses ? (
             <div
               role="alert"
-              className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800 font-medium"
+              className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] font-bold text-amber-800"
             >
               Duyuru paylaşabilmek için atanmış olduğunuz en az bir sınıf
               bulunmalıdır.
             </div>
           ) : null}
 
-          {/* Duyuru Hedefi (Kapsam) */}
-          <div className="space-y-1.5">
-            <Label htmlFor="feed-target" className="text-[12px] font-semibold">
-              Duyuru Hedefi
-            </Label>
-            <select
-              id="feed-target"
-              value={classId}
-              onChange={e => setClassId(e.target.value)}
-              disabled={loading || isTeacherWithoutClasses}
-              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[12px] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            >
-              {role === "admin" ? (
-                <option value="">Kurum Geneli (Tüm Sınıflar)</option>
-              ) : null}
-              {classes.map(cls => (
-                <option key={cls.id} value={cls.id}>
-                  {cls.name} Sınıfı
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Tür ve gün */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="feed-kind" className="text-[12px] font-semibold">
-                Duyuru türü
-              </Label>
-              <select
-                id="feed-kind"
-                value={kind}
-                onChange={e => setKind(e.target.value as FeedKind)}
-                disabled={loading || isTeacherWithoutClasses}
-                className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[12px] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              >
-                {(Object.keys(FEED_KIND_LABELS) as FeedKind[]).map(value => (
-                  <option key={value} value={value}>
-                    {FEED_KIND_LABELS[value]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="feed-event-date"
-                className="text-[12px] font-semibold"
-              >
-                {kind === "general"
-                  ? "Takvim günü (isteğe bağlı)"
-                  : `${FEED_KIND_LABELS[kind]} günü`}
-              </Label>
-              <input
-                id="feed-event-date"
-                type="date"
-                value={eventDate}
-                onChange={e => setEventDate(e.target.value)}
-                disabled={loading || isTeacherWithoutClasses}
-                className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[12px] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
-              <p className="text-[10px] text-slate-500">
-                {kind === "general"
-                  ? "Gün seçerseniz duyuru Gün Planı takviminde de görünür."
-                  : "Bu gün Gün Planı takviminde görünür."}
-              </p>
-            </div>
-          </div>
-
-          {/* Hedef kitle ve önemli */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="feed-audience"
-                className="text-[12px] font-semibold"
-              >
-                Kimler görsün
-              </Label>
-              <select
-                id="feed-audience"
-                value={audience}
-                onChange={e => setAudience(e.target.value as FeedAudience)}
-                disabled={loading || isTeacherWithoutClasses}
-                className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[12px] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              >
-                {(Object.keys(FEED_AUDIENCE_LABELS) as FeedAudience[]).map(
-                  value => (
-                    <option key={value} value={value}>
-                      {FEED_AUDIENCE_LABELS[value]}
+          <FormStep
+            step={1}
+            title="Kime ve ne zaman"
+            description="Duyurunun hedefi, kimlerin göreceği ve varsa takvim günü."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Duyuru hedefi">
+                <select
+                  id="feed-target"
+                  value={classId}
+                  onChange={e => setClassId(e.target.value)}
+                  disabled={loading || isTeacherWithoutClasses}
+                  className={FORM_INPUT}
+                >
+                  {role === "admin" ? (
+                    <option value="">Kurum Geneli (Tüm Sınıflar)</option>
+                  ) : null}
+                  {classes.map(cls => (
+                    <option key={cls.id} value={cls.id}>
+                      {cls.name} Sınıfı
                     </option>
-                  )
-                )}
-              </select>
+                  ))}
+                </select>
+              </FormField>
+              <FormField label="Kimler görsün">
+                <select
+                  id="feed-audience"
+                  value={audience}
+                  onChange={e => setAudience(e.target.value as FeedAudience)}
+                  disabled={loading || isTeacherWithoutClasses}
+                  className={FORM_INPUT}
+                >
+                  {(Object.keys(FEED_AUDIENCE_LABELS) as FeedAudience[]).map(
+                    value => (
+                      <option key={value} value={value}>
+                        {FEED_AUDIENCE_LABELS[value]}
+                      </option>
+                    )
+                  )}
+                </select>
+              </FormField>
+              <FormField label="Duyuru türü">
+                <select
+                  id="feed-kind"
+                  value={kind}
+                  onChange={e => setKind(e.target.value as FeedKind)}
+                  disabled={loading || isTeacherWithoutClasses}
+                  className={FORM_INPUT}
+                >
+                  {(Object.keys(FEED_KIND_LABELS) as FeedKind[]).map(value => (
+                    <option key={value} value={value}>
+                      {FEED_KIND_LABELS[value]}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+              <FormField
+                label={
+                  kind === "general"
+                    ? "Takvim günü (isteğe bağlı)"
+                    : `${FEED_KIND_LABELS[kind]} günü`
+                }
+                hint={
+                  kind === "general"
+                    ? "Gün seçerseniz duyuru Gün Planı takviminde de görünür."
+                    : "Bu gün Gün Planı takviminde görünür."
+                }
+              >
+                <input
+                  id="feed-event-date"
+                  type="date"
+                  value={eventDate}
+                  onChange={e => setEventDate(e.target.value)}
+                  disabled={loading || isTeacherWithoutClasses}
+                  className={FORM_INPUT}
+                />
+              </FormField>
             </div>
-            <label className="flex items-end gap-2 pb-2">
+          </FormStep>
+
+          <FormStep
+            step={2}
+            title="Duyuru"
+            description="Başlık zorunlu; metin isteğe bağlı."
+          >
+            <FormField label={`Başlık * · ${title.length} / 200`}>
+              <Input
+                id="feed-title"
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                maxLength={200}
+                placeholder="Örn: Yarın yapılacak deneme sınavı hakkında"
+                disabled={loading || isTeacherWithoutClasses}
+                className={FORM_INPUT}
+              />
+            </FormField>
+            <FormField label="Duyuru metni" hint="İsteğe bağlı.">
+              <textarea
+                id="feed-body"
+                value={body}
+                onChange={e => setBody(e.target.value)}
+                rows={4}
+                placeholder="Duyuru detaylarını buraya yazabilirsiniz..."
+                disabled={loading || isTeacherWithoutClasses}
+                className={FORM_TEXTAREA}
+              />
+            </FormField>
+            <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5">
               <input
                 type="checkbox"
                 checked={pinned}
@@ -281,65 +301,20 @@ export function FeedPostFormDialog({
                 disabled={loading || isTeacherWithoutClasses}
                 className="h-4 w-4 rounded border-slate-300"
               />
-              <span className="text-[12px] font-semibold text-slate-700">
+              <span className="text-[13px] font-semibold text-slate-700">
                 Önemli — listenin üstünde dursun
               </span>
             </label>
-          </div>
+          </FormStep>
 
-          {/* Duyuru Başlığı */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="feed-title" className="text-[12px] font-semibold">
-                Başlık <span className="text-rose-500">*</span>
-              </Label>
-              <span className="text-[11px] text-slate-400">
-                {title.length} / 200
-              </span>
-            </div>
-            <Input
-              id="feed-title"
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-              maxLength={200}
-              placeholder="Örn: Yarın yapılacak deneme sınavı hakkında"
-              disabled={loading || isTeacherWithoutClasses}
-              className="h-9 text-[12px]"
-            />
-          </div>
-
-          {/* Duyuru Metni (İsteğe bağlı) */}
-          <div className="space-y-1.5">
-            <Label htmlFor="feed-body" className="text-[12px] font-semibold">
-              Duyuru Metni{" "}
-              <span className="text-[11px] font-normal text-slate-400">
-                (İsteğe bağlı)
-              </span>
-            </Label>
-            <textarea
-              id="feed-body"
-              value={body}
-              onChange={e => setBody(e.target.value)}
-              rows={4}
-              placeholder="Duyuru detaylarını buraya yazabilirsiniz..."
-              disabled={loading || isTeacherWithoutClasses}
-              className="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-[12px] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-
-          <DialogFooter>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={loading}
-              className="h-9 rounded-lg border border-slate-200 px-4 text-[12px] font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Vazgeç
-            </button>
+          <FormFooter
+            onCancel={() => onOpenChange(false)}
+            cancelDisabled={loading}
+          >
             <button
               type="submit"
               disabled={loading || isTeacherWithoutClasses}
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-slate-900 px-4 text-[12px] font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
+              className={PRIMARY_BUTTON}
             >
               {loading
                 ? "Kaydediliyor…"
@@ -347,7 +322,7 @@ export function FeedPostFormDialog({
                   ? "Değişiklikleri Kaydet"
                   : "Duyuruyu Paylaş"}
             </button>
-          </DialogFooter>
+          </FormFooter>
         </form>
       </DialogContent>
     </Dialog>

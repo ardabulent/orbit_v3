@@ -4,12 +4,17 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  FORM_INPUT,
+  FormField,
+  FormFooter,
+  FormStep,
+  PRIMARY_BUTTON,
+} from "../FormLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CredentialsPanel } from "@/components/credentials/CredentialsPanel";
 import type { IssuedCredentials } from "@/components/credentials/IssuedCredentials";
@@ -237,7 +242,7 @@ export function MemberCreateDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[520px]">
+      <DialogContent className="bg-slate-50 sm:max-w-[580px]">
         <DialogHeader>
           <DialogTitle>Yeni üye ekle</DialogTitle>
           <DialogDescription>
@@ -246,118 +251,120 @@ export function MemberCreateDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-4 py-2">
-          <div className="grid gap-2">
-            <Label htmlFor="member-full-name">Ad-soyad</Label>
+        <FormStep step={1} title="Kişi" description="Hesabın sahibinin adı.">
+          <FormField label="Ad-soyad">
             <Input
               id="member-full-name"
               value={fullName}
               onChange={event => setFullName(event.target.value)}
               placeholder="Ad Soyad"
               autoComplete="off"
+              className={FORM_INPUT}
             />
-            {sameNameMembers.length > 0 ? (
-              <p
-                role="status"
-                className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] leading-5 text-amber-900"
-              >
-                Kurumda bu adla{" "}
-                {sameNameMembers.length === 1
-                  ? "bir üye"
-                  : `${sameNameMembers.length} üye`}{" "}
-                zaten var
-                {sameNameMembers
-                  .map(m =>
-                    m.loginNumber ? ` (giriş no ${m.loginNumber})` : ""
-                  )
-                  .join(",")}
-                . Aynı kişiyse yeni hesap açmayın; şifresini Üyeler listesinden
-                sıfırlayabilirsiniz.
-              </p>
-            ) : null}
-          </div>
-
-          <div className="grid gap-2">
-            <Label htmlFor="member-role">Rol</Label>
-            <select
-              id="member-role"
-              value={role}
-              onChange={event =>
-                setRole(event.target.value as CreatableMemberRole)
-              }
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          </FormField>
+          {sameNameMembers.length > 0 ? (
+            <p
+              role="status"
+              className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] leading-5 text-amber-900"
             >
-              {MEMBER_ROLES.map(memberRole => (
-                <option key={memberRole} value={memberRole}>
-                  {roleMeta[memberRole].label}
-                </option>
-              ))}
-            </select>
-            <p className="text-[11px] text-muted-foreground">
-              Öğrenci ve veli hesapları Öğrenciler sekmesindeki &quot;Yeni
-              öğrenci&quot; ile, kayıtla birlikte açılır.
+              Kurumda bu adla{" "}
+              {sameNameMembers.length === 1
+                ? "bir üye"
+                : `${sameNameMembers.length} üye`}{" "}
+              zaten var
+              {sameNameMembers
+                .map(m => (m.loginNumber ? ` (giriş no ${m.loginNumber})` : ""))
+                .join(",")}
+              . Aynı kişiyse yeni hesap açmayın; şifresini Üyeler listesinden
+              sıfırlayabilirsiniz.
             </p>
-          </div>
-
-          <div className="grid gap-2">
-            <Label htmlFor="member-branch">Şube</Label>
-            <select
-              id="member-branch"
-              value={effectiveBranchKey}
-              onChange={event => setSelectedBranchKey(event.target.value)}
-              disabled={branchLoading || Boolean(branchError)}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <option value="" disabled>
-                Şube seçin…
-              </option>
-              <option value="__all__">Kurum geneli (tüm şubeler)</option>
-              {branches.map(branch => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </select>
-            {effectiveBranchKey === "__all__" ? (
-              <p className="rounded-md bg-amber-50/70 p-2 text-[11px] leading-4 text-amber-800">
-                <strong>Kurum geneli:</strong> Bu üye kurumun tüm mevcut ve
-                gelecekte açılacak şubelerini görebilir ve işlem yapabilir.
-              </p>
-            ) : null}
-            {branchLoading ? (
-              <div
-                role="status"
-                aria-busy="true"
-                className="flex items-center gap-2 pt-1"
-              >
-                <Skeleton className="h-3.5 w-28 bg-slate-100" />
-                <span className="sr-only">Şubeler yükleniyor…</span>
-              </div>
-            ) : null}
-            {branchError ? (
-              <p className="text-[11px] font-bold text-rose-600">
-                {branchError}
-              </p>
-            ) : null}
-          </div>
-
-          {error ? (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-[12px] leading-5 text-rose-800">
-              <p className="font-bold">Üye oluşturulamadı</p>
-              <p className="mt-0.5 text-[11px] text-rose-700">{error}</p>
-            </div>
           ) : null}
-        </div>
+        </FormStep>
 
-        <DialogFooter className="gap-2 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => handleOpenChange(false)}
-            disabled={submitting}
-            className="rounded-xl px-4 py-2.5 text-[12px] font-bold text-muted-foreground transition hover:bg-muted disabled:opacity-50"
+        <FormStep
+          step={2}
+          title="Rol ve şube"
+          description="Kişinin yetkisi ve hangi şubede çalıştığı."
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label="Rol"
+              hint='Öğrenci ve veli hesapları Öğrenciler sekmesindeki "Yeni öğrenci" ile, kayıtla birlikte açılır.'
+            >
+              <select
+                id="member-role"
+                value={role}
+                onChange={event =>
+                  setRole(event.target.value as CreatableMemberRole)
+                }
+                className={FORM_INPUT}
+              >
+                {MEMBER_ROLES.map(memberRole => (
+                  <option key={memberRole} value={memberRole}>
+                    {roleMeta[memberRole].label}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+            <FormField label="Şube">
+              <select
+                id="member-branch"
+                value={effectiveBranchKey}
+                onChange={event => setSelectedBranchKey(event.target.value)}
+                disabled={branchLoading || Boolean(branchError)}
+                className={FORM_INPUT}
+              >
+                <option value="" disabled>
+                  Şube seçin…
+                </option>
+                <option value="__all__">Kurum geneli (tüm şubeler)</option>
+                {branches.map(branch => (
+                  <option key={branch.id} value={branch.id}>
+                    {branch.name}
+                  </option>
+                ))}
+              </select>
+              {branchLoading ? (
+                <div
+                  role="status"
+                  aria-busy="true"
+                  className="flex items-center gap-2 pt-1"
+                >
+                  <Skeleton className="h-3.5 w-28 bg-slate-100" />
+                  <span className="sr-only">Şubeler yükleniyor…</span>
+                </div>
+              ) : null}
+              {branchError ? (
+                <p className="text-[11px] font-bold text-rose-600">
+                  {branchError}
+                </p>
+              ) : null}
+            </FormField>
+          </div>
+          {effectiveBranchKey === "__all__" ? (
+            <p className="rounded-xl bg-amber-50 px-3 py-2 text-[12px] leading-5 text-amber-800">
+              <strong>Kurum geneli:</strong> Bu üye kurumun tüm mevcut ve
+              gelecekte açılacak şubelerini görebilir ve işlem yapabilir.
+            </p>
+          ) : null}
+        </FormStep>
+
+        {error ? (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] leading-5 text-rose-800"
           >
-            Vazgeç
-          </button>
+            <p className="font-bold">Üye oluşturulamadı</p>
+            <p className="mt-0.5 text-[11px] text-rose-700">{error}</p>
+          </div>
+        ) : null}
+
+        <FormFooter
+          summary={formValidationError ?? undefined}
+          summaryTone="warn"
+          onCancel={() => handleOpenChange(false)}
+          cancelDisabled={submitting}
+        >
           <button
             type="button"
             onClick={() => void handleSubmit()}
@@ -368,17 +375,11 @@ export function MemberCreateDialog({
               Boolean(branchError)
             }
             title={formValidationError ?? undefined}
-            className="rounded-xl bg-slate-900 px-4 py-2.5 text-[12px] font-extrabold text-white transition hover:bg-slate-800 disabled:opacity-40"
+            className={PRIMARY_BUTTON}
           >
             {submitting ? "Oluşturuluyor…" : "Üyeyi oluştur"}
           </button>
-        </DialogFooter>
-
-        {formValidationError ? (
-          <p className="-mt-1 text-right text-[11px] font-bold text-amber-600">
-            {formValidationError}
-          </p>
-        ) : null}
+        </FormFooter>
       </DialogContent>
     </Dialog>
   );

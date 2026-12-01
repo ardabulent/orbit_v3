@@ -5,12 +5,17 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  FORM_INPUT,
+  FormField,
+  FormFooter,
+  FormStep,
+  PRIMARY_BUTTON,
+} from "../FormLayout";
 import { educationKeys } from "@/education/educationQueries";
 import {
   createCalendarEvent,
@@ -149,7 +154,7 @@ export function CalendarEventFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="bg-slate-50 sm:max-w-[560px]">
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>
@@ -163,131 +168,85 @@ export function CalendarEventFormDialog({
           {error ? (
             <div
               role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-[12px] font-medium text-rose-700"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-bold text-rose-700"
             >
               {error}
             </div>
           ) : null}
 
-          {/* Başlık */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <Label
-                htmlFor="event-title"
-                className="text-[12px] font-semibold"
-              >
-                Etkinlik Başlığı <span className="text-rose-500">*</span>
-              </Label>
-              <span className="text-[11px] text-slate-400">
-                {title.length} / 200
-              </span>
-            </div>
-            <Input
-              id="event-title"
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-              maxLength={200}
-              placeholder="Örn: 12-A Veli Bilgilendirme Görüşmesi"
-              disabled={loading}
-              className="h-9 text-[12px]"
-            />
-          </div>
-
-          {/* Alt Başlık / Not */}
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="event-subtitle"
-              className="text-[12px] font-semibold"
-            >
-              Açıklama veya Yer{" "}
-              <span className="text-[11px] font-normal text-slate-400">
-                (İsteğe bağlı)
-              </span>
-            </Label>
-            <Input
-              id="event-subtitle"
-              value={subtitle}
-              onChange={e => setSubtitle(e.target.value)}
-              placeholder="Örn: Ahmet Bey ile telefon görüşmesi / Odada"
-              disabled={loading}
-              className="h-9 text-[12px]"
-            />
-          </div>
-
-          {/* Tarih */}
-          <div className="space-y-1.5">
-            <Label htmlFor="event-date" className="text-[12px] font-semibold">
-              Tarih <span className="text-rose-500">*</span>
-            </Label>
-            <Input
-              id="event-date"
-              type="date"
-              value={date}
-              onChange={e => setDate(e.target.value)}
-              disabled={loading}
-              required
-              className="h-9 text-[12px]"
-            />
-          </div>
-
-          {/* Başlangıç ve Bitiş Saati */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="event-start"
-                className="text-[12px] font-semibold"
-              >
-                Başlangıç Saati <span className="text-rose-500">*</span>
-              </Label>
+          <FormStep step={1} title="Etkinlik" description="Ne ve nerede.">
+            <FormField label={`Etkinlik başlığı * · ${title.length} / 200`}>
               <Input
-                id="event-start"
-                type="time"
-                value={startTime}
-                onChange={e => setStartTime(e.target.value)}
+                id="event-title"
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                maxLength={200}
+                placeholder="Örn: 12-A Veli Bilgilendirme Görüşmesi"
                 disabled={loading}
-                required
-                className="h-9 text-[12px]"
+                className={FORM_INPUT}
               />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="event-end" className="text-[12px] font-semibold">
-                Bitiş Saati{" "}
-                <span className="text-[11px] font-normal text-slate-400">
-                  (İsteğe bağlı)
-                </span>
-              </Label>
+            </FormField>
+            <FormField label="Açıklama veya yer" hint="İsteğe bağlı.">
               <Input
-                id="event-end"
-                type="time"
-                value={endTime}
-                onChange={e => setEndTime(e.target.value)}
+                id="event-subtitle"
+                value={subtitle}
+                onChange={e => setSubtitle(e.target.value)}
+                placeholder="Örn: Ahmet Bey ile telefon görüşmesi / Odada"
                 disabled={loading}
-                className="h-9 text-[12px]"
+                className={FORM_INPUT}
               />
-            </div>
-          </div>
+            </FormField>
+          </FormStep>
 
-          <DialogFooter>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={loading}
-              className="h-9 rounded-lg border border-slate-200 px-4 text-[12px] font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Vazgeç
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-slate-900 px-4 text-[12px] font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
-            >
+          <FormStep step={2} title="Zaman" description="Gün ve saat aralığı.">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <FormField label="Tarih *">
+                <Input
+                  id="event-date"
+                  type="date"
+                  value={date}
+                  onChange={e => setDate(e.target.value)}
+                  disabled={loading}
+                  required
+                  className={FORM_INPUT}
+                />
+              </FormField>
+              <FormField label="Başlangıç *">
+                <Input
+                  id="event-start"
+                  type="time"
+                  value={startTime}
+                  onChange={e => setStartTime(e.target.value)}
+                  disabled={loading}
+                  required
+                  className={FORM_INPUT}
+                />
+              </FormField>
+              <FormField label="Bitiş" hint="İsteğe bağlı.">
+                <Input
+                  id="event-end"
+                  type="time"
+                  value={endTime}
+                  onChange={e => setEndTime(e.target.value)}
+                  disabled={loading}
+                  className={FORM_INPUT}
+                />
+              </FormField>
+            </div>
+          </FormStep>
+
+          <FormFooter
+            onCancel={() => onOpenChange(false)}
+            cancelDisabled={loading}
+          >
+            <button type="submit" disabled={loading} className={PRIMARY_BUTTON}>
               {loading
                 ? "Kaydediliyor…"
                 : isEditing
                   ? "Değişiklikleri Kaydet"
                   : "Etkinliği Ekle"}
             </button>
-          </DialogFooter>
+          </FormFooter>
         </form>
       </DialogContent>
     </Dialog>

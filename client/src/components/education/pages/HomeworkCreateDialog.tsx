@@ -6,13 +6,19 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  FORM_INPUT,
+  FORM_TEXTAREA,
+  FormField,
+  FormFooter,
+  FormStep,
+  PRIMARY_BUTTON,
+} from "../FormLayout";
 import {
   createHomework,
   updateHomework,
@@ -248,8 +254,8 @@ export function HomeworkCreateDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent>
-        <form onSubmit={handleSubmit}>
+      <DialogContent className="bg-slate-50 sm:max-w-[600px]">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>
               {isEditMode ? "Ödevi düzenle" : "Yeni ödev oluştur"}
@@ -260,15 +266,23 @@ export function HomeworkCreateDialog({
                 : "Sorumlu olduğunuz sınıflara ödev atayabilirsiniz."}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+
+          <FormStep
+            step={1}
+            title="Sınıf ve ders"
+            description="Ödevin verildiği sınıf ve ilgili ders."
+          >
             <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label
-                  htmlFor="hw-class"
-                  className="text-[10px] font-extrabold uppercase tracking-[.06em] text-slate-400"
-                >
-                  Sınıf
-                </Label>
+              <FormField
+                label="Sınıf"
+                hint={
+                  isEditMode
+                    ? "Sınıf bilgisi ödev oluşturulduktan sonra değiştirilemez."
+                    : availableClasses.length === 0
+                      ? "Ödev verilebilecek bir sınıf yok."
+                      : undefined
+                }
+              >
                 <select
                   id="hw-class"
                   value={classId}
@@ -276,7 +290,7 @@ export function HomeworkCreateDialog({
                   disabled={
                     submitting || isEditMode || availableClasses.length === 0
                   }
-                  className="mt-1.5 h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-[13px] shadow-sm outline-none focus:border-blue-500 disabled:opacity-60"
+                  className={FORM_INPUT}
                 >
                   {availableClasses.length === 0 ? (
                     <option value="">Ödev verilebilecek bir sınıf yok</option>
@@ -291,29 +305,14 @@ export function HomeworkCreateDialog({
                     ))
                   )}
                 </select>
-                {isEditMode ? (
-                  <p className="mt-1.5 text-[11px] leading-5 text-slate-400">
-                    Sınıf bilgisi ödev oluşturulduktan sonra değiştirilemez.
-                  </p>
-                ) : availableClasses.length === 0 ? (
-                  <p className="mt-1.5 text-[11px] leading-5 text-slate-500">
-                    Ödev verilebilecek bir sınıf yok.
-                  </p>
-                ) : null}
-              </div>
-              <div>
-                <Label
-                  htmlFor="hw-subject"
-                  className="text-[10px] font-extrabold uppercase tracking-[.06em] text-slate-400"
-                >
-                  Ders
-                </Label>
+              </FormField>
+              <FormField label="Ders">
                 <select
                   id="hw-subject"
                   value={subjectId}
                   onChange={event => setSubjectId(event.target.value)}
                   disabled={submitting}
-                  className="mt-1.5 h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-[13px] shadow-sm outline-none focus:border-blue-500"
+                  className={FORM_INPUT}
                 >
                   <option value="__none__">Ders seçilmedi</option>
                   {availableSubjects.map(item => (
@@ -322,76 +321,69 @@ export function HomeworkCreateDialog({
                     </option>
                   ))}
                 </select>
-              </div>
+              </FormField>
             </div>
-            <div>
-              <Label
-                htmlFor="hw-title"
-                className="text-[10px] font-extrabold uppercase tracking-[.06em] text-slate-400"
-              >
-                Başlık
-              </Label>
+          </FormStep>
+
+          <FormStep
+            step={2}
+            title="Ödev"
+            description="Öğrencinin göreceği başlık, açıklama ve son teslim günü."
+          >
+            <FormField label="Başlık">
               <Input
                 id="hw-title"
                 value={title}
                 onChange={event => setTitle(event.target.value)}
                 placeholder="Örn. Türev Uygulamaları Deneme Seti"
                 disabled={submitting}
-                className="mt-1.5 h-9 text-[13px]"
+                className={FORM_INPUT}
               />
-            </div>
-            <div>
-              <Label
-                htmlFor="hw-description"
-                className="text-[10px] font-extrabold uppercase tracking-[.06em] text-slate-400"
-              >
-                Açıklama
-              </Label>
+            </FormField>
+            <FormField label="Açıklama">
               <Textarea
                 id="hw-description"
                 value={description}
                 onChange={event => setDescription(event.target.value)}
                 placeholder="Ödevin kapsamı ve öğrencilerden beklenenler"
                 disabled={submitting}
-                className="mt-1.5 min-h-20 text-[13px]"
+                className={FORM_TEXTAREA}
               />
+            </FormField>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Son teslim tarihi">
+                <Input
+                  id="hw-due-date"
+                  type="date"
+                  value={dueDate}
+                  onChange={event => setDueDate(event.target.value)}
+                  disabled={submitting}
+                  className={FORM_INPUT}
+                />
+              </FormField>
             </div>
-            <div>
-              <Label
-                htmlFor="hw-due-date"
-                className="text-[10px] font-extrabold uppercase tracking-[.06em] text-slate-400"
-              >
-                Son teslim tarihi
-              </Label>
-              <Input
-                id="hw-due-date"
-                type="date"
-                value={dueDate}
-                onChange={event => setDueDate(event.target.value)}
-                disabled={submitting}
-                className="mt-1.5 h-9 text-[13px]"
-              />
-            </div>
-            {error ? (
-              <p className="text-[11px] font-semibold text-rose-600">{error}</p>
-            ) : null}
-          </div>
-          <DialogFooter>
-            <button
-              type="button"
-              onClick={() => {
-                resetForm();
-                onOpenChange(false);
-              }}
-              disabled={submitting}
-              className="inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 px-4 text-[11px] font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+          </FormStep>
+
+          {error ? (
+            <p
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-bold text-rose-700"
             >
-              Vazgeç
-            </button>
+              {error}
+            </p>
+          ) : null}
+
+          <FormFooter
+            onCancel={() => {
+              resetForm();
+              onOpenChange(false);
+            }}
+            cancelDisabled={submitting}
+          >
             <button
               type="submit"
               disabled={!canSubmit}
-              className="inline-flex h-9 items-center justify-center rounded-xl bg-slate-900 px-4 text-[11px] font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className={PRIMARY_BUTTON}
             >
               {submitting
                 ? "Kaydediliyor…"
@@ -399,7 +391,7 @@ export function HomeworkCreateDialog({
                   ? "Değişiklikleri kaydet"
                   : "Ödevi Oluştur"}
             </button>
-          </DialogFooter>
+          </FormFooter>
         </form>
       </DialogContent>
     </Dialog>
