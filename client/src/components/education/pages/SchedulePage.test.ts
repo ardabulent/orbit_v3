@@ -79,4 +79,14 @@ describe("SchedulePage — haftalık tablo (2026-09-28)", () => {
 
     expect(render("teacher")).not.toContain(">Vekiller</span>");
   });
+
+  it("4.15 (2026-12-01): Dersler sekmesi Sınıflar'dan buraya taşındı, yalnız yöneticide", () => {
+    const admin = render("admin");
+    expect(admin).toContain(">Dersler</span>");
+    // Varsayılan sekme Program; ekleme düğmesi o sekmenin düğmesi.
+    expect(admin).toContain("Ders ekle");
+    expect(admin).not.toContain("Yeni ders");
+
+    expect(render("teacher")).not.toContain(">Dersler</span>");
+  });
 });

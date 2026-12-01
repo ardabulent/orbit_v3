@@ -318,7 +318,7 @@ export function StudentFormDialog({
               Boolean(branchError)
             }
             title={formValidationError ?? undefined}
-            className="rounded-xl bg-slate-900 px-4 py-2.5 text-[12px] font-extrabold text-white transition hover:bg-slate-800 disabled:opacity-40"
+            className="rounded-xl bg-blue-600 px-4 py-2.5 text-[12px] font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-40"
           >
             {submitting
               ? isEditMode

@@ -1022,7 +1022,9 @@ describe("ClassesPage states (v1.4-02)", () => {
     expect(html).toContain("Ayrıntılar");
   });
 
-  it("2026-09-28: Dersler alt sekmesi yalnız yöneticide çizilir", () => {
+  it("4.15 (2026-12-01): Dersler sekmesi Ders Programı'na taşındı; Sınıflar'da yok", () => {
+    // 2026-09-28'den beri burada alt sekmeydi; artık SchedulePage'de
+    // (SchedulePage.test.ts). Sınıflar sayfası yalnız sınıfları gösterir.
     const admin = renderToStaticMarkup(
       createElement(ClassesPage, {
         role: "admin",
@@ -1031,8 +1033,7 @@ describe("ClassesPage states (v1.4-02)", () => {
         onAdd: vi.fn(),
       })
     );
-    expect(admin).toContain(">Dersler</span>");
-    // Varsayılan sekme Sınıflar; ekleme düğmesi o sekmenin düğmesi.
+    expect(admin).not.toContain(">Dersler</span>");
     expect(admin).toContain("Yeni sınıf");
     expect(admin).not.toContain("Yeni ders");
 

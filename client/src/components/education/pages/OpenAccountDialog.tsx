@@ -118,7 +118,7 @@ export function OpenAccountDialog({
                 type="button"
                 onClick={() => void submit()}
                 disabled={working}
-                className="inline-flex h-9 items-center rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                className="inline-flex h-9 items-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {working ? "Açılıyor…" : error ? "Yeniden dene" : "Hesabı aç"}
               </button>

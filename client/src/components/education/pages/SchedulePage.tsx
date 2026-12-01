@@ -25,6 +25,8 @@ import {
 } from "./scheduleGrid";
 import { ScheduleTemplatesTab } from "./ScheduleTemplatesTab";
 import { SubstitutesTab } from "./SubstitutesTab";
+import { SubjectsTab } from "./SubjectsTab";
+import type { SubjectUsage } from "./subjectUsage";
 import { RoomsTab } from "./RoomsTab";
 import { ScheduleWeekGrid } from "./ScheduleWeekGrid";
 
@@ -51,6 +53,7 @@ export function SchedulePage({
   organizationId = "",
   classes = [],
   covers,
+  subjectUsage,
 }: {
   role: Role;
   schedule?: ScheduleItem[];
@@ -64,18 +67,23 @@ export function SchedulePage({
   classes?: { id: string; name: string }[];
   /** Bugün süren vekillikler; derste "Vekil: …" yazılır (yalnız yönetici). */
   covers?: Map<string, ScheduleCover>;
+  /** Dersler sekmesinde her dersin programdaki yeri (`buildSubjectUsage`). */
+  subjectUsage?: Map<string, SubjectUsage>;
 }) {
   const today = getTodayWeekDay();
   const canWrite = role === "admin" && !isDemoMode;
   const [tab, setTab] = useState<
-    "program" | "templates" | "substitutes" | "rooms"
+    "program" | "subjects" | "templates" | "substitutes" | "rooms"
   >("program");
+  const [subjectAddOpen, setSubjectAddOpen] = useState(false);
   const [substituteAddOpen, setSubstituteAddOpen] = useState(false);
   const [templateAddOpen, setTemplateAddOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const onSubstitutes = canWrite && tab === "substitutes";
   const onTemplates = canWrite && tab === "templates";
   const onRooms = canWrite && tab === "rooms";
+  // Dersler 2026-12-01'de Sınıflar sayfasından buraya taşındı (4.15).
+  const onSubjects = canWrite && tab === "subjects";
 
   const [filter, setFilter] = useState<ScheduleFilter>({
     classId: ALL,
@@ -132,43 +140,51 @@ export function SchedulePage({
       <PageHeader
         eyebrow="Haftalık plan"
         title={
-          onSubstitutes
-            ? "Vekiller"
-            : onRooms
-              ? "Derslikler"
-              : onTemplates
-                ? "Program şablonları"
-                : role === "student"
-                  ? "Ders programım"
-                  : role === "parent"
-                    ? "Öğrenci ders programı"
-                    : "Ders programı"
+          onSubjects
+            ? "Dersler"
+            : onSubstitutes
+              ? "Vekiller"
+              : onRooms
+                ? "Derslikler"
+                : onTemplates
+                  ? "Program şablonları"
+                  : role === "student"
+                    ? "Ders programım"
+                    : role === "parent"
+                      ? "Öğrenci ders programı"
+                      : "Ders programı"
         }
         description={
-          onSubstitutes
-            ? "İzinli öğretmenin yerine bakacak vekili tarih aralığıyla atayın."
-            : onRooms
-              ? "Dersliklerin hangi gün hangi saatte dolu olduğunu görün; aynı saatte iki derse verilemez."
-              : onTemplates
-                ? "Haftalık programı bir kez çizin, birden çok sınıfa atayın."
-                : "Haftanın derslerini, öğretmenlerini ve saatlerini tek tabloda izleyin."
+          onSubjects
+            ? "Kurumda okutulan dersler ve ders programındaki yerleri."
+            : onSubstitutes
+              ? "İzinli öğretmenin yerine bakacak vekili tarih aralığıyla atayın."
+              : onRooms
+                ? "Dersliklerin hangi gün hangi saatte dolu olduğunu görün; aynı saatte iki derse verilemez."
+                : onTemplates
+                  ? "Haftalık programı bir kez çizin, birden çok sınıfa atayın."
+                  : "Haftanın derslerini, öğretmenlerini ve saatlerini tek tabloda izleyin."
         }
         action={
           canWrite && !onRooms
-            ? onSubstitutes
-              ? "Yeni vekil"
-              : onTemplates
-                ? "Yeni şablon"
-                : "Ders ekle"
+            ? onSubjects
+              ? "Yeni ders"
+              : onSubstitutes
+                ? "Yeni vekil"
+                : onTemplates
+                  ? "Yeni şablon"
+                  : "Ders ekle"
             : undefined
         }
         onAction={
           canWrite && !onRooms
-            ? onSubstitutes
-              ? () => setSubstituteAddOpen(true)
-              : onTemplates
-                ? () => setTemplateAddOpen(true)
-                : () => openAdd()
+            ? onSubjects
+              ? () => setSubjectAddOpen(true)
+              : onSubstitutes
+                ? () => setSubstituteAddOpen(true)
+                : onTemplates
+                  ? () => setTemplateAddOpen(true)
+                  : () => openAdd()
             : undefined
         }
       />
@@ -176,6 +192,12 @@ export function SchedulePage({
         <div className="mt-4 flex border-b border-slate-200">
           <SubTab active={tab === "program"} onClick={() => setTab("program")}>
             Program
+          </SubTab>
+          <SubTab
+            active={tab === "subjects"}
+            onClick={() => setTab("subjects")}
+          >
+            Dersler
           </SubTab>
           <SubTab
             active={tab === "templates"}
@@ -194,7 +216,13 @@ export function SchedulePage({
           </SubTab>
         </div>
       ) : null}
-      {onRooms ? (
+      {onSubjects ? (
+        <SubjectsTab
+          addOpen={subjectAddOpen}
+          onAddOpenChange={setSubjectAddOpen}
+          usage={subjectUsage}
+        />
+      ) : onRooms ? (
         <RoomsTab schedule={roleFiltered} />
       ) : onSubstitutes ? (
         <SubstitutesTab

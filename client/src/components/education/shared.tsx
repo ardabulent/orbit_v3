@@ -201,32 +201,47 @@ export function MessageListItem({
 }
 
 /**
- * Çubuk grafik kartı. Varsayılan ölçek yüzdedir (0–100); ortalama net gibi
- * yüzde olmayan bir değer için `scaleMax` verilir ve `valueLabels` çubuğun
- * üstüne okunacak sayıyı yazar.
+ * Haftalık / sınav bazlı çubuk grafik kartı. Varsayılan ölçek yüzdedir
+ * (0–100); ortalama net için `unit="net"` ve `scaleMax` verilir.
+ *
+ * 2026-12-01 (ana plan 4.15): kurum sahibi "neye göre alçalıp yükseliyor,
+ * ölçeği yok" dedi. Kart artık neyi ölçtüğünü bir cümleyle söyler
+ * (`description`), solda birimli bir ölçek ve kılavuz çizgileri çizer, her
+ * çubuğun üstüne değeri birimiyle yazar (`unit`).
  */
 export function ReportCard({
   title,
   subtitle,
+  description,
   values,
   labels,
   color,
   scaleMax = 100,
   valueLabels,
+  unit = "%",
 }: {
   title: string;
   subtitle: string;
+  /** Grafiğin neyi ölçtüğü, tek cümle. */
+  description?: string;
   values: (number | undefined)[];
   labels: string[];
   color: string;
   scaleMax?: number;
   valueLabels?: string[];
+  /** Ölçeğin ve çubuk üstü değerlerin birimi. */
+  unit?: "%" | "net";
 }) {
   const veriYok =
     values.length === 0 || values.every(value => value === undefined);
   // Tek ölçümle eğilim okunmaz (2026-10-15, analiz turu: yeni kurumda
   // "Deneme gelişimi" kartı tek dev bir çubuktu).
   const olcumSayisi = values.filter(value => value !== undefined).length;
+  const format = (value: number) => {
+    const text = value.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+    return unit === "%" ? `%${text}` : text;
+  };
+  const ticks = [scaleMax, scaleMax / 2, 0];
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,.025)]">
@@ -234,6 +249,11 @@ export function ReportCard({
         {title}
       </h2>
       <p className="mt-1 text-[11px] text-slate-500">{subtitle}</p>
+      {description ? (
+        <p className="mt-2 text-[11px] leading-4 text-slate-600">
+          {description}
+        </p>
+      ) : null}
       {veriYok ? (
         <div className="mt-4">
           <EmptyState
@@ -242,47 +262,91 @@ export function ReportCard({
           />
         </div>
       ) : (
-        <div
-          className={`mt-6 flex h-36 items-end justify-between ${values.length > 6 ? "gap-1" : "gap-3"}`}
-        >
-          {values.map((value, index) => (
-            <div
-              key={labels[index] ?? index}
-              className="mx-auto flex h-full w-full max-w-[56px] flex-1 flex-col items-stretch justify-end"
-            >
-              {value === undefined ? (
-                <span
-                  data-testid="report-bar-unmeasured"
-                  aria-label="Ölçülemedi"
-                  className="w-full border-b border-dashed border-slate-300"
-                />
-              ) : value === 0 ? (
-                <span
-                  data-testid="report-bar-zero"
-                  aria-label="%0"
-                  className={`h-[2px] w-full rounded-sm ${color}`}
-                />
-              ) : (
-                <>
-                  {valueLabels?.[index] ? (
-                    <span className="mb-1 text-center text-[10px] font-extrabold text-slate-700">
-                      {valueLabels[index]}
-                    </span>
-                  ) : null}
-                  <span
-                    data-testid="report-bar-measured"
-                    style={{
-                      height: `${(Math.min(Math.max(value, 0), scaleMax) / scaleMax) * 100}%`,
-                    }}
-                    className={`w-full rounded-t-md ${color}`}
-                  />
-                </>
-              )}
-              <span className="mt-2 text-center text-[9px] font-bold text-slate-400 truncate">
-                {labels[index]}
+        <div className="mt-5 flex gap-2">
+          {/* Ölçek: üst, orta, sıfır — birimiyle. */}
+          <div
+            aria-hidden
+            className="flex h-36 w-9 shrink-0 flex-col justify-between pb-5 text-right text-[9px] font-bold text-slate-400"
+          >
+            {ticks.map(tick => (
+              <span key={tick} className="-translate-y-1/2 leading-none">
+                {format(Math.round(tick * 10) / 10)}
               </span>
+            ))}
+          </div>
+          <div className="relative min-w-0 flex-1">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 flex h-[calc(100%-1.25rem)] flex-col justify-between"
+            >
+              {ticks.map(tick => (
+                <span
+                  key={tick}
+                  className={`border-t ${tick === 0 ? "border-slate-300" : "border-dashed border-slate-200"}`}
+                />
+              ))}
             </div>
-          ))}
+            <div
+              className={`relative flex h-36 items-end justify-between ${values.length > 6 ? "gap-1" : "gap-3"}`}
+            >
+              {values.map((value, index) => {
+                const label =
+                  valueLabels?.[index] ??
+                  (value !== undefined ? format(value) : "");
+                return (
+                  <div
+                    key={labels[index] ?? index}
+                    className="mx-auto flex h-full w-full max-w-[56px] flex-1 flex-col items-stretch justify-end"
+                  >
+                    <div className="flex h-[calc(100%-1.25rem)] flex-col justify-end">
+                      {value === undefined ? (
+                        <>
+                          <span className="mb-1 text-center text-[9px] font-bold text-slate-400">
+                            ölçüm yok
+                          </span>
+                          <span
+                            data-testid="report-bar-unmeasured"
+                            aria-label="Ölçülemedi"
+                            title="Bu dönemde ölçüm yok"
+                            className="w-full border-b border-dashed border-slate-300"
+                          />
+                        </>
+                      ) : value === 0 ? (
+                        <>
+                          <span className="mb-1 text-center text-[10px] font-extrabold text-slate-700">
+                            {label}
+                          </span>
+                          <span
+                            data-testid="report-bar-zero"
+                            aria-label="%0"
+                            className={`h-[2px] w-full rounded-sm ${color}`}
+                          />
+                        </>
+                      ) : (
+                        <>
+                          {label ? (
+                            <span className="mb-1 text-center text-[10px] font-extrabold text-slate-700">
+                              {label}
+                            </span>
+                          ) : null}
+                          <span
+                            data-testid="report-bar-measured"
+                            style={{
+                              height: `${(Math.min(Math.max(value, 0), scaleMax) / scaleMax) * 100}%`,
+                            }}
+                            className={`w-full rounded-t-md ${color}`}
+                          />
+                        </>
+                      )}
+                    </div>
+                    <span className="mt-1 h-4 truncate text-center text-[9px] font-bold leading-4 text-slate-400">
+                      {labels[index]}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
       {!veriYok && olcumSayisi === 1 ? (
