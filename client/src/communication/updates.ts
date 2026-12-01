@@ -95,3 +95,20 @@ export function markUpdatesShown(
     return false;
   }
 }
+
+/**
+ * Pencere açılsın mı (4.11 + 4.16): okunmamış var, kullanıcı pencereyi
+ * kapatmamış ve bu sekmede henüz gösterilmemiş. Tercih okunamadıysa çağıran
+ * `true` verir (bir kez fazladan açmak, hiç göstermemekten yeğdir).
+ */
+export function shouldOpenUpdates({
+  unreadCount,
+  windowEnabled,
+  alreadyShown,
+}: {
+  unreadCount: number;
+  windowEnabled: boolean;
+  alreadyShown: boolean;
+}): boolean {
+  return windowEnabled && unreadCount > 0 && !alreadyShown;
+}

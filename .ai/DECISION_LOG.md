@@ -179,6 +179,7 @@
 - Yeni sınav bildirilir; girişte "Gelişmeler" penceresi açılır
 - Tarayıcının geri tuşu sekmeler arasında gezer; adres değişmez
 - Ayrıntılar ortada açılan pencerede; form pencereleri numaralı adımlarla
+- "Gelişmeler" penceresi kişinin tercihi; tek anahtar
 
 ---
 
@@ -4588,3 +4589,24 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 6. **Sağ üstte profil penceresi** (`ProfileMenu`): ad, rol, kurum/şube, profildeki telefon ve kurtarma e-postası; "Profil ve ayarlar" ve "Çıkış yap". Giriş numarası bilerek yok: kimlikte tutulmuyor.
 7. **Rapor kartları ölçekli** (`ReportCard`): her kart neyi ölçtüğünü bir cümleyle söyler, solda birimli ölçek ve kılavuz çizgileri var, her çubuğun üstünde değer birimiyle yazar, ölçümsüz hafta "ölçüm yok" der. Deneme ölçeği yuvarlak bir sayıda biter.
 8. **Ana düğme rengi tek:** form pencerelerinde ana düğme mavi; kırmızı yalnız geri alınamaz işlemlerde (sil, kaldır, arşivle).
+
+---
+
+### Karar: "Gelişmeler" penceresi kişinin tercihi; tek anahtar
+
+**Durum:** Kabul edildi · uygulandı (ana plan 4.16 PR'ı)
+**Tarih:** 2026-12-01
+**Onaylayan:** Arda Bülent (_"Bildirim zaten gönderiyoruz açıp kapatma olsun, eğer kapatılırsa sağ üstteki bildirim butonunda kırmızı yuvarlak olsun yeni güncelleme var anlamında ve giriş yapıldığında pop-up çıkmasın"_; seçenekler sorulduğunda _"Tek anahtar"_)
+
+**Bağlam:** Ayarlar → Bildirimler'deki dört satır (devamsızlık, ödev hatırlatma, veli iletişimi, haftalık özet e-postası) göstermelikti; anahtarlar kapalıydı ve hiçbir şeye bağlı değildi. Girişte açılan "Gelişmeler" penceresi (4.11) kapatılamıyordu.
+
+**Karar:**
+
+1. `profiles.show_updates_on_login` (varsayılan açık). Yalnız sahibi değiştirir: `profiles_update_self` satırı sahibine sınırlıyor, yetki yalnız bu sütuna verildi (`updates_window_preference.test.sql`).
+2. Kapalıyken bildirimler yine üretilir ve zile düşer; zildeki kırmızı sayı "yeni güncelleme var" işaretidir. Yalnız girişteki pencere açılmaz.
+3. Tercih okunamazsa pencere açık sayılır: bir kez fazladan açmak, bildirimi hiç göstermemekten yeğdir.
+4. Göstermelik dört satır kaldırıldı. Yerine bildirim üreten olayların (veritabanı tetikleyicilerinden doğrulanmış) bilgi listesi geldi. Haftalık özet e-postası kaldırıldı: haftalık rapor sistem içinde olacak (4.18).
+
+**Reddedilen:** _Türe göre ayrı anahtarlar (sınav, duyuru, ödev …)._ Kurum sahibi tek anahtarı seçti; türe göre süzme istenirse aynı sütunun yanına eklenir.
+
+**İz:** `profiles` iz kuralından ölçülerek muaf (`every_write_leaves_a_trace.test.sql`): tek yazar kişinin kendisi.

@@ -67,7 +67,7 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
   {
     id: "bildirimler",
     title: "Bildirimler",
-    subtitle: "Takip ve hatırlatma tercihleri",
+    subtitle: "Gelişmeler penceresi ve bildirimler",
     icon: Bell,
     eyebrow: "Bildirim tercihleri",
     roles: ALL_ROLES,

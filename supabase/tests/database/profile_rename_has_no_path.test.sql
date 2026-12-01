@@ -113,8 +113,12 @@ select is(
   'removing a member suspends the row instead of deleting it — the block survives'
 );
 
--- 4 · `profiles` üzerinde `authenticated`'ın yazabildiği sütunlar tam olarak üç.
---     Dördüncüsü sessizce açılırsa zincir kırılır.
+-- 4 · `profiles` üzerinde `authenticated`'ın yazabildiği sütunlar sayılı.
+--     Biri sessizce açılırsa zincir kırılır.
+--     2026-12-01 (4.16): dördüncü sütun `show_updates_on_login` bilerek
+--     açıldı — kişinin kendi "Gelişmeler" penceresi tercihi; ad ve kimlikle
+--     ilgisi yok, muafiyetin gerekçesini değiştirmiyor
+--     (`updates_window_preference.test.sql`).
 select is(
   (select string_agg(distinct y.column_name, ',' order by y.column_name)
      from information_schema.role_column_grants as y
@@ -122,8 +126,8 @@ select is(
       and y.table_name = 'profiles'
       and y.grantee = 'authenticated'
       and y.privilege_type = 'UPDATE'),
-  'avatar_url,display_name,phone',
-  'the owner can write exactly three profile columns — nothing was widened quietly'
+  'avatar_url,display_name,phone,show_updates_on_login',
+  'the owner can write exactly four profile columns — nothing was widened quietly'
 );
 
 -- 5 · `display_name` YAZAN fonksiyon sayısı İKİ ve ikisi de `authenticated`'a

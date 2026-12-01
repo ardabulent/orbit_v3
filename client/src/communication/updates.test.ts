@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { AppNotification } from "./notificationService";
-import { groupUpdates, markUpdatesShown, wasUpdatesShown } from "./updates";
+import {
+  groupUpdates,
+  markUpdatesShown,
+  shouldOpenUpdates,
+  wasUpdatesShown,
+} from "./updates";
 
 let seq = 0;
 const note = (over: Partial<AppNotification>): AppNotification => ({
@@ -80,5 +85,36 @@ describe("Gelişmeler penceresi (4.11, 2026-11-30)", () => {
       },
     } as unknown as Storage;
     expect(wasUpdatesShown(broken, "u1")).toBe(true);
+  });
+
+  it("4.16: kullanıcı pencereyi kapattıysa okunmamış olsa da açılmaz (zil bekler)", () => {
+    expect(
+      shouldOpenUpdates({
+        unreadCount: 4,
+        windowEnabled: false,
+        alreadyShown: false,
+      })
+    ).toBe(false);
+    expect(
+      shouldOpenUpdates({
+        unreadCount: 4,
+        windowEnabled: true,
+        alreadyShown: false,
+      })
+    ).toBe(true);
+    expect(
+      shouldOpenUpdates({
+        unreadCount: 0,
+        windowEnabled: true,
+        alreadyShown: false,
+      })
+    ).toBe(false);
+    expect(
+      shouldOpenUpdates({
+        unreadCount: 4,
+        windowEnabled: true,
+        alreadyShown: true,
+      })
+    ).toBe(false);
   });
 });
