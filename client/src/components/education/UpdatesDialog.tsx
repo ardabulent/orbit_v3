@@ -5,6 +5,7 @@ import { useAuth } from "@/auth/useAuth";
 import {
   communicationKeys,
   useUnreadNotifications,
+  useUpdatesOnLogin,
 } from "@/communication/communicationQueries";
 import {
   markNotificationsRead,
@@ -13,6 +14,7 @@ import {
 import {
   groupUpdates,
   markUpdatesShown,
+  shouldOpenUpdates,
   wasUpdatesShown,
 } from "@/communication/updates";
 import {
@@ -38,6 +40,8 @@ const tabStorage = () =>
 /**
  * "Gelişmeler" (ana plan 4.11, karar 2026-11-30): girişte, okunmamış
  * bildirim varsa bu sekmenin oturumunda bir kez açılır. Bütün roller.
+ * Kullanıcı Ayarlar → Bildirimler'den kapatabilir (4.16); kapalıyken
+ * bildirimler zilde kırmızı sayıyla bekler.
  * "Gördüm" gösterilenleri okundu sayar; pencereyi başka yoldan kapatmak
  * hiçbir şeyi okundu saymaz (çanda okunmamış kalır). Bir kayda tıklamak
  * onu okundu sayar ve sekmesini açar.
@@ -51,17 +55,25 @@ export function UpdatesDialog({
   const { identity } = useAuth();
   const userId = identity?.userId ?? "";
   const notifications = useUnreadNotifications();
+  // Ayarlar → Bildirimler'deki tek anahtar (4.16). Okunamazsa açık sayılır:
+  // pencereyi bir kez fazladan açmak, hiç göstermemekten yeğdir.
+  const preference = useUpdatesOnLogin();
+  const preferenceSettled = preference.isSuccess || preference.isError;
+  const windowEnabled = preference.data ?? true;
   const [decided, setDecided] = useState(false);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // İlk veri geldiğinde bir kez karar verilir (render sırasında eşitleme;
   // effect içinde durum yazmak zincirleme render demek).
-  if (!decided && userId && notifications.data) {
+  if (!decided && userId && notifications.data && preferenceSettled) {
     setDecided(true);
     if (
-      notifications.data.unreadCount > 0 &&
-      !wasUpdatesShown(tabStorage(), userId)
+      shouldOpenUpdates({
+        unreadCount: notifications.data.unreadCount,
+        windowEnabled,
+        alreadyShown: wasUpdatesShown(tabStorage(), userId),
+      })
     ) {
       setOpen(true);
     }

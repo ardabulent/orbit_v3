@@ -133,3 +133,43 @@ export async function markNotificationsRead(ids?: string[]): Promise<void> {
     );
   }
 }
+
+/**
+ * Girişte "Gelişmeler" penceresi açılsın mı (4.16, 2026-12-01). Tercih
+ * `profiles` satırında, yalnız sahibi değiştirir. Satır okunamazsa ya da yoksa
+ * `true` döner: pencereyi bir kez fazladan açmak, bildirimi hiç göstermemekten
+ * yeğdir — ve okuma hatası çağırana yine de fırlatılır.
+ */
+export async function loadUpdatesOnLogin(userId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("show_updates_on_login")
+    .eq("id", userId)
+    .maybeSingle<{ show_updates_on_login: boolean | null }>();
+  if (error) {
+    throw new Error(
+      userFacingErrorText(error) ?? "Bildirim tercihi okunamadı."
+    );
+  }
+  return data?.show_updates_on_login ?? true;
+}
+
+export async function saveUpdatesOnLogin(
+  userId: string,
+  enabled: boolean
+): Promise<void> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ show_updates_on_login: enabled })
+    .eq("id", userId)
+    .select("id");
+  if (error) {
+    throw new Error(
+      userFacingErrorText(error) ?? "Bildirim tercihi kaydedilemedi."
+    );
+  }
+  // Sıfır satır etkileyen yazma başarı sayılmaz (K-14).
+  if (!data || data.length === 0) {
+    throw new Error("Bildirim tercihi kaydedilemedi.");
+  }
+}

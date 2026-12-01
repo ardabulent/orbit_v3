@@ -9,6 +9,7 @@ import {
 import {
   loadNotifications,
   loadUnreadNotifications,
+  loadUpdatesOnLogin,
 } from "./notificationService";
 
 /**
@@ -21,6 +22,8 @@ export const communicationKeys = {
     ["communication", "notifications", { userId }] as const,
   unreadNotifications: (userId: string) =>
     ["communication", "notifications", "unread", { userId }] as const,
+  updatesOnLogin: (userId: string) =>
+    ["communication", "updatesOnLogin", { userId }] as const,
   conversations: (userId: string) =>
     ["communication", "conversations", { userId }] as const,
   messages: (conversationId: string) =>
@@ -50,6 +53,16 @@ export function useUnreadNotifications() {
   return useQuery({
     queryKey: communicationKeys.unreadNotifications(userId ?? ""),
     queryFn: loadUnreadNotifications,
+    enabled: Boolean(userId),
+  });
+}
+
+/** Girişte "Gelişmeler" penceresi tercihi (4.16). */
+export function useUpdatesOnLogin() {
+  const userId = useLiveUserId();
+  return useQuery({
+    queryKey: communicationKeys.updatesOnLogin(userId ?? ""),
+    queryFn: () => loadUpdatesOnLogin(userId ?? ""),
     enabled: Boolean(userId),
   });
 }
