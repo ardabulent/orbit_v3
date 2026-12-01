@@ -21,8 +21,8 @@ jobs:
   analyze:
     name: Kod Taraması (CodeQL)
     runs-on: ubuntu-latest
+    # Sonuç yüklenmediği için `security-events: write` gerekmiyor (2026-12-02).
     permissions:
-      security-events: write
       actions: read
       contents: read
 
@@ -35,5 +35,28 @@ jobs:
         with:
           languages: javascript-typescript
 
+      # Depo 2026-12-02'de gizliye alındı. Gizli depoda kod taraması
+      # (sonuçların GitHub'a yüklenmesi) ücretli Code Security ister; yükleme
+      # denenirse iş "Code scanning is not enabled" ile düşer. Analiz aynen
+      # sürer, sonuç yüklenmez; bulgu varsa iş kırmızı biter ve bulgular
+      # günlüğe ve özet sayfasına yazılır — kapı ücretli özellik olmadan korunur.
       - name: CodeQL Analizi
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          upload: never
+          output: codeql-sonuc
+
+      - name: Bulgu Varsa Durdur
+        run: |
+          set -euo pipefail
+          adet=$(jq '[.runs[].results[]] | length' codeql-sonuc/*.sarif | awk '{s+=$1} END {print s+0}')
+          {
+            echo "### CodeQL"
+            echo ""
+            echo "Bulgu sayısı: **$adet**"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$adet" -gt 0 ]; then
+            jq -r '.runs[].results[] | "- \(.ruleId): \(.message.text[0:160]) — \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)"' codeql-sonuc/*.sarif | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::error::CodeQL $adet bulgu buldu; ayrıntı yukarıda ve iş özetinde."
+            exit 1
+          fi

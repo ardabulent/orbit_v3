@@ -46,7 +46,7 @@ Dosyaların nerede durduğu: `PROJECT_STATE.md` §5 (bir test bu ağacın eksiks
 | **`definer` fonksiyon politikanın HER şartını taşır** (**K-25**). | RLS'i atlayan fonksiyon, kilit ve kiracı şartını kendisi yazmazsa açık doğar.                                                   |
 | **Bilinmeyende kilitli tarafta kal** (**K-04**).                  | Yetki çözülemezse "göster" değil "gösterme". Boş `catch {}` yasak.                                                              |
 | **Kişisel veri loga, denetim kaydına, hata kaydına gitmez.**      | KVKK; çocuk verisi. Telefon, TC, e-posta ayıklanır.                                                                             |
-| **Depo herkese açık.**                                            | Sır, gerçek kişi verisi, müşteri bilgisi commit edilmez. Gizli anahtarlar yalnız panellerde.                                    |
+| **Depo gizli (2026-12-02'ye kadar herkese açıktı).**              | Sır, gerçek kişi verisi, müşteri bilgisi commit edilmez. Gizli anahtarlar yalnız panellerde.                                    |
 | **Kullanıcıya görünen her metin Türkçe ve "siz" diliyle.**        | Teknik hata metni ekrana gitmez (`lib/userFacingError.ts`).                                                                     |
 | **Değişen karar/durum aynı PR'da belgeye işlenir.**               | Ayrı "belge güncelleme" işi açılmaz; açılırsa yapılmaz. Hangisi nereye: `CONTRIBUTING.md` kural 7.                              |
 
