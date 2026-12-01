@@ -50,7 +50,7 @@ gh pr create                         # şablonu doldur
 
 - PR açıklaması ne değiştiğini, neden değiştiğini ve nasıl denendiğini söylüyor mu?
 - Göç varsa: yıkıcı mı (gerekçesi yazılı mı), RLS'e dokunuyor mu, pgTAP testi var mı?
-- Gizli anahtar, gerçek kişi verisi ya da canlı adres koda girmiş mi? (Depo herkese açık.)
+- Gizli anahtar, gerçek kişi verisi ya da canlı adres koda girmiş mi? (Depo 2026-12-02'den beri gizli; kural aynı ve GitHub'ın gizli anahtar taraması gizli depoda kapalı — gözden geçiren kişi bakar.)
 - Yeni bağımlılık varsa gerekçesi yazılı mı?
 - Mevcut desenle (klasör yapısı, servis katmanı, adlandırma) tutarlı mı?
 - Belge aynı PR'da güncellenmiş mi (kural 7)?
@@ -59,4 +59,4 @@ YZ ajanlarıyla iki rollü (yazan/denetleyen) çalışırken ayrıca `.ai/AGENT_
 
 ## Lisans
 
-Kod herkese açık görünür ama **tüm hakları saklıdır** (`LICENSE`). Katkıda bulunan kişi, katkısının bu koşullarla depoya girdiğini kabul eder.
+Depo 2026-12-02'den beri gizlidir; kod **tüm hakları saklı** olarak kalır (`LICENSE`). Katkıda bulunan kişi, katkısının bu koşullarla depoya girdiğini kabul eder.

@@ -180,6 +180,7 @@
 - Tarayıcının geri tuşu sekmeler arasında gezer; adres değişmez
 - Ayrıntılar ortada açılan pencerede; form pencereleri numaralı adımlarla
 - "Gelişmeler" penceresi kişinin tercihi; tek anahtar
+- Depo gizliye alındı; CodeQL yüklemesiz koşar
 
 ---
 
@@ -416,6 +417,8 @@
 ---
 
 ### Karar: Repo görünürlüğü Public'e alındı (2026-08-17 kararını değiştirir)
+
+**Sonradan düzeltme (2026-12-02):** depo yeniden gizliye alındı — bkz. "Depo gizliye alındı; CodeQL yüklemesiz koşar".
 
 **Durum:** Alındı
 **Tarih:** 2026-08-23
@@ -4610,3 +4613,35 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 **Reddedilen:** _Türe göre ayrı anahtarlar (sınav, duyuru, ödev …)._ Kurum sahibi tek anahtarı seçti; türe göre süzme istenirse aynı sütunun yanına eklenir.
 
 **İz:** `profiles` iz kuralından ölçülerek muaf (`every_write_leaves_a_trace.test.sql`): tek yazar kişinin kendisi.
+
+---
+
+### Karar: Depo gizliye alındı; CodeQL yüklemesiz koşar
+
+**Durum:** Kabul edildi · uygulandı
+**Tarih:** 2026-12-02
+**Onaylayan:** Arda Bülent (depoyu kendisi gizliye aldı: _"repoyu gizliye aldım hiçbir şeyin bozulmadığından emin ol CI vs."_)
+
+**Bağlam:** Depo 2026-08-23'ten beri herkese açıktı ("Repo görünürlüğü Public'e alındı" kararı). Bazı korumalar yalnız herkese açık depoda ücretsizdi.
+
+**Gizliye alındıktan sonra ölçülenler (2026-12-02):**
+
+- **Actions:** çalışıyor. Sağlık kontrolü elle tetiklendi, 12 sn'de `success`; Actions sırları okunuyor. Gizli depoda ücretsiz planın aylık sınırı 2.000 dakika. Tahmini kullanım ~600 dk/ay: PR başına ~14 dk (PR + birleşme), gece yedeği ~2 dk/gün, sağlık kontrolü GitHub'ın sıkıştırmasıyla günde ~3 kez × 1 dk.
+- **`main` kuralı (`main-koruma`):**
+  - `branches/main` → `protected: true`.
+  - Klasik koruma uç noktası "Pro'ya geçin" demiyor, "korumasız" diyor.
+  - Bu, hesabın gizli depoda da kural uygulayabildiğine işaret ediyor; Free planda gizli depoda ruleset uygulanmazdı.
+  - İnsan gözüyle teyit: ruleset sayfasında "uygulanmıyor" şeridi olmamalı.
+- **Dependabot:** uyarılar ve güvenlik güncellemeleri çalışıyor (8 uyarının 8'i `fixed`).
+- **Gizli anahtar taraması ve push koruması:** kapandı (gizli depoda ücretli). Telafi, şimdilik inceleme: PR'da gözden geçiren kişi bakar (`CONTRIBUTING.md`).
+- **Kod taraması yüklemesi:** gizli depoda ücretli (`code-scanning/alerts` → "not enabled"). CodeQL olduğu gibi kalsaydı her PR'da yükleme adımında düşerdi.
+- **Canlı:** Supabase göçleri ve Vercel dağıtımı depo görünürlüğünden bağımsız. Sağlık kontrolü üretimi ölçtü.
+
+**Karar:** CodeQL analizi `upload: never` ile sürer. SARIF'te bulgu varsa iş kırmızı biter ve bulgular iş özetine yazılır; `security-events: write` yetkisi kaldırıldı. Kapı, ücretli özellik olmadan korunur.
+
+**Reddedilen:**
+
+- _CodeQL'i kaldırmak._ İki `high` uyarı (2026-09) bu tarama sayesinde bulunmuştu.
+- _Ücretli Code Security / Secret Protection almak._ Maliyet kararı kurum sahibinin; şimdilik gerekmiyor.
+
+**Açık kalan:** Gizli anahtar taramasının ücretsiz bir karşılığı (ör. CI'da `gitleaks`) yeni bir bağımlılık demek; kurum sahibinin onayına bağlı.
