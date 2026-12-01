@@ -642,6 +642,21 @@ Bir sağlayıcı panelinde doğru değerleri görmek, o yapılandırmanın **ça
 
 ⚠️ Bu **K-11**'in altyapı tarafındaki karşılığıdır: orada gerçekleşmiş tahmin silinmez, burada doğrulanmamış yapılandırma kabul edilmez.
 
+### K-31 · Bağlayan bir değişiklik, aynı kalıbı taşıyan her yerde birden düzeltilir
+
+Bu projedeki işlerin çoğu yeni bir şey kurmak değil, **var olanları birbirine bağlamaktır**: bir sorguyu bir ekrana, bir tetikleyiciyi bir bildirime, bir bileşeni başka bir sayfaya. Bağlanan her parça başka yerlerde de kullanıldığı için bir düzeltme yalnız görülen ekranda kalırsa, aynı hata komşu ekranda yaşamaya devam eder ve kimse fark etmez.
+
+2026-12-01'de ölçüldü. #517 okul sınavı tablosunda bir önbellek hatasını düzeltti: sınav ikinci kez açılınca veri önbellekten hemen geliyor, "zaten görüldü" sayılıyor ve tabloya hiç yazılmıyordu. Aynı satır deneme sınavı tablosunda (`NetResultsGrid`) birebir duruyordu; bir gün sonra kurum sahibi örnek veriyle gezerken "sınava girip çıkınca tekrar açılmıyor" diye buldu. İki dosya arasındaki fark tek bir `useState` başlangıç değeriydi ve bir `grep` ile bulunurdu.
+
+**Kural:**
+
+1. **Önce etki alanı.** Değiştirdiğin kalıbı, veriyi ya da bileşeni kullanan bütün yerleri ara (`grep`) ve listesini PR açıklamasına yaz. Düzeltme hepsine birden uygulanır ya da neden uygulanmadığı yazılır.
+2. **Önce hatayı yakalayan test, sonra düzeltme.** Test düzeltme olmadan düşmeli, düzeltmeyle geçmelidir; ikisi de çalıştırılarak görülür.
+3. **İki kez doğrulama.** Test ve yerel örnek veriyle (`pnpm yerel:tohum:coklu`) tarayıcıda, ilgili rollerle elle deneme. Biri diğerinin yerine geçmez.
+4. **Dizinin sonunda toplu kontrol.** Bir dizi PR birbirine bağlı işler yapıyorsa, sonuncusundan sonra bütün rollerle baştan bir tur atılır.
+
+_Kaynak: kurum sahibinin 2026-12-01 isteği — "Yaptığımız işlemler sürekli sistem ve kod içerisinde bir yerleri birbirine bağlama üzerine ilerliyor … bu tür durumlarda çok dikkatli olunması gerekiyor." Bu **K-27**'nin kod tarafındaki karşılığıdır: orada bir değişmez her erişim yolunda ayrı sınanır, burada bir düzeltme aynı kalıbı taşıyan her yere birden uygulanır._
+
 ### Değişmeyen bölümler — brifingde tekrar yazılmaz
 
 Aşağıdaki üç blok her görevde aynıdır. Brifingde **tek satırla anılır**, kopyalanmaz:

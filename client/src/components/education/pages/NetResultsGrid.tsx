@@ -131,7 +131,13 @@ export function NetResultsGrid({
 
   // Gelen veri render sırasında eşitlenir; düzenleme sürüyorsa hücreler
   // ezilmez, yalnız haber verilir.
-  const [seenNetData, setSeenNetData] = useState(netQuery.data);
+  // Başlangıç değeri bilerek boş: deneme daha önce açıldıysa veri önbellekten
+  // ilk çizimde gelir ve "görülmüş" sayılsaydı tabloya hiç yazılmazdı —
+  // ikinci açılışta tablo iskelette takılı kalıyordu (2026-12-01; okul
+  // sınavındaki eşi ExamDetailView, 2026-11-30).
+  const [seenNetData, setSeenNetData] = useState<
+    typeof netQuery.data | undefined
+  >(undefined);
   if (netQuery.data !== seenNetData) {
     setSeenNetData(netQuery.data);
     if (netQuery.data) {
