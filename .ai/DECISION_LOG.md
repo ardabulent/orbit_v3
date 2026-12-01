@@ -177,6 +177,7 @@
 - Supabase istemcisi alt paketlerden kurulur
 - Deneme ile okul sınavı puanlamadan ayrılır; sınav adı kapsamında tekildir
 - Yeni sınav bildirilir; girişte "Gelişmeler" penceresi açılır
+- Tarayıcının geri tuşu sekmeler arasında gezer; adres değişmez
 
 ---
 
@@ -4533,3 +4534,28 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 3. **"Gelişmeler" penceresi:** okunmamış bildirim varsa sekmenin oturumunda bir kez açılır; en yeni 10 kayıt türüne göre gruplanır (yaklaşan sınavlar önde). "Gördüm" yalnız gösterilenleri okundu sayar; pencereyi başka yoldan kapatmak hiçbir şeyi okundu saymaz. Bütün roller. "Gösterildi" bilgisi sekme depolamasında; okunamazsa pencere açılmaz (her tazelemede açılmaktansa bir kez kaçırmak).
 
 **Reddedilen:** _Pencerenin her girişte, okunmamış olmasa da açılması._ Boş pencere alışkanlıkla kapatılır ve dolu olduğunda da okunmaz.
+
+---
+
+### Karar: Tarayıcının geri tuşu sekmeler arasında gezer; adres değişmez
+
+**Durum:** Kabul edildi · uygulandı (ana plan 4.14 PR'ı)
+**Tarih:** 2026-12-01
+**Onaylayan:** Arda Bülent (_"Şuan sistem içerisinde bir sekmeye girdiğimde ve geri tuşuna bastığımda komple sistemden çıkıyor bunu düzelt"_)
+
+**Bağlam:** Açık sekme yalnız React durumunda ve sekme belleğinde (C-01, 2026-10-11) tutuluyordu; tarayıcı geçmişine hiçbir şey yazılmıyordu. Geri tuşu bir önceki sekmeye değil, uygulamadan önceki sayfaya (çoğu zaman giriş ekranı ya da giriş bağlantısı) dönüyordu.
+
+**Karar:**
+
+1. Her sekme geçişi tarayıcı geçmişine bir kayıt ekler (`history.pushState`). Sekme kaydın `state` alanında taşınır, **adres değişmez** (`client/src/components/education/sectionHistory.ts`). Geri ve ileri tuşları sekmeler arasında gezer; ilk sekmeden geri basmak tarayıcının olağan davranışıdır (uygulamadan çıkar).
+2. Kaydedilmemiş değişiklik varken geri tuşu sayfayı terk etmez: açık sekmenin kaydı yeniden eklenir ve mevcut "Kaydedilmemiş değişiklikler" onayı sorulur. Onaylanırsa hedef sekmeye olağan geçiş yapılır.
+3. Geçmişteki sekme o rolün menüsünde yoksa kayıt yok sayılır.
+
+**Gerekçe:** Adres çubuğunun `#` kısmını Supabase'in giriş ve şifre kurtarma bağlantıları okuyor (C-01 bunu bu yüzden kullanmamıştı); sorgu dizesi ise yönlendiriciye ve paylaşılan bağlantılara sekme adı sızdırırdı. Sayfa yenilemede sekmeyi zaten sekme belleği koruyor; geçmiş kaydı yalnız geri/ileri tuşu için gerekli.
+
+**Reddedilen:**
+
+- _Sekmeyi adrese yazmak (`/?bolum=sinavlar` ya da `/sinavlar`)._ Paylaşılabilir bağlantı kazandırırdı ama her sekme için yönlendirici rotası, Vercel yeniden yazma kuralı ve Supabase yönlendirme izinleri demekti; bugün bir ihtiyaç yok.
+- _İlk sekmede geri tuşunu yakalayıp uygulamada tutmak._ Kullanıcıyı sayfada hapsetmek tarayıcının beklenen davranışına aykırı.
+
+**Açık kalan:** İçeri girilen görünümler (sınav detayı, yoklama listesi, yazışma, Takip öğrenci profili) kendi "listeye dön" düğmesiyle kapanır; tarayıcının geri tuşu bunların içindeyken bir önceki **sekmeye** gider, listeye değil. Gerekirse ayrı bir iş olarak bu görünümler de geçmişe yazılır.

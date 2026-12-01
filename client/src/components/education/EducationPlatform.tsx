@@ -69,6 +69,13 @@ import { StudentDetail } from "./StudentDetail";
 import { EducationSidebar } from "./EducationSidebar";
 import { EducationTopBar } from "./EducationTopBar";
 import { UpdatesDialog } from "./UpdatesDialog";
+import {
+  browserHistory,
+  historyStateWith,
+  pushSection,
+  sectionFromHistoryState,
+  useSectionHistory,
+} from "./sectionHistory";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { useRecordActions } from "./useRecordActions";
 import { useEducationLists } from "./useEducationLists";
@@ -110,8 +117,14 @@ export function EducationPlatform({
     typeof window !== "undefined" && !isDemoMode
       ? window.sessionStorage
       : undefined;
-  const [active, setActive] = useState<Section>(() =>
-    readActiveSection(tabMemory, identity?.userId, initialRole)
+  // Geri tuşu bir yenilemenin öncesine dönerse sayfa yeniden yüklenir; o
+  // zaman sekmeyi geçmişin kaydı söyler, sekme belleği değil (4.14).
+  const [active, setActive] = useState<Section>(
+    () =>
+      sectionFromHistoryState(
+        browserHistory()?.state,
+        availableEducationSections(initialRole) as Section[]
+      ) ?? readActiveSection(tabMemory, identity?.userId, initialRole)
   );
   useEffect(() => {
     writeActiveSection(tabMemory, identity?.userId, active);
@@ -361,12 +374,38 @@ export function EducationPlatform({
         setIsExamDirty(false);
         setActive(section);
         setMobileNav(false);
+        pushSection(browserHistory(), section);
       });
       return;
     }
     setActive(section);
     setMobileNav(false);
+    pushSection(browserHistory(), section);
   };
+
+  // Tarayıcının geri / ileri tuşu sekmeler arasında gezer (4.14, 2026-12-01).
+  useSectionHistory({
+    active,
+    allowed: navItems.map(item => item.label),
+    onBackTo: section => {
+      setStudentFilterPreset(null);
+      if (shouldConfirmLeaving(active, section, isCurrentSectionDirty)) {
+        // Geçmiş geri gitti ama ekran henüz gitmedi: açık sekmenin kaydı
+        // yeniden eklenir; onaylanırsa hedef sekmeye normal geçiş yapılır.
+        browserHistory()?.pushState(historyStateWith(null, active), "");
+        requestConfirmLeave(() => {
+          setIsAttendanceDirty(false);
+          setIsExamDirty(false);
+          setActive(section);
+          setMobileNav(false);
+          pushSection(browserHistory(), section);
+        });
+        return;
+      }
+      setActive(section);
+      setMobileNav(false);
+    },
+  });
 
   const renderDashboard = () => {
     if (role === "teacher") return <TeacherDashboard onNavigate={navigate} />;
