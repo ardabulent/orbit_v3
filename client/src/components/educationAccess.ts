@@ -2,6 +2,7 @@ export type EducationRole = "admin" | "teacher" | "student" | "parent";
 
 export type EducationSection =
   | "Genel Bakış"
+  | "Haftalık Rapor"
   | "Gün Planı"
   | "Öğrenciler"
   | "Sınıflar"
@@ -18,6 +19,7 @@ export type EducationSection =
 const access: Record<EducationRole, EducationSection[]> = {
   admin: [
     "Genel Bakış",
+    "Haftalık Rapor",
     "Gün Planı",
     "Öğrenciler",
     "Sınıflar",
@@ -33,6 +35,7 @@ const access: Record<EducationRole, EducationSection[]> = {
   ],
   teacher: [
     "Genel Bakış",
+    "Haftalık Rapor",
     "Gün Planı",
     "Öğrenciler",
     "Sınıflar",
@@ -46,6 +49,7 @@ const access: Record<EducationRole, EducationSection[]> = {
   ],
   student: [
     "Genel Bakış",
+    "Haftalık Rapor",
     "Ders Programı",
     "Sınavlar",
     "Ödevler",
@@ -54,6 +58,7 @@ const access: Record<EducationRole, EducationSection[]> = {
   ],
   parent: [
     "Genel Bakış",
+    "Haftalık Rapor",
     "Ders Programı",
     "Sınavlar",
     "Ödevler",

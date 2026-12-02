@@ -88,10 +88,12 @@ export function useEducationLists({
       loadsFor(
         ["Ödevler"],
         // Sınıflar: sınıf paneli öğrenci açar; Kayıt ve Ödemeler: plan
-        // formunun öğrenci listesi; Raporlar ve Yoklama: ad eşlemesi.
+        // formunun öğrenci listesi; Raporlar, Haftalık Rapor ve Yoklama: ad
+        // eşlemesi (dikkat listesinden profil açılır).
         [
           "Öğrenciler",
           "Raporlar",
+          "Haftalık Rapor",
           "Yoklama",
           "Ödevler",
           "Sınıflar",
