@@ -64,6 +64,8 @@ create index homework_attachments_homework_idx
   on public.homework_attachments (homework_id);
 create index homework_attachments_organization_idx
   on public.homework_attachments (organization_id);
+create index homework_attachments_uploader_idx
+  on public.homework_attachments (uploaded_by_membership_id);
 
 comment on table public.homework_attachments is
   'Ödev ekleri (4.19). Dosya `homework-files` deposunda; bu satır onun kaydı. Okuma ödevin okuma kuralına bağlı; ekleme ve silme yalnız yönetici ve sınıfın öğretmeni.';
@@ -77,7 +79,8 @@ create policy homework_attachments_select
   for select
   to authenticated
   using (
-    exists (
+    not (select public.current_user_must_change_password())
+    and exists (
       select 1 from public.homework_assignments as odev
       where odev.id = homework_attachments.homework_id
     )
@@ -196,6 +199,10 @@ as $$
     then split_part(object_name, '/', 2)::uuid
   end;
 $$;
+
+-- Önce kaldır, sonra ver: depo kuralları `authenticated` olarak çalışır.
+revoke all on function public.internal_homework_from_object_path(text) from public, anon;
+grant execute on function public.internal_homework_from_object_path(text) to authenticated;
 
 -- Okuma: kaydı görülebilen dosya (kayıt ödevin okuma kuralıyla süzülür) ya
 -- da ödevi yönetebilenin kendi ödev klasöründeki dosya. İkincisi gerekli:

@@ -1,4 +1,4 @@
-import { createClient, z } from "../_shared/deps.ts";
+import { createClient, type SupabaseClient, z } from "../_shared/deps.ts";
 import {
   beginFunctionCall,
   finishFunctionCall,
@@ -276,7 +276,7 @@ const PAGE = 1000;
  * sağlık kontrolünde görünür. Dosya adı loga yazılmaz (kişisel veri olabilir).
  */
 async function deleteOrganizationFiles(
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClient,
   organizationId: string
 ): Promise<{ deleted: number; failed: boolean }> {
   const bucket = adminClient.storage.from(HOMEWORK_BUCKET);
