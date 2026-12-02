@@ -23,6 +23,12 @@ import { ExamAbsenceControl } from "./ExamAbsenceControl";
 import { RemoteChangeNotice } from "./RemoteChangeNotice";
 import { NetImportDialog } from "./NetImportDialog";
 import { OpticalImportDialog } from "./OpticalImportDialog";
+import { AnswerSheetDialog } from "./AnswerSheetDialog";
+import {
+  loadSheetStudentIds,
+  recordAnswerSheets,
+} from "@/education/answerSheetService";
+import type { AnswerSheetPayload } from "@/education/opticalImport";
 import { educationKeys } from "@/education/educationQueries";
 import {
   loadExamAbsences,
@@ -48,6 +54,7 @@ function formatNet(value: number): string {
  */
 export function NetResultsGrid({
   examId,
+  examName = "",
   netPenalty,
   students,
   visibleGroup = null,
@@ -58,6 +65,8 @@ export function NetResultsGrid({
   organizationId,
 }: {
   examId: string;
+  /** Cevap kâğıdı penceresinin başlığı için. */
+  examName?: string;
   netPenalty: number;
   students: ExamSheetStudent[];
   /** Yalnız çizilecek sınıf (şube/kurum geneli sınavda süzgeç); kayıt ve aktarma bütün listeyle. */
@@ -78,6 +87,14 @@ export function NetResultsGrid({
   const [initial, setInitial] = useState<Record<string, Cell>>({});
   const [averages, setAverages] = useState<Map<string, ExamAverage>>(new Map());
   const [isSaving, setIsSaving] = useState(false);
+  // Optik aktarmadan gelen, "Netleri kaydet"i bekleyen cevap kâğıtları (4.20 C).
+  const [pendingAnswers, setPendingAnswers] =
+    useState<AnswerSheetPayload | null>(null);
+  const [sheetFor, setSheetFor] = useState<ExamSheetStudent | null>(null);
+  const sheetStudents = useQuery({
+    queryKey: educationKeys.answerSheetStudents(examId),
+    queryFn: () => loadSheetStudentIds(examId),
+  });
   // Düzenleme sürerken gelen canlı güncelleme (2026-10-12).
   const [remoteChanged, setRemoteChanged] = useState(false);
   // Deneme sonucunu dosyadan aktarma (v1.5-16, 2026-10-12).
@@ -153,9 +170,14 @@ export function NetResultsGrid({
     }
   }
 
+  // Kaydedilecek bir şey var mı: değişen hücre ya da bekleyen cevap kâğıdı.
+  // Optik dosya kayıtlı netlerle aynı çıkarsa hücre değişmez ama kâğıtlar
+  // yine kaydedilmeli (2026-12-02, tarayıcı denemesinde bulundu).
+  const hasUnsaved = isDirty || pendingAnswers !== null;
+
   useEffect(() => {
-    onDirtyChange?.(isDirty);
-  }, [isDirty, onDirtyChange]);
+    onDirtyChange?.(hasUnsaved);
+  }, [hasUnsaved, onDirtyChange]);
 
   const setCell = (
     studentId: string,
@@ -228,6 +250,25 @@ export function NetResultsGrid({
       });
       setInitial({ ...cells });
       onDirtyChange?.(false);
+      if (pendingAnswers) {
+        // Netler kaydedildikten sonra; kâğıt kaydı başarısız olursa netler
+        // yerinde kalır, kullanıcıya ayrıca söylenir.
+        try {
+          const sheetCount = await recordAnswerSheets(examId, pendingAnswers);
+          setPendingAnswers(null);
+          toast.success("Cevap kâğıtları kaydedildi", {
+            description: `${sheetCount} ders kâğıdı soru soru saklandı.`,
+          });
+          await sheetStudents.refetch();
+        } catch (sheetError: unknown) {
+          toast.error("Netler kaydedildi ama cevap kâğıtları kaydedilemedi", {
+            description:
+              sheetError instanceof Error && sheetError.message
+                ? sheetError.message
+                : "Optik dosyayı yeniden aktarıp kaydedebilirsiniz.",
+          });
+        }
+      }
       await onSaved?.();
       await netQuery.refetch();
     } catch (err: unknown) {
@@ -278,8 +319,11 @@ export function NetResultsGrid({
   // Excel ve optik aktarma aynı yoldan tabloya döker; kayıt "Netleri kaydet".
   const applyImported = (
     imported: Record<string, ResultCell>,
-    studentCount: number
+    studentCount: number,
+    answers?: AnswerSheetPayload
   ) => {
+    // Excel aktarmada kâğıt yok; önceki optik aktarmanın kâğıtları da düşer.
+    setPendingAnswers(answers && answers.sheets.length > 0 ? answers : null);
     setCells(prev => ({ ...prev, ...imported }));
     toast.success(`${studentCount} öğrencinin sonucu tabloya aktarıldı`, {
       description:
@@ -299,6 +343,18 @@ export function NetResultsGrid({
             absentStudentIds={absentIds}
             onApply={applyImported}
           />
+          {sheetFor ? (
+            <AnswerSheetDialog
+              open
+              onOpenChange={next => {
+                if (!next) setSheetFor(null);
+              }}
+              examId={examId}
+              examName={examName}
+              studentId={sheetFor.studentId}
+              studentName={sheetFor.studentName}
+            />
+          ) : null}
           <OpticalImportDialog
             open={opticalOpen}
             onOpenChange={setOpticalOpen}
@@ -344,7 +400,7 @@ export function NetResultsGrid({
             <button
               type="button"
               onClick={() => void handleSave()}
-              disabled={!isDirty || isSaving}
+              disabled={!hasUnsaved || isSaving}
               className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-white transition hover:bg-slate-800 disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
@@ -394,6 +450,15 @@ export function NetResultsGrid({
                         <span className="block text-[10px] text-slate-400">
                           {student.studentCode}
                         </span>
+                      ) : null}
+                      {sheetStudents.data?.has(student.studentId) ? (
+                        <button
+                          type="button"
+                          onClick={() => setSheetFor(student)}
+                          className="block text-[10px] font-bold text-blue-700 hover:underline"
+                        >
+                          Cevap kâğıdı
+                        </button>
                       ) : null}
                       <ExamAbsenceControl
                         examId={examId}

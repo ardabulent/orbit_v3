@@ -4814,3 +4814,13 @@ Ortak kalıp:
 - Bölme yapan üç fonksiyon (`recompute_exam_net`, `exam_averages`, `tracking_student_metrics`) ortak `net_value`'ya geçti; netli sınavı tanıyan diğer fonksiyonlar zaten `is not null` ile yazılmıştı.
 - İstemcide `exam.netPenalty ? …` biçimindeki 15'e yakın denetim `isNetExam`e (`education/examScoring.ts`) geçti; 0 artık tek puan sanılmıyor.
 - Formda dördüncü seçenek: "Ders ders net — kurum içi (yanlış doğruyu götürmez)". Bu sınav "Okul sınavları" sekmesinde durur; Deneme sekmesi yanlışın götürdüğü YKS ve LGS denemeleri içindir.
+
+**Ek (2026-12-02, C parçası — soru soru cevap kâğıdı):**
+
+- Kurum sahibi seçti: kâğıdı öğretmen, yönetici, öğrenci ve velisi görür; anahtar öğrenci ve veliye sonuçtan sonra açılır (ikisinde de önerilen).
+- Tablolar `exam_answer_sheets` ve `exam_answer_keys` (göç `20261206000000`). Her soru bir karakter: A–E, boş " ", çift işaret "?"; anahtarda "?" iptal.
+- Kâğıdın okuma kuralı sınav sonucununkiyle birebir aynı. Anahtar, kişinin o sınavda görebildiği bir kâğıt varsa açılır. Kâğıt sonuçla birlikte yazıldığı için ayrı bir "sonuç girildi" bayrağı gerekmedi.
+- Yazma yalnız `record_exam_answer_sheets` ile; yetki sonuç girişiyle aynı. Satır başına değil kayıt başına tek iz (`exam.answer_sheets_recorded`, yalnız sayılar).
+- Optik aktarmada kâğıtlar "Netleri kaydet"te netlerden sonra kaydedilir. Kâğıt kaydı başarısız olursa netler yerinde kalır ve kullanıcıya ayrıca söylenir.
+- Görünüm: personel net tablosunda öğrenci adının altındaki "Cevap kâğıdı"ndan, öğrenci ve veli kendi sınav kartından açar. Yanlış ve boş sorunun altında doğru cevap yazar.
+- Bilinen sınır: tablo optik aktarmadan sonra elle değiştirilirse kâğıt eski okumayı gösterir. Kâğıt okuyucunun kaydıdır, düzeltilmiş not değildir.

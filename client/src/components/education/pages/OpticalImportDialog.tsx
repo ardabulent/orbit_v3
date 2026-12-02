@@ -26,6 +26,7 @@ import {
   keepChosenRows,
   keysFromText,
   unresolvedDuplicates,
+  type AnswerSheetPayload,
   type SectionMap,
 } from "@/education/opticalImport";
 import { NetImportSkipped } from "./NetImportSkipped";
@@ -58,7 +59,11 @@ export function OpticalImportDialog({
   sections: ExamSection[];
   students: NetImportStudent[];
   absentStudentIds: Set<string>;
-  onApply: (cells: Record<string, NetCell>, studentCount: number) => void;
+  onApply: (
+    cells: Record<string, NetCell>,
+    studentCount: number,
+    answers: AnswerSheetPayload
+  ) => void;
 }) {
   const { identity } = useAuth();
   const isAdmin = identity?.membership?.role === "admin";
@@ -120,6 +125,7 @@ export function OpticalImportDialog({
     if (Object.keys(keys).length === 0) return null;
     return buildOpticalImport({
       scored: scoreRows(keepChosenRows(parsed.rows, chosen), keys),
+      keys,
       template,
       sectionMap: map,
       examSections: sections,
@@ -489,7 +495,11 @@ export function OpticalImportDialog({
             disabled={!summary || summary.matchedStudents === 0}
             onClick={() => {
               if (!summary) return;
-              onApply(summary.cells, summary.matchedStudents);
+              onApply(
+                summary.cells,
+                summary.matchedStudents,
+                summary.answerSheets
+              );
               close(false);
             }}
             className="rounded-lg bg-blue-600 px-3.5 py-2 text-[12px] font-bold text-white hover:bg-blue-700 disabled:opacity-50"
