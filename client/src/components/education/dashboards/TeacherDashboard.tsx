@@ -11,9 +11,12 @@ import {
 import { useAuth } from "@/auth/useAuth";
 import { isDemoMode } from "@/auth/runtime";
 import {
+  useExams,
   useMyLessonsToday,
   useTeacherOverview,
 } from "@/education/educationQueries";
+import { getOrbitToday } from "@/education/trDate";
+import { examAttention } from "../todayEvents";
 import type { TeacherOverviewCounts } from "@/education/overviewService";
 import { ErrorState, StatCard } from "../shared";
 import type { Section } from "../types";
@@ -59,6 +62,12 @@ export function TeacherDashboard({
     : null;
   const overviewQuery = useTeacherOverview({ enabled: !isDemoMode });
   const lessonsQuery = useMyLessonsToday({ enabled: !isDemoMode });
+  // Günün sınav olayları (4.17). Alınamazsa satırlar eklenmez; panel
+  // yoklama ve ödev satırlarıyla çalışmaya devam eder.
+  const examsQuery = useExams({ enabled: !isDemoMode });
+  const examCounts = examsQuery.data
+    ? examAttention(examsQuery.data.rows, getOrbitToday())
+    : null;
 
   return (
     <>
@@ -90,7 +99,7 @@ export function TeacherDashboard({
             <AttentionPanel
               items={
                 overviewQuery.data
-                  ? teacherAttentionItems(overviewQuery.data)
+                  ? teacherAttentionItems(overviewQuery.data, examCounts)
                   : null
               }
               isPending={overviewQuery.isPending}
@@ -146,8 +155,28 @@ function TeacherStats({ counts }: { counts: TeacherOverviewCounts }) {
   );
 }
 
-function teacherAttentionItems(counts: TeacherOverviewCounts): AttentionItem[] {
+function teacherAttentionItems(
+  counts: TeacherOverviewCounts,
+  exams: { today: number; missingResults: number } | null
+): AttentionItem[] {
+  const examItems: AttentionItem[] = exams
+    ? [
+        {
+          count: exams.today,
+          label: "sınav bugün",
+          hint: "Sınıflarınızın bugünkü sınavları",
+          target: "Sınavlar",
+        },
+        {
+          count: exams.missingResults,
+          label: "geçmiş sınavın sonucu girilmedi",
+          hint: "Son 30 günde yapıldı, hiç sonuç girilmedi",
+          target: "Sınavlar",
+        },
+      ]
+    : [];
   return [
+    ...examItems,
     {
       count: counts.lessonsMissingAttendanceToday,
       label: "dersin bugünkü yoklaması alınmadı",

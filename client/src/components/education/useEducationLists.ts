@@ -181,8 +181,15 @@ export function useEducationLists({
   const paymentOverviewQuery = usePaymentOverview({
     enabled: !isDemoMode && loadsFor(["Kayıt ve Ödemeler"]),
   });
+  // Öğretmende Gün Planı'nın "Bugün" şeridi de okur (4.17); yöneticinin
+  // şeridinde ödev yok, orada okunmaz.
   const homeworkQuery = useHomework({
-    enabled: !isDemoMode && loadsFor(["Ödevler"]),
+    enabled:
+      !isDemoMode &&
+      loadsFor(
+        ["Ödevler"],
+        role === "teacher" ? ["Ödevler", "Gün Planı"] : ["Ödevler"]
+      ),
   });
   const reportAttendanceQuery = useReportAttendanceWeeks({
     enabled: !isDemoMode && active === "Raporlar",

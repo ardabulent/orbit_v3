@@ -20,6 +20,10 @@ import { DayPlanCalendar } from "./DayPlanCalendar";
 import type { CalendarNotice } from "@/education/feedService";
 import type { CalendarExam } from "./dayPlanHelpers";
 import { DayPlanToDoBoard } from "./DayPlanToDoBoard";
+import { DayPlanTodayStrip } from "./DayPlanTodayStrip";
+import { buildTodayStrip } from "../todayEvents";
+import { getOrbitToday } from "@/education/trDate";
+import type { Homework } from "../types";
 import { TaskFormDialog } from "./TaskFormDialog";
 
 const tabs = [
@@ -40,6 +44,8 @@ export type DayPlanPageProps = {
   /** Takvime düşen sınavlar (salt okunur, C-07). */
   exams?: CalendarExam[];
   notices?: CalendarNotice[];
+  /** "Bugün" şeridi için teslimi bugün olan ödevler (4.17). */
+  homework?: Homework[];
 };
 
 export function DayPlanPage({
@@ -52,6 +58,7 @@ export function DayPlanPage({
   schedule,
   exams,
   notices,
+  homework,
 }: DayPlanPageProps) {
   const [tab, setTab] = useState<DayPlanTab>("todo");
 
@@ -99,6 +106,17 @@ export function DayPlanPage({
   const realTasks = tasksQuery.data?.rows ?? [];
   const realCalendarEvents = calendarEventsQuery.data?.rows ?? [];
   const activeSchedule = schedule ?? scheduleQuery.data?.rows ?? [];
+  // Günün olayları (4.17): görev değil, salt okunur.
+  const todayItems = isReal
+    ? buildTodayStrip({
+        role,
+        today: getOrbitToday(),
+        exams,
+        homework,
+        notices,
+        events: realCalendarEvents,
+      })
+    : null;
 
   const handleOpenAddTask = (dueOn?: string, status?: TaskStatus) => {
     if (!isReal) {
@@ -161,6 +179,7 @@ export function DayPlanPage({
         title="Gün Planı"
         description="Günlük görevlerinizi ve görüşmelerinizi tek ekrandan yönetin."
       />
+      {todayItems ? <DayPlanTodayStrip items={todayItems} /> : null}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1">
           {tabs.map(item => (
