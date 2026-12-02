@@ -11,6 +11,7 @@ import {
   scoredRowsToTable,
   type AnswerKeys,
   type DatRow,
+  type Mark,
   type OpticalTemplate,
   type ScoredRow,
 } from "./opticalDat";
@@ -113,7 +114,29 @@ export function keysFromText(
   return keys;
 }
 
+/** Kayda gidecek soru soru cevaplar (4.20 C). Diziler bölüm uzunluğunda. */
+export type AnswerSheetPayload = {
+  keys: { sectionId: string; booklet: string; answers: string }[];
+  sheets: {
+    sectionId: string;
+    studentId: string;
+    booklet: string;
+    answers: string;
+  }[];
+};
+
+/** İşaretler → saklama biçimi: şık harfi, boş " ", geçersiz "?". */
+function marksToText(marks: Mark[], length: number, pad: string): string {
+  const text = marks
+    .slice(0, length)
+    .map(mark => (mark === "" ? " " : mark))
+    .join("");
+  return text.padEnd(length, pad);
+}
+
 export type OpticalImportSummary = NetImportResult & {
+  /** Tabloya aktarılan öğrencilerin cevap kâğıtları ve anahtar. */
+  answerSheets: AnswerSheetPayload;
   /** Değerlendirilemeyen satırlar (anahtar/kitapçık sorunu). */
   unscored: ScoredRow[];
   /** Çift işaret ya da okunamayan karakter sayısı (yanlışa dahil). */
@@ -126,6 +149,8 @@ export type OpticalImportSummary = NetImportResult & {
 
 export function buildOpticalImport(input: {
   scored: ScoredRow[];
+  /** Değerlendirmede kullanılan anahtar (dosyadan ya da elle). */
+  keys: AnswerKeys;
   template: OpticalTemplate;
   sectionMap: SectionMap;
   examSections: ExamSection[];
@@ -154,8 +179,47 @@ export function buildOpticalImport(input: {
   // kullanıcıya .dat dosyasındaki gerçek satır gösterilir.
   const datLine = (tableRow: number) =>
     scoredOk[tableRow - 2]?.line ?? tableRow;
+
+  // Cevap kâğıdı yalnız tabloya hücresi düşen öğrenci ve ders için.
+  const answerSheets: AnswerSheetPayload = { keys: [], sheets: [] };
+  const keysUsed = new Set<string>();
+  for (const row of scoredOk) {
+    const student = input.students.find(
+      s => s.studentCode && sameStudentNumber(s.studentCode, row.number)
+    );
+    if (!student) continue;
+    sectionMap.forEach((sectionId, index) => {
+      if (!sectionId || !result.cells[`${student.studentId}|${sectionId}`])
+        return;
+      const exam = examSections.find(e => e.id === sectionId);
+      if (!exam) return;
+      answerSheets.sheets.push({
+        sectionId,
+        studentId: student.studentId,
+        booklet: row.booklet,
+        answers: marksToText(row.answers[index] ?? [], exam.questionCount, " "),
+      });
+      for (const [booklet, key] of Object.entries(input.keys)) {
+        const id = `${sectionId}|${booklet}`;
+        if (keysUsed.has(id) || !key[index]) continue;
+        keysUsed.add(id);
+        answerSheets.keys.push({
+          sectionId,
+          booklet,
+          // Anahtarda eksik soru iptal ("?") sayılır.
+          answers: marksToText(
+            key[index].map(mark => (mark === "" ? "?" : mark)),
+            exam.questionCount,
+            "?"
+          ),
+        });
+      }
+    });
+  }
+
   return {
     ...result,
+    answerSheets,
     unknown: result.unknown.map(u => ({ ...u, row: datLine(u.row) })),
     problems: result.problems.map(p => ({ ...p, row: datLine(p.row) })),
     unscored: scored.filter(row => row.problem),

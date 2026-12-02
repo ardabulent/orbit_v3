@@ -88,6 +88,7 @@ describe("optik aktarma (4.20, 2. parça)", () => {
     const rows = keepChosenRows(parsed.rows, { "990000002": 3 });
     const summary = buildOpticalImport({
       scored: scoreRows(rows, parsed.keys),
+      keys: parsed.keys,
       template,
       sectionMap: ["tr", "mat"],
       examSections,
@@ -104,6 +105,21 @@ describe("optik aktarma (4.20, 2. parça)", () => {
     expect(summary.unknown.map(u => u.number)).toEqual(["990000099"]);
     // .dat dosyasındaki gerçek satır (ara tablonun satırı değil).
     expect(summary.unknown[0].row).toBe(5);
+    // Cevap kâğıdı (4.20 C): yalnız tabloya düşen öğrenciler; boş " ",
+    // çift işaret "?"; anahtarda iptal "?".
+    const sheet = (student: string, section: string) =>
+      summary.answerSheets.sheets.find(
+        x => x.studentId === student && x.sectionId === section
+      )?.answers;
+    expect(sheet("s1", "tr")).toBe("ABCDE");
+    expect(sheet("s2", "tr")).toBe("AB?  ");
+    expect(summary.answerSheets.sheets.map(x => x.studentId)).not.toContain(
+      "s99"
+    );
+    expect(
+      summary.answerSheets.keys.find(k => k.sectionId === "mat")?.answers
+    ).toBe("ABCD?");
+    expect(summary.answerSheets.keys).toHaveLength(2);
   });
 
   it("eşlenmemiş ders sonuca girmez ve adıyla bildirilir", () => {
@@ -113,6 +129,7 @@ describe("optik aktarma (4.20, 2. parça)", () => {
         keepChosenRows(parsed.rows, { "990000002": 4 }),
         parsed.keys
       ),
+      keys: parsed.keys,
       template,
       sectionMap: ["tr", null],
       examSections,
@@ -136,6 +153,7 @@ describe("optik aktarma (4.20, 2. parça)", () => {
     const parsed = parseDat(dat, { ...template, keyRows: { kind: "none" } });
     const summary = buildOpticalImport({
       scored: scoreRows(keepChosenRows(parsed.rows, { "990000002": 3 }), {}),
+      keys: {},
       template,
       sectionMap: ["tr", "mat"],
       examSections,

@@ -1,6 +1,15 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { CalendarClock } from "lucide-react";
+import { isDemoMode } from "@/auth/runtime";
+import { loadExamsWithSheet } from "@/education/answerSheetService";
+import { AnswerSheetDialog } from "./AnswerSheetDialog";
 import { examAverageLabel } from "@/education/examService";
-import { useStudentExams, useStudents } from "@/education/educationQueries";
+import {
+  educationKeys,
+  useStudentExams,
+  useStudents,
+} from "@/education/educationQueries";
 import type { StudentExam } from "@/education/studentExamService";
 import { formatTrDate, getOrbitToday } from "@/education/trDate";
 import { useGuardianChild } from "../guardianChild/guardianChildState";
@@ -65,15 +74,31 @@ export function StudentExamsView({ role }: { role: Role }) {
           />
         </div>
       ) : (
-        <StudentExamsBody key={student.id} studentId={student.id} />
+        <StudentExamsBody
+          key={student.id}
+          studentId={student.id}
+          studentName={student.name}
+        />
       )}
     </>
   );
 }
 
-function StudentExamsBody({ studentId }: { studentId: string }) {
+function StudentExamsBody({
+  studentId,
+  studentName,
+}: {
+  studentId: string;
+  studentName: string;
+}) {
   const today = getOrbitToday();
   const query = useStudentExams({ studentId, today });
+  // Optik okumadan cevap kâğıdı olan sınavlar (4.20 C).
+  const withSheet = useQuery({
+    queryKey: educationKeys.examsWithSheet(studentId),
+    queryFn: () => loadExamsWithSheet(studentId),
+    enabled: !isDemoMode,
+  });
 
   if (query.isPending) return <CardSkeleton className="mt-6" />;
   if (query.isError)
@@ -135,7 +160,13 @@ function StudentExamsBody({ studentId }: { studentId: string }) {
         ) : (
           <div className="space-y-4">
             {results.map(exam => (
-              <ExamResultCard key={exam.id} exam={exam} />
+              <ExamResultCard
+                key={exam.id}
+                exam={exam}
+                studentId={studentId}
+                studentName={studentName}
+                hasSheet={withSheet.data?.has(exam.id) ?? false}
+              />
             ))}
           </div>
         )}
@@ -144,8 +175,19 @@ function StudentExamsBody({ studentId }: { studentId: string }) {
   );
 }
 
-function ExamResultCard({ exam }: { exam: StudentExam }) {
+function ExamResultCard({
+  exam,
+  studentId,
+  studentName,
+  hasSheet,
+}: {
+  exam: StudentExam;
+  studentId: string;
+  studentName: string;
+  hasSheet: boolean;
+}) {
   const unit = isNetExam(exam.netPenalty) ? "net" : "puan";
+  const [sheetOpen, setSheetOpen] = useState(false);
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,.025)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -157,6 +199,25 @@ function ExamResultCard({ exam }: { exam: StudentExam }) {
             {formatTrDate(exam.examDate)}
             {exam.className ? ` · ${exam.className}` : ""}
           </p>
+          {hasSheet && !exam.absence ? (
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              className="mt-1.5 text-[11px] font-bold text-blue-700 hover:underline"
+            >
+              Cevap kâğıdını gör
+            </button>
+          ) : null}
+          {sheetOpen ? (
+            <AnswerSheetDialog
+              open
+              onOpenChange={setSheetOpen}
+              examId={exam.id}
+              examName={exam.name}
+              studentId={studentId}
+              studentName={studentName}
+            />
+          ) : null}
         </div>
         {exam.absence ? (
           <div className="text-right">

@@ -212,6 +212,8 @@ const ACTION_LABELS: Record<string, string> = {
   "organization.bootstrap": "Kurum kuruldu",
   // Göç 20261202000000 `audit_homework_attachment_removed()` yazar.
   "homework_attachment.removed": "Ödev eki kaldırıldı",
+  // Göç 20261206000000 `record_exam_answer_sheets` yazar (yalnız sayılar).
+  "exam.answer_sheets_recorded": "Optik cevap kâğıtları kaydedildi",
   "organization.data_exported": "Kurum verisi dışa aktarıldı",
   "membership.created": "Üye eklendi",
   "membership.removed": "Üyelik kaldırıldı",

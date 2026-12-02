@@ -709,6 +709,7 @@ export function ExamDetailView({
             ) : isNetExam(activeExam.netPenalty) && !activeDemo ? (
               <NetResultsGrid
                 examId={activeExam.id}
+                examName={activeExam.name}
                 netPenalty={activeExam.netPenalty}
                 students={sheet?.students ?? []}
                 visibleGroup={
