@@ -9,6 +9,7 @@ import { SettingsDataManagementSection } from "./SettingsDataManagementSection";
 import { SettingsInstitutionSection } from "./SettingsInstitutionSection";
 import { SettingsMembersSection } from "./SettingsMembersSection";
 import { SettingsNotificationsSection } from "./SettingsNotificationsSection";
+import { SettingsOpticalSection } from "./SettingsOpticalSection";
 import { SettingsProfileSection } from "./SettingsProfileSection";
 import { SettingsSecuritySection } from "./SettingsSecuritySection";
 import { SettingsSystemSection } from "./SettingsSystemSection";
@@ -65,6 +66,8 @@ export function SettingsPage({
         );
       case "veri-ice-aktarma":
         return <SettingsDataImportSection />;
+      case "optik-okuyucu":
+        return <SettingsOpticalSection />;
     }
   };
 

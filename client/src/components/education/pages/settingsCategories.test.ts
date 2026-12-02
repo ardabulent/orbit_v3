@@ -12,7 +12,7 @@ function visibleCategoryIds(role: Role): SettingsCategoryId[] {
 }
 
 describe("settingsCategories role visibility", () => {
-  it("admin rolü için 11 kategorinin hepsini görünür kılar", () => {
+  it("admin rolü için 12 kategorinin hepsini görünür kılar", () => {
     const adminCategories = visibleCategoryIds("admin");
 
     expect(adminCategories).toEqual([
@@ -27,8 +27,9 @@ describe("settingsCategories role visibility", () => {
       "arsiv",
       "veri-yonetimi",
       "veri-ice-aktarma",
+      "optik-okuyucu",
     ]);
-    expect(adminCategories).toHaveLength(11);
+    expect(adminCategories).toHaveLength(12);
   });
 
   it("teacher rolü için tam olarak 4 kişisel kategoriyi gösterir (yönetim kategorileri gizli)", () => {

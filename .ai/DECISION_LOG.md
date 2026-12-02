@@ -184,6 +184,7 @@
 - Günün olayları Gün Planı'nda ayrı şeritte, Genel Bakış'ta dikkat satırı olarak
 - Haftanın raporu sistem içinde; açılınca hesaplanır, rol başına şablon
 - Ödev ekleri gizli depoda; okuma ödeve bağlı, dosyalar kurumla birlikte silinir
+- Okuyucunun .dat çıktısı da kabul edilir; şablonla tarayıcıda okunur, kurallar ekranda yazar
 
 ---
 
@@ -3538,6 +3539,8 @@ Yani şema bir denemeyi **bir satır olarak** tutabiliyor, ama **ders bazında d
 
 **Reddedilen ama kaydı düşülen:** OMR bir gün ürüne değer katabilir — ama **kendi** oluşturduğumuz optiklerde, QR/marker ile ve kurum içi sınavlar için. Yayınevi formlarını okumak hedef değil. Tetikleyici: kurumların "kendi kurum içi sınavımızı da okutalım" talebi.
 
+> **Sonradan düzeltme (2026-12-02):** karar yerinde, ama kapsamı genişledi: kurumun okuyucusunun **ham .dat çıktısı** da kabul ediliyor (şablonla tarayıcıda okunur, cevap anahtarıyla değerlendirilir). Kâğıdı yine kurum okur; kamerayla okuma yok. Bkz. "Okuyucunun .dat çıktısı da kabul edilir" (ana plan 4.20).
+
 **Kapsam dışı — bilinçli olarak sonraya:** yayınevi bağımsız gelişim grafikleri, sınıf/kurum karşılaştırmaları ve konu bazlı analiz. Veri modeli bunları **mümkün kılacak** biçimde kurulur ama ekranları `v1.8` (gelişmiş filtreleme ve raporlama) işidir. YZ destekli yorum (_"son beş denemede matematikte düşüş var"_) v2.0'ın LLM kapısına tabidir.
 
 ### Karar: Bağ koparma grubu dağıtmaz, ama son hesapta bağ tamamen çözülür
@@ -4737,3 +4740,60 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 - _Öğrenci teslim dosyası._ Alanı hızla doldurur; Pro plan kararı gerektirir.
 - _Ayrı bir "dosyaları sil" Edge Function'ı._ Silme işi zaten `delete-organization`'da; ikinci bir yol unutulmaya açık olurdu (K-19).
 - _`storage-js` paketini eklemek._ Giriş paketine girer (4.4) ve yeni bağımlılık olur.
+
+---
+
+### Karar: Okuyucunun .dat çıktısı da kabul edilir; şablonla tarayıcıda okunur, kurallar ekranda yazar
+
+**Durum:** Kabul edildi · ilk parça uygulandı (ana plan 4.20: şablon; aktarma penceresi sonraki PR)
+**Tarih:** 2026-12-02
+**Onaylayan:** Arda Bülent. Plan ve bütün seçeneklerde önerilen seçildi:
+
+- örnek dosya yok, esnek şablon ekranı;
+- anahtar .dat içindeki satırdan, A/B kitapçık ayrı; satır yoksa elle;
+- deneme ve kurum içi sınav;
+- net sınav türüne göre, kurum içinde sınavda seçilir;
+- öğrencinin soru soru cevapları saklanır;
+- çift işaret yanlış, iptal soru herkese doğru.
+
+_"kuralları okuma ekranında bir yere yazalım … çok büyük yazmamıza gerek yok"_
+
+**Bağlam:** Kurum sahibi deneme sonucunu optik okuyucunun .dat dosyasından almak istedi. Kurum sahibinin isteğiyle önce piyasa incelendi (2026-12-02):
+
+- Delta Kurs Otomasyonu, okulyonetimi.net, OptikOS, Bildem Genel Sınav;
+- Uşak Üniversitesi optik sistemi;
+- FMT Merkezi'nin rehberleri;
+- açık kaynak `fabricandofitfaber/optik-sinav`; tarayıcı demosu denendi.
+
+Ortak kalıp:
+
+- kurum başına bir kez sütun şablonu ve canlı önizleme;
+- anahtar dosyanın başında, numarası `000000000` olan satırda ya da elle;
+- kitapçık başına anahtar;
+- numarayla eşleştirme;
+- kayıttan önce uyarı listesi.
+
+Çift işaret ve iptal soru kuralları ürünler arasında farklı.
+
+**Karar:**
+
+1. **2026-09-16 kararı bozulmuyor.** Kâğıdı yine kurumun okuyucusu okur. Biz kamerayla okumayız; yalnız okuyucunun ham çıktısını da kabul ederiz.
+2. **Ham dosya sunucuya gelmez.** Tarayıcıda okunur (`client/src/education/opticalDat.ts`). Sonuç, Excel aktarmanın eşleştirmesinden ve mevcut kayıt yolundan geçer; ikinci bir eşleştirme yazılmaz (K-06).
+3. **Şablon kurum başına saklanır:** `optical_form_templates`, göç `20261204000000`.
+   - Yalnız yönetici yazar, kurum üyeleri okur.
+   - Silinmez, arşivlenir; her yazma iz bırakır.
+   - Tarifin içini istemci denetler (`templateProblem`). Sunucu yalnız nesne olduğunu ve 8 KB sınırını denetler; tarif yetki ya da kişisel veri taşımaz.
+4. **Kurallar:**
+   - çift işaret yanlış sayılır ve sayısı ayrıca gösterilir;
+   - iptal soru herkese doğru sayılır;
+   - birden çok anahtar varken kitapçığı okunamayan öğrenci değerlendirilmez, listelenir.
+
+   Metin `OPTICAL_RULES`'ta durur, ekran oradan okur. Test, metinle kodun aynı şeyi söylediğini sınar.
+
+5. **Başlangıç şablonu:** yaygın düzen (ad 1–25, numara 26–34, kitapçık 35, cevaplar 37'den) ve TYT/AYT/LGS dersleri. Yalnız öneridir.
+
+**Reddedilen:**
+
+- _.fmt dosyasını yükleyip şablonu ondan çıkarmak._ .fmt kâğıttaki kutucuk ızgarasını tarif eder, .dat sütunlarını değil; biçimi de belgelenmemiş. Örnek dosya gelince yeniden bakılır.
+- _Kamerayla okuma._ 2026-09-16 kararı.
+- _Çift işareti boş saymak._ Kurum sahibi yanlışı seçti.

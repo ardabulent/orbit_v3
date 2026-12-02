@@ -4,6 +4,7 @@ import {
   Lock,
   Palette,
   RotateCcw,
+  ScanLine,
   School,
   ShieldCheck,
   SlidersHorizontal,
@@ -25,7 +26,8 @@ export type SettingsCategoryId =
   | "tema"
   | "arsiv"
   | "veri-yonetimi"
-  | "veri-ice-aktarma";
+  | "veri-ice-aktarma"
+  | "optik-okuyucu";
 
 export type SettingsCategoryMeta = {
   id: SettingsCategoryId;
@@ -126,6 +128,14 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
     subtitle: "Eski kayıtları sisteme aktarın",
     icon: UploadCloud,
     eyebrow: "Toplu veri aktarımı",
+    roles: ADMIN_ONLY,
+  },
+  {
+    id: "optik-okuyucu",
+    title: "Optik Okuyucu",
+    subtitle: "Okuyucunun .dat dosyasını tanıtın",
+    icon: ScanLine,
+    eyebrow: "Form şablonları",
     roles: ADMIN_ONLY,
   },
 ];

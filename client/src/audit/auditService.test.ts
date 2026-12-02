@@ -338,3 +338,20 @@ describe("describeAuditField ve yeni kayıt türleri (2026-09-29)", () => {
     expect(describeAuditEntity("installment")).toBe("Taksit");
   });
 });
+
+describe("ödev eki ve optik şablon eylemleri Türkçe görünür (2026-12-02)", () => {
+  it("ham kod yerine okunur etiket", () => {
+    expect(describeAuditAction("homework_attachment.created")).toBe(
+      "Ödev Eki eklendi"
+    );
+    expect(describeAuditAction("homework_attachment.removed")).toBe(
+      "Ödev eki kaldırıldı"
+    );
+    expect(describeAuditAction("optical_form_template.archived")).toBe(
+      "Optik Form Şablonu arşivlendi"
+    );
+    expect(describeAuditEntity("optical_form_template")).toBe(
+      "Optik Form Şablonu"
+    );
+  });
+});
