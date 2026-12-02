@@ -18,6 +18,7 @@ import {
   type ConversationSummary,
 } from "@/communication/messageService";
 import { CardSkeleton, EmptyState, ErrorState } from "../shared";
+import { useSubviewHistory } from "../subviewHistory";
 
 function shortTime(iso: string | null): string {
   if (!iso) return "";
@@ -43,6 +44,15 @@ export function MessagesSection() {
     membershipId: string;
     name: string;
   } | null>(null);
+  // Geri tuşu önce açık konuşmayı / kişi seçiciyi kapatır (2026-12-02).
+  useSubviewHistory(
+    picking || selected !== null || pendingContact !== null,
+    () => {
+      setPicking(false);
+      setSelected(null);
+      setPendingContact(null);
+    }
+  );
 
   const rows = conversations.data ?? [];
   const current = rows.find(c => c.id === selected) ?? null;
