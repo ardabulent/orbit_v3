@@ -234,7 +234,8 @@ Deno.serve(async request => {
     }
   }
 
-  // Ödev dosyaları (4.19, 2026-12-02). Kayıtları (`homework_attachments`)
+  // Ödev dosyaları (4.19, 2026-12-02) ve yanlış defteri fotoğrafları (4.21,
+  // 2026-12-03). Kayıtları (`homework_attachments`, `mistake_entries`)
   // yukarıdaki veritabanı adımıyla gitti; dosyaların kendisi depoda ve
   // Supabase depo satırlarının SQL ile silinmesine izin vermediği için burada,
   // Storage API ile siliniyor. Veritabanı silmesinden SONRA: önce silinselerdi
@@ -267,11 +268,12 @@ Deno.serve(async request => {
   );
 });
 
-const HOMEWORK_BUCKET = "homework-files";
+/** Kurum klasörlü depolar: `<kurum>/<ödev ya da öğrenci>/<dosya>`. */
+const ORGANIZATION_BUCKETS = ["homework-files", "mistake-photos"];
 const PAGE = 1000;
 
 /**
- * Kurumun klasöründeki (`<kurum>/<ödev>/<dosya>`) bütün dosyaları siler.
+ * Kurumun her depodaki klasöründeki bütün dosyaları siler.
  * Hata fırlatmaz: kurum zaten silindi; kalan dosya sayısı yanıtta ve gece
  * sağlık kontrolünde görünür. Dosya adı loga yazılmaz (kişisel veri olabilir).
  */
@@ -279,7 +281,27 @@ async function deleteOrganizationFiles(
   adminClient: SupabaseClient,
   organizationId: string
 ): Promise<{ deleted: number; failed: boolean }> {
-  const bucket = adminClient.storage.from(HOMEWORK_BUCKET);
+  let deleted = 0;
+  let failed = false;
+  for (const bucketId of ORGANIZATION_BUCKETS) {
+    const result = await deleteBucketFolder(
+      adminClient,
+      bucketId,
+      organizationId
+    );
+    deleted += result.deleted;
+    failed = failed || result.failed;
+  }
+  if (failed) console.error("[delete-organization] file cleanup incomplete");
+  return { deleted, failed };
+}
+
+async function deleteBucketFolder(
+  adminClient: SupabaseClient,
+  bucketId: string,
+  organizationId: string
+): Promise<{ deleted: number; failed: boolean }> {
+  const bucket = adminClient.storage.from(bucketId);
   let deleted = 0;
   let failed = false;
   const listAll = async (prefix: string) => {
@@ -295,8 +317,8 @@ async function deleteOrganizationFiles(
     }
   };
   try {
-    const homeworkFolders = await listAll(organizationId);
-    for (const folder of homeworkFolders) {
+    const folders = await listAll(organizationId);
+    for (const folder of folders) {
       const prefix = `${organizationId}/${folder}`;
       const paths = (await listAll(prefix)).map(name => `${prefix}/${name}`);
       for (let i = 0; i < paths.length; i += PAGE) {
@@ -311,6 +333,5 @@ async function deleteOrganizationFiles(
   } catch {
     failed = true;
   }
-  if (failed) console.error("[delete-organization] file cleanup incomplete");
   return { deleted, failed };
 }

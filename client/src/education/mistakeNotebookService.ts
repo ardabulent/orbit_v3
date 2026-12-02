@@ -25,6 +25,8 @@ export type MistakeEntry = {
   givenAnswer: string | null;
   correctAnswer: string | null;
   createdAt: string;
+  /** Depodaki fotoğraf yolu (4.21 B); yoksa null. */
+  photoPath: string | null;
   /** Optikten gelen kayıtta denemenin ve bölümün adı (okunabiliyorsa). */
   examName: string | null;
   sectionName: string | null;
@@ -71,6 +73,7 @@ type RawEntry = {
   given_answer: string | null;
   correct_answer: string | null;
   created_at: string;
+  photo_path: string | null;
   exams?: { name: string } | { name: string }[] | null;
   exam_sections?: { name: string } | { name: string }[] | null;
 };
@@ -80,13 +83,18 @@ const nameOf = (
 ) => (Array.isArray(value) ? value[0]?.name : value?.name) ?? null;
 
 const ENTRY_COLUMNS =
-  "id, subject_id, topic, note, status, exam_id, section_id, question_number, given_answer, correct_answer, created_at, exams(name), exam_sections(name)";
+  "id, subject_id, topic, note, status, exam_id, section_id, question_number, given_answer, correct_answer, created_at, photo_path, exams(name), exam_sections(name)";
 
 export const TOPIC_MAX = 80;
 export const NOTE_MAX = 1000;
 
 export function translateMistakeError(error: unknown): string {
-  const { code } = (error ?? {}) as { code?: string };
+  const { code, message } = (error ?? {}) as {
+    code?: string;
+    message?: string;
+  };
+  // Fotoğraf sınırı (göç 20261208000000) Türkçe sebebini kendisi yazar.
+  if (code === "54000" && message) return message;
   if (code === "42501")
     return "Yanlış defterine yalnız öğrencinin kendisi yazabilir.";
   if (code === "23505") return "Bu deneme sorusu zaten defterinizde.";
@@ -109,6 +117,7 @@ const fromRaw = (row: RawEntry): MistakeEntry => ({
   givenAnswer: row.given_answer,
   correctAnswer: row.correct_answer,
   createdAt: row.created_at,
+  photoPath: row.photo_path,
   examName: nameOf(row.exams),
   sectionName: nameOf(row.exam_sections),
 });
@@ -349,4 +358,70 @@ export async function loadMistakeSuggestions(
     }[],
     existing,
   });
+}
+
+// --- Fotoğraf (ana plan 4.21 B) -------------------------------------------
+
+export const MISTAKE_PHOTO_BUCKET = "mistake-photos";
+
+/** `<kurum>/<öğrenci>/<rastgele>.jpg` — depo kuralı bu öneki ister. */
+export function mistakePhotoPath(
+  organizationId: string,
+  studentId: string,
+  random: string
+): string {
+  return `${organizationId}/${studentId}/${random}.jpg`;
+}
+
+/**
+ * Sıkıştırılmış fotoğrafı yükler ve kayda bağlar; kayıt güncellenemezse
+ * yüklenen dosya geri silinir (sahipsiz kalmasın). Eski fotoğraf, yenisi
+ * bağlandıktan sonra silinir.
+ */
+export async function attachMistakePhoto(input: {
+  organizationId: string;
+  studentId: string;
+  entryId: string;
+  previousPath: string | null;
+  photo: Blob;
+}): Promise<string> {
+  const path = mistakePhotoPath(
+    input.organizationId,
+    input.studentId,
+    crypto.randomUUID()
+  );
+  await supabase.storage.upload(MISTAKE_PHOTO_BUCKET, path, input.photo);
+  try {
+    await updateEntry(input.entryId, { photo_path: path });
+  } catch (error) {
+    await supabase.storage
+      .remove(MISTAKE_PHOTO_BUCKET, [path])
+      .catch((cleanup: unknown) => {
+        console.error(
+          "[yanlış defteri] yarım kalan fotoğraf silinemedi",
+          cleanup
+        );
+      });
+    throw error;
+  }
+  if (input.previousPath) {
+    await supabase.storage
+      .remove(MISTAKE_PHOTO_BUCKET, [input.previousPath])
+      .catch((cleanup: unknown) => {
+        // Yeni fotoğraf bağlandı; eski dosya sahipsiz kalır, sağlık kontrolü sayar.
+        console.error("[yanlış defteri] eski fotoğraf silinemedi", cleanup);
+      });
+  }
+  return path;
+}
+
+/** Önce kayıttan çözer, sonra dosyayı siler (4.19'daki sıra). */
+export async function removeMistakePhoto(entryId: string, path: string) {
+  await updateEntry(entryId, { photo_path: null });
+  await supabase.storage.remove(MISTAKE_PHOTO_BUCKET, [path]);
+}
+
+/** Beş dakikalık süreli bağlantı. */
+export function mistakePhotoUrl(path: string): Promise<string> {
+  return supabase.storage.signedUrl(MISTAKE_PHOTO_BUCKET, path, 300);
 }

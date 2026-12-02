@@ -24,6 +24,7 @@ const entry = (over: Partial<MistakeEntry>): MistakeEntry => ({
   createdAt: "2026-12-03T10:00:00Z",
   examName: null,
   sectionName: null,
+  photoPath: null,
   ...over,
 });
 

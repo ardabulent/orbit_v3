@@ -4863,3 +4863,14 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 - _Optik yanlışlarının deftere kendiliğinden düşmesi._ Bir TYT'de 30–40 kayıt eder; defter dolup taşar.
 - _Kurum konu listesi._ Ayrı bir yönetim işi; serbest metin ve öneri yeterli.
+
+**Ek (2026-12-03, B parçası — fotoğraf):**
+
+- 4.19'daki "yüklemeyi yalnız öğretmen yapar" kararının bilinçli istisnası; kurum sahibi "sıkıştırılmış ve sınırlı" seçti.
+- Depo `mistake-photos` (gizli, yalnız JPG, 512 KB üstü reddedilir; göç `20261208000000`). Yol `<kurum>/<öğrenci>/<rastgele>.jpg`.
+- Fotoğraf tarayıcıda küçültülür (`education/mistakePhoto.ts`): uzun kenar 1600 piksel, ~300 KB JPG; olmazsa kalite, sonra boyut düşer. Denemede 9,4 MB'lık, bilerek zor sıkışan bir görüntü 298 KB'a indi (~2,5 s).
+- Kayıt başına bir fotoğraf; öğrenci başına en çok 200 (veritabanı zorlar, `54000`).
+- Yalnız öğrenci kendi klasörüne yükler ve siler. Fotoğrafı, kaydını görebilen herkes görür; okuma kuralı kayıt üzerinden.
+- İz kaydına fotoğrafın değiştiği yazılır, yolu yazılmaz.
+- Kayıt önce, fotoğraf sonra kaydedilir: fotoğraf başarısız olursa kayıt kalır ve ayrıca söylenir. Kaldırmada önce kayıttan çözülür, sonra dosya silinir (4.19'daki sıra).
+- `delete-organization` artık kurum klasörünü iki depoda da siler. `saglik-kontrolu` sahipsiz dosyayı iki depo için toplar (`homework_orphan_file_count` + `mistake_photo_orphan_count`).
