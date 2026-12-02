@@ -4700,6 +4700,8 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 - _Pazartesi e-postası._ Kurum sahibi vazgeçti: dış bağımlılık (e-posta sağlayıcısı, gönderim hataları) ve KVKK yükü.
 - _Raporu pazartesi dondurup saklamak._ Kurum sahibi "açınca hesaplansın" dedi; geçmiş haftalar zaten aynı veriden yeniden hesaplanıyor.
 
+**Ek (2026-12-02):** kurum sahibi Haftalık Rapor'daki yön oklarını beğendi ve Raporlar'da da istedi (_"birebir aynılarını raporlar kısmında da kullanalım"_). Ok satırı ortak `TrendBadge` bileşenine (`components/education/TrendBadge.tsx`, hesap `trend.ts`) alındı; Raporlar'daki dört grafik kartı son ölçümü ve önceki ölçüme göre yönü aynı görünümle gösteriyor ("Önceki hafta / deneme / sınav").
+
 ---
 
 ### Karar: Ödev ekleri gizli depoda; okuma ödeve bağlı, dosyalar kurumla birlikte silinir

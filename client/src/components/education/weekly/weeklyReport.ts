@@ -50,16 +50,7 @@ export function pickWeek<T extends { weekStart: string }>(
   };
 }
 
-export type Trend = "up" | "down" | "same" | null;
-
-export function trendOf(
-  value: number | undefined,
-  previous: number | undefined
-): Trend {
-  if (value === undefined || previous === undefined) return null;
-  if (Math.abs(value - previous) < 0.05) return "same";
-  return value > previous ? "up" : "down";
-}
+// Yön hesabı ortak `../trend.ts`te (Raporlar da kullanır, K-06).
 
 // --- Öğrenci / veli -------------------------------------------------------
 

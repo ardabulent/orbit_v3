@@ -261,6 +261,7 @@ export function ReportsPage({
                 subtitle={examSubtitle}
                 description="Her deneme için öğrencilerin ortalama toplam neti (doğru − yanlış cezası). Çubuk ne kadar yüksekse ortalama o kadar iyi."
                 unit="net"
+                previousLabel="Önceki deneme"
                 values={examValues}
                 labels={examLabels}
                 color="bg-violet-500"
@@ -290,6 +291,7 @@ export function ReportsPage({
                   title="Puanlı sınavlar"
                   description="Tek puanlı okul sınavlarında ortalama başarı: alınan puanın tam puana oranı."
                   unit="%"
+                  previousLabel="Önceki sınav"
                   subtitle={`Son ${range?.weeks ?? 4} sınav · başarı yüzdesi · ${scopeLabel}`}
                   values={scoredExams.map(e => e.averagePercent)}
                   labels={scoredExams.map(examLabel)}
