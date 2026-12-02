@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   ListTodo,
   MessageSquare,
+  NotebookTabs,
   NotebookPen,
   School,
   Settings,
@@ -64,6 +65,11 @@ export const allNav: {
   {
     label: "Ödevler",
     icon: NotebookPen,
+    group: "Ana çalışma alanı",
+  },
+  {
+    label: "Yanlış Defteri",
+    icon: NotebookTabs,
     group: "Ana çalışma alanı",
   },
   {

@@ -75,6 +75,10 @@ export const educationKeys = {
     ["education", "answerSheetStudents", { examId }] as const,
   examsWithSheet: (studentId: string) =>
     ["education", "examsWithSheet", { studentId }] as const,
+  mistakeEntries: (studentId: string) =>
+    ["education", "mistakeEntries", { studentId }] as const,
+  mistakeSuggestions: (studentId: string) =>
+    ["education", "mistakeSuggestions", { studentId }] as const,
   payments: (
     organizationId: string,
     options?: { studentId?: string; search?: string }

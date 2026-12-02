@@ -10,6 +10,7 @@ export type EducationSection =
   | "Yoklama"
   | "Sınavlar"
   | "Ödevler"
+  | "Yanlış Defteri"
   | "İletişim"
   | "Kayıt ve Ödemeler"
   | "Raporlar"
@@ -53,6 +54,7 @@ const access: Record<EducationRole, EducationSection[]> = {
     "Ders Programı",
     "Sınavlar",
     "Ödevler",
+    "Yanlış Defteri",
     "İletişim",
     "Ayarlar",
   ],
@@ -62,6 +64,7 @@ const access: Record<EducationRole, EducationSection[]> = {
     "Ders Programı",
     "Sınavlar",
     "Ödevler",
+    "Yanlış Defteri",
     "İletişim",
     "Kayıt ve Ödemeler",
     "Ayarlar",

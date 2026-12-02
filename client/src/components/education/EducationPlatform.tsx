@@ -70,6 +70,7 @@ import { EducationSidebar } from "./EducationSidebar";
 import { EducationTopBar } from "./EducationTopBar";
 import { UpdatesDialog } from "./UpdatesDialog";
 import { WeeklyReportPage } from "./weekly/WeeklyReportPage";
+import { MistakeNotebookPage } from "./mistakes/MistakeNotebookPage";
 import { WeeklyReportTeaser } from "./weekly/WeeklyReportTeaser";
 import {
   browserHistory,
@@ -433,6 +434,7 @@ export function EducationPlatform({
           {renderDashboard()}
         </>
       );
+    if (active === "Yanlış Defteri") return <MistakeNotebookPage role={role} />;
     if (active === "Haftalık Rapor")
       return (
         <WeeklyReportPage
