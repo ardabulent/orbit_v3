@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  CalendarRange,
   CalendarDays,
   ClipboardCheck,
   History,
@@ -23,6 +24,11 @@ export const allNav: {
   {
     label: "Genel Bakış",
     icon: LayoutDashboard,
+    group: "Ana çalışma alanı",
+  },
+  {
+    label: "Haftalık Rapor",
+    icon: CalendarRange,
     group: "Ana çalışma alanı",
   },
   {

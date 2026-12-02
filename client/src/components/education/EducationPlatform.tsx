@@ -69,6 +69,8 @@ import { StudentDetail } from "./StudentDetail";
 import { EducationSidebar } from "./EducationSidebar";
 import { EducationTopBar } from "./EducationTopBar";
 import { UpdatesDialog } from "./UpdatesDialog";
+import { WeeklyReportPage } from "./weekly/WeeklyReportPage";
+import { WeeklyReportTeaser } from "./weekly/WeeklyReportTeaser";
 import {
   browserHistory,
   historyStateWith,
@@ -423,7 +425,25 @@ export function EducationPlatform({
   };
 
   const renderPage = () => {
-    if (active === "Genel Bakış") return renderDashboard();
+    if (active === "Genel Bakış")
+      return (
+        <>
+          {/* Haftanın raporu (4.18): Genel Bakış'ta kısa kart. */}
+          {!isDemoMode ? <WeeklyReportTeaser onNavigate={navigate} /> : null}
+          {renderDashboard()}
+        </>
+      );
+    if (active === "Haftalık Rapor")
+      return (
+        <WeeklyReportPage
+          role={role}
+          onNavigate={navigate}
+          onOpenStudent={studentId => {
+            const student = activeStudents.find(s => s.id === studentId);
+            if (student) setSelectedStudentSnapshot(student);
+          }}
+        />
+      );
     if (active === "Gün Planı") {
       // "Gün Planı" is only exposed to admin/teacher in `allNav`, and
       // `changeRole` resets `active` to "Genel Bakış" on every role switch,

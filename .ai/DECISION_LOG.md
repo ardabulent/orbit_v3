@@ -182,6 +182,7 @@
 - "Gelişmeler" penceresi kişinin tercihi; tek anahtar
 - Depo gizliye alındı; CodeQL yüklemesiz koşar
 - Günün olayları Gün Planı'nda ayrı şeritte, Genel Bakış'ta dikkat satırı olarak
+- Haftanın raporu sistem içinde; açılınca hesaplanır, rol başına şablon
 
 ---
 
@@ -4669,3 +4670,29 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 4. **Göç yok.** Mevcut sınav, ödev ve duyuru sorguları kullanıldı. Sınav listesi alınamazsa sınav satırları eklenmez; panel diğer satırlarla çalışır. Ödev listesi Gün Planı'nda yalnız öğretmende yüklenir.
 
 **Reddedilen:** _Olayları yapılacaklar panosuna görev olarak eklemek._ Kurum sahibi "yapılacaklar karışmasın" dedi.
+
+---
+
+### Karar: Haftanın raporu sistem içinde; açılınca hesaplanır, rol başına şablon
+
+**Durum:** Kabul edildi · uygulandı (ana plan 4.18 PR'ı)
+**Tarih:** 2026-12-02
+**Onaylayan:** Arda Bülent (_"mail atmayalım onun yerine sistem içinde bir yer yapalım haftanın raporu orada olsun"_; yer, hafta, içerik ve yazdırma seçenekleri soruldu, önerilenler seçildi)
+
+**Bağlam:** İlk istek pazartesi günleri rol başına e-postaydı. Kurum sahibi dış bağımlılığı azaltmak için sistem içi sayfayı seçti. Ayarlar'daki "haftalık özet e-postası" satırı 4.16'da kaldırılmıştı.
+
+**Karar:**
+
+1. **Yer:** menüde "Haftalık Rapor" sekmesi (bütün roller) ve Genel Bakış'ta "Geçen haftanın raporu hazır" kartı. Kart pazartesi günleri dolu renkle öne çıkar.
+2. **Hafta:** Pazartesi–Pazar. Varsayılan geçen haftadır; «» ile 10 hafta geriye gidilir. En son haftada altta "Bu haftanın planı" bulunur (sınavlar, ödev teslimleri, günlü duyurular). Ölçüler bir önceki haftaya göre yön gösterir.
+3. **İçerik:**
+   - **Öğrenci / veli:** devam (geldi, geç, gelmedi, izinli) ve oranı; teslimi o haftaya düşen ödevler (teslim, getirilmedi, kontrol bekliyor); o haftanın sınav sonuçları ve aynı türün bir önceki sınavına göre değişim. Velide seçili çocuğun adı başlıkta yazar.
+   - **Öğretmen:** sınıflarının devam %, ödev tamamlama %, deneme ortalaması, haftanın sınavları, dikkat listesi. Kapsamı rapor fonksiyonları veritabanında daraltır.
+   - **Yönetici:** kurum geneli aynı ölçüler, ayrıca ödemeler (haftada tahsil edilen, şu an vadesi geçen, bu hafta vadesi gelecek), sınıf karşılaştırması ve dikkat listesi.
+4. **Hesap:** sayfa açılınca mevcut sorgulardan yapılır; zamanlanmış iş, tablo ve göç yok. Personel serileri (`report_*_weeks`) 12 haftalık istenir, seçilen hafta içinden alınır. Sınıf karşılaştırması ve dikkat listesi haftaya göre değil, "son 4 hafta" olarak gösterilir.
+5. **Yazdır / PDF:** tarayıcının yazdırma penceresi. Kenar menü ve üst çubuk baskıda gizlenir; ek kütüphane yok.
+
+**Reddedilen:**
+
+- _Pazartesi e-postası._ Kurum sahibi vazgeçti: dış bağımlılık (e-posta sağlayıcısı, gönderim hataları) ve KVKK yükü.
+- _Raporu pazartesi dondurup saklamak._ Kurum sahibi "açınca hesaplansın" dedi; geçmiş haftalar zaten aynı veriden yeniden hesaplanıyor.

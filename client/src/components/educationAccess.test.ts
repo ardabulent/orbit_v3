@@ -13,7 +13,9 @@ describe("education role access", () => {
     expect(availableEducationSections("admin")).toContain("Kayıt ve Ödemeler");
     // v1.2-12'de "Denetim Kaydı" eklendi: 13 -> 14.
     // 2026-09-29: "Otomasyonlar" kaldırıldı (v1.5-10, karar 2026-09-16): 14 -> 13.
-    expect(availableEducationSections("admin")).toHaveLength(13);
+    // 2026-12-02: "Haftalık Rapor" eklendi (ana plan 4.18), bütün roller: 13 -> 14.
+    expect(availableEducationSections("admin")).toHaveLength(14);
+    expect(availableEducationSections("admin")).toContain("Haftalık Rapor");
   });
 
   it("gives the day-plan workspace to admin and teacher only", () => {
@@ -34,6 +36,7 @@ describe("education role access", () => {
   it("limits student and parent views to their own operational context", () => {
     expect(availableEducationSections("student")).toEqual([
       "Genel Bakış",
+      "Haftalık Rapor",
       "Ders Programı",
       "Sınavlar",
       "Ödevler",

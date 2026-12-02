@@ -92,6 +92,7 @@ client/src/
 │   │   ├── EducationSidebar.tsx / EducationTopBar.tsx / UnsavedChangesDialog.tsx # Kenar menü, üst çubuk, ayrılma uyarısı
 │   │   ├── dashboards/       # AdminDashboard, TeacherDashboard, StudentDashboard, ParentDashboard
 │   │   ├── guardianChild/    # Veli çocuk seçicisi: üst çubukta, bütün veli sekmelerinde geçerli (#423)
+│   │   ├── weekly/           # Haftalık Rapor sekmesi: rol başına haftalık özet + bu haftanın planı (4.18)
 │   │   ├── familyTabLoading.ts # Liste yalnız onu kullanan sekme açıkken / rolün menüsünde varsa okunur (#441; personel de 2026-10-25, ana plan 5.2)
 │   │   ├── activeSectionMemory.ts # Açık sekme yenilemede korunur (C-01)
 │   │   ├── lazyPages.ts      # Sekmeler ihtiyaç anında yüklenir (paket bölme)
