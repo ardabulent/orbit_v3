@@ -4797,3 +4797,13 @@ Ortak kalıp:
 - _.fmt dosyasını yükleyip şablonu ondan çıkarmak._ .fmt kâğıttaki kutucuk ızgarasını tarif eder, .dat sütunlarını değil; biçimi de belgelenmemiş. Örnek dosya gelince yeniden bakılır.
 - _Kamerayla okuma._ 2026-09-16 kararı.
 - _Çift işareti boş saymak._ Kurum sahibi yanlışı seçti.
+
+**Ek (2026-12-02, 2. parça — aktarma penceresi):**
+
+- Sınavın sonuç tablosunda "Optik okuyucudan" düğmesi; eski "Dosyadan aktar" düğmesinin adı "Excel'den aktar" oldu.
+- Pencerenin akışı: şablon → dosya → ders eşlemesi (adla, olmazsa sırayla) → gerekirse elle anahtar (A/B ayrı) → aynı numaralı satırlarda seçim → özet ve kural notu → tabloya aktar. Kayıt yine "Netleri kaydet" ile mevcut yoldan.
+- Aynı numaralı satırda seçim zorunlu: araştırmadaki Delta kalıbı. Excel aktarma ilk satırı sessizce alıyordu; optikte okuyucu bir kâğıdı iki kez okumuş olabilir.
+- Atlananlar özeti iki pencerede ortak (`NetImportSkipped`). Satır numaraları .dat dosyasının gerçek satırıdır.
+- Henüz yapılmayanlar:
+  - kurum içi sınavda "yanlış götürmez" seçeneği: net cezası bugün yalnız 2–10, göç gerekir;
+  - soru soru cevap saklama (C parçası).
