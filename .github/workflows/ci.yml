@@ -104,3 +104,37 @@ jobs:
       - name: Bağımlılık Güvenlik Taraması — Geliştirme (bilgilendirme)
         run: pnpm audit --audit-level=high
         continue-on-error: true
+
+  # Gizli anahtar taraması (2026-12-02). Depo gizliye alınınca GitHub'ın
+  # secret scanning ve push protection özellikleri kapandı (gizli depoda
+  # ücretli). Yerine gitleaks: yalnız bu PR'ın / bu push'un commit'lerini
+  # tarar; bulgu varsa iş kırmızı biter, değer günlükte maskelenir (--redact).
+  # İmaj özetle (digest) sabit; sürüm v8.30.1. Bilinçli yanlış alarmlar
+  # `.gitleaksignore`'da parmak iziyle durur.
+  secret-scan:
+    name: Gizli Anahtar Taraması
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: gitleaks (değişen commit'ler)
+        env:
+          OLAY: ${{ github.event_name }}
+          PR_TABANI: ${{ github.event.pull_request.base.sha }}
+          ONCEKI: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$OLAY" = "pull_request" ]; then
+            aralik="$PR_TABANI..HEAD"
+          elif [ -n "$ONCEKI" ] && [ "$ONCEKI" != "0000000000000000000000000000000000000000" ]; then
+            aralik="$ONCEKI..HEAD"
+          else
+            aralik="HEAD~1..HEAD"
+          fi
+          echo "Taranan aralık: $aralik"
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --no-banner --redact --exit-code 1 \
+            --log-opts="--no-merges $aralik"
