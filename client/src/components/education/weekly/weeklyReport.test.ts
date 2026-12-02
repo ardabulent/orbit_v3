@@ -6,10 +6,10 @@ import {
   mondayOf,
   paymentsInWeek,
   pickWeek,
-  trendOf,
   weekPlan,
   weekRange,
 } from "./weeklyReport";
+import { trendOf } from "../trend";
 
 // 2026-12-02 Çarşamba
 const TODAY = "2026-12-02";
