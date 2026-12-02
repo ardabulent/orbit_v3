@@ -46,6 +46,8 @@ vi.mock("@/education/educationQueries", () => ({
     students: (orgId: string) => ["students", orgId],
   },
   useSubjects: () => ({ data: [], isLoading: false, error: null }),
+  // Ödev ekleri (4.19): bu testler ek göstermeyi sınamıyor.
+  useHomeworkAttachments: () => ({ data: [], refetch: () => undefined }),
 }));
 
 import { HomeworkCard } from "./HomeworkCard";

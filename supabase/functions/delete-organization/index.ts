@@ -1,4 +1,4 @@
-import { createClient, z } from "../_shared/deps.ts";
+import { createClient, type SupabaseClient, z } from "../_shared/deps.ts";
 import {
   beginFunctionCall,
   finishFunctionCall,
@@ -234,6 +234,17 @@ Deno.serve(async request => {
     }
   }
 
+  // Ödev dosyaları (4.19, 2026-12-02). Kayıtları (`homework_attachments`)
+  // yukarıdaki veritabanı adımıyla gitti; dosyaların kendisi depoda ve
+  // Supabase depo satırlarının SQL ile silinmesine izin vermediği için burada,
+  // Storage API ile siliniyor. Veritabanı silmesinden SONRA: önce silinselerdi
+  // ve silme reddedilseydi, kayıtları duran ama dosyası olmayan bir kurum
+  // kalırdı. Burada kalan dosya gece sağlık kontrolünde "sahipsiz" sayılır.
+  const files = await deleteOrganizationFiles(
+    adminClient,
+    input.organizationId
+  );
+
   await finishFunctionCall(
     adminClient,
     guard.callId,
@@ -247,9 +258,59 @@ Deno.serve(async request => {
         ...(result as Record<string, unknown>),
         orphaned_users: orphaned,
         protected_identity_count: protectedIds.length,
+        deleted_files: files.deleted,
+        file_cleanup_failed: files.failed,
       },
     },
     200,
     origin
   );
 });
+
+const HOMEWORK_BUCKET = "homework-files";
+const PAGE = 1000;
+
+/**
+ * Kurumun klasöründeki (`<kurum>/<ödev>/<dosya>`) bütün dosyaları siler.
+ * Hata fırlatmaz: kurum zaten silindi; kalan dosya sayısı yanıtta ve gece
+ * sağlık kontrolünde görünür. Dosya adı loga yazılmaz (kişisel veri olabilir).
+ */
+async function deleteOrganizationFiles(
+  adminClient: SupabaseClient,
+  organizationId: string
+): Promise<{ deleted: number; failed: boolean }> {
+  const bucket = adminClient.storage.from(HOMEWORK_BUCKET);
+  let deleted = 0;
+  let failed = false;
+  const listAll = async (prefix: string) => {
+    const names: string[] = [];
+    for (let offset = 0; ; offset += PAGE) {
+      const { data, error } = await bucket.list(prefix, {
+        limit: PAGE,
+        offset,
+      });
+      if (error) throw error;
+      names.push(...(data ?? []).map(item => item.name));
+      if (!data || data.length < PAGE) return names;
+    }
+  };
+  try {
+    const homeworkFolders = await listAll(organizationId);
+    for (const folder of homeworkFolders) {
+      const prefix = `${organizationId}/${folder}`;
+      const paths = (await listAll(prefix)).map(name => `${prefix}/${name}`);
+      for (let i = 0; i < paths.length; i += PAGE) {
+        const { data, error } = await bucket.remove(paths.slice(i, i + PAGE));
+        if (error) {
+          failed = true;
+          continue;
+        }
+        deleted += data?.length ?? 0;
+      }
+    }
+  } catch {
+    failed = true;
+  }
+  if (failed) console.error("[delete-organization] file cleanup incomplete");
+  return { deleted, failed };
+}

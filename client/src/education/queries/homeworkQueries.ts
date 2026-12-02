@@ -12,6 +12,11 @@ import {
   type StudentHomeworkContext,
 } from "../studentHomeworkService";
 import { educationKeys } from "./educationKeys";
+import {
+  loadHomeworkAttachments,
+  type HomeworkAttachment,
+} from "../homeworkAttachmentService";
+import { isDemoMode } from "@/auth/runtime";
 
 export type UseHomeworkOptions = {
   organizationId?: string;
@@ -63,5 +68,17 @@ export function useStudentHomeworkContext(options: {
         options.studentId as string
       ),
     enabled: isEnabled,
+  });
+}
+
+/** Kurumun görünür ödev ekleri (4.19); ödev satırları kendi eklerini süzer. */
+export function useHomeworkAttachments(options?: { enabled?: boolean }) {
+  const { identity } = useAuth();
+  const organizationId = identity?.membership?.organizationId;
+  return useQuery<HomeworkAttachment[], Error>({
+    queryKey: educationKeys.homeworkAttachments(organizationId ?? ""),
+    queryFn: () => loadHomeworkAttachments(organizationId as string),
+    enabled:
+      (options?.enabled ?? true) && !isDemoMode && Boolean(organizationId),
   });
 }

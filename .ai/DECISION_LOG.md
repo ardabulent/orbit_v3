@@ -183,6 +183,7 @@
 - Depo gizliye alındı; CodeQL yüklemesiz koşar
 - Günün olayları Gün Planı'nda ayrı şeritte, Genel Bakış'ta dikkat satırı olarak
 - Haftanın raporu sistem içinde; açılınca hesaplanır, rol başına şablon
+- Ödev ekleri gizli depoda; okuma ödeve bağlı, dosyalar kurumla birlikte silinir
 
 ---
 
@@ -4698,3 +4699,37 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 
 - _Pazartesi e-postası._ Kurum sahibi vazgeçti: dış bağımlılık (e-posta sağlayıcısı, gönderim hataları) ve KVKK yükü.
 - _Raporu pazartesi dondurup saklamak._ Kurum sahibi "açınca hesaplansın" dedi; geçmiş haftalar zaten aynı veriden yeniden hesaplanıyor.
+
+---
+
+### Karar: Ödev ekleri gizli depoda; okuma ödeve bağlı, dosyalar kurumla birlikte silinir
+
+**Durum:** Kabul edildi · uygulandı (ana plan 4.19 PR'ı; 4.7'nin ilk kullanımı)
+**Tarih:** 2026-12-02
+**Onaylayan:** Arda Bülent:
+
+- _"Yalnız öğretmen"_ (2026-12-01).
+- Boşaltmada dosyalar da silinsin, ekleri ödevi gören herkes görsün (2026-12-02; ikisinde de önerilen seçenek).
+
+**Bağlam:** Ödevlere dosya eklenemiyordu. Proje Supabase'in ücretsiz planında: 1 GB dosya alanı ve 5 GB indirme (Supabase fiyat sayfası, 2026-12-02'de teyit edildi). Öğrenci teslim dosyası alanı hızla doldurur.
+
+**Karar:**
+
+1. **Depo:** `homework-files`, gizli. Dosya başına 10 MB; yalnız PDF, JPG, PNG, DOCX. Sınırı depo da uygular, istemcideki denetim yalnız kullanıcı deneyimidir. Yol `<kurum>/<ödev>/<rastgele>-<ad>`.
+2. **Kayıt:** `homework_attachments` tablosu.
+   - Okuma, ödevin kendi okuma kuralına bağlı: ödevi gören eki görür.
+   - Ekleme ve silme yalnız yönetici ve sınıfın öğretmeni.
+   - Ekleyen sunucuda yazılır.
+   - Ekleme ve kaldırma iz bırakır (`homework_attachment.created` / `.removed`).
+3. **Depo kuralları** (`storage.objects`):
+   - Yükleme ve silme, ödevi yönetebilene ve yalnız o ödevin klasörüne.
+   - Okuma, kaydı görülebilen dosyaya ya da yöneticinin/öğretmenin kendi ödev klasörüne. İkincisi gerekli: depo silmeden önce dosyayı okuma kuralıyla arıyor; kayıt önce silindiği için ilk sürümde silme sessizce hiçbir şey yapmıyordu (yerelde ölçüldü). İstemci boş silme yanıtını artık hata sayıyor (K-14).
+4. **İstemci:** `storage-js` yok (4.4); `lib/fileStorage.ts` standart HTTP uç noktalarıyla yükler, siler, 5 dakikalık süreli bağlantı alır. Yeni bağımlılık yok, S3 uyumlu depoya taşınabilir (AGENTS.md kısıt 6).
+5. **Kurum silinince:** kayıtlar veritabanı adımıyla gider. Dosyaları `delete-organization`, veritabanı silmesi başarılı olduktan **sonra** Storage API ile siler. Supabase depo satırlarının SQL ile silinmesine izin vermiyor. Önce silinseydi ve silme reddedilseydi, kayıtları duran ama dosyası olmayan bir kurum kalırdı.
+6. **Gözetim:** `saglik-kontrolu.yml` dosya deposu boyutunu (alarm 700 MB) ve sahipsiz dosya sayısını (`homework_orphan_file_count`, uyarı) raporlar. Sahipsiz dosya, kurum boşaltılıp henüz silinmediyse beklenir.
+
+**Reddedilen:**
+
+- _Öğrenci teslim dosyası._ Alanı hızla doldurur; Pro plan kararı gerektirir.
+- _Ayrı bir "dosyaları sil" Edge Function'ı._ Silme işi zaten `delete-organization`'da; ikinci bir yol unutulmaya açık olurdu (K-19).
+- _`storage-js` paketini eklemek._ Giriş paketine girer (4.4) ve yeni bağımlılık olur.
