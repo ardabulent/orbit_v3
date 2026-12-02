@@ -1,5 +1,6 @@
 import { AuthClient } from "@supabase/auth-js";
 import { FunctionsClient } from "@supabase/functions-js";
+import { createFileStorage } from "./fileStorage";
 import { PostgrestClient } from "@supabase/postgrest-js";
 import { createClockSkewRetryFetch } from "./clockSkewRetryFetch";
 import {
@@ -107,7 +108,10 @@ const rest = new PostgrestClient(`${SUPABASE_URL}/rest/v1`, {
  * `@supabase/supabase-js`'in `createClient`'ı yerine alt paketlerden kurulur
  * (ana plan 4.4): `createClient` canlı kanal (`realtime-js`) ve hiç
  * kullanmadığımız dosya depolama (`storage-js`) istemcilerini de kurduğu için
- * ikisi giriş ekranının paketine giriyordu. Canlı kanal `realtimeClient.ts`'te
+ * ikisi giriş ekranının paketine giriyordu. Dosya depolama 2026-12-02'den
+ * beri (4.19, ödev ekleri) `fileStorage.ts`'teki küçük HTTP istemcisiyle:
+ * yükle, sil, süreli bağlantı — S3 benzeri standart uç noktalar, yeni paket
+ * yok. Canlı kanal `realtimeClient.ts`'te
  * ve yalnız giriş sonrası panelin parçasında yüklenir.
  */
 export const supabase = {
@@ -117,4 +121,5 @@ export const supabase = {
   functions: new FunctionsClient(`${SUPABASE_URL}/functions/v1`, {
     customFetch: fetchWithAuth,
   }),
+  storage: createFileStorage(`${SUPABASE_URL}/storage/v1`, fetchWithAuth),
 };

@@ -137,6 +137,7 @@ client/src/
 │   ├── archiveService.ts   # Arşivdeki öğrenci/sınıf/veli/sınav listesi ve geri alma (B20, 2026-10-12); ekranı `pages/SettingsArchiveSection.tsx`
 │   ├── examService.ts / paymentService.ts / reportService.ts
 │   ├── homeworkService.ts / homeworkSubmission (v1.4-05, v1.4-15)
+│   ├── homeworkAttachmentService.ts # Ödev ekleri: tür/boyut denetimi, yükle–kaydet, kaldır, süreli bağlantı (ana plan 4.19)
 │   ├── guardianService.ts  # Veli kaydı ve öğrenci–veli bağı (v1.4-10)
 │   ├── subjectService.ts / classTeacherService.ts  # Ders ve öğretmen ataması (v1.4-11)
 │   ├── feedService.ts      # Günlük akış (v1.4-12)
@@ -217,6 +218,7 @@ client/src/
 ├── lib/                    # supabaseClient, utils, demoStorage (+ test), useDebouncedValue
 │   ├── supabaseClient.ts   # Oturum + veri + Edge Function istemcisi, alt paketlerden kurulur (ana plan 4.4)
 │   ├── realtimeClient.ts   # Canlı kanal istemcisi; yalnız kanal kancaları içe aktarır, panelin parçasına düşer (ana plan 4.4)
+│   ├── fileStorage.ts      # Dosya deposunun küçük HTTP istemcisi (yükle, sil, süreli bağlantı); storage-js yok (ana plan 4.19)
 │   ├── clockSkewRetryFetch.ts # Girişte "JWT issued at future" (401 PGRST303) alan isteği 1 sn sonra yeniden gönderir (2026-10-16)
 │   ├── postgrestLimits.ts  # POSTGREST_MAX_ROWS — platform geneli tavan, tek kaynak (v1.5-09)
 │   ├── cspConnectSrc.ts    # CSP connect-src ↔ VITE_SUPABASE_URL denetleyicisi; `vite.config.ts` çağırır (v1.5-09)

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { HomeworkAttachmentChips } from "./HomeworkAttachmentChips";
 import { NotebookPen } from "lucide-react";
 import { Badge } from "../shared";
 import type { Homework } from "../types";
@@ -45,6 +46,7 @@ export function HomeworkRow({
             .filter(Boolean)
             .join(" · ")}
         </p>
+        <HomeworkAttachmentChips homeworkId={homework.id} />
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2">{aside}</div>
     </li>

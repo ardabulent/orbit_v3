@@ -114,6 +114,9 @@ export const educationKeys = {
     ] as const,
   homework: (organizationId: string) =>
     ["education", "homework", { organizationId }] as const,
+  /** Ödev ekleri (4.19); ödev listesinden ayrı, kurum başına tek sorgu. */
+  homeworkAttachments: (organizationId: string) =>
+    ["education", "homeworkAttachments", { organizationId }] as const,
   studentHomework: (organizationId: string, studentId: string) =>
     ["education", "studentHomework", { organizationId, studentId }] as const,
   studentExams: (organizationId: string, studentId: string, today: string) =>

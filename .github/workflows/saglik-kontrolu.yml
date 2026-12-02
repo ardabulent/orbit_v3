@@ -36,6 +36,8 @@ env:
   SUPABASE_URL: https://vlduktyygzfjpjdzuhxy.supabase.co
   DB_SINIRI_MB: 350
   SAATLIK_HATA_SINIRI: 25
+  # Dosya deposu (ödev ekleri, 4.19): ücretsiz plan 1 GB; alarm %70'te.
+  DEPO_SINIRI_MB: 700
 
 jobs:
   olc:
@@ -83,13 +85,15 @@ jobs:
           begin read only;
           select (pg_database_size(current_database()) / 1024 / 1024)::bigint,
                  (select count(*) from public.client_error_reports
-                   where created_at > now() - interval '1 hour');
+                   where created_at > now() - interval '1 hour'),
+                 (select coalesce(sum((metadata ->> 'size')::bigint), 0) / 1024 / 1024
+                    from storage.objects),
+                 public.homework_orphan_file_count();
           commit;
           SQL
           )
-          satir=$(echo "$satir" | grep -E '^[0-9]+ [0-9]+$')
-          boyut_mb=${satir% *}
-          hata=${satir#* }
+          satir=$(echo "$satir" | grep -E '^[0-9]+ [0-9]+ [0-9]+ [0-9]+$')
+          read -r boyut_mb hata depo_mb sahipsiz <<< "$satir"
           echo "Veritabanı: ${boyut_mb} MB (alarm ${DB_SINIRI_MB} MB, plan sınırı 500 MB)"
           echo "Son bir saatteki hata kaydı: ${hata} (alarm ${SAATLIK_HATA_SINIRI})"
           {
@@ -97,6 +101,8 @@ jobs:
             echo "| --- | --- | --- |"
             echo "| Veritabanı boyutu | ${boyut_mb} MB | ${DB_SINIRI_MB} MB |"
             echo "| Son 1 saatte hata kaydı | ${hata} | ${SAATLIK_HATA_SINIRI} |"
+            echo "| Dosya deposu | ${depo_mb} MB | ${DEPO_SINIRI_MB} MB |"
+            echo "| Sahipsiz ödev dosyası | ${sahipsiz} | uyarı > 0 |"
           } >> "$GITHUB_STEP_SUMMARY"
           sorun=0
           if [ "$boyut_mb" -ge "$DB_SINIRI_MB" ]; then
@@ -106,5 +112,14 @@ jobs:
           if [ "$hata" -gt "$SAATLIK_HATA_SINIRI" ]; then
             echo "::error::Son bir saatte ${hata} hata kaydı var. Platform panelindeki Hata Kayıtları'na bakın."
             sorun=1
+          fi
+          if [ "$depo_mb" -ge "$DEPO_SINIRI_MB" ]; then
+            echo "::error::Dosya deposu ${depo_mb} MB — alarm eşiği ${DEPO_SINIRI_MB} MB aşıldı (ücretsiz plan 1 GB)."
+            sorun=1
+          fi
+          # Sahipsiz dosya kurum boşaltılıp henüz silinmediyse beklenir; uyarı,
+          # kırmızı değil. Kalıcı olursa bir silme yarıda kalmıştır.
+          if [ "$sahipsiz" -gt 0 ]; then
+            echo "::warning::${sahipsiz} ödev dosyasının kaydı yok (sahipsiz). Kurum silindiyse delete-organization yanıtındaki file_cleanup_failed'a bakın."
           fi
           exit $sorun

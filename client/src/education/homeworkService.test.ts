@@ -56,6 +56,8 @@ vi.mock("@/auth/useAuth", () => ({
 
 vi.mock("@/education/educationQueries", () => ({
   useSubjects: () => ({ data: [], isLoading: false, error: null }),
+  // Ödev ekleri (4.19): bu testler ek göstermeyi sınamıyor.
+  useHomeworkAttachments: () => ({ data: [], refetch: () => undefined }),
 }));
 
 vi.mock("@/components/ui/dialog", () => ({

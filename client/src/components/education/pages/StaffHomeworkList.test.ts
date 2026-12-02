@@ -3,6 +3,12 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { Homework } from "../types";
+
+// Ödev ekleri (4.19): satır ekleri kendi sorgusundan okur; bu testler ek
+// göstermeyi sınamıyor.
+vi.mock("@/education/educationQueries", () => ({
+  useHomeworkAttachments: () => ({ data: [], refetch: () => undefined }),
+}));
 import { StaffHomeworkList } from "./StaffHomeworkList";
 
 (globalThis as unknown as { React: typeof React }).React = React;

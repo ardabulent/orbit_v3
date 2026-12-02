@@ -708,9 +708,15 @@ export function EducationPlatform({
           organizationId={organizationId}
           classes={activeClasses}
           onSaved={async () => {
-            await queryClient.invalidateQueries({
-              queryKey: educationKeys.homework(organizationId),
-            });
+            await Promise.all([
+              queryClient.invalidateQueries({
+                queryKey: educationKeys.homework(organizationId),
+              }),
+              // Ödev penceresinde yüklenen ekler (4.19).
+              queryClient.invalidateQueries({
+                queryKey: educationKeys.homeworkAttachments(organizationId),
+              }),
+            ]);
           }}
           isDemo={isDemoMode}
           setHomework={setHomework}
