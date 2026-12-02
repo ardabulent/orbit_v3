@@ -7,7 +7,7 @@ import { scoreSection, readMark } from "./opticalDat";
 
 describe("cevap kâğıdı karşılaştırması (4.20 C)", () => {
   it("doğru, yanlış, boş, çift işaret, iptal", () => {
-    const rows = compareSheet("AB ?C", "AC?BD".replace("?", "?"));
+    const rows = compareSheet("AB ?C", "AC?BD");
     expect(rows.map(r => r.status)).toEqual([
       "correct",
       "wrong",
