@@ -4807,3 +4807,10 @@ Ortak kalıp:
 - Henüz yapılmayanlar:
   - kurum içi sınavda "yanlış götürmez" seçeneği: net cezası bugün yalnız 2–10, göç gerekir;
   - soru soru cevap saklama (C parçası).
+
+**Ek (2026-12-02, kurum içi sınavda "yanlış götürmez"):**
+
+- `exams.net_penalty = 0` yanlışın doğruyu götürmediği netli sınavdır; NULL yine tek puanlı sınav. Göç `20261205000000`.
+- Bölme yapan üç fonksiyon (`recompute_exam_net`, `exam_averages`, `tracking_student_metrics`) ortak `net_value`'ya geçti; netli sınavı tanıyan diğer fonksiyonlar zaten `is not null` ile yazılmıştı.
+- İstemcide `exam.netPenalty ? …` biçimindeki 15'e yakın denetim `isNetExam`e (`education/examScoring.ts`) geçti; 0 artık tek puan sanılmıyor.
+- Formda dördüncü seçenek: "Ders ders net — kurum içi (yanlış doğruyu götürmez)". Bu sınav "Okul sınavları" sekmesinde durur; Deneme sekmesi yanlışın götürdüğü YKS ve LGS denemeleri içindir.

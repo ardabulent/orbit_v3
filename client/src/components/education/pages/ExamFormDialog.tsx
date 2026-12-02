@@ -38,6 +38,7 @@ import {
   validateSections,
   type ScoringChoice,
 } from "./examSections";
+import { isNetExam } from "@/education/examScoring";
 
 export type ExamFormDialogProps = {
   open: boolean;
@@ -124,7 +125,7 @@ export function ExamFormDialog({
       setExamDate(exam?.examDate ?? getOrbitToday());
       setMaxScore(exam?.maxScore != null ? String(exam.maxScore) : "");
       setScoring(exam ? choiceOf(exam.netPenalty) : defaultScoring);
-      setSectionsLoading(Boolean(exam?.netPenalty));
+      setSectionsLoading(isNetExam(exam?.netPenalty));
       setDrafts([]);
       setExistingSections([]);
       setError(null);
@@ -133,7 +134,8 @@ export function ExamFormDialog({
   }, [open, classes, exam, isAdmin, defaultScoring]);
 
   // Düzenlenen netli sınavın bölümleri.
-  const editingNetExamId = open && exam?.netPenalty ? exam.id : null;
+  const editingNetExamId =
+    open && exam && isNetExam(exam.netPenalty) ? exam.id : null;
   useEffect(() => {
     if (!editingNetExamId) return;
     let ignore = false;

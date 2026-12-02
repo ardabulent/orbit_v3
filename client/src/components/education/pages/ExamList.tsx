@@ -8,6 +8,7 @@ import {
   splitExams,
   type ExamResultStatus,
 } from "./examSections";
+import { isNetExam, netKindLabel } from "@/education/examScoring";
 
 /** Türkçe ondalık: 28,5 — 28.5 değil. */
 function formatNumber(value: number): string {
@@ -111,9 +112,9 @@ function ExamGroup({
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
-                  {exam.netPenalty ? (
+                  {isNetExam(exam.netPenalty) ? (
                     <Badge tone="violet">
-                      Net · {exam.netPenalty === 3 ? "LGS" : "YKS"}
+                      Net · {netKindLabel(exam.netPenalty)}
                     </Badge>
                   ) : null}
                   <ResultStatusBadge
@@ -128,7 +129,7 @@ function ExamGroup({
                   {exam.average !== null ? (
                     <Badge tone="blue">
                       Ort. {formatNumber(exam.average)}
-                      {exam.netPenalty ? " net" : ""}
+                      {isNetExam(exam.netPenalty) ? " net" : ""}
                     </Badge>
                   ) : null}
                 </span>

@@ -37,6 +37,7 @@ import {
   loadExamAbsences,
   type ExamAbsence,
 } from "@/education/examAbsenceService";
+import { isNetExam } from "@/education/examScoring";
 
 export type ExamDetailViewProps = {
   role: Role;
@@ -658,7 +659,9 @@ export function ExamDetailView({
                   </label>
                 ) : null}
               </div>
-              {canManageExams && !isPersonal && !activeExam.netPenalty ? (
+              {canManageExams &&
+              !isPersonal &&
+              !isNetExam(activeExam.netPenalty) ? (
                 <button
                   type="button"
                   onClick={() => void handleSave()}
@@ -671,7 +674,7 @@ export function ExamDetailView({
               ) : null}
             </div>
 
-            {remoteChanged && isDirty && !activeExam.netPenalty ? (
+            {remoteChanged && isDirty && !isNetExam(activeExam.netPenalty) ? (
               <RemoteChangeNotice
                 onDiscard={() => {
                   if (sheetQuery.data) applyLoadedScores(sheetQuery.data.sheet);
@@ -703,7 +706,7 @@ export function ExamDetailView({
                   }
                 />
               </div>
-            ) : activeExam.netPenalty && !activeDemo ? (
+            ) : isNetExam(activeExam.netPenalty) && !activeDemo ? (
               <NetResultsGrid
                 examId={activeExam.id}
                 netPenalty={activeExam.netPenalty}

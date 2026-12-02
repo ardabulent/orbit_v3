@@ -5,6 +5,7 @@ import { buildXlsx } from "@/lib/xlsxWriter";
 import { userFacingErrorText } from "@/lib/userFacingError";
 import { extractClassNames } from "./studentService";
 import { getOrbitToday, orbitLocalDate } from "./trDate";
+import { isNetExam } from "./examScoring";
 
 /**
  * Kurum verisini dışa aktarma (2026-10-24, ana plan 2.4).
@@ -265,7 +266,7 @@ export function mapExamResults(rows: RawExamResult[]): ExportTable {
   const mapped = rows.map(row => {
     const exam = one(row.exams);
     const student = one(row.students);
-    const isNet = Boolean(exam?.net_penalty);
+    const isNet = isNetExam(exam?.net_penalty);
     const scope = exam?.class_id
       ? (one(exam.classes)?.name ?? "Sınıf")
       : exam?.branch_id

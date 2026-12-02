@@ -159,6 +159,7 @@ client/src/
 │   │                       #   ekran taslağı, sınıf eşleme ve Türkçe büyük harf düzeltme (#419, #421)
 │   ├── examAbsenceService.ts # "Sınava girmedi" işareti: koy, geri al (#433)
 │   ├── examNetService.ts   # Sınav listesi ve deneme netleri (ders bölümü, doğru/yanlış → net)
+│   ├── examScoring.ts      # Net kuralı yardımcıları: netli mi (ceza 0 dahil), LGS/YKS/Kurum içi etiketi, kural cümlesi
 │   ├── studentImport.ts / importMapping.ts # Toplu öğrenci aktarımı (`import_students`) ve sütun eşleme (2026-09-29, 10-01)
 │   ├── newStudentFlow.ts   # "Yeni öğrenci" tek akışı: öğrenci + veli + sınıf (karar 2026-09-28)
 │   ├── bulkAccounts.ts     # Toplu hesap açma: `create-members-bulk`, 10'arlı partiler (1.8, 2026-10-23); ekranı `pages/BulkAccountsDialog.tsx`, fişler `credentials/PrintableSlipSheet.tsx`

@@ -13,6 +13,7 @@ import {
   type ExamSection,
   type SectionResultInput,
 } from "@/education/examNetService";
+import { netRuleText } from "@/education/examScoring";
 import { translateExamError } from "@/education/examService";
 import type { ExamSheetStudent } from "@/education/examService";
 import { CardSkeleton, ErrorState } from "../shared";
@@ -317,8 +318,8 @@ export function NetResultsGrid({
       ) : null}
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
         <p className="text-[11px] text-slate-500">
-          D: doğru · Y: yanlış · {netPenalty} yanlış 1 doğruyu götürür · boş
-          bırakılan ders girilmemiş sayılır
+          D: doğru · Y: yanlış · {netRuleText(netPenalty)} · boş bırakılan ders
+          girilmemiş sayılır
         </p>
         {canEdit ? (
           <div className="flex shrink-0 items-center gap-2">

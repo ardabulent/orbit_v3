@@ -57,9 +57,13 @@ export type SectionResult = {
 
 export type SectionResultInput = SectionResult;
 
-/** Ekran önizlemesi; veritabanıyla aynı formül ve yuvarlama. */
+/**
+ * Ekran önizlemesi; veritabanıyla (`net_value`) aynı formül ve yuvarlama.
+ * Ceza 0: yanlış götürmez (kurum içi sınav, 2026-12-02).
+ */
 export function netOf(correct: number, wrong: number, penalty: number): number {
-  return Math.round((correct - wrong / penalty) * 100) / 100;
+  const deducted = penalty > 0 ? wrong / penalty : 0;
+  return Math.round((correct - deducted) * 100) / 100;
 }
 
 type RawExamRow = {

@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { userFacingErrorText } from "@/lib/userFacingError";
 import { loadStudents } from "./studentService";
 import { formatTrDate } from "./trDate";
+import { isNetExam } from "./examScoring";
 
 /**
  * Sınav servis katmanı (v1.3-01 · D parçası).
@@ -514,7 +515,8 @@ export async function createExam(
     payload.max_score = input.maxScore;
   }
 
-  if (input.netPenalty) {
+  // 0 geçerli bir değer ("yanlış götürmez"); doğruluk denetimi onu atardı.
+  if (isNetExam(input.netPenalty)) {
     payload.net_penalty = input.netPenalty;
   }
 

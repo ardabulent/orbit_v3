@@ -23,7 +23,11 @@ export function ExamSectionsQuickStart({
 }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const templates = EXAM_TEMPLATES.filter(t => t.penalty === netPenalty);
+  // Kurum içi (ceza 0) sınavın kendi hazır şablonu yok; hepsi önerilir.
+  const templates =
+    netPenalty === 0
+      ? EXAM_TEMPLATES
+      : EXAM_TEMPLATES.filter(t => t.penalty === netPenalty);
 
   if (!canEdit)
     return (
