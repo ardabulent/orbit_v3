@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Camera, X } from "lucide-react";
 import {
   Dialog,
@@ -16,6 +16,7 @@ import {
 } from "@/education/mistakeNotebookService";
 import { photoProblem } from "@/education/mistakePhoto";
 import { MistakePhotoThumb } from "./MistakePhotoThumb";
+import { PhotoPreview } from "./PhotoPreview";
 
 /** Kayıtla birlikte fotoğraf işi: yeni dosya, kaldırma ya da dokunma. */
 export type PhotoChange =
@@ -57,14 +58,8 @@ export function MistakeEntryDialog({
   const [draft, setDraft] = useState<MistakeDraft>(initial);
   const [photo, setPhoto] = useState<PhotoChange>({ kind: "keep" });
   const [photoError, setPhotoError] = useState<string | null>(null);
-  // Seçilen dosyanın önizlemesi; pencere kapanınca bellekten bırakılır.
-  const [preview, setPreview] = useState<string | null>(null);
-  useEffect(() => {
-    if (photo.kind !== "set") return setPreview(null);
-    const url = URL.createObjectURL(photo.file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [photo]);
+  // Seçilen dosya; önizlemesi tuvale çizilir (`PhotoPreview`).
+  const preview = photo.kind === "set" ? photo.file : null;
   const showsExisting = existingPhotoPath !== null && photo.kind === "keep";
   const listId = useId();
   const set = (patch: Partial<MistakeDraft>) =>
@@ -133,11 +128,7 @@ export function MistakeEntryDialog({
             Sorunun fotoğrafı
             <div className="mt-1 flex items-start gap-3">
               {preview ? (
-                <img
-                  src={preview}
-                  alt="Seçilen fotoğraf"
-                  className="h-24 w-32 rounded-xl border border-slate-200 object-contain"
-                />
+                <PhotoPreview file={preview} />
               ) : showsExisting ? (
                 <div className="w-32">
                   <MistakePhotoThumb
