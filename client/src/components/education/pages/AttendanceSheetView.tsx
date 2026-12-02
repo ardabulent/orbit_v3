@@ -25,6 +25,7 @@ import {
   type AttendanceTarget,
   type StatusMap,
 } from "./attendanceSheet";
+import { useSubviewHistory } from "../subviewHistory";
 
 /**
  * Bir dersin yoklama listesi (karar 2026-09-28).
@@ -127,6 +128,8 @@ export function AttendanceSheetView({
     }
     onBack();
   };
+  // Geri tuşu ekrandaki "Listeye dön" ile aynı yoldan geçer (2026-12-02).
+  useSubviewHistory(true, handleBack);
 
   const handleSave = async () => {
     if (!sheet) return;

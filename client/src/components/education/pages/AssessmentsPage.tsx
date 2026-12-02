@@ -15,6 +15,7 @@ import {
   type ExamKind,
 } from "./examSections";
 import { StudentExamsView } from "./StudentExamsView";
+import { useSubviewHistory } from "../subviewHistory";
 
 export type AssessmentsPageProps = ExamDetailViewProps & {
   /**
@@ -72,6 +73,9 @@ export function AssessmentsPage(props: AssessmentsPageProps) {
   const [classFilter, setClassFilter] = useState("");
   const [chosenKind, setChosenKind] = useState<ExamKind | null>(null);
   const kind = chosenKind ?? defaultExamKind(exams);
+  // Geri tuşu önce sınav detayını kapatır (2026-12-02). Kanca erken
+  // dönüşlerden önce çağrılır; demo ve öğrenci görünümünde detay açılmaz.
+  useSubviewHistory(Boolean(selected), () => setSelected(null));
 
   if (activeDemo) return <ExamDetailView {...props} />;
   // Öğrenci ve veli: kendi sınavları, netleri ve sınıf ortalaması.

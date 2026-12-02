@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Printer } from "lucide-react";
 import { isDemoMode } from "@/auth/runtime";
 import { useStudents } from "@/education/educationQueries";
 import { formatTrDate, getOrbitToday } from "@/education/trDate";
+import { PrintPortal } from "@/components/credentials/PrintPortal";
 import { useGuardianChild } from "../guardianChild/guardianChildState";
 import { CardSkeleton, EmptyState, ErrorState, PageHeader } from "../shared";
 import type { Role, Section } from "../types";
@@ -15,8 +16,15 @@ import { MAX_WEEKS_BACK, weekRange } from "./weeklyReport";
  *
  * E-posta yerine sistem içi sayfa: varsayılan geçen hafta (Pzt–Paz), «» ile
  * 10 hafta geriye gidilir; en son haftada altta "Bu haftanın planı" var.
- * Açılınca o anki veriden hesaplanır. "Yazdır / PDF" tarayıcının yazdırma
- * penceresini açar (kenar menü ve üst çubuk baskıda gizlenir).
+ * Açılınca o anki veriden hesaplanır. "Yazdır / PDF" raporun bir kopyasını
+ * yazdırma köküne (`PrintPortal`) basar ve tarayıcının yazdırma penceresini
+ * açar.
+ *
+ * Düzeltme (2026-12-02, kurum sahibi: "pdf oluştur … boş sayfa
+ * gösteriyor"): ilk sürüm doğrudan `window.print()` çağırıyordu. Ama
+ * `index.css`'teki genel yazdırma kuralı yazdırma kökü dışındaki HER ŞEYİ
+ * gizler (hesap fişleri için, 2026-10-23); sayfa `#root` içinde olduğu için
+ * baskı boş çıkıyordu. Yazdırılacak her yeni şey `PrintPortal`dan geçmeli.
  */
 export function WeeklyReportPage({
   role,
@@ -31,6 +39,41 @@ export function WeeklyReportPage({
   const [offset, setOffset] = useState(-1);
   const week = weekRange(today, offset);
   const isLatest = offset === -1;
+  const [printing, setPrinting] = useState(false);
+
+  // Kopya yazdırma köküne basıldıktan sonra pencereyi aç; kapanınca sök.
+  useEffect(() => {
+    if (!printing) return;
+    const done = () => setPrinting(false);
+    window.addEventListener("afterprint", done);
+    const frame = window.requestAnimationFrame(() => window.print());
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("afterprint", done);
+    };
+  }, [printing]);
+
+  const report = isDemoMode ? (
+    <div className="mt-6">
+      <EmptyState
+        title="Demo modunda haftalık rapor yok"
+        description="Rapor gerçek kayıtlardan hesaplanır."
+      />
+    </div>
+  ) : role === "admin" || role === "teacher" ? (
+    <StaffWeeklyReport
+      role={role}
+      week={week}
+      today={today}
+      isLatest={isLatest}
+      onNavigate={onNavigate}
+      onOpenStudent={onOpenStudent}
+    />
+  ) : role === "student" ? (
+    <OwnStudentReport week={week} today={today} isLatest={isLatest} />
+  ) : (
+    <ChildReport week={week} today={today} isLatest={isLatest} />
+  );
 
   return (
     <>
@@ -70,38 +113,25 @@ export function WeeklyReportPage({
         </div>
         <button
           type="button"
-          onClick={() => window.print()}
+          onClick={() => setPrinting(true)}
           className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-[12px] font-bold text-slate-700 transition hover:bg-slate-50"
         >
           <Printer className="h-4 w-4" aria-hidden />
           Yazdır / PDF
         </button>
       </div>
-      <p className="mt-4 hidden text-[12px] font-bold text-slate-700 print:block">
-        {formatTrDate(week.start)} – {formatTrDate(week.end)} haftası
-      </p>
-
-      {isDemoMode ? (
-        <div className="mt-6">
-          <EmptyState
-            title="Demo modunda haftalık rapor yok"
-            description="Rapor gerçek kayıtlardan hesaplanır."
-          />
-        </div>
-      ) : role === "admin" || role === "teacher" ? (
-        <StaffWeeklyReport
-          role={role}
-          week={week}
-          today={today}
-          isLatest={isLatest}
-          onNavigate={onNavigate}
-          onOpenStudent={onOpenStudent}
-        />
-      ) : role === "student" ? (
-        <OwnStudentReport week={week} today={today} isLatest={isLatest} />
-      ) : (
-        <ChildReport week={week} today={today} isLatest={isLatest} />
-      )}
+      {report}
+      {printing ? (
+        <PrintPortal>
+          <div className="p-6 text-slate-900">
+            <h1 className="text-[18px] font-extrabold">Haftalık Rapor</h1>
+            <p className="mt-1 text-[12px] font-bold text-slate-700">
+              {formatTrDate(week.start)} – {formatTrDate(week.end)} haftası
+            </p>
+            {report}
+          </div>
+        </PrintPortal>
+      ) : null}
     </>
   );
 }

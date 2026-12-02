@@ -32,6 +32,7 @@ import { TrackingClassProfile } from "./TrackingClassProfile";
 import { TrackingCriteriaPanel } from "./TrackingCriteriaPanel";
 import { TrackingList } from "./TrackingList";
 import { TrackingStudentProfile } from "./TrackingStudentProfile";
+import { useSubviewHistory } from "../../subviewHistory";
 
 /** Derleme anında belli olan demo bayrağı (bkz. `ReportsPage`). */
 const DEMO_BUILD =
@@ -172,6 +173,11 @@ export function TrackingTab({
         ? rows.find(row => row.studentId === profileId)
         : undefined;
   const error = metricsQuery.error ?? defaultsQuery.error;
+  // Sınıf bazlı kipte profil bir alt görünümdür: geri tuşu listeye döner
+  // (2026-12-02). Öğrenci bazlı kipte profil sayfanın kendisidir.
+  useSubviewHistory(mode === "class" && profileRow !== undefined, () =>
+    setProfileId(undefined)
+  );
 
   return (
     <>
