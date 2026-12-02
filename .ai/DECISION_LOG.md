@@ -185,6 +185,7 @@
 - Haftanın raporu sistem içinde; açılınca hesaplanır, rol başına şablon
 - Ödev ekleri gizli depoda; okuma ödeve bağlı, dosyalar kurumla birlikte silinir
 - Okuyucunun .dat çıktısı da kabul edilir; şablonla tarayıcıda okunur, kurallar ekranda yazar
+- Yanlış soru defteri öğrencinindir; optik yalnız "deftere ekle" önerir
 
 ---
 
@@ -4824,3 +4825,41 @@ Ortak kalıp:
 - Optik aktarmada kâğıtlar "Netleri kaydet"te netlerden sonra kaydedilir. Kâğıt kaydı başarısız olursa netler yerinde kalır ve kullanıcıya ayrıca söylenir.
 - Görünüm: personel net tablosunda öğrenci adının altındaki "Cevap kâğıdı"ndan, öğrenci ve veli kendi sınav kartından açar. Yanlış ve boş sorunun altında doğru cevap yazar.
 - Bilinen sınır: tablo optik aktarmadan sonra elle değiştirilirse kâğıt eski okumayı gösterir. Kâğıt okuyucunun kaydıdır, düzeltilmiş not değildir.
+
+---
+
+### Karar: Yanlış soru defteri öğrencinindir; optik yalnız "deftere ekle" önerir
+
+**Durum:** Kabul edildi · A parçası uygulandı (ana plan 4.21; B fotoğraf, C süzme ve PDF sonra)
+**Tarih:** 2026-12-03
+**Onaylayan:** Arda Bülent. Bütün seçeneklerde önerilen seçildi:
+
+- fotoğraf sıkıştırılmış ve sınırlı;
+- defteri öğrenci, velisi ve öğretmenleri görür;
+- konu serbest metin, öneriyle;
+- optik "Deftere ekle" önerisi olarak gelir.
+
+Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu soruları nasıl optikten ekleyeceğiz?"_ Sorunun kendisi kitapçıktadır; optik yalnız hangi soruların deftere konması gerektiğini söyleyebilir.
+
+**Karar:**
+
+1. **Tablo:** `mistake_entries` (göç `20261207000000`).
+   - Yalnız öğrencinin kendisi ekler ve değiştirir.
+   - Velisi, öğrenciyi okutan öğretmenler ve yönetici okur; okuma kuralı sınav sonucuyla aynı halka.
+   - Silme yok, arşivlenir.
+   - Kurum uyumu bileşik yabancı anahtarla: öğrenci ve ders aynı kurumun.
+   - Aynı deneme sorusu defterde bir kez.
+2. **İz:** ekleme, güncelleme ve arşivleme iz bırakır. Notun ve konunun **değeri** iz kaydına yazılmaz (`~`), yalnız değiştiği.
+3. **Optik önerisi:** öğrencinin cevap kâğıtlarındaki yanlış, boş ve çift işaretli sorular "Denemelerdeki yanlışların" listesinde.
+   - "Deftere ekle" deneme, bölüm, soru no, işaret ve doğru cevabı hazır getirir; öğrenci konuyu ve notunu yazar.
+   - Defterdeki soru öneriden düşer. Süzme ekranda güncel kayıtlarla yapılır: sorguda yapıldığında, aynı anda tazelenen eski listeyle süzülüp eklenen soru öneride kalıyordu (tarayıcı denemesinde bulundu).
+4. **Konu:** serbest metin. Öğrencinin daha önce yazdıkları öneri olarak çıkar ve süzgeçte kullanılır.
+5. **Yer:**
+   - Öğrenci ve veli menüsünde "Yanlış Defteri"; veli seçili çocuğunu okur.
+   - Öğretmen ve yönetici öğrenci detayındaki "Yanlış defterini göster"den okur.
+6. **Kaynak satırının dili:** "D işaretlenmiş, doğrusu E". Öğrenci, veli ve öğretmen aynı satırı okuduğu için ikinci kişiyle ("işaretledin") yazılmaz.
+
+**Reddedilen:**
+
+- _Optik yanlışlarının deftere kendiliğinden düşmesi._ Bir TYT'de 30–40 kayıt eder; defter dolup taşar.
+- _Kurum konu listesi._ Ayrı bir yönetim işi; serbest metin ve öneri yeterli.

@@ -136,6 +136,7 @@ const ENTITY_LABELS: Record<string, string> = {
   homework_submission: "Ödev Teslimi",
   homework_attachment: "Ödev Eki",
   optical_form_template: "Optik Form Şablonu",
+  mistake_entry: "Yanlış Defteri Kaydı",
   feed_post: "Duyuru",
   payment_plan: "Ödeme Planı",
   installment: "Taksit",
@@ -177,6 +178,8 @@ const TRIGGER_ACTIONS: Record<string, string[]> = {
   homework_attachment: ["created"],
   // 4.20: silme yok, arşivlenir; geri alma ekranı yok.
   optical_form_template: ["created", "updated", "archived"],
+  // 4.21: öğrenci arşivler; geri alma ekranı yok.
+  mistake_entry: ["created", "updated", "archived"],
   feed_post: ["created", "updated", "archived", "restored"],
   payment_plan: ["created", "updated", "archived", "restored"],
   installment: ["created", "updated", "archived", "restored"],

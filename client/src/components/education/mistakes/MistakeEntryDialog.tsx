@@ -1,0 +1,154 @@
+import { useId, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  NOTE_MAX,
+  TOPIC_MAX,
+  type MistakeDraft,
+  type MistakeStatus,
+} from "@/education/mistakeNotebookService";
+
+const FIELD =
+  "mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[13px] outline-none focus:border-blue-500";
+
+/**
+ * Yanlış defteri kaydı: yeni, optikten gelen ya da düzenleme (4.21 A).
+ * Optikten gelende deneme, ders, soru no, işaret ve doğru cevap hazır gelir
+ * ve değiştirilmez; öğrenci konuyu ve notunu ekler.
+ */
+export function MistakeEntryDialog({
+  open,
+  title,
+  initial,
+  sourceLabel,
+  subjects,
+  topics,
+  saving,
+  onSave,
+  onClose,
+}: {
+  open: boolean;
+  title: string;
+  initial: MistakeDraft;
+  /** Optikten gelen kayıtta kaynağın okunur hâli. */
+  sourceLabel?: string;
+  subjects: { id: string; name: string }[];
+  topics: string[];
+  saving: boolean;
+  onSave: (draft: MistakeDraft) => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState<MistakeDraft>(initial);
+  const listId = useId();
+  const set = (patch: Partial<MistakeDraft>) =>
+    setDraft(current => ({ ...current, ...patch }));
+
+  return (
+    <Dialog open={open} onOpenChange={next => (next ? null : onClose())}>
+      <DialogContent className="sm:max-w-[520px]">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>
+            Yapamadığın soruyu dersi ve konusuyla kaydet; tekrar ettikçe
+            “Öğrendim” olarak işaretle.
+          </DialogDescription>
+        </DialogHeader>
+
+        {sourceLabel ? (
+          <p className="rounded-xl bg-slate-50 px-3 py-2 text-[12px] font-semibold text-slate-700">
+            {sourceLabel}
+          </p>
+        ) : null}
+
+        <div className="grid gap-3">
+          <label className="text-[11px] font-bold text-slate-600">
+            Ders
+            <select
+              className={FIELD}
+              value={draft.subjectId ?? ""}
+              onChange={e => set({ subjectId: e.target.value || null })}
+            >
+              <option value="">— ders seçilmedi —</option>
+              {subjects.map(subject => (
+                <option key={subject.id} value={subject.id}>
+                  {subject.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-[11px] font-bold text-slate-600">
+            Konu
+            <input
+              className={FIELD}
+              list={listId}
+              maxLength={TOPIC_MAX}
+              placeholder="Ör. Türev, Paragraf, Hücre bölünmesi"
+              value={draft.topic}
+              onChange={e => set({ topic: e.target.value })}
+            />
+            <datalist id={listId}>
+              {topics.map(topic => (
+                <option key={topic} value={topic} />
+              ))}
+            </datalist>
+          </label>
+          <label className="text-[11px] font-bold text-slate-600">
+            Not
+            <textarea
+              className={`${FIELD} h-24 py-2`}
+              maxLength={NOTE_MAX}
+              placeholder="Neden yapamadım, doğru çözümde neye dikkat etmeliyim?"
+              value={draft.note}
+              onChange={e => set({ note: e.target.value })}
+            />
+          </label>
+          <fieldset className="flex gap-4 text-[12px] text-slate-700">
+            <legend className="mb-1 text-[11px] font-bold text-slate-600">
+              Durum
+            </legend>
+            {(
+              [
+                ["review", "Tekrar edilecek"],
+                ["learned", "Öğrendim"],
+              ] as [MistakeStatus, string][]
+            ).map(([value, label]) => (
+              <label key={value} className="flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  name="durum"
+                  checked={draft.status === value}
+                  onChange={() => set({ status: value })}
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+        </div>
+
+        <DialogFooter>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-slate-200 px-3.5 py-2 text-[12px] font-bold text-slate-700 hover:bg-slate-50"
+          >
+            Vazgeç
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => onSave(draft)}
+            className="rounded-lg bg-slate-900 px-3.5 py-2 text-[12px] font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+          >
+            {saving ? "Kaydediliyor…" : "Kaydet"}
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

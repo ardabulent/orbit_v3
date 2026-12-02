@@ -142,6 +142,7 @@ client/src/
 │   ├── opticalTemplateService.ts # Optik form şablonlarını oku/kaydet/arşivle; saklanan tarifi denetler (ana plan 4.20)
 │   ├── opticalImport.ts     # Optik aktarma: ders eşleme, aynı numaralı satır seçimi, elle anahtar, Excel eşleştirmesine bağlama (ana plan 4.20)
 │   ├── answerSheetService.ts # Optik cevap kâğıdı: kaydet (RPC), oku, anahtarla soru soru karşılaştır (ana plan 4.20 C)
+│   ├── mistakeNotebookService.ts # Yanlış soru defteri: kayıt ekle/düzenle/arşivle, konu önerisi, optik kâğıtlarından "deftere ekle" önerileri (ana plan 4.21)
 │   ├── guardianService.ts  # Veli kaydı ve öğrenci–veli bağı (v1.4-10)
 │   ├── subjectService.ts / classTeacherService.ts  # Ders ve öğretmen ataması (v1.4-11)
 │   ├── feedService.ts      # Günlük akış (v1.4-12)

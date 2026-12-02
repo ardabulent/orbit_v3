@@ -40,10 +40,15 @@ describe("education role access", () => {
       "Ders Programı",
       "Sınavlar",
       "Ödevler",
+      "Yanlış Defteri",
       "İletişim",
       "Ayarlar",
     ]);
     expect(canAccessEducationSection("parent", "Kayıt ve Ödemeler")).toBe(true);
+    // Yanlış defteri (4.21): öğrenci yazar, veli okur; personel öğrenci
+    // detayından okur, menüde yok.
+    expect(canAccessEducationSection("parent", "Yanlış Defteri")).toBe(true);
+    expect(canAccessEducationSection("teacher", "Yanlış Defteri")).toBe(false);
     expect(canAccessEducationSection("parent", "Öğrenciler")).toBe(false);
   });
 

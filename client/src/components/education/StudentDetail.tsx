@@ -10,6 +10,7 @@ import { formatTrDate } from "@/education/trDate";
 import { DetailModal } from "./DetailModal";
 import { Badge, StatCard } from "./shared";
 import { StudentProfileSummary } from "./StudentProfileSummary";
+import { MistakeNotebook } from "./mistakes/MistakeNotebook";
 import type { Role, Student } from "./types";
 import type {
   Guardian,
@@ -156,6 +157,7 @@ export function StudentDetail({
   onUnlinkGuardian,
   isLinkGuardianOpen,
 }: StudentDetailProps) {
+  const [showMistakes, setShowMistakes] = useState(false);
   return (
     <DetailModal
       label={`${student.name} öğrenci profili`}
@@ -339,6 +341,24 @@ export function StudentDetail({
           </section>
         )}
       </div>
+      {/* Yanlış defteri (4.21): öğretmen ve yönetici okur; açılınca yüklenir. */}
+      {!isDemoMode && (role === "admin" || role === "teacher") ? (
+        <section className="mt-4 rounded-xl border border-slate-200 p-4">
+          <button
+            type="button"
+            aria-expanded={showMistakes}
+            onClick={() => setShowMistakes(value => !value)}
+            className="text-[12px] font-extrabold text-slate-800 hover:text-blue-700"
+          >
+            {showMistakes
+              ? "Yanlış defterini gizle"
+              : "Yanlış defterini göster"}
+          </button>
+          {showMistakes ? (
+            <MistakeNotebook studentId={student.id} canEdit={false} />
+          ) : null}
+        </section>
+      ) : null}
     </DetailModal>
   );
 }
