@@ -4648,6 +4648,8 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 
 **Açık kalan:** Gizli anahtar taramasının ücretsiz bir karşılığı (ör. CI'da `gitleaks`) yeni bir bağımlılık demek; kurum sahibinin onayına bağlı.
 
+**Sonradan düzeltme (2026-12-02):** kurum sahibi onayladı (_"git leak ekleyebilirsin"_). `ci.yml`'e **Gizli Anahtar Taraması** işi eklendi: gitleaks v8.30.1 (imaj özetle sabit) yalnız PR'ın ya da push'un commit'lerini tarar, bulgu varsa kırmızı biter, değer maskelenir. Bütün geçmiş (574 commit) tarandı: tek bulgu, `PLATFORM_SETTINGS.md`'deki kasıtlı yanlış şifreli denetim tarifi; `.gitleaksignore`'da parmak iziyle ve gerekçesiyle. Kurum sahibi ayrıca `main-koruma` kuralının gizli depoda da etkin olduğunu panelden teyit etti. İşi zorunlu kontrollere eklemek panel işidir (ruleset).
+
 ---
 
 ### Karar: Günün olayları Gün Planı'nda ayrı şeritte, Genel Bakış'ta dikkat satırı olarak

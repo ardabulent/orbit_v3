@@ -1,0 +1,8 @@
+# gitleaks'in bilerek yok saydığı bulgular (2026-12-02). Her satır bir
+# parmak izi: commit:dosya:kural:satır. Yeni satır eklemeden önce bulgunun
+# gerçekten sır OLMADIĞINI doğrula ve gerekçeyi bu dosyaya yaz.
+#
+# PLATFORM_SETTINGS.md'deki denetim tarifi: kontrol@example.com adresine
+# kasıtlı olarak YANLIŞ bir şifre gönderip "invalid_credentials" yanıtını
+# bekleyen curl örneği. Gerçek bir hesaba ait değil.
+5aa7cabbf5c1c1e5b1c6a57879097574a749f724:.ai/PLATFORM_SETTINGS.md:generic-api-key:191
