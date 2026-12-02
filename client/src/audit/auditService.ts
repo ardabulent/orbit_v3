@@ -134,6 +134,8 @@ const ENTITY_LABELS: Record<string, string> = {
   schedule_template_slot: "Şablon Dersi",
   homework: "Ödev",
   homework_submission: "Ödev Teslimi",
+  homework_attachment: "Ödev Eki",
+  optical_form_template: "Optik Form Şablonu",
   feed_post: "Duyuru",
   payment_plan: "Ödeme Planı",
   installment: "Taksit",
@@ -171,6 +173,10 @@ const TRIGGER_ACTIONS: Record<string, string[]> = {
   schedule_template_slot: ["created", "updated", "archived", "restored"],
   homework: ["created", "updated", "archived", "restored"],
   homework_submission: ["created", "archived", "restored"],
+  // 4.19: ekleme tetikleyiciyle; kaldırma özel eylem (aşağıda).
+  homework_attachment: ["created"],
+  // 4.20: silme yok, arşivlenir; geri alma ekranı yok.
+  optical_form_template: ["created", "updated", "archived"],
   feed_post: ["created", "updated", "archived", "restored"],
   payment_plan: ["created", "updated", "archived", "restored"],
   installment: ["created", "updated", "archived", "restored"],
@@ -204,6 +210,8 @@ const ACTION_LABELS: Record<string, string> = {
     )
   ),
   "organization.bootstrap": "Kurum kuruldu",
+  // Göç 20261202000000 `audit_homework_attachment_removed()` yazar.
+  "homework_attachment.removed": "Ödev eki kaldırıldı",
   "organization.data_exported": "Kurum verisi dışa aktarıldı",
   "membership.created": "Üye eklendi",
   "membership.removed": "Üyelik kaldırıldı",
@@ -279,6 +287,10 @@ const FIELD_LABELS: Record<string, string> = {
   correct: "Doğru",
   wrong: "Yanlış",
   homework_id: "Ödev",
+  file_name: "Dosya adı",
+  mime_type: "Dosya türü",
+  size_bytes: "Dosya boyutu",
+  archived_at: "Arşiv",
   due_date: "Tarih",
   submissions_recorded_at: "Teslim işaretlemesi",
   audience: "Hedef kitle",

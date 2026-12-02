@@ -8,6 +8,11 @@ import {
   loadStudentExams,
   type StudentExamOverview,
 } from "../studentExamService";
+import { isDemoMode } from "@/auth/runtime";
+import {
+  loadOpticalTemplates,
+  type SavedOpticalTemplate,
+} from "../opticalTemplateService";
 import { educationKeys } from "./educationKeys";
 
 export type UseLatestExamOptions = {
@@ -83,5 +88,20 @@ export function useStudentExams(options: {
         options.today
       ),
     enabled: isEnabled,
+  });
+}
+
+/**
+ * Kurumun optik okuyucu form şablonları (4.20). Örnek veri kipinde şablon
+ * saklanmaz; ekran bunu söyler.
+ */
+export function useOpticalTemplates(options?: { enabled?: boolean }) {
+  const { identity } = useAuth();
+  const organizationId = identity?.membership?.organizationId;
+  return useQuery<SavedOpticalTemplate[], Error>({
+    queryKey: educationKeys.opticalTemplates(organizationId ?? ""),
+    queryFn: () => loadOpticalTemplates(organizationId as string),
+    enabled:
+      (options?.enabled ?? true) && !isDemoMode && Boolean(organizationId),
   });
 }
