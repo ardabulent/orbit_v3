@@ -1,4 +1,6 @@
 import { cn } from "@/lib/utils";
+import { TrendBadge } from "./TrendBadge";
+import { formatTrendValue } from "./trend";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowRight, BookOpen, ChevronRight, Plus, Users } from "lucide-react";
 
@@ -219,6 +221,7 @@ export function ReportCard({
   scaleMax = 100,
   valueLabels,
   unit = "%",
+  previousLabel = "Önceki hafta",
 }: {
   title: string;
   subtitle: string;
@@ -231,6 +234,8 @@ export function ReportCard({
   valueLabels?: string[];
   /** Ölçeğin ve çubuk üstü değerlerin birimi. */
   unit?: "%" | "net";
+  /** Son ölçümün altındaki yön satırının etiketi ("Önceki deneme" …). */
+  previousLabel?: string;
 }) {
   const veriYok =
     values.length === 0 || values.every(value => value === undefined);
@@ -242,6 +247,12 @@ export function ReportCard({
     return unit === "%" ? `%${text}` : text;
   };
   const ticks = [scaleMax, scaleMax / 2, 0];
+  // Son iki ölçüm: Haftalık Rapor'daki yön satırının aynısı (2026-12-02).
+  const measured = values.filter(
+    (value): value is number => value !== undefined
+  );
+  const latest = measured.at(-1);
+  const before = measured.length > 1 ? measured.at(-2) : undefined;
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,.025)]">
@@ -249,6 +260,19 @@ export function ReportCard({
         {title}
       </h2>
       <p className="mt-1 text-[11px] text-slate-500">{subtitle}</p>
+      {latest !== undefined ? (
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-[12px] font-extrabold text-slate-800">
+            Son: {formatTrendValue(latest, unit)}
+          </span>
+          <TrendBadge
+            value={latest}
+            previous={before}
+            unit={unit}
+            previousLabel={previousLabel}
+          />
+        </div>
+      ) : null}
       {description ? (
         <p className="mt-2 text-[11px] leading-4 text-slate-600">
           {description}

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
 import { formatTrDate } from "@/education/trDate";
-import { trendOf, type PlanItem } from "./weeklyReport";
+import { TrendBadge } from "../TrendBadge";
+import { formatTrendValue } from "../trend";
+import type { PlanItem } from "./weeklyReport";
 
 /** Haftalık raporun ortak görsel parçaları (ana plan 4.18). */
 
@@ -27,10 +28,7 @@ export function ReportSection({
   );
 }
 
-const format = (value: number, unit: string) => {
-  const text = value.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
-  return unit === "%" ? `%${text}` : unit ? `${text} ${unit}` : text;
-};
+const format = formatTrendValue;
 
 /**
  * Tek ölçü: değer, birim ve bir önceki haftaya göre yön. Ölçülmediyse
@@ -51,17 +49,6 @@ export function MetricCard({
   hint?: string;
   higherIsBetter?: boolean;
 }) {
-  const trend = trendOf(value, previous);
-  const good =
-    trend === "same" || trend === null
-      ? null
-      : (trend === "up") === higherIsBetter;
-  const Icon =
-    trend === "up"
-      ? ArrowUpRight
-      : trend === "down"
-        ? ArrowDownRight
-        : ArrowRight;
   return (
     <div className="rounded-xl border border-slate-200 p-4">
       <p className="text-[11px] font-bold text-slate-500">{label}</p>
@@ -74,20 +61,13 @@ export function MetricCard({
           format(value, unit)
         )}
       </p>
-      {trend && previous !== undefined ? (
-        <p
-          className={`mt-1 flex items-center gap-1 text-[11px] font-bold ${
-            good === null
-              ? "text-slate-500"
-              : good
-                ? "text-emerald-700"
-                : "text-rose-600"
-          }`}
-        >
-          <Icon className="h-3.5 w-3.5" aria-hidden />
-          Önceki hafta {format(previous, unit)}
-        </p>
-      ) : null}
+      <TrendBadge
+        value={value}
+        previous={previous}
+        unit={unit}
+        higherIsBetter={higherIsBetter}
+        className="mt-1"
+      />
       {hint ? <p className="mt-1 text-[10px] text-slate-400">{hint}</p> : null}
     </div>
   );
