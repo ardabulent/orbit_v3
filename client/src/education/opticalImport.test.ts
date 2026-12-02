@@ -102,6 +102,8 @@ describe("optik aktarma (4.20, 2. parça)", () => {
     expect(summary.invalidMarks).toBe(1);
     expect(summary.cancelledQuestions).toBe(1);
     expect(summary.unknown.map(u => u.number)).toEqual(["990000099"]);
+    // .dat dosyasındaki gerçek satır (ara tablonun satırı değil).
+    expect(summary.unknown[0].row).toBe(5);
   });
 
   it("eşlenmemiş ders sonuca girmez ve adıyla bildirilir", () => {

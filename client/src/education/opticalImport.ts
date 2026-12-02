@@ -150,8 +150,14 @@ export function buildOpticalImport(input: {
   });
   const scoredOk = scored.filter(row => !row.problem);
   const firstKeyed = scoredOk[0];
+  // `buildNetImport` ara tablonun satır numarasını yazar (başlık 1. satır);
+  // kullanıcıya .dat dosyasındaki gerçek satır gösterilir.
+  const datLine = (tableRow: number) =>
+    scoredOk[tableRow - 2]?.line ?? tableRow;
   return {
     ...result,
+    unknown: result.unknown.map(u => ({ ...u, row: datLine(u.row) })),
+    problems: result.problems.map(p => ({ ...p, row: datLine(p.row) })),
     unscored: scored.filter(row => row.problem),
     invalidMarks: scoredOk.reduce(
       (sum, row) => sum + row.scores.reduce((s, score) => s + score.invalid, 0),
