@@ -4700,6 +4700,8 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 - _Pazartesi e-postası._ Kurum sahibi vazgeçti: dış bağımlılık (e-posta sağlayıcısı, gönderim hataları) ve KVKK yükü.
 - _Raporu pazartesi dondurup saklamak._ Kurum sahibi "açınca hesaplansın" dedi; geçmiş haftalar zaten aynı veriden yeniden hesaplanıyor.
 
+**Ek (2026-12-02, pazartesi bildirimi):** kurum sahibi _"her pazartesi haftalık raporunuz hazır şeklinde bildirim gönderilsin ve pop-up'ta da çıksın"_ dedi. Zamanlanmış iş olduğu için önce anlatıldı ve onaylandı (K-20; seçenekler: zamanlanmış iş / yalnız pencere; bütün roller / yalnız personel — ikisinde de önerilen seçildi). `orbit-haftalik-rapor-bildirimi` her pazartesi 06:00 TR'de açık kurumların aktif üyelerine bildirim yazar; aynı hafta ikinci çalışma kimseye yeniden yazmaz; kapatılmış kurum ve askıdaki üye atlanır. Bildirim zile düşer, Gelişmeler penceresinde en üst grup olur, tıklayınca Haftalık Rapor açılır. Rapor hâlâ açılınca hesaplanır; bildirim yalnız haber verir. Göç `20261203000000`.
+
 ---
 
 ### Karar: Ödev ekleri gizli depoda; okuma ödeve bağlı, dosyalar kurumla birlikte silinir

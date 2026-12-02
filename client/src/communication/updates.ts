@@ -13,6 +13,8 @@ export const UPDATES_LIMIT = 10;
 
 /** Grupların sırası: önce yaklaşan şeyler, sonra olup bitenler. */
 export const UPDATE_GROUPS: { kind: NotificationKind; label: string }[] = [
+  // Pazartesi "Haftalık raporunuz hazır" (2026-12-02): haftanın açılışı, en üstte.
+  { kind: "weekly_report", label: "Haftalık rapor" },
   { kind: "exam", label: "Yaklaşan sınavlar" },
   { kind: "announcement", label: "Duyurular" },
   { kind: "homework", label: "Ödevler" },
