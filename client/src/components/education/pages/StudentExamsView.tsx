@@ -13,6 +13,7 @@ import {
 } from "../shared";
 import type { Role } from "../types";
 import { StudentTargetsCard } from "./StudentTargetsCard";
+import { isNetExam, netKindLabel } from "@/education/examScoring";
 
 /** Türkçe ondalık: 28,5 — 28.5 değil. */
 function formatNumber(value: number): string {
@@ -109,9 +110,11 @@ function StudentExamsBody({ studentId }: { studentId: string }) {
                     {exam.examDate === today ? " · Bugün" : ""}
                   </span>
                 </span>
-                {exam.netPenalty ? (
+                {isNetExam(exam.netPenalty) ? (
                   <Badge tone="violet">
-                    {exam.netPenalty === 3 ? "LGS" : "YKS"} denemesi
+                    {exam.netPenalty === 0
+                      ? "Kurum içi sınav"
+                      : `${netKindLabel(exam.netPenalty)} denemesi`}
                   </Badge>
                 ) : null}
               </li>
@@ -142,7 +145,7 @@ function StudentExamsBody({ studentId }: { studentId: string }) {
 }
 
 function ExamResultCard({ exam }: { exam: StudentExam }) {
-  const unit = exam.netPenalty ? "net" : "puan";
+  const unit = isNetExam(exam.netPenalty) ? "net" : "puan";
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,.025)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -171,7 +174,7 @@ function ExamResultCard({ exam }: { exam: StudentExam }) {
             <p className="font-display text-[24px] font-extrabold tracking-[-.04em] text-slate-900">
               {exam.score !== null ? formatNumber(exam.score) : "—"}
               <span className="ml-1 text-[12px] font-semibold tracking-normal text-slate-500">
-                {exam.maxScore && !exam.netPenalty
+                {exam.maxScore && !isNetExam(exam.netPenalty)
                   ? `/ ${formatNumber(exam.maxScore)}`
                   : unit}
               </span>

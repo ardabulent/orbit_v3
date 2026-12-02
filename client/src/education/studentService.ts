@@ -10,6 +10,7 @@ import { loadStudentPaymentStatuses } from "./paymentService";
 import { loadStudentHomeworkRatios } from "./homeworkService";
 import { searchPattern } from "./turkishSearch";
 import { readAllPages, PagedReadError } from "@/lib/pagedRead";
+import { isNetExam } from "./examScoring";
 
 /**
  * Öğrenci listesi ve CRUD servis katmanı (v1.3-01 & v1.4-01 · #264).
@@ -252,7 +253,7 @@ export function mapStudentRow(
     latestExamName = latestExamScore.examName;
     latestExamDate = latestExamScore.examDate;
     latestExamMaxScore = latestExamScore.maxScore;
-    latestExamIsNet = Boolean(latestExamScore.netPenalty);
+    latestExamIsNet = isNetExam(latestExamScore.netPenalty);
   }
 
   return {

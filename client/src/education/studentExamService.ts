@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabaseClient";
 import { loadExamAverages, netOf } from "./examNetService";
+import { isNetExam } from "./examScoring";
 import { translateExamError } from "./examService";
 
 /**
@@ -157,7 +158,7 @@ export async function loadStudentExams(
   const settled = (examId: string) =>
     scores.has(examId) || absences.has(examId);
 
-  const netExamIds = exams.filter(e => e.net_penalty).map(e => e.id);
+  const netExamIds = exams.filter(e => isNetExam(e.net_penalty)).map(e => e.id);
   const pastIds = exams
     .filter(e => e.exam_date < today || settled(e.id))
     .map(e => e.id);
@@ -207,7 +208,9 @@ export async function loadStudentExams(
             correct: mine?.correct ?? null,
             wrong: mine?.wrong ?? null,
             net:
-              mine && penalty ? netOf(mine.correct, mine.wrong, penalty) : null,
+              mine && isNetExam(penalty)
+                ? netOf(mine.correct, mine.wrong, penalty)
+                : null,
             classAverage: avg?.sections.get(section.id)?.average ?? null,
           };
         }),

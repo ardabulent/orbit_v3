@@ -1,12 +1,16 @@
 import type { ExamListItem, SectionDraft } from "@/education/examNetService";
 
-/** Formdaki puanlama seçimi: tek puan ya da netin kuralı (YKS 4, LGS 3). */
-export type ScoringChoice = "score" | "4" | "3";
+/**
+ * Formdaki puanlama seçimi: tek puan ya da netin kuralı (YKS 4, LGS 3,
+ * kurum içi 0 = yanlış götürmez — 2026-12-02).
+ */
+export type ScoringChoice = "score" | "4" | "3" | "0";
 
 export const SCORING_OPTIONS: { value: ScoringChoice; label: string }[] = [
   { value: "score", label: "Tek puan" },
   { value: "4", label: "Ders ders net — YKS (4 yanlış 1 doğruyu götürür)" },
   { value: "3", label: "Ders ders net — LGS (3 yanlış 1 doğruyu götürür)" },
+  { value: "0", label: "Ders ders net — kurum içi (yanlış doğruyu götürmez)" },
 ];
 
 export function penaltyOf(choice: ScoringChoice): number | null {
@@ -14,7 +18,9 @@ export function penaltyOf(choice: ScoringChoice): number | null {
 }
 
 export function choiceOf(penalty: number | null | undefined): ScoringChoice {
-  return penalty === 3 ? "3" : penalty ? "4" : "score";
+  if (penalty === null || penalty === undefined) return "score";
+  if (penalty === 0) return "0";
+  return penalty === 3 ? "3" : "4";
 }
 
 /** Bölüm listesi kaydedilebilir mi; değilse kullanıcıya söylenecek cümle. */
@@ -56,7 +62,9 @@ export const EXAM_KIND_LABELS: Record<ExamKind, string> = {
 };
 
 export function examKindOf(exam: { netPenalty?: number | null }): ExamKind {
-  return exam.netPenalty ? "trial" : "school";
+  // Deneme: yanlışın götürdüğü net (YKS, LGS). Yanlış götürmeyen kurum içi
+  // sınav ve tek puanlı sınav "Okul sınavları"nda durur (2026-12-02).
+  return (exam.netPenalty ?? 0) > 0 ? "trial" : "school";
 }
 
 /** Açılışta seçili sekme: deneme varsa deneme, yoksa okul sınavları. */
@@ -75,7 +83,7 @@ export function defaultTrialScoring(
   rows: { netPenalty?: number | null; examDate: string }[]
 ): ScoringChoice {
   const latest = rows
-    .filter(r => r.netPenalty)
+    .filter(r => (r.netPenalty ?? 0) > 0)
     .sort((a, b) => b.examDate.localeCompare(a.examDate))[0];
   return latest?.netPenalty === 3 ? "3" : "4";
 }
