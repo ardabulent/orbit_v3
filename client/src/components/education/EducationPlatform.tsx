@@ -450,6 +450,7 @@ export function EducationPlatform({
           schedule={activeSchedule}
           exams={calendarExams}
           notices={calendarNoticesQuery.data ?? []}
+          homework={activeHomework}
         />
       );
     }

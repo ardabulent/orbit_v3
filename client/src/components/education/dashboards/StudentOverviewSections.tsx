@@ -1,11 +1,12 @@
 import { CalendarClock, ClipboardList, Trophy, UserX } from "lucide-react";
 import {
+  useStudentExams,
   useStudentLessonsToday,
   useStudentOverview,
   useStudentUpcomingHomework,
 } from "@/education/educationQueries";
 import type { StudentOverview } from "@/education/overviewService";
-import { formatTrDate } from "@/education/trDate";
+import { formatTrDate, getOrbitToday } from "@/education/trDate";
 import { ErrorState, StatCard } from "../shared";
 import { AttendanceRecordsPanel } from "./AttendanceRecordsPanel";
 import { UpcomingExamsPanel } from "./UpcomingExamsPanel";
@@ -49,6 +50,13 @@ export function StudentOverviewSections({
   const overviewQuery = useStudentOverview({ studentId });
   const lessonsQuery = useStudentLessonsToday({ studentId });
   const homeworkQuery = useStudentUpcomingHomework({ studentId });
+  // Bugünkü sınav (4.17): "Yaklaşan sınavlar" paneliyle aynı sorgu (aynı
+  // anahtar, tek istek). Alınamazsa satır eklenmez.
+  const today = getOrbitToday();
+  const examsQuery = useStudentExams({ studentId, today });
+  const examsToday = examsQuery.data
+    ? examsQuery.data.upcoming.filter(exam => exam.examDate === today).length
+    : 0;
 
   return (
     <>
@@ -69,6 +77,16 @@ export function StudentOverviewSections({
           items={
             overviewQuery.data
               ? [
+                  ...(examsToday > 0
+                    ? [
+                        {
+                          count: examsToday,
+                          label: "sınav bugün",
+                          hint: "Bugünkü sınavlar",
+                          target: "Sınavlar" as const,
+                        },
+                      ]
+                    : []),
                   ...studentAttentionItems(overviewQuery.data),
                   ...(extraAttention ?? []),
                 ]

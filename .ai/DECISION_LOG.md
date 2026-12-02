@@ -181,6 +181,7 @@
 - Ayrıntılar ortada açılan pencerede; form pencereleri numaralı adımlarla
 - "Gelişmeler" penceresi kişinin tercihi; tek anahtar
 - Depo gizliye alındı; CodeQL yüklemesiz koşar
+- Günün olayları Gün Planı'nda ayrı şeritte, Genel Bakış'ta dikkat satırı olarak
 
 ---
 
@@ -4645,3 +4646,26 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 - _Ücretli Code Security / Secret Protection almak._ Maliyet kararı kurum sahibinin; şimdilik gerekmiyor.
 
 **Açık kalan:** Gizli anahtar taramasının ücretsiz bir karşılığı (ör. CI'da `gitleaks`) yeni bir bağımlılık demek; kurum sahibinin onayına bağlı.
+
+---
+
+### Karar: Günün olayları Gün Planı'nda ayrı şeritte, Genel Bakış'ta dikkat satırı olarak
+
+**Durum:** Kabul edildi · uygulandı (ana plan 4.17 PR'ı)
+**Tarih:** 2026-12-02
+**Onaylayan:** Arda Bülent (_"Gün planı ve dikkat isteyenler kısımlarında o gün bir olay varsa gözüksün … sınava yönetici girmeyeceği için Gün planında olmasına gerek yok … yapılacaklar karışmasın"_; seçenekler sorulduğunda önerilenler)
+
+**Karar:**
+
+1. **Gün Planı "Bugün" şeridi** (`DayPlanTodayStrip`, `buildTodayStrip`): yapılacaklar panosunun üstünde, salt okunur. Görev değildir; panoya karışmaz.
+   - Öğretmen: bugünkü sınavlar, teslimi bugün olan ödevler, günü bugün olan duyurular, kişisel etkinlikler.
+   - Yönetici: sınav, ödev ve sınav duyurusu yok; toplantı, etkinlik, duyuru ve kişisel etkinlikler.
+   - Saatli olaylar önce ve saat sırasıyla gelir.
+2. **Genel Bakış "Dikkat isteyenler"** (`examAttention`):
+   - Öğretmen: "sınav bugün" ve "geçmiş sınavın sonucu girilmedi".
+   - Yönetici: yalnız sonucu girilmemiş sınav.
+   - Öğrenci ve veli: "sınav bugün". "Ödevin teslimi bugün ya da yarın" zaten vardı.
+3. **"Sonucu girilmemiş"** = son 30 günde yapılmış ve hiç sonucu olmayan sınav (`exam_averages.result_count`, sınavın tamamı). 30 günden eskiler dikkat istemez.
+4. **Göç yok.** Mevcut sınav, ödev ve duyuru sorguları kullanıldı. Sınav listesi alınamazsa sınav satırları eklenmez; panel diğer satırlarla çalışır. Ödev listesi Gün Planı'nda yalnız öğretmende yüklenir.
+
+**Reddedilen:** _Olayları yapılacaklar panosuna görev olarak eklemek._ Kurum sahibi "yapılacaklar karışmasın" dedi.

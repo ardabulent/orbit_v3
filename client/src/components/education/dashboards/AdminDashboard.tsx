@@ -10,9 +10,12 @@ import {
 import { isDemoMode } from "@/auth/runtime";
 import {
   useAdminOverview,
+  useExams,
   usePaymentOverview,
   useTodayLessons,
 } from "@/education/educationQueries";
+import { getOrbitToday } from "@/education/trDate";
+import { examAttention } from "../todayEvents";
 import type { AdminOverviewCounts } from "@/education/overviewService";
 import { ErrorState, StatCard } from "../shared";
 import type { Section } from "../types";
@@ -60,6 +63,12 @@ export function AdminDashboard({
   const lessonsQuery = useTodayLessons({ enabled: !isDemoMode });
   const paymentQuery = usePaymentOverview({ enabled: !isDemoMode });
   const overdueInstallments = paymentQuery.data?.overdueCount ?? null;
+  // Sonucu girilmemiş geçmiş sınav (4.17). Yöneticide "bugünkü sınav" yok:
+  // sınava yönetici girmiyor (kurum sahibinin kararı).
+  const examsQuery = useExams({ enabled: !isDemoMode });
+  const missingResults = examsQuery.data
+    ? examAttention(examsQuery.data.rows, getOrbitToday()).missingResults
+    : null;
 
   return (
     <>
@@ -90,7 +99,11 @@ export function AdminDashboard({
             <AttentionPanel
               items={
                 overviewQuery.data
-                  ? adminAttentionItems(overviewQuery.data, overdueInstallments)
+                  ? adminAttentionItems(
+                      overviewQuery.data,
+                      overdueInstallments,
+                      missingResults
+                    )
                   : null
               }
               isPending={overviewQuery.isPending}
@@ -156,7 +169,8 @@ function AdminStats({
 
 function adminAttentionItems(
   counts: AdminOverviewCounts,
-  overdueInstallments: number | null
+  overdueInstallments: number | null,
+  missingResults: number | null
 ): AttentionItem[] {
   const items: AttentionItem[] = [
     {
@@ -180,6 +194,15 @@ function adminAttentionItems(
       studentFilter: "no-guardian",
     },
   ];
+  // Sınav listesi ayrı sorgudan gelir; alınamadıysa (`null`) satır çizilmez.
+  if (missingResults !== null) {
+    items.push({
+      count: missingResults,
+      label: "geçmiş sınavın sonucu girilmedi",
+      hint: "Son 30 günde yapıldı, hiç sonuç yok",
+      target: "Sınavlar",
+    });
+  }
   // Ödeme sayısı ayrı sorgudan gelir; alınamadıysa (`null`) satır çizilmez.
   if (overdueInstallments !== null) {
     items.push({
