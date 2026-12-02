@@ -5,7 +5,7 @@ import { userFacingErrorText } from "@/lib/userFacingError";
  * Uygulama içi bildirimler (2026-10-12, göç 20261031000000).
  *
  * Bildirimi veritabanı yazar (mesaj, duyuru, ödev, yeni sınav, sınav sonucu,
- * devamsızlık); kullanıcı yalnız kendininkini görür ve okundu işaretler.
+ * devamsızlık, pazartesi haftalık rapor); kullanıcı yalnız kendininkini görür ve okundu işaretler.
  * Okunmuş bildirim 90 gün sonra silinir.
  */
 
@@ -15,7 +15,8 @@ export type NotificationKind =
   | "homework"
   | "exam_result"
   | "attendance"
-  | "exam";
+  | "exam"
+  | "weekly_report";
 
 export type AppNotification = {
   id: string;

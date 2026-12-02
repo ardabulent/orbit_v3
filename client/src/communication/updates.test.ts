@@ -60,6 +60,23 @@ describe("Gelişmeler penceresi (4.11, 2026-11-30)", () => {
     expect(view.hiddenCount).toBe(3);
   });
 
+  it("pazartesi 'Haftalık raporunuz hazır' en üstte durur ve Haftalık Rapor'a götürür (2026-12-02)", () => {
+    const rapor = note({
+      kind: "weekly_report",
+      title: "Haftalık raporunuz hazır",
+      section: "Haftalık Rapor",
+    });
+    const view = groupUpdates(
+      [note({ kind: "exam", title: "Yeni sınav" }), rapor],
+      2
+    );
+    expect(view.groups.map(g => g.label)).toEqual([
+      "Haftalık rapor",
+      "Yaklaşan sınavlar",
+    ]);
+    expect(view.groups[0].items[0].section).toBe("Haftalık Rapor");
+  });
+
   it("aynı türde en yeni 10 kayıt gösterilir, sığmayan okunmamışlar sayılır", () => {
     const rows = Array.from({ length: 14 }, () => note({}));
     const view = groupUpdates(rows, 20);
