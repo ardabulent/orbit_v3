@@ -4874,3 +4874,11 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - İz kaydına fotoğrafın değiştiği yazılır, yolu yazılmaz.
 - Kayıt önce, fotoğraf sonra kaydedilir: fotoğraf başarısız olursa kayıt kalır ve ayrıca söylenir. Kaldırmada önce kayıttan çözülür, sonra dosya silinir (4.19'daki sıra).
 - `delete-organization` artık kurum klasörünü iki depoda da siler. `saglik-kontrolu` sahipsiz dosyayı iki depo için toplar (`homework_orphan_file_count` + `mistake_photo_orphan_count`).
+
+**Ek (2026-12-03, C parçası — PDF):**
+
+- "PDF indir" o an süzülmüş kayıtları basar (ör. yalnız "Tekrar edilecek", yalnız Matematik). Başlıkta öğrenci adı, tarih, süzgeç ve soru sayısı yer alır.
+- Düzen: ders, sonra konu (Türkçe alfabetik; dersiz ve konusuz en sonda). Her kayıtta tarih, kaynak, durum, fotoğraf ve not.
+- Tarayıcının yazdırma penceresiyle basılır; yeni bağımlılık yok. Yazdırılacak her şey `PrintPortal`dan geçer (Haftalık Rapor'un boş PDF hatası, 2026-12-02).
+- Fotoğraflar süreli bağlantıyla yüklenir; yazdırma penceresi hepsi yüklendikten sonra açılır (takılan fotoğraf için 8 saniye üst sınır). Yoksa PDF'te boş kutu çıkardı.
+- Öğrenci, veli, öğretmen ve yönetici aynı düğmeyi görür; her biri görebildiği defteri basar.

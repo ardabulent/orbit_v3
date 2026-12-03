@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/auth/useAuth";
 import { educationKeys, useSubjects } from "@/education/educationQueries";
@@ -26,6 +26,7 @@ import { MistakeEntryDialog, type PhotoChange } from "./MistakeEntryDialog";
 import { compressPhoto } from "@/education/mistakePhoto";
 import { MistakeSuggestions } from "./MistakeSuggestions";
 import { suggestionLabel } from "./mistakeLabels";
+import { MistakeNotebookPrint } from "./MistakeNotebookPrint";
 
 type Editing =
   | { kind: "new"; draft: MistakeDraft; sourceLabel?: string }
@@ -44,9 +45,12 @@ const errorText = (error: unknown, fallback: string) =>
 export function MistakeNotebook({
   studentId,
   canEdit,
+  studentName = null,
 }: {
   studentId: string;
   canEdit: boolean;
+  /** PDF başlığı için. */
+  studentName?: string | null;
 }) {
   const { identity } = useAuth();
   const organizationId = identity?.membership?.organizationId ?? "";
@@ -79,6 +83,15 @@ export function MistakeNotebook({
   const [editing, setEditing] = useState<Editing | null>(null);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // PDF (4.21 C): kopya yazdırma köküne basılır, fotoğraflar yüklenince
+  // yazdırma penceresi açılır, pencere kapanınca kopya sökülür.
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    if (!printing) return;
+    const done = () => setPrinting(false);
+    window.addEventListener("afterprint", done);
+    return () => window.removeEventListener("afterprint", done);
+  }, [printing]);
 
   const topics = useMemo(() => topicSuggestions(entries), [entries]);
   const subjectName = (id: string | null) =>
@@ -254,26 +267,59 @@ export function MistakeNotebook({
             </select>
           ) : null}
         </div>
-        {canEdit ? (
-          <button
-            type="button"
-            onClick={() =>
-              setEditing({
-                kind: "new",
-                draft: {
-                  subjectId: null,
-                  topic: "",
-                  note: "",
-                  status: "review",
-                },
-              })
-            }
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-[11px] font-bold text-white hover:bg-slate-800"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden /> Soru ekle
-          </button>
-        ) : null}
+        <div className="flex gap-2">
+          {entries.length > 0 ? (
+            <button
+              type="button"
+              disabled={printing || shown.length === 0}
+              onClick={() => setPrinting(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden />
+              {printing ? "Hazırlanıyor…" : "PDF indir"}
+            </button>
+          ) : null}
+          {canEdit ? (
+            <button
+              type="button"
+              onClick={() =>
+                setEditing({
+                  kind: "new",
+                  draft: {
+                    subjectId: null,
+                    topic: "",
+                    note: "",
+                    status: "review",
+                  },
+                })
+              }
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-[11px] font-bold text-white hover:bg-slate-800"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden /> Soru ekle
+            </button>
+          ) : null}
+        </div>
       </div>
+
+      {printing ? (
+        <MistakeNotebookPrint
+          entries={shown}
+          subjectName={subjectName}
+          studentName={studentName}
+          filterLabel={[
+            status === "all"
+              ? "Tüm kayıtlar"
+              : status === "learned"
+                ? "Öğrendiklerim"
+                : "Tekrar edilecekler",
+            subjectFilter ? subjectName(subjectFilter) : null,
+            topicFilter || null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          onReady={() => window.print()}
+        />
+      ) : null}
 
       {canEdit ? (
         <MistakeSuggestions suggestions={suggestions} onAdd={fromSuggestion} />

@@ -355,7 +355,11 @@ export function StudentDetail({
               : "Yanlış defterini göster"}
           </button>
           {showMistakes ? (
-            <MistakeNotebook studentId={student.id} canEdit={false} />
+            <MistakeNotebook
+              studentId={student.id}
+              studentName={student.name}
+              canEdit={false}
+            />
           ) : null}
         </section>
       ) : null}

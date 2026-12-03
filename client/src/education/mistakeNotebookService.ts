@@ -425,3 +425,51 @@ export async function removeMistakePhoto(entryId: string, path: string) {
 export function mistakePhotoUrl(path: string): Promise<string> {
   return supabase.storage.signedUrl(MISTAKE_PHOTO_BUCKET, path, 300);
 }
+
+// --- PDF (ana plan 4.21 C) ------------------------------------------------
+
+export type MistakePrintGroup = {
+  subject: string;
+  topics: { topic: string; entries: MistakeEntry[] }[];
+};
+
+/**
+ * Defterin PDF düzeni: ders, sonra konu; dersler ve konular alfabetik
+ * (Türkçe), dersi seçilmemiş ve konusuz kayıtlar en sonda. Kayıtlar
+ * grupta eskiden yeniye — defter yazıldığı sırayla okunur.
+ */
+export function groupForPrint(
+  entries: MistakeEntry[],
+  subjectName: (id: string | null) => string | null
+): MistakePrintGroup[] {
+  const NO_SUBJECT = "Ders seçilmedi";
+  const NO_TOPIC = "Konu yazılmadı";
+  const bySubject = new Map<string, Map<string, MistakeEntry[]>>();
+  for (const entry of entries) {
+    const subject = subjectName(entry.subjectId) ?? NO_SUBJECT;
+    const topic = entry.topic.trim() || NO_TOPIC;
+    const topics = bySubject.get(subject) ?? new Map<string, MistakeEntry[]>();
+    // Konu adları büyük/küçük harf farkıyla birleşir (öneri listesiyle aynı).
+    const key =
+      [...topics.keys()].find(
+        k => k.toLocaleLowerCase("tr") === topic.toLocaleLowerCase("tr")
+      ) ?? topic;
+    topics.set(key, [...(topics.get(key) ?? []), entry]);
+    bySubject.set(subject, topics);
+  }
+  const lastly = (special: string) => (a: string, b: string) =>
+    (a === special ? 1 : 0) - (b === special ? 1 : 0) ||
+    a.localeCompare(b, "tr");
+  return [...bySubject.keys()].sort(lastly(NO_SUBJECT)).map(subject => {
+    const topics = bySubject.get(subject)!;
+    return {
+      subject,
+      topics: [...topics.keys()].sort(lastly(NO_TOPIC)).map(topic => ({
+        topic,
+        entries: [...topics.get(topic)!].sort((a, b) =>
+          a.createdAt.localeCompare(b.createdAt)
+        ),
+      })),
+    };
+  });
+}
