@@ -186,6 +186,7 @@
 - Ödev ekleri gizli depoda; okuma ödeve bağlı, dosyalar kurumla birlikte silinir
 - Okuyucunun .dat çıktısı da kabul edilir; şablonla tarayıcıda okunur, kurallar ekranda yazar
 - Yanlış soru defteri öğrencinindir; optik yalnız "deftere ekle" önerir
+- Pilot planı: sekiz haftada ilk kurum; Supabase'de kalınır, çökmeme tasarımla sağlanır
 
 ---
 
@@ -4882,3 +4883,32 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - Tarayıcının yazdırma penceresiyle basılır; yeni bağımlılık yok. Yazdırılacak her şey `PrintPortal`dan geçer (Haftalık Rapor'un boş PDF hatası, 2026-12-02).
 - Fotoğraflar süreli bağlantıyla yüklenir; yazdırma penceresi hepsi yüklendikten sonra açılır (takılan fotoğraf için 8 saniye üst sınır). Yoksa PDF'te boş kutu çıkardı.
 - Öğrenci, veli, öğretmen ve yönetici aynı düğmeyi görür; her biri görebildiği defteri basar.
+
+---
+
+### Karar: Pilot planı: sekiz haftada ilk kurum; Supabase'de kalınır, çökmeme tasarımla sağlanır
+
+**Durum:** Kabul edildi · uygulanıyor (ROADMAP §4.27 — "Sıra kararı (2026-12-03) — pilot planı")
+**Tarih:** 2026-12-03
+**Onaylayan:** Arda Bülent — _"roadmap güzel … başlayabiliriz, olabildiğince kontrollü ilerleyelim"_
+
+**Bağlam:** 4.14 – 4.21 dizisi ve toplu kontrol bitti. Kurum sahibi 22 maddelik bir istek getirdi ve önce ürün, sonra altyapı, sonra test, en son siteler sırasını istedi. Plan önce paylaşılabilir bir sayfada sunuldu, ikinci turda beş istekle genişletildi.
+
+**Karar:**
+
+- **Hedef ve bütçe:** ilk gerçek kurumla 8 haftada canlı. Her şey önce ücretsiz katmanda; ücretli kalem yalnız ölçülmüş bir tetikleyicide ve yerine konabilir biçimde (kurum sahibi: _"önce çalıştığından ve satabildiğimden emin olmam lazım … gerekirse DB'i taşırız"_).
+- **Sunucu:** ilk aşamada Supabase Cloud'da kalınır. _"Sistem hiç çökmesin, ufak gecikmeler olabilir"_ ilkesi daha büyük bir sunucuyla değil, tasarımla sağlanır (R1, R1b): sayfa veritabanından bağımsız açılır; son veri tarayıcıda tutulur ve önce o gösterilir; ağır sayılar özet tablolarda önceden hesaplanır; aynı anda gelen istekler birleştirilir, tekrar denemeler rastgele aralıkla yayılır; canlı bildirim sınırı dolarsa uygulama periyodik kontrole düşer; yazmalar tekrar edilebilir; sorgu süre ve hız sınırı; kesintide açık uyarı.
+- **Dağıtım Docker değildir.** Arayüz Vercel'de statik, arka uç Supabase'de; Docker yalnız yerel geliştirme ve CI'da.
+- **Araya ayrı bir API sunucusu konmaz.** Güvenlik sınırı RLS'tir ve pgTAP ile sınanır; yetkiyi ikinci bir katmanda yeniden yazmak iki kuralın birbirinden kaymasını getirir. Çok adımlı işler Edge Function'da toplanır (Zoom yönlendirmesi, herkese açık formlar, ders programı oluşturucu). Tam bir API katmanı taşınma (6.5) gününde yeniden değerlendirilir.
+- **300–500 eş zamanlı kullanıcıda ilk darboğaz canlı bildirim bağlantısıdır** (ücretsiz 200, Pro 500), veritabanı değil. Karar yük testinde (T2) ölçümle verilir.
+- **Zoom:** bağlantı sayfaya hiç gelmez; "Derse katıl" sunucuda yetki ve ders saatini denetleyip yönlendirir. Gömme (Meeting SDK) reddedildi. Derse giren öğrencinin Zoom içinde toplantı numarasını görebileceği kurum sahibine söylendi; bekleme odası ve şifre önerildi.
+- **Video:** Drive / YouTube (liste dışı) bağlantısı, uygulama içinde oynatma; ücretli video servisi sonra.
+- **SSS ve kuruma sor (eski 4.13) ve ödeme bildirimi (eski 4.1) öne alındı.** Ödeme bildirimi şimdilik yalnız uygulama içi; e-posta ve SMS 4.2 ile.
+- **QR yoklama:** elle yoklamanın yanında; QR 10 saniyede yenilenen imzalı, kısa ömürlü bir anahtar taşır; ders saati, sınıf kaydı ve tek okutma sunucuda denetlenir; öğretmen okutanları canlı görür ve son sözü söyler. **Konum (GPS) bilinçli olarak kullanılmaz:** KVKK açısından ek kişisel veri ve iç mekânda yanılgı.
+- **Özel marka:** kuruma ayrı kopya (ayrı repo ve sunucu). Bakım bedeli kabul edildi; kopya üretici ve güncelleme hattı pilot sonrası. O güne kadar kural: kurum adı kodda hiçbir yerde sabit yazılmaz.
+- **Formlar:** hazır şablon + düzenlenebilir alanlar; girişsiz doldurma, Turnstile, KVKK onayı, başvuru koduyla sonradan görme.
+- **Ders programı uygunluğu** öğretmenin kendisi tarafından girilir, yönetici düzeltir.
+
+**Gerekçe:** pilot tarihi, şart olan işlerin (her satırda işaretli) zamanında bitmesine bağlıdır; geri kalanı pilotun geri bildirimiyle sıralanmalıdır. Ücretsiz katmanın sınırları (7 gün hareketsizlikte duraklatma, 200 canlı bağlantı, 500 MB, noktasal geri dönüş yok) her biri bir plan maddesiyle karşılandı.
+
+**Alternatifler:** kendi sunucuya (Docker / Hetzner) hemen geçmek — işletme yükü pilottan önce gereksiz, taşınabilirlik kuralı kapıyı açık tutuyor. Hemen Pro — ihtiyaç ölçülmeden ödeme. Ayrı API katmanı — yukarıda. Zoom'u uygulamaya gömmek — SDK yükü ve bağlantıyı yine tam gizlememesi.
