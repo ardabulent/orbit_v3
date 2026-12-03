@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/supabaseClient", () => ({ supabase: {} }));
 
 import {
+  groupForPrint,
   mistakeSuggestions,
   topicSuggestions,
   withoutTaken,
@@ -124,5 +125,56 @@ describe("yanlış defteri önerileri (4.21)", () => {
 
   it("hatalar Türkçe", () => {
     expect(translateMistakeError({ code: "23505" })).toContain("zaten");
+  });
+
+  it("PDF düzeni: ders > konu, alfabetik; dersiz ve konusuz en sonda; eskiden yeniye", () => {
+    const names: Record<string, string> = { m: "Matematik", t: "Türkçe" };
+    const groups = groupForPrint(
+      [
+        entry({
+          id: "1",
+          subjectId: "t",
+          topic: "Paragraf",
+          createdAt: "2026-12-02",
+        }),
+        entry({
+          id: "2",
+          subjectId: "m",
+          topic: "türev",
+          createdAt: "2026-12-03",
+        }),
+        entry({
+          id: "3",
+          subjectId: "m",
+          topic: "Türev",
+          createdAt: "2026-12-01",
+        }),
+        entry({ id: "4", subjectId: "m", topic: "", createdAt: "2026-12-01" }),
+        entry({
+          id: "5",
+          subjectId: null,
+          topic: "Genel",
+          createdAt: "2026-12-01",
+        }),
+        entry({
+          id: "6",
+          subjectId: "m",
+          topic: "Limit",
+          createdAt: "2026-12-01",
+        }),
+      ],
+      id => (id ? names[id] : null)
+    );
+    expect(groups.map(g => g.subject)).toEqual([
+      "Matematik",
+      "Türkçe",
+      "Ders seçilmedi",
+    ]);
+    expect(groups[0].topics.map(t => t.topic)).toEqual([
+      "Limit",
+      "türev",
+      "Konu yazılmadı",
+    ]);
+    expect(groups[0].topics[1].entries.map(e => e.id)).toEqual(["3", "2"]);
   });
 });

@@ -41,6 +41,7 @@ export function MistakeNotebookPage({ role }: { role: Role }) {
 function OwnNotebook() {
   const students = useStudents();
   const studentId = students.data?.rows[0]?.id ?? null;
+  const studentName = students.data?.rows[0]?.name ?? null;
   if (students.isPending) return <CardSkeleton className="mt-6" />;
   if (students.isError)
     return (
@@ -59,7 +60,9 @@ function OwnNotebook() {
         />
       </div>
     );
-  return <MistakeNotebook studentId={studentId} canEdit />;
+  return (
+    <MistakeNotebook studentId={studentId} studentName={studentName} canEdit />
+  );
 }
 
 function ChildNotebook() {
@@ -83,6 +86,11 @@ function ChildNotebook() {
       </div>
     );
   return (
-    <MistakeNotebook key={child.id} studentId={child.id} canEdit={false} />
+    <MistakeNotebook
+      key={child.id}
+      studentId={child.id}
+      studentName={child.name}
+      canEdit={false}
+    />
   );
 }
