@@ -88,7 +88,8 @@ jobs:
                    where created_at > now() - interval '1 hour'),
                  (select coalesce(sum((metadata ->> 'size')::bigint), 0) / 1024 / 1024
                     from storage.objects),
-                 public.homework_orphan_file_count();
+                 public.homework_orphan_file_count()
+                   + public.mistake_photo_orphan_count();
           commit;
           SQL
           )
@@ -102,7 +103,7 @@ jobs:
             echo "| Veritabanı boyutu | ${boyut_mb} MB | ${DB_SINIRI_MB} MB |"
             echo "| Son 1 saatte hata kaydı | ${hata} | ${SAATLIK_HATA_SINIRI} |"
             echo "| Dosya deposu | ${depo_mb} MB | ${DEPO_SINIRI_MB} MB |"
-            echo "| Sahipsiz ödev dosyası | ${sahipsiz} | uyarı > 0 |"
+            echo "| Sahipsiz dosya (ödev eki + defter fotoğrafı) | ${sahipsiz} | uyarı > 0 |"
           } >> "$GITHUB_STEP_SUMMARY"
           sorun=0
           if [ "$boyut_mb" -ge "$DB_SINIRI_MB" ]; then
@@ -120,6 +121,6 @@ jobs:
           # Sahipsiz dosya kurum boşaltılıp henüz silinmediyse beklenir; uyarı,
           # kırmızı değil. Kalıcı olursa bir silme yarıda kalmıştır.
           if [ "$sahipsiz" -gt 0 ]; then
-            echo "::warning::${sahipsiz} ödev dosyasının kaydı yok (sahipsiz). Kurum silindiyse delete-organization yanıtındaki file_cleanup_failed'a bakın."
+            echo "::warning::${sahipsiz} dosyanın (ödev eki ya da defter fotoğrafı) kaydı yok (sahipsiz). Kurum silindiyse delete-organization yanıtındaki file_cleanup_failed'a bakın."
           fi
           exit $sorun

@@ -7,6 +7,8 @@ import { educationKeys, useSubjects } from "@/education/educationQueries";
 import {
   addMistakeEntry,
   archiveMistakeEntry,
+  attachMistakePhoto,
+  removeMistakePhoto,
   loadMistakeEntries,
   loadMistakeSuggestions,
   setMistakeStatus,
@@ -20,7 +22,8 @@ import {
 } from "@/education/mistakeNotebookService";
 import { CardSkeleton, EmptyState, ErrorState } from "../shared";
 import { MistakeEntryCard } from "./MistakeEntryCard";
-import { MistakeEntryDialog } from "./MistakeEntryDialog";
+import { MistakeEntryDialog, type PhotoChange } from "./MistakeEntryDialog";
+import { compressPhoto } from "@/education/mistakePhoto";
 import { MistakeSuggestions } from "./MistakeSuggestions";
 import { suggestionLabel } from "./mistakeLabels";
 
@@ -102,21 +105,47 @@ export function MistakeNotebook({
       }),
     ]);
 
-  const save = async (draft: MistakeDraft) => {
+  const save = async (draft: MistakeDraft, photo: PhotoChange) => {
     if (!editing) return;
     setSaving(true);
+    let entryId: string;
     try {
       if (editing.kind === "new")
-        await addMistakeEntry({ organizationId, studentId, draft });
-      else await updateMistakeEntry(editing.entry.id, draft);
-      await refresh();
+        entryId = await addMistakeEntry({ organizationId, studentId, draft });
+      else {
+        entryId = editing.entry.id;
+        await updateMistakeEntry(entryId, draft);
+      }
+    } catch (error) {
+      toast.error(errorText(error, "Kayıt kaydedilemedi."));
+      setSaving(false);
+      return;
+    }
+    // Fotoğraf kayıttan sonra: başarısız olursa kayıt yerinde kalır,
+    // kullanıcıya ayrıca söylenir (4.21 B).
+    const previousPath =
+      editing.kind === "edit" ? editing.entry.photoPath : null;
+    try {
+      if (photo.kind === "set")
+        await attachMistakePhoto({
+          organizationId,
+          studentId,
+          entryId,
+          previousPath,
+          photo: await compressPhoto(photo.file),
+        });
+      else if (photo.kind === "remove" && previousPath)
+        await removeMistakePhoto(entryId, previousPath);
       toast.success(
         editing.kind === "new" ? "Deftere eklendi." : "Kayıt güncellendi."
       );
-      setEditing(null);
     } catch (error) {
-      toast.error(errorText(error, "Kayıt kaydedilemedi."));
+      toast.error("Kayıt kaydedildi ama fotoğraf işlenemedi", {
+        description: errorText(error, "Fotoğrafı yeniden deneyin."),
+      });
     } finally {
+      setEditing(null);
+      await refresh();
       setSaving(false);
     }
   };
@@ -318,7 +347,10 @@ export function MistakeNotebook({
           subjects={subjects}
           topics={topics}
           saving={saving}
-          onSave={draft => void save(draft)}
+          existingPhotoPath={
+            editing.kind === "edit" ? editing.entry.photoPath : null
+          }
+          onSave={(draft, photo) => void save(draft, photo)}
           onClose={() => setEditing(null)}
         />
       ) : null}

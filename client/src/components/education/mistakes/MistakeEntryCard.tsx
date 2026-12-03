@@ -2,6 +2,7 @@ import { Archive, CheckCircle2, Pencil, RotateCcw } from "lucide-react";
 import type { MistakeEntry } from "@/education/mistakeNotebookService";
 import { formatTrDate, orbitLocalDate } from "@/education/trDate";
 import { entrySourceLabel } from "./mistakeLabels";
+import { MistakePhotoThumb } from "./MistakePhotoThumb";
 
 /** Defterdeki tek kayıt (4.21 A). Düğmeler yalnız öğrencinin kendisine. */
 export function MistakeEntryCard({
@@ -54,6 +55,11 @@ export function MistakeEntryCard({
           {learned ? "Öğrendim" : "Tekrar edilecek"}
         </span>
       </div>
+      {entry.photoPath ? (
+        <div className="mt-3">
+          <MistakePhotoThumb path={entry.photoPath} />
+        </div>
+      ) : null}
       {entry.note ? (
         <p className="mt-2 whitespace-pre-line text-[12px] leading-5 text-slate-700">
           {entry.note}
