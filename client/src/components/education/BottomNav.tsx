@@ -4,7 +4,8 @@ import { bottomNavSections } from "./bottomNavSections";
 import type { Role, Section } from "./types";
 
 /**
- * Öğrenci ve velinin telefondaki alt gezinme çubuğu (2026-10-15, analiz
+ * Telefondaki alt gezinme çubuğu; 2026-12-04'ten beri dört rolde (önce yalnız
+ * öğrenci ve veli). İlk sürüm 2026-10-15, analiz
  * turu). "Öğrenci ve veli ekranları mobil-öncelikli tasarlanır" kararına
  * rağmen menü sol üstteki düğmeyle açılıyordu. En sık dört ekran altta,
  * kalanlar (Ayarlar, ödemeler) "Menü" ile kenar menüsünden. Geniş ekranda

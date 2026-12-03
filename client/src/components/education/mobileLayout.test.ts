@@ -22,7 +22,7 @@ describe("alt gezinme çubuğu", () => {
     "Ayarlar",
   ];
 
-  it("öğrenci ve veliye dört ekran ve Menü; personele hiç", () => {
+  it("her role dört ekran ve Menü (personele 2026-12-04'ten beri)", () => {
     expect(bottomNavSections("student").map(i => i.section)).toEqual([
       "Genel Bakış",
       "Ders Programı",
@@ -30,8 +30,18 @@ describe("alt gezinme çubuğu", () => {
       "Sınavlar",
     ]);
     expect(bottomNavSections("parent")).toHaveLength(4);
-    expect(bottomNavSections("admin")).toEqual([]);
-    expect(bottomNavSections("teacher")).toEqual([]);
+    expect(bottomNavSections("teacher").map(i => i.section)).toEqual([
+      "Gün Planı",
+      "Yoklama",
+      "Sınavlar",
+      "İletişim",
+    ]);
+    expect(bottomNavSections("admin").map(i => i.section)).toEqual([
+      "Genel Bakış",
+      "Öğrenciler",
+      "Kayıt ve Ödemeler",
+      "İletişim",
+    ]);
   });
 
   it("çubuk yalnız telefonda görünür, açık ekranı işaretler ve Menü'yü taşır", () => {
