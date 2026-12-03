@@ -1,8 +1,8 @@
 import { Link } from "wouter";
 import {
+  ChevronsLeft,
+  ChevronsRight,
   LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -90,6 +90,8 @@ export function EducationSidebar({
           Telefondaki kapatma düğmesinden ayrı: orada menü çekmece olarak
           açılıp kapanıyor, burada simge şeridine iniyor. Tek düğmeyle iki
           davranışı yönetmek ekran genişliğini JS'te okumayı gerektirirdi.
+          Simge çift ok (2026-12-04): panel simgesi alttaki çıkış simgesine
+          benziyordu.
         */}
           <button
             onClick={onToggleNavCollapsed}
@@ -99,9 +101,9 @@ export function EducationSidebar({
             className="hidden h-8 w-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 lg:grid"
           >
             {navCollapsed ? (
-              <PanelLeftOpen className="h-4 w-4" />
+              <ChevronsRight className="h-4 w-4" />
             ) : (
-              <PanelLeftClose className="h-4 w-4" />
+              <ChevronsLeft className="h-4 w-4" />
             )}
           </button>
         </div>
