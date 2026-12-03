@@ -79,6 +79,7 @@ import {
   sectionFromHistoryState,
   useSectionHistory,
 } from "./sectionHistory";
+import { LogoutConfirmDialog } from "./LogoutConfirmDialog";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { useRecordActions } from "./useRecordActions";
 import { useEducationLists } from "./useEducationLists";
@@ -136,6 +137,9 @@ export function EducationPlatform({
   // Masaüstünde menüyü simge şeridine indirir. Mobilde anlamı yok; orada menü
   // zaten çekmece olarak açılıp kapanıyor.
   const [navCollapsed, setNavCollapsed] = useState(false);
+  // Çıkış önce sorulur (2026-12-04); kenar çubuğu ve profil menüsü aynı pencereyi açar.
+  const [logoutAskOpen, setLogoutAskOpen] = useState(false);
+  const requestLogout = () => setLogoutAskOpen(true);
   const [query, setQuery] = useState("");
   /**
    * Yalnız hangi öğrencinin açık olduğunu tutar. Panelin gösterdiği öğrenci
@@ -842,9 +846,10 @@ export function EducationPlatform({
             mobileNav={mobileNav}
             navCollapsed={navCollapsed}
             onCloseMobileNav={() => setMobileNav(false)}
+            onToggleNavCollapsed={() => setNavCollapsed(value => !value)}
             onNavigate={navigate}
             canAccessPlatform={canAccessPlatform}
-            onLogout={onLogout}
+            onLogout={requestLogout}
           />
           {/* `overflow-x-clip` (2026-10-15): geniş bir tablo içeriği taşırsa
               bütün sayfa yana kaymaz — üst çubuk ve kenar çubuğu düğmesi
@@ -857,13 +862,11 @@ export function EducationPlatform({
               displayName={currentDisplayName}
               organizationName={organizationName}
               branchName={branchName}
-              navCollapsed={navCollapsed}
               onOpenMobileNav={() => setMobileNav(true)}
-              onToggleNavCollapsed={() => setNavCollapsed(value => !value)}
               onNavigate={navigate}
               canSwitchRole={canSwitchRole}
               onChangeRole={changeRole}
-              onLogout={onLogout}
+              onLogout={requestLogout}
             />
             {/* Gelişmeler (4.11): okunmamış bildirim varsa oturumda bir kez. */}
             {!isDemoMode ? <UpdatesDialog onNavigate={navigate} /> : null}
@@ -1045,6 +1048,14 @@ export function EducationPlatform({
             )}
           </>
         )}
+        <LogoutConfirmDialog
+          open={logoutAskOpen}
+          onOpenChange={setLogoutAskOpen}
+          onConfirm={() => {
+            setLogoutAskOpen(false);
+            void onLogout();
+          }}
+        />
         <UnsavedChangesDialog
           open={confirmDialogOpen}
           onOpenChange={setConfirmDialogOpen}
