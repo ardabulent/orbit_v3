@@ -319,7 +319,9 @@ export function ReportCard({
                   (value !== undefined ? format(value) : "");
                 return (
                   <div
-                    key={labels[index] ?? index}
+                    // Etiket tekrar edebilir (aynı gün iki deneme: "19 Kas");
+                    // sıra numarası anahtarı benzersiz kılar (toplu kontrol, 2026-12-03).
+                    key={`${index}-${labels[index] ?? ""}`}
                     className="mx-auto flex h-full w-full max-w-[56px] flex-1 flex-col items-stretch justify-end"
                   >
                     <div className="flex h-[calc(100%-1.25rem)] flex-col justify-end">

@@ -52,7 +52,7 @@ Test turu (arşiv §4.26), depo denetimi ve deponun "ileride yapılacak" diye b�
 
 **Şimdi (sırasıyla, her biri ayrı PR):** **4.14** sınav ve gezinme hataları → **4.15** görünüm turu → **4.16** bildirim tercihi → **4.17** günün olayları → **4.18** haftanın raporu → **4.19** ödeve dosya eki → **4.20** optik okuma → **4.21** yanlış soru defteri. 4.17, 4.20 ve 4.21 başlamadan ayrıca konuşulur. Dizinin sonunda bütün rollerle örnek veri üzerinde toplu kontrol.
 
-**Durum (2026-12-03):** sekiz maddenin hepsi bitti (§4.27'de durum sütunları). Araya kurum sahibinin bildirdiği iki hata (Haftalık Rapor PDF'i, sekme içi geri tuşu, #533) ve kurum içi sınavda "yanlış götürmez" (#535) girdi. **Sıradaki iş: bütün rollerle toplu kontrol.**
+**Durum (2026-12-03):** sekiz maddenin hepsi bitti (§4.27'de durum sütunları). Araya kurum sahibinin bildirdiği iki hata (Haftalık Rapor PDF'i, sekme içi geri tuşu, #533) ve kurum içi sınavda "yanlış götürmez" (#535) girdi. **Toplu kontrol yapıldı (2026-12-03):** dört kurumda yönetici, öğretmen, öğrenci ve veli (9 hesap) bütün sekmeler; 115 pgTAP dosyası (1616 iddia); canlı danışman; telefon genişliği. Tek kod bulgusu rapor grafiğinde tekrarlanan anahtar, düzeltildi. Panel kararı bekleyen: iki adımlı giriş (MFA). Dizi kapandı; sıradaki iş kurum sahibiyle belirlenecek.
 
 **Verilen kararlar:** bildirim tercihi tek anahtar; haftalık rapor e-posta değil sistem içi ve açılınca hesaplanır; ödev eki yalnız öğretmenden (proje Supabase'in ücretsiz planında); yanlış defteri fotoğrafı bunun bilinçli istisnası: öğrenci yükler, tarayıcıda ~300 KB'a küçültülür, öğrenci başına 200 (2026-12-03). Çalışma kuralı: **K-31**.
 
