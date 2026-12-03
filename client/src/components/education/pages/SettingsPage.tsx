@@ -22,11 +22,14 @@ import {
 export function SettingsPage({
   role,
   onResetDemoData,
+  initialCategory = "profil",
 }: {
   role: Role;
   onResetDemoData: () => void;
+  /** Profil kartındaki "Şifre değiştir" Güvenlik'i açar (Y2, 2026-12-04). */
+  initialCategory?: SettingsCategoryId;
 }) {
-  const [selected, setSelected] = useState<SettingsCategoryId>("profil");
+  const [selected, setSelected] = useState<SettingsCategoryId>(initialCategory);
 
   // Kategoriler role göre filtrelenir; yönetimsel kategoriler yalnızca yöneticide görünür.
   //

@@ -81,6 +81,7 @@ import {
   useSectionHistory,
 } from "./sectionHistory";
 import { LogoutConfirmDialog } from "./LogoutConfirmDialog";
+import { ProfileCard } from "./profile/ProfileCard";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { useRecordActions } from "./useRecordActions";
 import { useEducationLists } from "./useEducationLists";
@@ -141,6 +142,13 @@ export function EducationPlatform({
   // Çıkış önce sorulur (2026-12-04); kenar çubuğu ve profil menüsü aynı pencereyi açar.
   const [logoutAskOpen, setLogoutAskOpen] = useState(false);
   const requestLogout = () => setLogoutAskOpen(true);
+  // Profil kartı (Y2). Ayarlar'a hangi bölümle girileceği `settingsStart`ta;
+  // `n` her açılışta artar ki aynı bölüme ikinci kez de dönülsün.
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [settingsStart, setSettingsStart] = useState<{
+    category: "profil" | "guvenlik";
+    n: number;
+  }>({ category: "profil", n: 0 });
   const [query, setQuery] = useState("");
   /**
    * Yalnız hangi öğrencinin açık olduğunu tutar. Panelin gösterdiği öğrenci
@@ -833,7 +841,14 @@ export function EducationPlatform({
         />
       );
     if (active === "Denetim Kaydı") return <AuditLogPage />;
-    return <SettingsPage role={role} onResetDemoData={resetDemoData} />;
+    return (
+      <SettingsPage
+        key={settingsStart.n}
+        role={role}
+        onResetDemoData={resetDemoData}
+        initialCategory={settingsStart.category}
+      />
+    );
   };
 
   return (
@@ -849,6 +864,7 @@ export function EducationPlatform({
             navCollapsed={navCollapsed}
             onCloseMobileNav={() => setMobileNav(false)}
             onToggleNavCollapsed={() => setNavCollapsed(value => !value)}
+            onOpenProfile={() => setProfileOpen(true)}
             onNavigate={navigate}
             canAccessPlatform={canAccessPlatform}
             onLogout={requestLogout}
@@ -868,7 +884,7 @@ export function EducationPlatform({
               onNavigate={navigate}
               canSwitchRole={canSwitchRole}
               onChangeRole={changeRole}
-              onLogout={requestLogout}
+              onOpenProfile={() => setProfileOpen(true)}
             />
             {/* Gelişmeler (4.11): okunmamış bildirim varsa oturumda bir kez. */}
             {!isDemoMode ? <UpdatesDialog onNavigate={navigate} /> : null}
@@ -1050,6 +1066,24 @@ export function EducationPlatform({
             )}
           </>
         )}
+        <ProfileCard
+          open={profileOpen}
+          onOpenChange={setProfileOpen}
+          role={role}
+          displayName={currentDisplayName}
+          organizationName={organizationName}
+          branchName={branchName}
+          organizationCode={identity?.membership?.organizationCode ?? null}
+          onOpenSettings={category => {
+            setProfileOpen(false);
+            setSettingsStart(prev => ({ category, n: prev.n + 1 }));
+            navigate("Ayarlar");
+          }}
+          onLogout={() => {
+            setProfileOpen(false);
+            requestLogout();
+          }}
+        />
         <LogoutConfirmDialog
           open={logoutAskOpen}
           onOpenChange={setLogoutAskOpen}
