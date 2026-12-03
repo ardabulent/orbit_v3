@@ -58,6 +58,7 @@ import { SCHEDULE_TOTAL_CAP } from "@/education/scheduleService";
 import { PAYMENT_TOTAL_CAP } from "@/education/paymentService";
 import { allNav } from "./navigation";
 import { BottomNav } from "./BottomNav";
+import { bottomNavSections } from "./bottomNavSections";
 import { useApplyOrbitTheme } from "@/theme/orbitTheme";
 import { roleMeta } from "./roleMeta";
 import { ChildSwitcher } from "./guardianChild/ChildSwitcher";
@@ -168,7 +169,8 @@ export function EducationPlatform({
   // Koyu tema yalnız kurum panelinde uygulanır (2026-10-15, #135).
   useApplyOrbitTheme(true);
   // Öğrenci ve veliye telefonda alt gezinme çubuğu (2026-10-15).
-  const hasBottomNav = role === "student" || role === "parent";
+  // Alt çubuk dört rolde (2026-12-04); dörtlüsü `bottomNavSections`ta.
+  const hasBottomNav = bottomNavSections(role).length > 0;
 
   const organizationId = identity?.membership?.organizationId ?? "";
   // Velinin seçili çocuğu: üst çubukta seçilir, bütün veli sekmeleri okur
