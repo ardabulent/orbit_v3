@@ -165,6 +165,8 @@ vi.mock("@/settings/settingsQueries", () => ({
   useSettingsMembers: vi.fn(),
   useMemberMailStatus: vi.fn().mockReturnValue({ data: undefined }),
   useSettingsBranches: vi.fn(),
+  // Profil kartı (Y2) her zaman bağlı; kapalıyken sorgu çalışmaz.
+  useProfileContact: vi.fn().mockReturnValue({ data: undefined }),
   settingsKeys: { members: () => ["settings", "members"] },
 }));
 

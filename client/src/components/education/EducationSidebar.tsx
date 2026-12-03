@@ -38,6 +38,7 @@ export function EducationSidebar({
   navCollapsed,
   onCloseMobileNav,
   onToggleNavCollapsed,
+  onOpenProfile,
   onNavigate,
   canAccessPlatform,
   onLogout,
@@ -50,6 +51,7 @@ export function EducationSidebar({
   navCollapsed: boolean;
   onCloseMobileNav: () => void;
   onToggleNavCollapsed: () => void;
+  onOpenProfile: () => void;
   onNavigate: (section: Section) => void;
   canAccessPlatform: boolean;
   onLogout: () => void | Promise<void>;
@@ -107,8 +109,13 @@ export function EducationSidebar({
             )}
           </button>
         </div>
-        <div
-          className={`mb-5 rounded-xl border border-blue-100 bg-blue-50/65 px-3 py-3 ${navCollapsed ? "lg:hidden" : ""}`}
+        {/* Kullanıcı kartı profil kartını açar (Y2, 2026-12-04). */}
+        <button
+          type="button"
+          onClick={onOpenProfile}
+          aria-haspopup="dialog"
+          aria-label="Profili aç"
+          className={`mb-5 w-full rounded-xl border border-blue-100 bg-blue-50/65 px-3 py-3 text-left transition hover:border-blue-200 hover:bg-blue-50 ${navCollapsed ? "lg:hidden" : ""}`}
         >
           <div className="flex items-center gap-2">
             <span
@@ -125,7 +132,7 @@ export function EducationSidebar({
               </p>
             </div>
           </div>
-        </div>
+        </button>
         {/*
         `flex-1 overflow-y-auto` olmadan menü, ekran yüksekliğini aşınca
         kesiliyordu ve kaydırılamıyordu: `lg:h-screen` yüksekliği sabitliyor

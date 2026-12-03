@@ -92,6 +92,7 @@ client/src/
 │   │   ├── EducationSidebar.tsx / EducationTopBar.tsx / UnsavedChangesDialog.tsx # Kenar menü, üst çubuk, ayrılma uyarısı
 │   │   ├── dashboards/       # AdminDashboard, TeacherDashboard, StudentDashboard, ParentDashboard
 │   │   ├── guardianChild/    # Veli çocuk seçicisi: üst çubukta, bütün veli sekmelerinde geçerli (#423)
+│   │   ├── profile/          # Ortada açılan profil kartı ve role özel özeti (pilot planı Y2)
 │   │   ├── weekly/           # Haftalık Rapor sekmesi: rol başına haftalık özet + bu haftanın planı (4.18)
 │   │   ├── familyTabLoading.ts # Liste yalnız onu kullanan sekme açıkken / rolün menüsünde varsa okunur (#441; personel de 2026-10-25, ana plan 5.2)
 │   │   ├── activeSectionMemory.ts # Açık sekme yenilemede korunur (C-01)
@@ -146,6 +147,7 @@ client/src/
 │   ├── mistakePhoto.ts      # Defter fotoğrafını tarayıcıda JPG ~300 KB'a küçültür (ana plan 4.21 B)
 │   ├── guardianService.ts  # Veli kaydı ve öğrenci–veli bağı (v1.4-10)
 │   ├── subjectService.ts / classTeacherService.ts  # Ders ve öğretmen ataması (v1.4-11)
+│   ├── myTeachingService.ts  # Öğretmenin kendi sınıfları, dersleri ve rehberlikleri — profil kartı (pilot planı Y2)
 │   ├── feedService.ts      # Günlük akış (v1.4-12)
 │   ├── dayPlanService.ts   # Gün planı: görev ve takvim (v1.4-13)
 │   ├── educationQueries.ts # Toplayıcı: queries/ altını dışa aktarır; yeni hook buraya değil konu dosyasına (2026-10-25)

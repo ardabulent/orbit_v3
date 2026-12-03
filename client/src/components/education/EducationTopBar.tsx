@@ -3,7 +3,7 @@ import { AccountSwitchMenu } from "@/components/auth/AccountSwitchMenu";
 import { isDemoMode } from "@/auth/runtime";
 import { ChildSwitcher } from "./guardianChild/ChildSwitcher";
 import { NotificationBell } from "./NotificationBell";
-import { ProfileMenu } from "./ProfileMenu";
+import { initialsOf } from "./profile/initials";
 import { roleMeta } from "./roleMeta";
 import type { Role, Section } from "./types";
 
@@ -21,7 +21,7 @@ export function EducationTopBar({
   onNavigate,
   canSwitchRole,
   onChangeRole,
-  onLogout,
+  onOpenProfile,
 }: {
   role: Role;
   displayName: string;
@@ -31,7 +31,7 @@ export function EducationTopBar({
   onNavigate: (section: Section) => void;
   canSwitchRole: boolean;
   onChangeRole: (role: Role) => void;
-  onLogout?: () => void | Promise<void>;
+  onOpenProfile: () => void;
 }) {
   return (
     <header className="sticky top-0 z-20 flex h-[68px] print:hidden items-center justify-between border-b border-slate-200/80 bg-[#f6f8fc]/90 dark:bg-[#0b1120]/90 px-4 backdrop-blur sm:px-6 lg:px-8">
@@ -106,14 +106,16 @@ export function EducationTopBar({
               : "O"}
           </button>
         ) : (
-          <ProfileMenu
-            role={role}
-            displayName={displayName}
-            organizationName={organizationName}
-            branchName={branchName}
-            onNavigate={onNavigate}
-            onLogout={onLogout}
-          />
+          // Profil kartı (Y2, 2026-12-04): ortada açılır, `EducationPlatform` çizer.
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            aria-label="Profil"
+            aria-haspopup="dialog"
+            className="grid h-9 w-9 place-items-center rounded-full bg-slate-900 text-[11px] font-extrabold text-white ring-offset-2 transition hover:ring-2 hover:ring-slate-300"
+          >
+            {initialsOf(displayName)}
+          </button>
         )}
       </div>
     </header>

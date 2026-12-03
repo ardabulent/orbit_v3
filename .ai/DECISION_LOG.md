@@ -4598,6 +4598,7 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 
 5. **Dersler sekmesi Ders Programı'na taşındı** (Program › Dersler › Şablonlar › Vekiller › Derslikler); Sınıflar sayfası yalnız sınıfları gösterir. 2026-09-28'de Ayarlar'dan Sınıflar'a alınmıştı; dersin programdaki yeri (`buildSubjectUsage`) zaten programdan hesaplanıyordu.
 6. **Sağ üstte profil penceresi** (`ProfileMenu`): ad, rol, kurum/şube, profildeki telefon ve kurtarma e-postası; "Profil ve ayarlar" ve "Çıkış yap". Giriş numarası bilerek yok: kimlikte tutulmuyor.
+   > **Sonradan düzeltme (2026-12-04):** `ProfileMenu` kaldırıldı; yerini ortada açılan profil kartı (`profile/ProfileCard`, pilot planı Y2) aldı. Kurum sahibinin seçimi: yalnız kişinin kendi profili, role özel özetle (öğretmen sınıfları ve bugünkü dersleri, öğrenci sınıfı ve velisi, veli çocukları, yönetici kurum kodu). Kenar çubuğundaki kullanıcı kartından da açılır; "Şifre değiştir" Ayarlar → Güvenlik'i açar.
 7. **Rapor kartları ölçekli** (`ReportCard`): her kart neyi ölçtüğünü bir cümleyle söyler, solda birimli ölçek ve kılavuz çizgileri var, her çubuğun üstünde değer birimiyle yazar, ölçümsüz hafta "ölçüm yok" der. Deneme ölçeği yuvarlak bir sayıda biter.
 8. **Ana düğme rengi tek:** form pencerelerinde ana düğme mavi; kırmızı yalnız geri alınamaz işlemlerde (sil, kaldır, arşivle).
 

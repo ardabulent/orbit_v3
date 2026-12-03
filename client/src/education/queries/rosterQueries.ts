@@ -19,6 +19,7 @@ import {
   loadClassTeachers,
   type ClassTeacherListResult,
 } from "../classTeacherService";
+import { loadMyTeaching, type MyTeachingClass } from "../myTeachingService";
 import {
   GUARDIAN_TOTAL_CAP,
   loadGuardians,
@@ -296,6 +297,24 @@ export function useRooms(options?: {
   return useQuery<Room[], Error>({
     queryKey: educationKeys.rooms(organizationId ?? "", includeArchived),
     queryFn: () => loadRooms(organizationId as string, { includeArchived }),
+    enabled: isEnabled,
+  });
+}
+
+/**
+ * Öğretmenin kendi sınıfları ve dersleri (profil kartı, Y2). Yalnız kart
+ * açıkken okunur.
+ */
+export function useMyTeaching(options?: { enabled?: boolean }) {
+  const { identity } = useAuth();
+  const organizationId = identity?.membership?.organizationId ?? "";
+  const membershipId = identity?.membership?.membershipId ?? "";
+  const isEnabled =
+    (options?.enabled ?? true) && Boolean(organizationId && membershipId);
+
+  return useQuery<MyTeachingClass[], Error>({
+    queryKey: educationKeys.myTeaching(organizationId, membershipId),
+    queryFn: () => loadMyTeaching(organizationId, membershipId),
     enabled: isEnabled,
   });
 }
