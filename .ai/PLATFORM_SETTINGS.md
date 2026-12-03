@@ -683,6 +683,23 @@ Yukarıdaki tablodaki "açık rıza, taahhütname veya yeterlilik kararı" ifade
 > ✅ **Ölçüldü (2026-10-25, #504 merge sonrası, canlı danışman):** performans listesinde `multiple_permissive_policies` **yok** (6 → 0) ve `auth_rls_initplan` yok; kalan yalnız iki INFO kategorisi: `unindexed_foreign_keys` 45, `unused_index` 54 (ana plan 5.4, veri büyüyünce). Salt okunur katalog sorgusu da aynı: satır değeriyle yetki çağıran okuma kuralı 0, birden çok okuma kuralı olan tablo 0.
 >
 > 📌 **`rls_enabled_no_policy` üçünün üçü de tasarım gereği:** üçü de yalnız `service_role` veya `definer` fonksiyon üzerinden okunuyor, `authenticated` hiç politika almıyor. Politika eklemek, bugün kapalı olan bir yolu açmak olurdu.
+
+> ✅ **Ölçüldü (2026-12-03, 4.14–4.21 sonrası toplu kontrol, canlı danışman):** yeni bir **kategori** yok, yalnız sayılar yeni tablolarla büyüdü.
+>
+> | Kategori                                             | 2026-12-03 |
+> | ---------------------------------------------------- | ---------- |
+> | `authenticated_security_definer_function_executable` | **82**     |
+> | `rls_enabled_no_policy`                              | **6**      |
+> | `auth_leaked_password_protection`                    | **1**      |
+> | `auth_insufficient_mfa_options`                      | **1**      |
+> | `unindexed_foreign_keys`                             | **55**     |
+> | `unused_index`                                       | **62**     |
+>
+> - **Güvenlik tanımlı fonksiyonlar (82):** okuma kurallarının yardımcıları ve sonuç/yoklama/mesaj gibi yetkisini kendisi denetleyen işlemler. 4.20'nin `record_exam_answer_sheets`'i de bunlardan biri.
+> - **Kuralsız tablolar (6):** `account_link_codes`, `client_error_reports`, `email_deliveries`, `internal_function_calls`, `password_reset_sources`, `recovery_email_challenges`. Hepsi yalnız sunucu ya da güvenlik tanımlı fonksiyonla okunur; politika eklemek kapalı bir yolu açmak olurdu.
+> - **İndekssiz anahtarlar (55):** `(x, organization_id)` biçimli bileşik kurum anahtarları. Tek sütun (`x`) indeksi ayrıca var; `scan_wave_fixes` tek sütunlu anahtarların indeksini zorluyor.
+> - **Kullanılmayan indeksler (62):** örnek verili ve trafiği az bir canlıda beklenen.
+> - **Yeni görünen `auth_insufficient_mfa_options`:** panel ayarı. İki adımlı girişin açılması kurum sahibinin kararı; bu kontrolde bulgu olarak raporlandı, ayar değiştirilmedi.
 >
 > ✅ **Bağımsız olarak yeniden ölçüldü (2026-09-19, gerçek kullanım turu · `ROADMAP` §4.23): altı kategorinin altısı da birebir aynı** — 40 / 3 / 1 / 33 / 21 / 17. Yani bu kutu güncel ve taban tutuyor.
 >
