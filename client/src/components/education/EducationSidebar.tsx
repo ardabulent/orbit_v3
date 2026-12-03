@@ -1,5 +1,11 @@
 import { Link } from "wouter";
-import { LogOut, ShieldCheck, X } from "lucide-react";
+import {
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { OrbitMark } from "@/components/OrbitMark";
 import type { allNav } from "./navigation";
 import { roleMeta } from "./roleMeta";
@@ -31,6 +37,7 @@ export function EducationSidebar({
   mobileNav,
   navCollapsed,
   onCloseMobileNav,
+  onToggleNavCollapsed,
   onNavigate,
   canAccessPlatform,
   onLogout,
@@ -42,6 +49,7 @@ export function EducationSidebar({
   mobileNav: boolean;
   navCollapsed: boolean;
   onCloseMobileNav: () => void;
+  onToggleNavCollapsed: () => void;
   onNavigate: (section: Section) => void;
   canAccessPlatform: boolean;
   onLogout: () => void | Promise<void>;
@@ -52,7 +60,11 @@ export function EducationSidebar({
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex print:hidden w-[258px] flex-col border-r border-slate-200 bg-white px-3 py-4 transition-all lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileNav ? "translate-x-0" : "-translate-x-full"} ${navCollapsed ? "lg:w-[74px] lg:px-2" : "lg:w-[258px]"}`}
       >
-        <div className="mb-7 flex items-center justify-between px-2">
+        {/* Daraltıldığında başlık alt alta dizilir: 74 piksellik şeritte
+          logo ile düğme yan yana sığmıyor (Y1, 2026-12-03). */}
+        <div
+          className={`mb-7 flex items-center justify-between px-2 ${navCollapsed ? "lg:flex-col lg:gap-3 lg:px-0" : ""}`}
+        >
           <div className="flex items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-slate-900 p-1.5 shadow-[0_6px_14px_rgba(15,23,42,.12)] dark:bg-[#1e293b]">
               <OrbitMark inverted className="h-full w-full object-contain" />
@@ -72,6 +84,25 @@ export function EducationSidebar({
             className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 lg:hidden"
           >
             <X className="h-4 w-4" />
+          </button>
+          {/*
+          Masaüstünde menü daraltma (Y1: üst çubuktan buraya taşındı).
+          Telefondaki kapatma düğmesinden ayrı: orada menü çekmece olarak
+          açılıp kapanıyor, burada simge şeridine iniyor. Tek düğmeyle iki
+          davranışı yönetmek ekran genişliğini JS'te okumayı gerektirirdi.
+        */}
+          <button
+            onClick={onToggleNavCollapsed}
+            aria-label={navCollapsed ? "Menüyü genişlet" : "Menüyü daralt"}
+            aria-pressed={navCollapsed}
+            title={navCollapsed ? "Menüyü genişlet" : "Menüyü daralt"}
+            className="hidden h-8 w-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 lg:grid"
+          >
+            {navCollapsed ? (
+              <PanelLeftOpen className="h-4 w-4" />
+            ) : (
+              <PanelLeftClose className="h-4 w-4" />
+            )}
           </button>
         </div>
         <div

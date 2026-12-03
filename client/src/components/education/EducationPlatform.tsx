@@ -842,6 +842,7 @@ export function EducationPlatform({
             mobileNav={mobileNav}
             navCollapsed={navCollapsed}
             onCloseMobileNav={() => setMobileNav(false)}
+            onToggleNavCollapsed={() => setNavCollapsed(value => !value)}
             onNavigate={navigate}
             canAccessPlatform={canAccessPlatform}
             onLogout={onLogout}
@@ -857,9 +858,7 @@ export function EducationPlatform({
               displayName={currentDisplayName}
               organizationName={organizationName}
               branchName={branchName}
-              navCollapsed={navCollapsed}
               onOpenMobileNav={() => setMobileNav(true)}
-              onToggleNavCollapsed={() => setNavCollapsed(value => !value)}
               onNavigate={navigate}
               canSwitchRole={canSwitchRole}
               onChangeRole={changeRole}
