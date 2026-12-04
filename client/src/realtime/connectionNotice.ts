@@ -15,7 +15,7 @@ import type { OrganizationChannelStatus } from "./useOrganizationChannel";
 export const CONNECTION_NOTICE_GRACE_MS = 5000;
 
 export type ConnectionNotice = {
-  kind: "offline" | "live-paused";
+  kind: "offline" | "service-down" | "live-paused";
   title: string;
   detail: string;
 };
@@ -23,6 +23,8 @@ export type ConnectionNotice = {
 export function connectionNotice(input: {
   online: boolean;
   channelStatus: OrganizationChannelStatus;
+  /** Sunucu geçici olarak yanıt vermiyor (R1, `lib/serviceHealth.ts`). */
+  serviceDown?: boolean;
 }): ConnectionNotice | null {
   if (!input.online) {
     return {
@@ -30,6 +32,16 @@ export function connectionNotice(input: {
       title: "İnternet bağlantısı yok.",
       detail:
         "Bu arada yaptığınız değişiklikler kaydedilemez. Bağlantı gelince ekran kendiliğinden yenilenir.",
+    };
+  }
+  // İnternet var ama sunucu yanıt vermiyor (R1, 2026-12-04). Canlı kanal
+  // uyarısından önce gelir: sunucu yoksa kanalın durması onun sonucudur.
+  if (input.serviceDown) {
+    return {
+      kind: "service-down",
+      title: "Sistem şu an yanıt vermiyor.",
+      detail:
+        "Oturumunuz açık. Ekran yarım dakikada bir kendiliğinden yeniden deniyor; bu arada yaptığınız değişiklikler kaydedilemeyebilir.",
     };
   }
   // Kanal hiç açılmadıysa (IDLE, CONNECTING) ya da açıksa uyarı yok: ilk

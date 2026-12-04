@@ -1,5 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { WifiOff } from "lucide-react";
+import { serviceHealthFor } from "@/lib/serviceHealth";
 import {
   CONNECTION_NOTICE_GRACE_MS,
   connectionNotice,
@@ -16,8 +18,8 @@ function subscribeOnline(onChange: () => void) {
 }
 
 /**
- * İnternet ya da canlı kanal koptuğunda ekranın üstünde duran uyarı
- * (2026-10-12, v1.5-12). Yalnız gösterir; yeniden bağlanma ve tazeleme
+ * İnternet, sunucu (R1, 2026-12-04) ya da canlı kanal koptuğunda ekranın
+ * üstünde duran uyarı (2026-10-12, v1.5-12). Yalnız gösterir; yeniden bağlanma ve tazeleme
  * `useOrganizationChannel` ile React Query'nin işidir.
  */
 export function ConnectionBanner({
@@ -30,7 +32,13 @@ export function ConnectionBanner({
     () => navigator.onLine,
     () => true
   );
-  const notice = connectionNotice({ online, channelStatus });
+  const health = serviceHealthFor(useQueryClient());
+  const serviceDown = useSyncExternalStore(
+    health.subscribe,
+    health.isDown,
+    () => false
+  );
+  const notice = connectionNotice({ online, channelStatus, serviceDown });
   const noticeKind = notice?.kind ?? null;
 
   // Kısa kopmalar gösterilmez; durum süre dolana kadar sürerse görünür.

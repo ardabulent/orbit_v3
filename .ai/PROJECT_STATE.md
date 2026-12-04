@@ -237,6 +237,7 @@ client/src/
 │   ├── requestTimeout.ts   # İstek süre sınırı: veri 15 sn, oturum 20, fonksiyon 60, dosya 120; `RequestTimeoutError` (R1, 2026-12-04)
 │   ├── queryRetry.ts       # Sorgu tekrarının tek kuralı: ağ/5xx 2 kez, zaman aşımı 1, yetki/süre sınırı hiç, bilinmeyen 1 (R1)
 │   ├── jitter.ts           # Rastgele aralıklar: tekrar 1–2/3–6 sn, kesinti sonrası tazeleme 0–10 sn (R1)
+│   ├── serviceHealth.ts    # "Sistem yanıt vermiyor" durumu: geçici hatada açılır, ilk başarıda kalkar; arada hatalı ekranları dener (R1)
 │   ├── postgrestLimits.ts  # POSTGREST_MAX_ROWS — platform geneli tavan, tek kaynak (v1.5-09)
 │   ├── cspConnectSrc.ts    # CSP connect-src ↔ VITE_SUPABASE_URL denetleyicisi; `vite.config.ts` çağırır (v1.5-09)
 │   ├── pagedRead.ts        # Sayfa sayfa okuma: READ_PAGE_SIZE 500, `*_TOTAL_CAP` tavanları (#435)
