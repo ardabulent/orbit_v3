@@ -19,6 +19,7 @@ import {
   loadClassTeachers,
   type ClassTeacherListResult,
 } from "../classTeacherService";
+import { loadMyGuardians, type MyGuardian } from "../myGuardiansService";
 import { loadMyTeaching, type MyTeachingClass } from "../myTeachingService";
 import {
   GUARDIAN_TOTAL_CAP,
@@ -315,6 +316,24 @@ export function useMyTeaching(options?: { enabled?: boolean }) {
   return useQuery<MyTeachingClass[], Error>({
     queryKey: educationKeys.myTeaching(organizationId, membershipId),
     queryFn: () => loadMyTeaching(organizationId, membershipId),
+    enabled: isEnabled,
+  });
+}
+
+/**
+ * Öğrencinin kendi velilerinin adları (profil kartı). Yalnız kart açıkken
+ * okunur; kapsamı RPC sunucuda çözer.
+ */
+export function useMyGuardians(options?: { enabled?: boolean }) {
+  const { identity } = useAuth();
+  const organizationId = identity?.membership?.organizationId ?? "";
+  const userId = identity?.userId ?? "";
+  const isEnabled =
+    (options?.enabled ?? true) && Boolean(organizationId && userId);
+
+  return useQuery<MyGuardian[], Error>({
+    queryKey: educationKeys.myGuardians(organizationId, userId),
+    queryFn: loadMyGuardians,
     enabled: isEnabled,
   });
 }

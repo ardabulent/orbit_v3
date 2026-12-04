@@ -3,7 +3,11 @@ import {
   useMyLessonsToday,
   useStudentLessonsToday,
 } from "@/education/queries/overviewQueries";
-import { useMyTeaching, useStudents } from "@/education/queries/rosterQueries";
+import {
+  useMyGuardians,
+  useMyTeaching,
+  useStudents,
+} from "@/education/queries/rosterQueries";
 import { useGuardianChild } from "../guardianChild/guardianChildState";
 import type { Role } from "../types";
 
@@ -11,15 +15,15 @@ import type { Role } from "../types";
  * Profil kartının role göre değişen bölümü (pilot planı Y2, 2026-12-04;
  * kurum sahibinin seçimi "Role özel özet"):
  * öğretmen — sınıfları, dersleri, bugünkü ders sayısı;
- * öğrenci — sınıfı ve bugünkü ders sayısı; veli — çocukları ve sınıfları;
+ * öğrenci — sınıfı, velisi ve bugünkü ders sayısı; veli — çocukları ve sınıfları;
  * yönetici — kurum kodu.
  *
  * Her şey mevcut, RLS'le zaten sınırlı okumalardan gelir; kart kimseye
  * ekranlarında göremediği bir şey göstermez. Yalnız kart açıkken okunur.
  *
- * Öğrencide veli adı bilerek yok: öğrenci `guardians` tablosunu okuyamaz
- * (`guardians_select`; yalnız bağ satırını görür). Kart için bu sınırı
- * genişletmek ayrı bir yetki kararıdır.
+ * Öğrencinin veli adı (2026-12-04, kurum sahibinin kararı): `guardians`
+ * tablosu açılmadı (satır telefonu taşır); yalnız ad döndüren
+ * `my_guardian_names` RPC'sinden gelir.
  */
 export function ProfileRoleSummary({
   role,
@@ -125,6 +129,7 @@ function TeacherSummary({ enabled }: { enabled: boolean }) {
 function StudentSummary({ enabled }: { enabled: boolean }) {
   // Öğrenci RLS'te yalnız kendi kaydını görür; Genel Bakış da böyle okur.
   const students = useStudents({ enabled });
+  const guardians = useMyGuardians({ enabled });
   const me = students.data?.rows[0] ?? null;
   const today = useStudentLessonsToday({
     studentId: me?.id,
@@ -140,6 +145,19 @@ function StudentSummary({ enabled }: { enabled: boolean }) {
           <Chips items={classes} />
         ) : (
           <p className="text-[12px] text-slate-500">Sınıf atanmamış.</p>
+        )}
+      </Section>
+      <Section
+        title={(guardians.data?.length ?? 0) > 1 ? "Velileri" : "Velisi"}
+      >
+        {guardians.data ? (
+          guardians.data.length > 0 ? (
+            <Chips items={guardians.data.map(guardian => guardian.name)} />
+          ) : (
+            <p className="text-[12px] text-slate-500">Veli kaydı yok.</p>
+          )
+        ) : (
+          <Pending error={guardians.isError} />
         )}
       </Section>
       <Section title="Bugün">

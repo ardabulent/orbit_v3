@@ -288,4 +288,6 @@ export const educationKeys = {
     ["education", "followupNotes", { organizationId, studentId }] as const,
   myTeaching: (organizationId: string, membershipId: string) =>
     ["education", "myTeaching", { organizationId, membershipId }] as const,
+  myGuardians: (organizationId: string, userId: string) =>
+    ["education", "myGuardians", { organizationId, userId }] as const,
 };
