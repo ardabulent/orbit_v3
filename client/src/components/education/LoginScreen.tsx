@@ -20,7 +20,11 @@ import {
   authButtonClassName,
   authInputClassName,
 } from "@/components/auth/AuthShell";
-import { LoginShowcaseChips, LoginShowcasePanel } from "./LoginShowcase";
+import {
+  LoginFirstTimeNote,
+  LoginMobileHero,
+  LoginShowcasePanel,
+} from "./LoginShowcase";
 import { demoRoleNames, roleMeta } from "./roleMeta";
 import { roleEmail } from "./demoData";
 import type { Role } from "./types";
@@ -115,9 +119,12 @@ export function EducationLoginScreen({
   const trackCapsLock = (event: KeyboardEvent<HTMLInputElement>) =>
     setCapsLock(event.getModifierState("CapsLock"));
   return (
-    <main className="min-h-screen overflow-hidden bg-[#eef7ff] px-5 py-6 sm:px-8 lg:px-10">
-      <div className="mx-auto flex min-h-[calc(100vh-3rem)] max-w-[1200px] flex-col">
-        <header className="flex items-center gap-2.5">
+    // Telefonda (lg altı) koyu üst bant + beyaz yaprak; bilgisayarda kart ve
+    // sağ panel (Y5, kurum sahibinin seçimi "A · Koyu üst bant").
+    <main className="flex min-h-screen flex-col overflow-hidden bg-white lg:block lg:bg-[#eef7ff] lg:px-10 lg:py-6">
+      <LoginMobileHero />
+      <div className="relative -mt-6 flex flex-1 flex-col lg:mx-auto lg:mt-0 lg:min-h-[calc(100vh-3rem)] lg:max-w-[1200px]">
+        <header className="hidden items-center gap-2.5 lg:flex">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-slate-900 p-2">
             <OrbitMark
               inverted
@@ -129,23 +136,35 @@ export function EducationLoginScreen({
             <p className="font-orbit text-[20px] font-extrabold tracking-[-.06em] text-slate-900">
               ORBIT
             </p>
-            <p className="-mt-1 text-[9px] font-bold uppercase tracking-[.16em] text-blue-600">
+            <p
+              lang="en"
+              className="-mt-1 text-[9px] font-bold uppercase tracking-[.16em] text-blue-600"
+            >
               Education
             </p>
           </div>
         </header>
-        <section className="my-auto grid overflow-hidden rounded-[28px] border border-white/80 bg-white shadow-[0_26px_80px_rgba(75,135,180,.18)] lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
-          <div className="p-7 sm:p-10 lg:p-14">
-            <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-600">
-              Eğitim kurumunuz için ortak çalışma alanı
-            </p>
-            <h1 className="mt-3 font-display text-[31px] font-extrabold tracking-[-.06em] text-slate-950 sm:text-[38px]">
-              İyi eğitim, iyi takip ile başlar.
+        <section className="flex-1 rounded-t-[24px] bg-white lg:my-auto lg:grid lg:flex-none lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:overflow-hidden lg:rounded-[28px] lg:border lg:border-white/80 lg:shadow-[0_26px_80px_rgba(75,135,180,.18)]">
+          <div className="px-6 pb-8 pt-7 sm:px-10 lg:p-14">
+            <h1 className="font-display text-[24px] font-extrabold tracking-[-.04em] text-slate-950 lg:hidden">
+              Giriş yapın
             </h1>
-            <p className="mt-3 max-w-md text-[13px] leading-6 text-slate-500">
-              Öğrenci, veli, öğretmen ve kurum yöneticileri aynı akademik
-              akışta; herkes yalnızca kendisine ait çalışma alanını görür.
-            </p>
+            <div className="hidden lg:block">
+              <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-600">
+                Eğitim kurumunuz için ortak çalışma alanı
+              </p>
+              <h1 className="mt-3 font-display text-[38px] font-extrabold tracking-[-.06em] text-slate-950">
+                İyi eğitim, iyi takip ile başlar.
+              </h1>
+              {/*
+                Önceki cümle "herkes yalnızca kendisine ait çalışma alanını
+                görür" diyordu; olması gereken bir şeyi özellik gibi sunuyordu
+                (kurum sahibi, 2026-12-04).
+              */}
+              <p className="mt-3 max-w-md text-[13px] leading-6 text-slate-500">
+                Kurumunuzun verdiği giriş numarası ve şifreyle girin.
+              </p>
+            </div>
             {/*
               Rol kartları YALNIZCA demo modunda görünür. Gerçek girişte rol
               kullanıcının kendi üyelik kaydından gelir; seçilecek bir şey
@@ -323,12 +342,8 @@ export function EducationLoginScreen({
                 doldurulur.
               </p>
             ) : (
-              <p className="mt-4 text-[12px] leading-5 text-slate-500 sm:text-[11px] sm:text-slate-400">
-                Rolünüz ve erişebileceğiniz kurum, güvenli üyelik kaydınızdan
-                otomatik belirlenir.
-              </p>
+              <LoginFirstTimeNote />
             )}
-            <LoginShowcaseChips />
           </div>
           <LoginShowcasePanel />
         </section>

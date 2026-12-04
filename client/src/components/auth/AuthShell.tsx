@@ -33,7 +33,10 @@ export function AuthShell({
             <p className="font-orbit text-[20px] font-extrabold tracking-[-.06em] text-slate-900">
               ORBIT
             </p>
-            <p className="-mt-1 text-[9px] font-bold uppercase tracking-[.16em] text-blue-600">
+            <p
+              lang="en"
+              className="-mt-1 text-[9px] font-bold uppercase tracking-[.16em] text-blue-600"
+            >
               Education
             </p>
           </div>

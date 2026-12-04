@@ -1,4 +1,5 @@
-import { KeyRound, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { KeyRound, LayoutDashboard } from "lucide-react";
+import { OrbitMark } from "@/components/OrbitMark";
 
 /**
  * Giriş ekranının tanıtım yüzü (pilot planı Y5, 2026-12-04; metinler kurum
@@ -11,50 +12,39 @@ import { KeyRound, LayoutDashboard, ShieldCheck } from "lucide-react";
  *
  * Kalkanlar: "Kurum genel görünümü", "Örnek görünüm" rozeti ve "Kurumunuzun
  * kendi verisi giriş yaptıktan sonra görünür" — ne gösterdikleri belli değildi.
+ * "Herkes yalnız kendisine açılan bilgiyi görür" da kalktı: olması gereken
+ * bir şeyi marifet gibi sunuyordu (kurum sahibi, 2026-12-04). Kalan tek not
+ * övgü değil bilgidir: ilk girişte şifre değiştirme adımı.
  */
 const loginFeatures = [
   {
     title: "Yoklama ve devam",
     detail: "Birkaç dokunuşla yoklama; devamsızlık veliye anında görünür",
-    short: "Yoklama ve devam",
   },
   {
     title: "Deneme ve sınav analizi",
     detail: "Ders ders net, sınıf ortalaması, optik form okuma",
-    short: "Deneme analizi",
   },
   {
     title: "Ödev takibi",
     detail: "Teslim durumu, dosya eki ve yanlış soru defteri",
-    short: "Ödev takibi",
   },
   {
     title: "Ödeme ve taksit planı",
     detail: "Taksitler, vadesi yaklaşanlar ve gecikmeler",
-    short: "Ödeme planı",
   },
   {
     title: "Mesaj ve duyurular",
     detail: "Öğretmen, öğrenci ve veli arasında kurum içi iletişim",
-    short: "Mesaj ve duyuru",
   },
   {
     title: "Haftalık gelişim raporu",
     detail: "Dikkat isteyen öğrenciler erkenden fark edilir",
-    short: "Haftalık rapor",
   },
 ] as const;
 
-const loginTrustNotes = [
-  {
-    icon: ShieldCheck,
-    text: "Herkes yalnız kendisine açılan bilgiyi görür; kurumların verisi birbirinden ayrıdır.",
-  },
-  {
-    icon: KeyRound,
-    text: "İlk girişte size verilen geçici şifreyi kendi şifrenizle değiştirirsiniz.",
-  },
-] as const;
+const FIRST_LOGIN_NOTE =
+  "İlk girişte size verilen geçici şifreyi kendi şifrenizle değiştirirsiniz.";
 
 /** Bilgisayarda formun sağındaki koyu panel. */
 export function LoginShowcasePanel() {
@@ -63,7 +53,10 @@ export function LoginShowcasePanel() {
       <div className="absolute -right-20 -top-16 h-72 w-72 rounded-full bg-blue-500/35 blur-3xl" />
       <div className="relative">
         <div className="border-b border-white/15 pb-5">
-          <p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-sky-200">
+          <p
+            lang="en"
+            className="text-[10px] font-extrabold uppercase tracking-[.14em] text-sky-200"
+          >
             ORBIT education
           </p>
         </div>
@@ -97,40 +90,64 @@ export function LoginShowcasePanel() {
               </li>
             ))}
           </ul>
-          <ul className="mt-3 space-y-1.5 border-t border-white/10 pt-3">
-            {loginTrustNotes.map(note => (
-              <li
-                key={note.text}
-                className="flex items-start gap-2 text-[11px] font-semibold leading-5 text-slate-200"
-              >
-                <note.icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" />
-                {note.text}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-3 flex items-start gap-2 border-t border-white/10 pt-3 text-[11px] font-semibold leading-5 text-slate-200">
+            <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" />
+            {FIRST_LOGIN_NOTE}
+          </p>
         </div>
       </div>
     </aside>
   );
 }
 
-/** Telefonda (panel gizliyken) formun altında kısa etiketler. */
-export function LoginShowcaseChips() {
+/**
+ * Telefonda (lg altı) sayfanın üstündeki koyu bant: bilgisayardaki sağ panelin
+ * kimliği — logo, "ORBIT education", ana başlık. Form altında beyaz yaprakta.
+ */
+export function LoginMobileHero() {
   return (
-    <section aria-label="ORBIT ile neler yapılır" className="mt-6 lg:hidden">
-      <p className="text-[13px] font-extrabold text-slate-600">
-        ORBIT ile tek yerde
-      </p>
-      <ul className="mt-2 flex flex-wrap gap-1.5">
-        {loginFeatures.map(feature => (
-          <li
-            key={feature.title}
-            className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-bold text-slate-600"
+    <div className="relative overflow-hidden bg-[linear-gradient(160deg,#0f172a,#1e3a8a)] px-6 pb-12 pt-7 text-white lg:hidden">
+      <div
+        aria-hidden
+        className="absolute -right-24 -top-20 h-64 w-64 rounded-full border border-sky-300/30"
+      />
+      <div
+        aria-hidden
+        className="absolute -right-12 -top-8 h-40 w-40 rounded-full border border-sky-300/45"
+      />
+      <div className="relative flex items-center gap-2.5">
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 p-2">
+          <OrbitMark
+            inverted
+            priority
+            className="h-full w-full object-contain"
+          />
+        </span>
+        <div>
+          <p className="font-orbit text-[20px] font-extrabold tracking-[-.06em]">
+            ORBIT
+          </p>
+          <p
+            lang="en"
+            className="-mt-1 text-[9px] font-bold uppercase tracking-[.16em] text-sky-200"
           >
-            {feature.short}
-          </li>
-        ))}
-      </ul>
-    </section>
+            Education
+          </p>
+        </div>
+      </div>
+      <p className="relative mt-9 max-w-[19rem] font-display text-[28px] font-extrabold leading-[1.1] tracking-[-.05em]">
+        Eğitim ekibinizin günlük ritmi, tek yerde.
+      </p>
+    </div>
+  );
+}
+
+/** Telefonda formun altında ilk giriş notu (bilgisayarda sağ panelde). */
+export function LoginFirstTimeNote() {
+  return (
+    <p className="mt-5 flex items-start gap-2 text-[12px] leading-5 text-slate-500 lg:hidden">
+      <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600" />
+      {FIRST_LOGIN_NOTE}
+    </p>
   );
 }
