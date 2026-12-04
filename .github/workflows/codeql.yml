@@ -5,9 +5,29 @@ on:
   # not. `branches: [main]` yazıldığında, base'i main olmayan bir PR (yığılı
   # çalışma) hiç taranmıyordu — ci.yml ve supabase-ci.yml bu filtreyi zaten
   # kaldırmıştı, bu dosya o düzeltmeden payını almamıştı (#216).
-  push:
-    branches: [main]
+  #
+  # Dakika (2026-12-04, A1 — `.ai/ALTYAPI.md` §4-b): depo gizlendiğinden beri
+  # Actions dakikası kotadan düşüyor ve dakikanın yarısı bu işe gidiyordu.
+  #   - `push: main` kalktı: PR taraması zaten PR'ın main ile BİRLEŞMİŞ hâlini
+  #     (refs/pull/N/merge) inceliyor; birleştirmeden sonra aynı kodu ikinci
+  #     kez taramak koşuların ~%40'ıydı ve yeni bir şey yakalamıyordu.
+  #   - Yalnız belge/ayar değiştiren PR taranmaz: CodeQL JavaScript/TypeScript
+  #     koduna bakar, Markdown'da bulacağı bir şey yoktur. Bu kontrol zorunlu
+  #     kapılardan biri olmadığı için yol süzgeci PR'ı "bekliyor"da bırakmaz.
+  #   - Haftalık tam tarama: CodeQL'in yeni kuralları, PR'ı olmayan haftalarda
+  #     da bütün koda uygulanır. Bulgu çıkarsa koşu kırmızı biter ve GitHub
+  #     iş akışı sahibine e-posta gönderir.
   pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - ".ai/**"
+      - "docs/**"
+      - "LICENSE"
+  schedule:
+    # Pazartesi 05:23 UTC (Türkiye 08:23). Saat başı değil: GitHub zamanlanmış
+    # işleri saat başlarında en çok erteler.
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
 
 # Aynı dala arka arkaya push edildiğinde eskimiş koşumlar sonuna kadar
 # çalışıyordu. `main` üzerinde iptal ETMİYORUZ: zorunlu bir kontrolün merge
