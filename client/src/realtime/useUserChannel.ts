@@ -17,10 +17,14 @@ import { communicationKeys } from "@/communication/communicationQueries";
  * sorguları tazelenir (kurum kanalındaki kalıp: yükten önbelleğe yazılmaz).
  * Kanalı yalnız sahibi dinleyebilir (realtime.messages kuralı).
  */
-export function useUserChannel(): void {
+export function useUserChannel(options?: { enabled?: boolean }): void {
   const queryClient = useQueryClient();
   const { identity } = useAuth();
-  const userId = !isDemoMode && identity?.membership ? identity.userId : null;
+  // `enabled: false` (R1): gizli sekmede hat bırakılır, `useLiveChannels`.
+  const userId =
+    (options?.enabled ?? true) && !isDemoMode && identity?.membership
+      ? identity.userId
+      : null;
 
   useEffect(() => {
     if (!userId) return;
