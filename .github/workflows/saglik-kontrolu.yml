@@ -86,14 +86,23 @@ jobs:
           select (pg_database_size(current_database()) / 1024 / 1024)::bigint,
                  (select count(*) from public.client_error_reports
                    where created_at > now() - interval '1 hour'),
-                 (select coalesce(sum((metadata ->> 'size')::bigint), 0) / 1024 / 1024
+                 -- `sum(bigint)` numeric döner; bölme ondalık verir ("0.000…") ve
+                 -- aşağıdaki tam sayı süzgeci satırı düşürürdü (2026-12-02 – 04,
+                 -- iki koşu sessizce kırmızı). Sonuç tam sayıya çevrilir.
+                 (select (coalesce(sum((metadata ->> 'size')::bigint), 0) / 1024 / 1024)::bigint
                     from storage.objects),
                  public.homework_orphan_file_count()
                    + public.mistake_photo_orphan_count();
           commit;
           SQL
           )
-          satir=$(echo "$satir" | grep -E '^[0-9]+ [0-9]+ [0-9]+ [0-9]+$')
+          # Beklenen biçim gelmezse sessizce düşme: ne geldiğini söyle (yalnız
+          # sayılar ve boşluk; kişisel veri yok).
+          ham="$satir"
+          if ! satir=$(echo "$ham" | grep -E '^[0-9]+ [0-9]+ [0-9]+ [0-9]+$'); then
+            echo "::error::Ölçüm satırı beklenen biçimde değil (dört tam sayı). Gelen: $(echo "$ham" | grep -E '^[0-9. -]+$' | paste -sd '/' | head -c 200)"
+            exit 1
+          fi
           read -r boyut_mb hata depo_mb sahipsiz <<< "$satir"
           echo "Veritabanı: ${boyut_mb} MB (alarm ${DB_SINIRI_MB} MB, plan sınırı 500 MB)"
           echo "Son bir saatteki hata kaydı: ${hata} (alarm ${SAATLIK_HATA_SINIRI})"
