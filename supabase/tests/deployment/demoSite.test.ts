@@ -63,6 +63,38 @@ describe("demo sitesi ikizlikleri (A2)", () => {
     expect(kilit).toBeGreaterThan(-1);
     expect(sql.indexOf("truncate")).toBeGreaterThan(kilit);
     expect(sql.indexOf("delete from auth.users")).toBeGreaterThan(kilit);
+    // Demo kilitleri (2026-12-05) işaretten sonra, hesaplar silinmeden önce
+    // kalkar; yoksa hesap kilidi `delete from auth.users`'ı durdurur.
+    const kilitKalkar = sql.indexOf("drop schema if exists orbit_demo cascade");
+    expect(kilitKalkar).toBeGreaterThan(kilit);
+    expect(sql.indexOf("delete from auth.users")).toBeGreaterThan(kilitKalkar);
+  });
+
+  it("demo kilitleri yalnız işaretli veritabanında kurulur ve kendini sınar", () => {
+    const sql = oku("scripts/demo/kilitler.sql");
+    const kilit = sql.indexOf("rolname = 'orbit_demo_isareti'");
+    expect(kilit).toBeGreaterThan(-1);
+    expect(sql.indexOf("create schema orbit_demo")).toBeGreaterThan(kilit);
+    expect(sql).toContain("on auth.users");
+    expect(sql).toContain("Demo kilidi tutmadı");
+  });
+
+  it("gece işinin sırası: dosyalar → sıfırla → tohum → kilitler → kartlar", () => {
+    const akis = oku(".github/workflows/demo-sifirla.yml");
+    const sira = [
+      "name: Hedef demo projesi mi",
+      "name: Yüklenen dosyaları sil",
+      "name: Sıfırla",
+      "name: Örnek veriyi kur",
+      "name: Kilitleri kur",
+      "name: Kart hesaplarını sına",
+    ].map(adim => akis.indexOf(adim));
+    expect(sira.every(yer => yer > -1)).toBe(true);
+    expect([...sira].sort((a, b) => a - b)).toEqual(sira);
+    // Dosya listesi de demo işaretine bağlı: işaret yoksa liste boş.
+    expect(akis).toContain(
+      "from storage.objects where exists (select 1 from pg_roles where rolname = 'orbit_demo_isareti')"
+    );
   });
 
   it("güvenlik başlığı: canlı adres yalnız canlıya, demo adresi yalnız demoya", () => {

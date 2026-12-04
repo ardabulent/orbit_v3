@@ -12,8 +12,14 @@
 #      ayrıca veritabanında `orbit_demo_isareti` rolünü arar; yoksa (canlıda
 #      yok) hiçbir şeye dokunmadan durur. İkinci kilit.
 #   3. `scripts/yerel-tohum-coklu.mjs`: dört kurumlu sahte örnek veri.
-#   4. `scripts/demo/kartlari-dogrula.mjs`: demo sitesinin dört kart hesabıyla
+#   4. `scripts/demo/kilitler.sql` (2026-12-05): örnek kayıtlar silinemez ve
+#      arşivlenemez, örnek hesapların şifresi/rolü/üyeliği değişmez; ziyaretçi
+#      ekler ve düzenler. Betik kilitleri kurduktan sonra kendini sınar.
+#   5. `scripts/demo/kartlari-dogrula.mjs`: demo sitesinin dört kart hesabıyla
 #      giriş yapılabildiğini sınar. Olmazsa iş kırmızı yanar, GitHub e-posta atar.
+#
+# Sıfırlamadan önce ziyaretçilerin yüklediği dosyalar da silinir
+# (`scripts/demo/dosyalari-sil.mjs`); tablolar boşalınca dosyalar sahipsiz kalırdı.
 #
 # Tablo yapısı ve sunucu fonksiyonları burada kurulmaz; onları Supabase'in
 # GitHub entegrasyonu `demo` dalından uygular (canlının `main`'den aldığı yol).
@@ -72,6 +78,18 @@ jobs:
               exit 1 ;;
           esac
 
+      - name: Yüklenen dosyaları sil
+        env:
+          DB_URL: ${{ secrets.DEMO_SUPABASE_DB_URL }}
+          API_URL: https://${{ env.DEMO_PROJE }}.supabase.co
+          SERVICE_ROLE_KEY: ${{ secrets.DEMO_SUPABASE_SECRET_KEY }}
+        # Liste de demo işaretine bağlı: işaret yoksa liste boş, hiçbir dosya silinmez.
+        run: |
+          set -o pipefail
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -At -F $'\t' \
+            -c "select bucket_id, name from storage.objects where exists (select 1 from pg_roles where rolname = 'orbit_demo_isareti')" \
+            | node scripts/demo/dosyalari-sil.mjs
+
       - name: Sıfırla
         env:
           DB_URL: ${{ secrets.DEMO_SUPABASE_DB_URL }}
@@ -88,6 +106,11 @@ jobs:
           ORBIT_YEREL_SIFRE: Orbit-Demo-2026
           ORBIT_TOHUM_ORIGIN: https://orbit-demo-ten.vercel.app
         run: node scripts/yerel-tohum-coklu.mjs
+
+      - name: Kilitleri kur
+        env:
+          DB_URL: ${{ secrets.DEMO_SUPABASE_DB_URL }}
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f scripts/demo/kilitler.sql
 
       - name: Kart hesaplarını sına
         env:

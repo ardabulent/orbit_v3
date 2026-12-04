@@ -194,6 +194,7 @@
 - Hetzner + Coolify: canlı şimdi taşınmaz, verisiz prova ortamı kurulur; geçiş şartları ölçümle yazılır
 - A2: deneme veritabanı kurulmaz; herkese açık demo sitesi ayrı Vercel projesidir, `demo` dalından elle güncellenir
 - A2 düzeltmesi: demo sitesi sahte veri değil gerçek uygulamadır; ayrı demo veritabanına bağlanır, her gece sıfırlanır
+- A2 demo koruması: örnek kayıtlar silinemez, örnek hesaplar değiştirilemez; ziyaretçi ekler ve düzenler; kilitler yalnız demo veritabanında
 
 ---
 
@@ -5066,3 +5067,44 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - Ziyaretçiler aynı veriyi görür; biri mesaj atarsa öbürü görebilir.
 - Supabase ücretsiz planı bir hafta kullanılmayan projeyi uyutur. Gece işi bunu önlemeli; ölçülmedi.
 - Dosya deposundaki (ödev eki, yanlış defteri fotoğrafı) dosyalar gece silinmez, yalnız kayıtları silinir.
+
+> **Sonradan düzeltme (2026-12-05):** 6. madde ve "dosyalar gece silinmez" sınırı geçersiz; sunucu tarafı kilit ve gece dosya temizliği geldi. Karar: "A2 demo koruması".
+
+### Karar: A2 demo koruması: örnek kayıtlar silinemez, örnek hesaplar değiştirilemez; ziyaretçi ekler ve düzenler; kilitler yalnız demo veritabanında
+
+**Durum:** Kabul edildi · ROADMAP A2 · "A2 düzeltmesi" kararının 6. maddesinin yerine
+**Tarih:** 2026-12-05
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** Kurum sahibi A3'ten önce demonun eksiklerinin kapanmasını istedi: _"kullanıcı sistemi bozamasın"_. Kart şifresi herkese açık. Önceki engel yalnız ekrandaydı; API'yi doğrudan çağıran biri kart şifresini değiştirebilir, örnek öğrencileri arşivleyebilirdi. Demo gece sıfırlamasına kadar herkes için bozuk kalırdı. Ayrıca gece sıfırlaması yüklenen dosyaları silmiyordu.
+
+**Karar** (üç seçenekten kurum sahibinin seçtiği "silme kapalı"):
+
+1. **Ziyaretçi ekler ve düzenler, örnek kayıtları silemez.**
+   - Yoklama, ödeme kaydı, sınav sonucu, mesaj, yeni öğrenci ve benzeri serbest.
+   - Gece kurulan satırlar silinemez ve arşivlenemez (uygulamadaki "sil" düğmeleri arşivler).
+   - Ziyaretçinin kendi eklediği satırlar serbest. Ayrım satırın oluşturulma zamanının kilit zamanından önce olup olmadığıdır.
+2. **Örnek hesaplar değişmez.** Şifre, e-posta, telefon ve askıya alma değişmez, hesap silinmez; bu, yöneticinin başkasının şifresini sıfırlamasını da kapsar. Üyeliğin rolü ve durumu değişmez, kişi kurumdan çıkarılamaz. Profil adı değişmez. Dört kart her durumda girer.
+3. **Kilitler yalnız demo veritabanında.**
+   - `scripts/demo/kilitler.sql` tetikleri `orbit_demo` şemasına kurar; canlının göçlerine hiçbir şey eklenmez.
+   - `orbit_demo_isareti` rolü yoksa betik durur.
+   - Gece sırası: sıfırlama önce şemayı siler, tohum kilitsiz kurulur, kilitler tohumdan sonra yeniden kurulur.
+   - Betik kurduktan sonra her kilidi dener; biri tutmazsa iş kırmızı yanar.
+4. **Uyarı Türkçe ve sebebiyle.** Örnek: _"Demoda örnek kayıtlar silinemez; kendi eklediğiniz kayıtları silebilirsiniz. Örnek veriler her gece 03.30'ta yenilenir."_ Ekran Türkçe veritabanı uyarısını olduğu gibi gösteriyor (`userFacingError.ts`). Oturum servisi ve sunucu fonksiyonlarından dönen retler genel hata metniyle görünür.
+5. **Dosyalar gece silinir.** `scripts/demo/dosyalari-sil.mjs`, sıfırlamadan önce çalışır. Liste veritabanından okunur ve demo işaretine bağlıdır; silme dosya arayüzünden yapılır, çünkü Supabase depo kayıtlarını SQL ile sildirmez.
+6. **Giriş notu:** _"gerçek kişi bilgisi girmeyin"_.
+
+**Gerekçe:**
+
+- Salt okunur demo en güvenlisiydi ama özellikler denenemezdi.
+- Yalnız hesap kilidinde silinen kayıtlar gece sıfırlamasına kadar herkeste eksik görünürdü.
+- Tetikleri göç olarak yazmak canlıya demo kodu taşırdı. Ayrı betik canlıyı hiç değiştirmiyor.
+
+**Bilinen sınırlar:**
+
+- Düzenleme serbest. Biri örnek öğrencinin adını bozabilir; gece düzelir.
+- Silme kilidinin dışında kalan tablolar:
+  - sınav sonuçları (uygulama yeniden kaydederken silip yazıyor);
+  - yoklama satırları;
+  - bildirim, e-posta, hata raporu, istek sayacı ve tek kullanımlık kodlar.
+- Bir sınıfın programını şablonla baştan kurmak ya da programı temizlemek, örnek satırları arşivleyeceği için örnek sınıflarda reddedilir.
