@@ -438,6 +438,8 @@ Aynı gün dördüncü artış: `current_user_member_org_ids` eklendi, `report_e
 
 **Sonradan güncelleme (2026-10-21):** Yerel şemada `definer` fonksiyon sayısı **141**; bunların **74**'ü `authenticated` tarafından çağrılabilir (`has_function_privilege`). Canlı advisor'ın bu kategoride saydığı sayı da **74** (2026-10-18 depo denetimi). Başlıktaki 31 ve yukarıdaki 38/98 o günlerin ölçümüdür; büyüme analiz turu ve sonraki dilimlerin `definer` + `visible` CTE kalıbından gelir. Her yeni üye için soru aynı kalır: kilit şartı (**K-25**) gövdede var mı?
 
+**Sonradan güncelleme (2026-12-04, Y4):** yerel şemada `definer` fonksiyon sayısı **164**, `authenticated`'ın çağırabildiği **83** (aynı sorgular). Canlı advisor sayısı bu turda okunmadı; birleşmiş bütün göçler canlıda olduğu için aynı çıkması beklenir — tahmin, ölçüm değil (**K-03**).
+
 🔴 **Ve bu kategori artık bir açık ihtimali taşıyor, kabul edilmiş bir uyarı olmanın ötesinde.** Aynı turda ölçüldü: `definer` kalıbına taşınan beş fonksiyonun beşi de politikalardaki `must_change_password` kilidini **atlıyordu** — RLS tutuyordu, elle yazılan yetki tutmuyordu (ayrıntı `ROADMAP` §4.19, kural **K-25**). Yani bu satıra yeni bir üye eklendiğinde sorulacak soru "tasarım gereği mi" değil: **taklit ettiği politikanın her şartını taşıyor mu, ve bunu sınayan bir test var mı?**
 
 Aynı gün beşinci artış: `current_user_scope_org_ids` (`v1.5-19`, #317). Bu da bir yetki kararı değil, **bütün okuma politikalarının** kurum düzeyindeki üst kümesi; on tabloya eklenen `restrictive` ön süzgeç onu çağırıyor. 🔴 Ve bu satırın uyarısı aynı gün **işe yaradı**: o on politikanın ilk hâli şifre kilidini taşımıyordu ve `password_lock_boundary.test.sql` düşerek yakaladı (`ROADMAP` §4.20). | — |

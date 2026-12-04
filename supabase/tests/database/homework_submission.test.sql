@@ -266,7 +266,8 @@ reset role;
 
 select is(
   (select count(*) from public.audit_events
-   where entity_type = 'homework_submission'),
+   where entity_type = 'homework_submission'
+     and created_at >= now()),  -- yalnız bu işlemin izleri (örnek veri yüklü veritabanında da)
   3::bigint,
   'every write that actually happened left a trace: mark, remove, mark again — the four refusals wrote nothing'
 );

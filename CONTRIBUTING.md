@@ -19,6 +19,7 @@ Canlıyı değiştiren her adım — PR'ı birleştirmek (göçler Supabase'e ot
 
 1. **`main` dalına doğrudan commit atılamaz.** Her değişiklik dal + PR üzerinden ilerler.
 2. **Birleştirme bir insan onayı ister ve squash ile yapılır.** PR'ı açan kişi kendi PR'ını onaylayamaz; YZ'nin açtığı PR'ı iki geliştiriciden biri onaylar. PR `main`'e tek commit olarak girer; squash başlığı PR başlığıdır.
+   > **Sonradan düzeltme (2026-12-04, Y4):** kural yazıldığı gibi uygulanmıyor. GitHub'da üç birleştirme yöntemi de açık ve `main`'in son 60 birleştirmesinin 60'ı da "Merge pull request" commit'i. Ya ayar yalnız squash'a çekilir (panel işi, kurum sahibinde — `ROADMAP.md` 0.2) ya da kural merge commit'e uydurulur. Karar verilene kadar ikisi de kabul; dal commit'leri `main` geçmişinde görünür, bu yüzden commit başlıkları da Conventional Commits formatında yazılır.
 3. **Üç zorunlu kapı geçmeden birleştirme yok:** `quality-gate`, `Yıkıcı Migration Kontrolü`, `Tenant RLS`. Kapı kırmızıysa onay da yetmez.
 4. **Dal adları tür önekiyle başlar:** `feat/`, `fix/`, `perf/`, `ui/`, `docs/`, `chore/`, `test/` + kısa Türkçe ad (örn. `fix/veli-telefon-eslesmesi`). Issue varsa numarası ada eklenebilir (`fix/481-veli-telefon`).
 5. **Issue isteğe bağlıdır.** Birden çok PR'a yayılan ya da sonraya kalan iş issue olarak açılır; küçük iş issue'suz PR olabilir. Issue kapatan PR açıklamasında anahtar kelime **İngilizce** yazılır: `Closes #123` (Türkçe "Kapatır" GitHub'da çalışmaz).
