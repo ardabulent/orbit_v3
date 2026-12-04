@@ -5,6 +5,7 @@ import { Link } from "wouter";
 import { ChevronRight, MailCheck } from "lucide-react";
 import { isRecoveryIdentifier } from "@/auth/recoveryService";
 import {
+  AuthAlert,
   AuthField,
   AuthShell,
   authButtonClassName,
@@ -82,7 +83,7 @@ export function ForgotPasswordScreen({
       >
         <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/75 p-4">
           <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
-          <div className="text-[12px] leading-5 text-blue-950">
+          <div className="text-[13px] leading-5 text-blue-950 sm:text-[12px]">
             <p className="font-bold text-blue-900">İstek işleme alındı</p>
             <p className="mt-1 text-blue-800">
               Gelen kutunuzda yoksa Spam klasörüne de bakın. Bağlantı bir saat
@@ -111,17 +112,15 @@ export function ForgotPasswordScreen({
             value={identifier}
             onChange={event => setIdentifier(event.target.value)}
             type="text"
-            required
             autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={error ? true : undefined}
             className={authInputClassName}
           />
         </AuthField>
 
-        {error ? (
-          <p className="rounded-xl bg-rose-50 p-3 text-[12px] leading-5 text-rose-700">
-            {error}
-          </p>
-        ) : null}
+        {error ? <AuthAlert title={error} /> : null}
 
         <button disabled={loading} className={authButtonClassName}>
           {loading ? "Gönderiliyor" : "Sıfırlama bağlantısı gönder"}

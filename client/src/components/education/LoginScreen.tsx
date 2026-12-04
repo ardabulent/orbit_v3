@@ -1,21 +1,32 @@
 import { useState } from "react";
 import { isDemoMode } from "@/auth/runtime";
-import type { FormEvent } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import { OrbitMark } from "@/components/OrbitMark";
 import { Link } from "wouter";
-import {
-  ChevronRight,
-  Eye,
-  EyeOff,
-  LayoutDashboard,
-  Sparkles,
-} from "lucide-react";
+import { ChevronRight, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import type { LoginInput } from "@/auth/types";
 import { resolveLoginIdentifier } from "@/auth/loginIdentifier";
+import {
+  LoginFailedError,
+  hasFieldErrors,
+  loginFailureMessage,
+  validateLoginForm,
+} from "@/auth/loginErrors";
+import type { LoginFieldErrors } from "@/auth/loginErrors";
+import {
+  AuthAlert,
+  AuthFieldError,
+  authButtonClassName,
+  authInputClassName,
+} from "@/components/auth/AuthShell";
+import {
+  LoginFirstTimeNote,
+  LoginMobileHero,
+  LoginShowcasePanel,
+} from "./LoginShowcase";
 import { demoRoleNames, roleMeta } from "./roleMeta";
 import { roleEmail } from "./demoData";
-import { Badge } from "./shared";
 import type { Role } from "./types";
 
 /**
@@ -45,6 +56,13 @@ export function EducationLoginScreen({
   );
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
+  const [failure, setFailure] = useState<{
+    title: string;
+    detail?: string;
+    suggestReset: boolean;
+  } | null>(null);
+  const [capsLock, setCapsLock] = useState(false);
   const selectRole = (role: Role) => {
     if (!DEMO_BUILD || !demoMode) return;
     setSelectedRole(role);
@@ -52,6 +70,13 @@ export function EducationLoginScreen({
   };
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setFailure(null);
+
+    // Yalnız biçim (boş alan, 8 hane); hiçbir şey sunucuya sorulmaz.
+    const errors = validateLoginForm(identifier, password, { demoMode });
+    setFieldErrors(errors);
+    if (hasFieldErrors(errors)) return;
+
     setLoading(true);
 
     try {
@@ -69,23 +94,37 @@ export function EducationLoginScreen({
       toast.success(
         demoMode
           ? `Hoş geldiniz, ${demoRoleNames[selectedRole]}`
-          : "ORBIT oturumu açıldı"
+          : "Hoş geldiniz"
       );
     } catch (error) {
-      toast.error("Giriş bilgileri doğrulanamadı", {
-        description:
-          error instanceof Error
-            ? error.message
-            : "Lütfen bilgilerinizi kontrol edip tekrar deneyin.",
-      });
+      // Hata formun içinde, kullanıcı düzeltene kadar durur (Y5). Giriş
+      // sonrası kimlik okuma hataları (`authService`) kendi Türkçe
+      // cümleleriyle gelir.
+      if (error instanceof LoginFailedError) {
+        setFailure(loginFailureMessage(error.kind));
+      } else {
+        setFailure({
+          title: "Giriş tamamlanamadı.",
+          detail:
+            error instanceof Error
+              ? error.message
+              : "Lütfen bilgilerinizi kontrol edip tekrar deneyin.",
+          suggestReset: false,
+        });
+      }
     } finally {
       setLoading(false);
     }
   };
+  const trackCapsLock = (event: KeyboardEvent<HTMLInputElement>) =>
+    setCapsLock(event.getModifierState("CapsLock"));
   return (
-    <main className="min-h-screen overflow-hidden bg-[#eef7ff] px-5 py-6 sm:px-8 lg:px-10">
-      <div className="mx-auto flex min-h-[calc(100vh-3rem)] max-w-[1200px] flex-col">
-        <header className="flex items-center gap-2.5">
+    // Telefonda (lg altı) koyu üst bant + beyaz yaprak; bilgisayarda kart ve
+    // sağ panel (Y5, kurum sahibinin seçimi "A · Koyu üst bant").
+    <main className="flex min-h-screen flex-col overflow-hidden bg-white lg:block lg:bg-[#eef7ff] lg:px-10 lg:py-6">
+      <LoginMobileHero />
+      <div className="relative -mt-6 flex flex-1 flex-col lg:mx-auto lg:mt-0 lg:min-h-[calc(100vh-3rem)] lg:max-w-[1200px]">
+        <header className="hidden items-center gap-2.5 lg:flex">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-slate-900 p-2">
             <OrbitMark
               inverted
@@ -97,23 +136,35 @@ export function EducationLoginScreen({
             <p className="font-orbit text-[20px] font-extrabold tracking-[-.06em] text-slate-900">
               ORBIT
             </p>
-            <p className="-mt-1 text-[9px] font-bold uppercase tracking-[.16em] text-blue-600">
+            <p
+              lang="en"
+              className="-mt-1 text-[9px] font-bold uppercase tracking-[.16em] text-blue-600"
+            >
               Education
             </p>
           </div>
         </header>
-        <section className="my-auto grid overflow-hidden rounded-[28px] border border-white/80 bg-white shadow-[0_26px_80px_rgba(75,135,180,.18)] lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
-          <div className="p-7 sm:p-10 lg:p-14">
-            <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-600">
-              Eğitim kurumunuz için ortak çalışma alanı
-            </p>
-            <h1 className="mt-3 font-display text-[31px] font-extrabold tracking-[-.06em] text-slate-950 sm:text-[38px]">
-              İyi eğitim, iyi takip ile başlar.
+        <section className="flex-1 rounded-t-[24px] bg-white lg:my-auto lg:grid lg:flex-none lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:overflow-hidden lg:rounded-[28px] lg:border lg:border-white/80 lg:shadow-[0_26px_80px_rgba(75,135,180,.18)]">
+          <div className="px-6 pb-8 pt-7 sm:px-10 lg:p-14">
+            <h1 className="font-display text-[24px] font-extrabold tracking-[-.04em] text-slate-950 lg:hidden">
+              Giriş yapın
             </h1>
-            <p className="mt-3 max-w-md text-[13px] leading-6 text-slate-500">
-              Öğrenci, veli, öğretmen ve kurum yöneticileri aynı akademik
-              akışta; herkes yalnızca kendisine ait çalışma alanını görür.
-            </p>
+            <div className="hidden lg:block">
+              <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-600">
+                Eğitim kurumunuz için ortak çalışma alanı
+              </p>
+              <h1 className="mt-3 font-display text-[38px] font-extrabold tracking-[-.06em] text-slate-950">
+                İyi eğitim, iyi takip ile başlar.
+              </h1>
+              {/*
+                Önceki cümle "herkes yalnızca kendisine ait çalışma alanını
+                görür" diyordu; olması gereken bir şeyi özellik gibi sunuyordu
+                (kurum sahibi, 2026-12-04).
+              */}
+              <p className="mt-3 max-w-md text-[13px] leading-6 text-slate-500">
+                Kurumunuzun verdiği giriş numarası ve şifreyle girin.
+              </p>
+            </div>
             {/*
               Rol kartları YALNIZCA demo modunda görünür. Gerçek girişte rol
               kullanıcının kendi üyelik kaydından gelir; seçilecek bir şey
@@ -149,45 +200,100 @@ export function EducationLoginScreen({
                 })}
               </div>
             ) : null}
-            <form onSubmit={submit} className="mt-7 space-y-3">
+            <form onSubmit={submit} noValidate className="mt-7 space-y-4">
               <label className="block">
-                <span className="mb-1.5 block text-[11px] font-bold text-slate-600">
+                <span className="mb-1.5 block text-[13px] font-bold text-slate-600 sm:text-[12px]">
                   {demoMode ? "E-posta adresi" : "Giriş numarası veya e-posta"}
                 </span>
                 {/*
                   `type="email"` DEĞİL. Tarayıcı doğrulaması `10011000` girdisini
                   "@ eksik" diye reddediyordu ve numarayla giriş hiç mümkün
                   olmuyordu. Tek alan iki biçimi birden kabul ediyor; ayrımı
-                  `resolveLoginIdentifier` yapıyor.
+                  `resolveLoginIdentifier` yapıyor. Aynı sebeple rakam
+                  klavyesi açılmaz: e-posta da yazılabilmeli.
                 */}
                 <input
                   value={identifier}
-                  onChange={event => setIdentifier(event.target.value)}
+                  onChange={event => {
+                    setIdentifier(event.target.value);
+                    setFieldErrors(current => ({
+                      ...current,
+                      identifier: undefined,
+                    }));
+                  }}
                   type="text"
                   inputMode={demoMode ? "email" : "text"}
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
                   placeholder={demoMode ? undefined : "10011000"}
-                  className="h-12 w-full rounded-xl border border-slate-200 px-3 text-[13px] outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50"
+                  aria-invalid={fieldErrors.identifier ? true : undefined}
+                  aria-describedby={
+                    fieldErrors.identifier
+                      ? "giris-numara-hata"
+                      : demoMode
+                        ? undefined
+                        : "giris-numara-ipucu"
+                  }
+                  className={authInputClassName}
                 />
-                {!demoMode ? (
-                  <span className="mt-1.5 block text-[10px] leading-4 text-slate-400">
+                {fieldErrors.identifier ? (
+                  <AuthFieldError
+                    id="giris-numara-hata"
+                    message={fieldErrors.identifier}
+                  />
+                ) : !demoMode ? (
+                  <span
+                    id="giris-numara-ipucu"
+                    className="mt-1.5 block text-[12px] leading-4 text-slate-500 sm:text-[11px]"
+                  >
                     Size verilen 8 haneli numarayı yazın. E-posta adresi
                     tanımlıysa onunla da giriş yapabilirsiniz.
                   </span>
                 ) : null}
               </label>
-              <label className="block">
-                <span className="mb-1.5 block text-[11px] font-bold text-slate-600">
-                  Şifre
-                </span>
+              <div>
+                <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                  <label
+                    htmlFor="giris-sifre"
+                    className="text-[13px] font-bold text-slate-600 sm:text-[12px]"
+                  >
+                    Şifre
+                  </label>
+                  {DEMO_BUILD && demoMode ? null : (
+                    <Link
+                      href="/sifre-sifirla"
+                      className="tap-target text-[13px] font-bold text-blue-600 hover:text-blue-700 sm:text-[12px]"
+                    >
+                      Şifremi unuttum
+                    </Link>
+                  )}
+                </div>
                 <div className="relative">
                   <input
+                    id="giris-sifre"
                     value={password}
-                    onChange={event => setPassword(event.target.value)}
+                    onChange={event => {
+                      setPassword(event.target.value);
+                      setFieldErrors(current => ({
+                        ...current,
+                        password: undefined,
+                      }));
+                    }}
+                    onKeyDown={trackCapsLock}
+                    onKeyUp={trackCapsLock}
+                    onBlur={() => setCapsLock(false)}
                     type={passwordVisible ? "text" : "password"}
-                    className="h-12 w-full rounded-xl border border-slate-200 px-3 pr-12 text-[13px] outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50"
+                    autoComplete="current-password"
+                    aria-invalid={
+                      fieldErrors.password || failure?.suggestReset
+                        ? true
+                        : undefined
+                    }
+                    aria-describedby={
+                      fieldErrors.password ? "giris-sifre-hata" : undefined
+                    }
+                    className={`${authInputClassName} pr-12`}
                   />
                   <button
                     type="button"
@@ -195,7 +301,7 @@ export function EducationLoginScreen({
                       passwordVisible ? "Şifreyi gizle" : "Şifreyi göster"
                     }
                     onClick={() => setPasswordVisible(value => !value)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center text-slate-400 hover:text-slate-600"
                   >
                     {passwordVisible ? (
                       <EyeOff className="h-4 w-4" />
@@ -204,11 +310,22 @@ export function EducationLoginScreen({
                     )}
                   </button>
                 </div>
-              </label>
-              <button
-                disabled={loading}
-                className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 text-[13px] font-extrabold text-white shadow-[0_10px_18px_rgba(15,23,42,.12)] transition hover:bg-slate-800 disabled:opacity-70"
-              >
+                {fieldErrors.password ? (
+                  <AuthFieldError
+                    id="giris-sifre-hata"
+                    message={fieldErrors.password}
+                  />
+                ) : null}
+                {capsLock ? (
+                  <span className="mt-1.5 block text-[12px] font-semibold text-amber-700">
+                    Büyük harf kilidi açık
+                  </span>
+                ) : null}
+              </div>
+              {failure ? (
+                <AuthAlert title={failure.title}>{failure.detail}</AuthAlert>
+              ) : null}
+              <button disabled={loading} className={authButtonClassName}>
                 {loading
                   ? "Giriş yapılıyor"
                   : demoMode
@@ -225,102 +342,10 @@ export function EducationLoginScreen({
                 doldurulur.
               </p>
             ) : (
-              <>
-                <p className="mt-4 text-[11px] leading-5">
-                  <Link
-                    href="/sifre-sifirla"
-                    className="font-bold text-blue-600 hover:text-blue-700"
-                  >
-                    Şifremi unuttum
-                  </Link>
-                </p>
-                <p className="mt-3 text-[10px] leading-5 text-slate-400">
-                  Rolünüz ve erişebileceğiniz kurum, güvenli üyelik kaydınızdan
-                  otomatik belirlenir.
-                </p>
-              </>
+              <LoginFirstTimeNote />
             )}
           </div>
-          <aside className="relative hidden overflow-hidden bg-slate-900 p-10 text-white lg:block">
-            <div className="absolute -right-20 -top-16 h-72 w-72 rounded-full bg-blue-500/35 blur-3xl" />
-            <div className="relative">
-              <div className="flex items-center justify-between border-b border-white/15 pb-5">
-                <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-sky-200">
-                    ORBIT education
-                  </p>
-                  <p className="mt-1 text-[11px] text-slate-300">
-                    Kurum genel görünümü
-                  </p>
-                </div>
-                {/*
-                  Önceden burada yeşil bir "Sistemler güncel" rozeti vardı ve
-                  bu bir DURUM İDDİASIYDI — hiçbir şey ölçmeden, her koşulda.
-                  Yerine panelin ne olduğunu söyleyen nötr bir etiket kondu
-                  (#144).
-                */}
-                <Badge tone="slate">Örnek görünüm</Badge>
-              </div>
-              <h2 className="mt-10 max-w-md font-display text-[38px] font-extrabold leading-[1.08] tracking-[-.06em]">
-                Eğitim ekibinizin günlük ritmi, tek yerde.
-              </h2>
-              <p className="mt-4 max-w-md text-[13px] leading-6 text-slate-300">
-                Devam, sınav, ödev, veli iletişimi ve takip gerektiren
-                öğrenciler doğru kişiye doğru anda ulaşır.
-              </p>
-              <div className="mt-12 rounded-2xl border border-white/15 bg-white/[.06] p-4">
-                <div className="flex items-center justify-between border-b border-white/15 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="grid h-7 w-7 place-items-center rounded-lg border border-white/15 bg-white/[.06]">
-                      <LayoutDashboard className="h-3.5 w-3.5 text-sky-100" />
-                    </span>
-                    <span className="text-[11px] font-bold text-slate-100">
-                      ORBIT'in kapsadığı alanlar
-                    </span>
-                  </div>
-                </div>
-                {/*
-                  Burada bir "Bugünün eğitim özeti" kartı vardı: %93 devam,
-                  54 aktif öğrenci, 4 tamamlanmış yoklama, sabit "15 Ağustos"
-                  tarihi ve "3 eğitim otomasyonu bugün çalıştı" satırı (#144).
-                  Hiçbiri ölçülmüyordu; #116'da panelden silinen sayıların
-                  aynısıydı ve giriş ekranı kimlik doğrulaması istemediği için
-                  denetim turlarının hiçbirinde görülmemişti.
-
-                  Başlık ve tarih taşıdığı için süsleme gibi değil CANLI VERİ
-                  gibi okunuyordu: tek öğrencisi olmayan pilot kurumun
-                  yöneticisi giriş yapmadan önce "%93 devam, 54 aktif öğrenci"
-                  görüyordu. K-03 — çözümlenemeyen veri uydurulmuş değerle
-                  gösterilmez; burada çözümlenecek bir veri bile yoktu.
-
-                  Yerine sayı taşımayan kapsam etiketleri kondu. Bunlar bir
-                  ölçüm değil, ürünün ne yaptığının listesi — giriş ekranının
-                  satış tarafı korunuyor, veri iddiası kalkıyor.
-                */}
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  {[
-                    "Yoklama ve devam",
-                    "Sınav ve sonuç analizi",
-                    "Ödev takibi",
-                    "Ödeme ve taksit takibi",
-                  ].map(alan => (
-                    <div
-                      key={alan}
-                      className="rounded-xl border border-white/15 p-3 text-[10px] font-semibold text-slate-100"
-                    >
-                      {alan}
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3">
-                  <Sparkles className="h-4 w-4 text-emerald-300" />
-                  <p className="text-[10px] font-semibold text-slate-100">
-                    Kurumunuzun kendi verisi giriş yaptıktan sonra görünür.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </aside>
+          <LoginShowcasePanel />
         </section>
       </div>
     </main>

@@ -19,6 +19,7 @@ import { revokeParkedSession } from "./accountLinkService";
 import type { AuthIdentity, AuthProviderProps, LoginInput } from "./types";
 import { recordOwnPasswordChange } from "./passwordChange";
 import { requestPasswordResetLink } from "./recoveryService";
+import { LoginFailedError, loginFailureKind } from "./loginErrors";
 
 function createDemoIdentity(role: EducationRole): AuthIdentity {
   return {
@@ -261,7 +262,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
       });
 
       if (error || !data.user || !data.session) {
-        throw new Error("E-posta veya şifre doğrulanamadı.");
+        // Sebep ayrılır (deneme sınırı, bağlantı, kesinti); kayıtlı olmayan
+        // numara ile yanlış şifre bilerek aynı mesajdır — `loginErrors.ts`.
+        throw new LoginFailedError(
+          loginFailureKind(
+            error,
+            typeof navigator === "undefined" ? true : navigator.onLine
+          )
+        );
       }
 
       // Kimlik burada okunuyor, `SIGNED_IN` olayının gelmesi beklenmiyor:

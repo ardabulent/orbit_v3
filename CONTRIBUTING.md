@@ -18,8 +18,8 @@ Canlıyı değiştiren her adım — PR'ı birleştirmek (göçler Supabase'e ot
 ## Temel kurallar
 
 1. **`main` dalına doğrudan commit atılamaz.** Her değişiklik dal + PR üzerinden ilerler.
-2. **Birleştirme bir insan onayı ister ve squash ile yapılır.** PR'ı açan kişi kendi PR'ını onaylayamaz; YZ'nin açtığı PR'ı iki geliştiriciden biri onaylar. PR `main`'e tek commit olarak girer; squash başlığı PR başlığıdır.
-   > **Sonradan düzeltme (2026-12-04, Y4):** kural yazıldığı gibi uygulanmıyor. GitHub'da üç birleştirme yöntemi de açık ve `main`'in son 60 birleştirmesinin 60'ı da "Merge pull request" commit'i. Ya ayar yalnız squash'a çekilir (panel işi, kurum sahibinde — `ROADMAP.md` 0.2) ya da kural merge commit'e uydurulur. Karar verilene kadar ikisi de kabul; dal commit'leri `main` geçmişinde görünür, bu yüzden commit başlıkları da Conventional Commits formatında yazılır.
+2. **Birleştirme bir insan onayı ister.** PR'ı açan kişi kendi PR'ını onaylayamaz; YZ'nin açtığı PR'ı iki geliştiriciden biri onaylar. Yöntem normal birleştirmedir ("Merge pull request"): dalın commit'leri `main` geçmişine olduğu gibi girer, bu yüzden **her commit başlığı** da Conventional Commits formatında yazılır (kural 6). Squash da kullanılabilir ama şart değildir.
+   > **Sonradan düzeltme (2026-12-04, Y4):** kural yazıldığı gibi uygulanmıyor. GitHub'da üç birleştirme yöntemi de açık ve `main`'in son 60 birleştirmesinin 60'ı da "Merge pull request" commit'i. Ya ayar yalnız squash'a çekilir (panel işi, kurum sahibinde — `ROADMAP.md` 0.2) ya da kural merge commit'e uydurulur. **Karar (2026-12-04, Y5 PR'ı):** kural uyduruldu — ayara dokunulmaz, normal birleştirme kabul. Gerekçe: `DECISION_LOG.md` — "Birleştirme yöntemi: squash şartı kalkar".
 3. **Üç zorunlu kapı geçmeden birleştirme yok:** `quality-gate`, `Yıkıcı Migration Kontrolü`, `Tenant RLS`. Kapı kırmızıysa onay da yetmez.
 4. **Dal adları tür önekiyle başlar:** `feat/`, `fix/`, `perf/`, `ui/`, `docs/`, `chore/`, `test/` + kısa Türkçe ad (örn. `fix/veli-telefon-eslesmesi`). Issue varsa numarası ada eklenebilir (`fix/481-veli-telefon`).
 5. **Issue isteğe bağlıdır.** Birden çok PR'a yayılan ya da sonraya kalan iş issue olarak açılır; küçük iş issue'suz PR olabilir. Issue kapatan PR açıklamasında anahtar kelime **İngilizce** yazılır: `Closes #123` (Türkçe "Kapatır" GitHub'da çalışmaz).
@@ -34,11 +34,11 @@ Canlıyı değiştiren her adım — PR'ı birleştirmek (göçler Supabase'e ot
 git checkout main
 git pull --ff-only                   # her iş güncel main'den başlar
 git checkout -b fix/kisa-ad
-# ... geliştirme, commit'ler (squash'ta birleşecekleri için sayıları serbest) ...
+# ... geliştirme, commit'ler (her biri main geçmişine girer; başlıklar Conventional Commits) ...
 pnpm format && pnpm check && pnpm lint && pnpm test
 git push -u origin fix/kisa-ad
 gh pr create                         # şablonu doldur
-# İnceleyen onaylar → "Squash and merge" → dal otomatik silinir
+# İnceleyen onaylar → "Merge pull request" → dal otomatik silinir
 ```
 
 **Birleşen dal ölüdür.** Üzerine commit atma; `main`'i çekip yeni dal aç. Birleştirmeden sonra dala atılan commit `main`'e girmez, CI koşmaz ve `git push` hata vermez — bu projede iki kez oldu (PR #52, PR #78).

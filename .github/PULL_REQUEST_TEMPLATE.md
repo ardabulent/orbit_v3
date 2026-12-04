@@ -1,6 +1,6 @@
 ## Ne değişti, neden?
 
-<!-- Bir iki cümle: hangi sorun, nasıl çözüldü. Squash başlığı PR başlığıdır; başlık Conventional Commits formatında olsun (fix: …, feat: …). -->
+<!-- Bir iki cümle: hangi sorun, nasıl çözüldü. PR başlığı ve dalın her commit başlığı Conventional Commits formatında olsun (fix: …, feat: …); commit'ler main geçmişine olduğu gibi girer. -->
 
 Closes #
 

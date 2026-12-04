@@ -75,7 +75,10 @@ export function EducationSidebar({
               <p className="font-orbit text-[18px] font-extrabold tracking-[-.055em] text-slate-900">
                 ORBIT
               </p>
-              <p className="-mt-0.5 text-[9px] font-bold uppercase tracking-[.13em] text-slate-400">
+              <p
+                lang="en"
+                className="-mt-0.5 text-[9px] font-bold uppercase tracking-[.13em] text-slate-400"
+              >
                 Education
               </p>
             </div>
