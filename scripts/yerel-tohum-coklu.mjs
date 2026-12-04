@@ -26,9 +26,11 @@ import {
   TohumHatasi,
   bugun,
   edge,
+  enGec,
   girisEpostasi,
   girisYap,
   gun,
+  haftaGunu,
   haftaninGunu,
   kullanicilar,
   kurumVarMi,
@@ -38,6 +40,7 @@ import {
   sifreyiAyarla,
   tablo,
 } from "./yerel/ortak.mjs";
+import { ozellikleriKur } from "./yerel/tohum-ozellikler.mjs";
 
 // --- Sabit tohumlu rastgelelik ---------------------------------------------
 
@@ -334,14 +337,30 @@ const SINIF_PROFILLERI = [
 
 // --- Yardımcılar ------------------------------------------------------------
 
-/** Son `HAFTA` haftanın hafta içi günleri, dün dahil; bugün öğretmene kalır. */
+/**
+ * Son `HAFTA` haftanın bütün günleri, dün dahil; bugün öğretmene kalır.
+ * Hafta sonu da ders var (kurum sahibi kararı 2026-12-05: demoda her gün
+ * programda ders görünsün; dershaneler hafta sonu da ders yapar).
+ */
 function gecmisGunler() {
   const gunler = [];
-  for (let fark = -HAFTA * 7; fark <= -1; fark++) {
-    const tarih = gun(fark);
-    if (haftaninGunu(tarih) <= 5) gunler.push(tarih);
-  }
+  for (let fark = -HAFTA * 7; fark <= -1; fark++) gunler.push(gun(fark));
   return gunler;
+}
+
+/**
+ * Optik cevap dizisi: `dogru` soru anahtarla aynı, `yanlis` soru başka bir
+ * şık, kalanı boş (" "). Sonuç tablosundaki doğru/yanlış sayılarıyla tutar.
+ */
+function cevapKagidi(anahtar, dogru, yanlis, siklar) {
+  const sira = karistir([...anahtar].map((_, i) => i));
+  const cevap = Array.from(anahtar, () => " ");
+  sira.forEach((soru, i) => {
+    if (i < dogru) cevap[soru] = anahtar[soru];
+    else if (i < dogru + yanlis)
+      cevap[soru] = sec([...siklar].filter(s => s !== anahtar[soru]));
+  });
+  return cevap.join("");
 }
 
 function parcala(dizi, boy) {
@@ -596,10 +615,12 @@ async function kurumKur(OP, kurum, kurumSira) {
   );
 
   // 7. Ders programı: aynı saatte iki sınıf aynı dersi almaz (öğretmen çakışmaz).
+  // Hafta içi üç, hafta sonu iki ders saati (2026-12-05).
   const program = [];
   siniflar.forEach((sinif, c) => {
-    for (let g = 1; g <= 5; g++) {
-      DERS_SAATLERI.forEach(([bas, son], p) => {
+    for (let g = 1; g <= 7; g++) {
+      const saatler = g <= 5 ? DERS_SAATLERI : DERS_SAATLERI.slice(0, 2);
+      saatler.forEach(([bas, son], p) => {
         const d =
           sinif.dersler[
             (g * DERS_SAATLERI.length + p + c) % sinif.dersler.length
@@ -678,7 +699,12 @@ async function kurumKur(OP, kurum, kurumSira) {
   log(`${yoklamaSayisi} ders yoklaması`);
 
   // 9. Denemeler: şube başına, sınav türüne göre; 6 geçmiş + 1 yaklaşan.
+  // Yaklaşan deneme bu haftanın pazarında: "bu haftanın planı" her gün dolu.
+  // Son geçmiş denemenin optik cevap kâğıtları da kurulur (sonuçlarla tutarlı)
+  // ve girmeyenlerin bir kısmı "girmedi" diye işaretlenir.
   const denemeGunleri = [-52, -42, -31, -21, -10, -3];
+  const sonDenemeler = [];
+  const girmeyenler = [];
   for (const sube of subeler) {
     const tur = SINAV[sube.tur];
     const subeOgrencileri = ogrenciPlan.filter(
@@ -691,7 +717,7 @@ async function kurumKur(OP, kurum, kurumSira) {
         class_id: null,
         branch_id: subeler.length > 1 ? sube.id : null,
         name: `${tur.ad} ${k + 1}${subeler.length > 1 ? ` (${sube.ad})` : ""}`,
-        exam_date: gecmis ? gun(denemeGunleri[k]) : gun(6),
+        exam_date: gecmis ? gun(denemeGunleri[k]) : haftaGunu(7),
         net_penalty: tur.ceza,
       });
       const bolumler = await tablo(
@@ -709,9 +735,25 @@ async function kurumKur(OP, kurum, kurumSira) {
         }))
       );
       if (!gecmis) continue;
+      const sonDeneme = k === denemeGunleri.length - 1;
+      const siklar = sube.tur === "lgs" ? "ABCD" : "ABCDE";
+      const anahtarlar = sonDeneme
+        ? bolumler.map(bolum => ({
+            section_id: bolum.id,
+            answers: Array.from({ length: bolum.question_count }, () =>
+              sec([...siklar])
+            ).join(""),
+          }))
+        : [];
+      const kagitlar = [];
       const girdiler = [];
       for (const o of subeOgrencileri) {
-        if (rnd() < (o.profil === "riskli" ? 0.25 : 0.05)) continue; // denemeye girmedi
+        if (rnd() < (o.profil === "riskli" ? 0.25 : 0.05)) {
+          // denemeye girmedi
+          if (k >= denemeGunleri.length - 2)
+            girmeyenler.push({ sinav: deneme.id, ogrenci: o });
+          continue;
+        }
         o.taban ??= aralik(...PROFILLER[o.profil].oran);
         // Denemenin ortak sapması küçük tutulur; büyük olursa iki deneme
         // arasındaki fark yapay bir "düşüş" gibi okunur.
@@ -735,17 +777,50 @@ async function kurumKur(OP, kurum, kurumSira) {
             correct,
             wrong,
           });
+          if (sonDeneme) {
+            const anahtar = anahtarlar.find(a => a.section_id === bolum.id);
+            kagitlar.push({
+              student_id: o.id,
+              section_id: bolum.id,
+              answers: cevapKagidi(anahtar.answers, correct, wrong, siklar),
+            });
+          }
         }
       }
       await rpc("deneme netleri", ADM, "record_exam_section_results", {
         target_exam_id: deneme.id,
         entries: girdiler,
       });
+      if (sonDeneme) {
+        await rpc("optik cevap kâğıtları", ADM, "record_exam_answer_sheets", {
+          target_exam_id: deneme.id,
+          answer_keys: anahtarlar,
+          sheets: kagitlar,
+        });
+        sonDenemeler.push({ sinav: deneme, bolumler, anahtarlar, kagitlar });
+      }
     }
   }
+  const nedenler = ["Sağlık raporu", "Ailevi mazeret", null];
+  for (const [i, { sinav, ogrenci }] of girmeyenler.entries())
+    await rpc("sınava girmedi", ADM, "mark_exam_absent", {
+      p_exam_id: sinav,
+      p_student_id: ogrenci.id,
+      p_reason: nedenler[i % nedenler.length],
+    });
 
-  // 10. Okul sınavları (yazılı, tek puan): her sınıfa iki ders.
+  // 10. Okul sınavları (yazılı, tek puan): her sınıfa iki ders; üçüncü ders
+  // için bu hafta (en erken bugün) bir yazılı, sonucu henüz girilmemiş.
   for (const sinif of siniflar) {
+    const d3 = sinif.dersler[2 % sinif.dersler.length];
+    await tablo("bu haftanın yazılısı", ADM, "POST", "exams", {
+      organization_id: org,
+      class_id: sinif.id,
+      subject_id: d3.dersId,
+      name: `${d3.ders} 2. Yazılı`,
+      exam_date: enGec(bugun, haftaGunu(3)),
+      max_score: 100,
+    });
     for (const [d, fark] of [
       [sinif.dersler[0], -24],
       [sinif.dersler[1], -12],
@@ -786,7 +861,11 @@ async function kurumKur(OP, kurum, kurumSira) {
           title: `${d.ders} çalışma föyü ${i + 1}`,
           description: "Föydeki soruları çözüp derse getirin.",
           assigned_on: i < 12 ? gun(-55 + i * 4) : bugun,
-          due_date: i < 12 ? gun(-50 + i * 4) : gun(3 + (i - 12) * 4),
+          // Yaklaşan ikisi bu haftanın çarşamba ve cuma günü (geçtiyse bugün).
+          due_date:
+            i < 12
+              ? gun(-50 + i * 4)
+              : enGec(bugun, haftaGunu(i === 12 ? 3 : 5)),
         };
       })
     );
@@ -868,7 +947,7 @@ async function kurumKur(OP, kurum, kurumSira) {
       body: "Dönem değerlendirmesi için veli toplantısı yapılacaktır.",
       audience: "guardians",
       kind: "meeting",
-      event_date: gun(5),
+      event_date: enGec(bugun, haftaGunu(5)),
     },
     {
       organization_id: org,
@@ -876,7 +955,7 @@ async function kurumKur(OP, kurum, kurumSira) {
       body: "Deneme sabah 09.30'da başlayacaktır; kalem ve silgi getirmeyi unutmayın.",
       audience: "all",
       kind: "exam",
-      event_date: gun(6),
+      event_date: haftaGunu(7),
     },
     {
       organization_id: org,
@@ -991,6 +1070,21 @@ async function kurumKur(OP, kurum, kurumSira) {
   const ogrenciHesap = acilan.find(
     i => i.kind === "student" && i.fullName === kardesA.ad
   );
+
+  // 16. Demoda boş kalan özellikler (2026-12-05): Gün Planı görevleri ve
+  // takvim, ders programı şablonu, vekil öğretmen, optik şablon, yanlış soru
+  // defteri, ödev eki, takip eşikleri, öğretmen mesajları.
+  await ozellikleriKur({
+    org,
+    ADM,
+    log,
+    siniflar,
+    ogretmenler,
+    kartOgretmen: ogretmenler[0],
+    ogrenci: kardesA,
+    ogrenciNo: ogrenciHesap?.login_number,
+    sonDenemeler,
+  });
   hesapDefteri.push(
     [
       kurum.ad,
