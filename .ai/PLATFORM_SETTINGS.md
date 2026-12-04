@@ -294,6 +294,8 @@ Demo sitesinin arkasındaki ayrı, ücretsiz proje. İçinde yalnız sahte örne
 | Kart hesapları           | İlk kurum (Atlas YKS): 10001000 yönetici, 10001001 öğretmen, 10001011 öğrenci, 10001021 veli; şifre `client/src/auth/demoSiteAccounts.ts`. Operatör şifresi her kurulumda rastgele |
 
 > ⏳ **Kurulum bekliyor (2026-12-04):** yukarıdaki panel adımları ve ilk sıfırlama (Actions → "Demo veritabanını sıfırla" → Run workflow). Bitince bu not "Sonradan düzeltme" ile kapatılır.
+>
+> **Sonradan düzeltme (2026-12-05):** kurulum bitti. Kurum sahibi panel adımlarını ve iki GitHub sırrını girdi (sırlar web arayüzünden, Settings → Secrets and variables → Actions). `demo` dalı `55f652c`'ye (#560) getirildi; GitHub entegrasyonu 144 göçün ve 11 sunucu fonksiyonunun hepsini demo projesine kurdu (ajan salt okunur `list_migrations` ile saydı). İlk sıfırlama elle başlatıldı (run `47423388042`): dört adım da yeşil; uzak veritabanında tohum ~757 sn sürdü (yerelde ~74 sn). Tarayıcı denetimi: dört kartın dördü girdi; yönetici 14, öğretmen 12, öğrenci 8, veli 9 sekmenin hepsi içerikle açıldı, hiçbirinde hata metni yok; giden isteklerin hepsi demo sitesine ve demo veritabanına, canlıya tek istek yok; konsolda hata yok. `orbit-demo`'da `VITE_SUPABASE_*` yalnız Production'da ("config" türü); `ORBIT_DEMO_SITE`'ın Preview işareti kaldırıldı — Preview'da açık kalırsa adres olmadığı için PR önizlemeleri kırmızı yanar. Telefon genişliği (390/360 px) yayındaki sitede denenemedi (tarayıcı penceresi büyütülmüş, site iframe'e girmiyor); aynı kod yerelde denetlenmişti.
 
 ### 3.6 GitHub
 
