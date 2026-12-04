@@ -85,13 +85,21 @@ Her satır: parça düşerse kullanıcı ne görür · bugünkü koruma · açı
 - **Vercel Pro** (kişi başı aylık ücret; bugünkü kurulum aynen kalır).
 - **Ücretsiz ve ticari kullanıma açık bir statik barındırma** (ör. Cloudflare Pages). Uygulama statik bir paket olduğu için taşınması küçük iş: derleme komutu aynı; `vercel.json`'daki güvenlik başlıkları (CSP) yeni sağlayıcının biçimine çevrilir; önizleme ortamı ve alan adı yeniden bağlanır.
 
-Karar kurum sahibinin (bütçe), zamanı C1 (alan adı) ile birlikte.
+**Karar (kurum sahibi, 2026-12-04): Cloudflare Pages'e geçilir.** Zamanı C1 (alan adı) ile birlikte ve **ücret alınan ilk kurumdan önce**; iş ROADMAP **C1b**. Geçişte yapılacaklar:
+
+1. Cloudflare Pages projesi depoya bağlanır (kurum sahibi; hesap açma insan işi). Derleme komutu ve çıktı klasörü bugünküyle aynı.
+2. `vercel.json`'daki güvenlik başlıkları (CSP, `frame-ancestors`, HSTS vb.) ve SPA yönlendirmesi Cloudflare'in `_headers` / `_redirects` dosyalarına çevrilir; `vite.config.ts`'deki CSP–Supabase adresi denetimi yeni dosyaya bakacak şekilde güncellenir.
+3. Ortam değişkenleri (`VITE_*`) Cloudflare paneline girilir; önizleme dağıtımları PR'lara bağlanır.
+4. Alan adı Cloudflare'e yönlendirilir; Supabase Auth'taki site ve yönlendirme adresleri yeni adrese çevrilir (`PLATFORM_SETTINGS.md`).
+5. Sağlık kontrolündeki `SITE_URL` ve belgelerdeki `orbit-v3-kappa.vercel.app` adresleri güncellenir; bir süre iki adres yan yana çalışır, sonra Vercel projesi kapatılır.
 
 **b) GitHub Actions: zamanlanmış işler güvenilmez, gizli depoda dakika kotası var.**
 
 - Sağlık Kontrolü `7,37 * * * *` (günde 48) yazılı ama son iki haftada günde **2–4** koştu; Gece Yedeği 00:17 yerine saatlerce geç, 3 Aralık'ta hiç koşmadı. GitHub zamanlanmış işleri yoğunlukta erteler ya da atlar; bu kendi belgesinde yazılıdır.
 - Depo 2026-12-02'de gizliye alındı; gizli depoda Actions dakikası kotadan düşer. Hesap **GitHub Pro** (eğitim indirimiyle ücretsiz): ayda **3.000 dakika** dahil. Fatura panelinden (kurum sahibiyle birlikte, 2026-12-04): Aralık'ın ilk dört gününde **755 dakika**, faturalanan $0. Depo gizlendikten sonraki hız günde ~200 dakika → ay sonunda **~6.000 dakika**, kotanın yaklaşık iki katı. Bütçe tanımlı değil (panel: "bütçe yoksa kullanım sınırsız"); kota aşılınca ya dakika başı ücret ($0,006 → aşım ~$18–20/ay) ya da kayıtlı ödeme yoksa işler durur: **zorunlu kapılar koşmaz → PR birleştirilemez, gece yedeği durur.**
 - Dakikanın **yarısı CodeQL'e** gidiyor (2–4 Aralık: CodeQL 234, CI 124, Supabase testleri 95, yedek 4 dakika). Gizli depoda CodeQL sonuç da yüklemiyor (`PLATFORM_SETTINGS.md` §3.6) — her PR'da koşması en pahalı ve en az getirili iş. Öneri: CodeQL'i haftalık zamanlanmış + elle tetiklenir yapmak, zorunlu kontrollerden çıkarmak (panel ayarı, insan işi); bu tek başına aylık kullanımı kotanın altına indirir.
+- **CodeQL düzeltildi (#551):** birleştirme sonrası ikinci tarama ve belge PR'ları kalktı, pazartesi haftalık tam tarama eklendi. Beklenen aylık kullanım ~3.000 dakika civarı — kotanın tam sınırında; bu yüzden bütçe de kurulur.
+- **Bütçe ayarı (kurum sahibi, GitHub → Settings → Billing → Budgets and alerts):** bugün bütçe yok, yani kota aşılırsa harcama sınırsız. Önerilen: **Actions** ürünü için aylık **5 $** bütçe, "Stop usage when budget limit is reached" **açık**, uyarılar %75 / %90 / %100. Böylece kota biraz aşılırsa iş durmaz (5 $ ≈ 830 dakika), kontrolden çıkarsa en kötü fatura 5 $ olur ve e-posta erken gelir. "Included usage alerts: On" zaten açık: ücretsiz kotanın dolmasına yaklaşıldığında e-posta gönderir.
 - Sonuç: izleme GitHub'ın zamanlayıcısına emanet edilemez → A3'te dışarıdan bakan ücretsiz bir bekçi (dakikalık); yedek de zamanında koşacak bir yere ya da en azından "dün yedek alınmadı" alarmına bağlanmalı.
 
 **c) Dosyalar yedeklenmiyor.** Gece yedeği yalnız `auth` ve `public` şemalarını alıyor; görev dosyası ve `ops/yedek/README.md` _"storage kullanılmaya başlanırsa güncellenmeli"_ diyordu ve 4.19 (ödev eki, 2026-12-02) ile 4.21 (defter fotoğrafı, 2026-12-03) bunu yapmadı (**K-11**: zemini değiştiren iş, kaydını da yapar). Bugün iki depo da boş (0 MB) — yani kayıp yok, açık gerçek veri gelmeden kapanmalı. T4'ün (kötü gün tatbikatları) içine alt iş olarak eklenir: dosyaları da kapsayan yedek + bir geri yükleme provası.
@@ -122,4 +130,5 @@ Taşınabilirliği bozan yeni bir bağ yok. Tek pürüz: Supabase adresinin CSP'
 - **R1 (dayanıklılık tasarımı)** §2'nin 1–3. satırlarını tasarlar; sırası değişmez.
 - **A3 (izleme)** önem kazandı: GitHub zamanlayıcısının yerine dışarıdan bakan bekçi; "dün yedek yok" alarmı.
 - **T4 (kötü gün)** alt iş aldı: dosyaları da kapsayan yedek ve geri yükleme provası.
-- **Kurum sahibinin kararı gereken:** Vercel planı (§4-a) ve CodeQL'in sıklığı (§4-b — dakika kotasının iki katına gidiliyor).
+- **Cloudflare Pages'e geçiş** kararlaştırıldı (§4-a) → ROADMAP **C1b**, C1 ile birlikte.
+- **Kurum sahibinin panel işi:** Actions bütçesi (§4-b).

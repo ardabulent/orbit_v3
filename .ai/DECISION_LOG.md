@@ -4972,7 +4972,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 **Durum:** Kabul edildi · belge `.ai/ALTYAPI.md`
 **Tarih:** 2026-12-04
-**Onaylayan:** Arda Bülent — A1'in kendisi pilot planında onaylıydı; §4'teki iki konu karar bekliyor
+**Onaylayan:** Arda Bülent — A1 pilot planında onaylıydı; Cloudflare geçişi ve CodeQL düzenlemesi 2026-12-04'te onaylandı
 
 **Bağlam:** Pilot planı A1, R1'den önce sistemin parçalarını, tek hata noktalarını, API katmanı kararını ve taşınabilirliği ölçmeyi istiyordu. Ölçüm koddan, GitHub koşu geçmişinden ve canlıdan salt okunur yapıldı.
 
@@ -4981,7 +4981,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - **Ayrı API sunucusu yine yok.** Yüzey 2026-09'dan bu yana büyüdü (46 → 168 tablo çağrısı, 9 → 63 RPC, 5 → 11 Edge Function) ama büyüme ağır işi zaten SQL fonksiyonlarına ve Edge'e itiyor; güvenlik sınırı RLS'te tek yerde kalıyor. Yeniden açılma şartları `ALTYAPI.md` §3'te.
 - **İzleme GitHub'ın zamanlanmış işlerine emanet edilmez.** "Yarım saatte bir" yazan sağlık kontrolü günde 2–4 kez koşuyordu ve 2–4 Aralık'ta bir sayı biçimi yüzünden sessizce kırmızıydı (#549). A3'te dışarıdan bakan bekçi şart; gece yedeğine "dün yedek yok" alarmı.
 - **Dosyalar yedeğe girer** (T4 alt işi). Gece yedeği `storage` almıyordu; görev "kullanılmaya başlanırsa güncellenir" diyordu ve 4.19/4.21 güncellemedi (K-11). Depolar bugün boş.
-- **Kurum sahibine iki konu:** Vercel Hobby planı ticari kullanım için değil (Pro ya da ücretsiz ve ticari kullanıma açık statik barındırma; C1 ile birlikte). Depo gizliye alındığından beri GitHub Actions kotası: Pro'nun 3.000 dakikasına karşı ayda ~6.000 dakika gidişatı (Aralık'ın ilk 4 günü 755 dk, panelden); yarısı CodeQL ve gizli depoda sonuç yüklemiyor → CodeQL haftalığa çekilmesi önerildi.
+- **Statik barındırma Cloudflare Pages'e taşınır** (kurum sahibi, 2026-12-04): Vercel Hobby ticari kullanım için değil; Pro yerine ücretsiz ve ticari kullanıma açık Cloudflare Pages seçildi. C1 ile birlikte, ilk ücretli kurumdan önce (ROADMAP C1b). Uygulama statik olduğu için taşınabilirlik kuralına (kısıt 6) uygun. Depo gizliye alındığından beri GitHub Actions kotası: Pro'nun 3.000 dakikasına karşı ayda ~6.000 dakika gidişatı (Aralık'ın ilk 4 günü 755 dk, panelden); yarısı CodeQL ve gizli depoda sonuç yüklemiyor → CodeQL'in birleştirme sonrası tekrarı ve belge PR'ları kalktı, haftalık tam tarama eklendi (#551); Actions için 5 $ durduran bütçe önerildi.
 
 **Gerekçe:** Tek hata noktalarının hiçbiri "araya sunucu olmamasından" doğmuyor; hepsi önbellek, özet tablo, yedek ve izleme işi — zaten R1/R1b/A3/T4'te. API katmanı eklemek yetkiyi iki yerde yazmak ya da RLS'i atlamak demekti.
 
