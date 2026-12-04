@@ -103,17 +103,17 @@ export function LoginShowcasePanel() {
 /**
  * Telefonda (lg altı) sayfanın üstündeki koyu bant: bilgisayardaki sağ panelin
  * kimliği — logo, "ORBIT education", ana başlık. Form altında beyaz yaprakta.
+ *
+ * Renk bilgisayardaki panelle aynı (2026-12-04, kurum sahibi): düz
+ * `slate-900` + sağ üstte bulanık mavi ışık. Önceki lacivert→mavi geçiş
+ * panelle uyuşmuyordu; keskin çemberler de başlığın üstünden geçiyordu.
  */
 export function LoginMobileHero() {
   return (
-    <div className="relative overflow-hidden bg-[linear-gradient(160deg,#0f172a,#1e3a8a)] px-6 pb-12 pt-7 text-white lg:hidden">
+    <div className="relative overflow-hidden bg-slate-900 px-6 pb-12 pt-7 text-white lg:hidden">
       <div
         aria-hidden
-        className="absolute -right-24 -top-20 h-64 w-64 rounded-full border border-sky-300/30"
-      />
-      <div
-        aria-hidden
-        className="absolute -right-12 -top-8 h-40 w-40 rounded-full border border-sky-300/45"
+        className="absolute -right-20 -top-16 h-56 w-56 rounded-full bg-blue-500/35 blur-3xl"
       />
       <div className="relative flex items-center gap-2.5">
         <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 p-2">

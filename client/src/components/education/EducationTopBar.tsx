@@ -49,14 +49,16 @@ export function EducationTopBar({
           adı okunur boyda, şube yanında etiket. Akademik dönem eskiden
           burada yazılıydı ve hiçbir yerden gelmiyordu; kurum adı
           çözülemezse başlık boş kalır. */}
-        <div className="flex min-w-0 items-center gap-2">
+        {/* Telefonda şube etiketi adın altına iner; yan yana iken sabit
+          genişlikli etiket kurum adını tamamen kesiyordu (2026-12-04). */}
+        <div className="flex min-w-0 flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-2">
           {organizationName ? (
-            <p className="truncate text-[14px] font-bold text-slate-800">
+            <p className="max-w-full truncate text-[14px] font-bold leading-tight text-slate-800">
               {organizationName}
             </p>
           ) : null}
           {branchName ? (
-            <span className="shrink-0 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+            <span className="max-w-full shrink-0 truncate rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500">
               {branchName}
             </span>
           ) : null}
