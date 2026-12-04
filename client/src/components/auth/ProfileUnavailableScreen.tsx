@@ -2,15 +2,35 @@ import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { AuthShell, authButtonClassName } from "./AuthShell";
 
+const PROFILE_TEXT = {
+  title: "Bilgileriniz okunamadı",
+  description:
+    "Kullanıcı bilgileriniz yüklenirken bir sorun oluştu. Bu genellikle geçici bir bağlantı durumudur; sorun devam ederse kurum yöneticinize başvurun.",
+};
+
+/**
+ * Sunucu geçici olarak yanıt vermiyor (R1, 2026-12-04): oturum açık,
+ * kimlik arka planda yeniden okunuyor. Kullanıcı giriş ekranına atılmaz.
+ */
+const SERVICE_TEXT = {
+  title: "Sistem şu an yanıt vermiyor",
+  description:
+    "Oturumunuz açık ve verileriniz güvende. Sunucuya şu an ulaşılamıyor; birkaç saniyede bir kendiliğinden yeniden deneniyor ve bağlantı gelince paneliniz açılır.",
+};
+
 export function ProfileUnavailableScreen({
   onRetry,
   onSignOut,
+  reason = "profile",
 }: {
+  /** "profile": profil okunamadı; "service": sunucu yanıt vermiyor (R1). */
+  reason?: "profile" | "service";
   /** Profil bilgisini ve kimliği yeniden okur. Hata fırlatırsa mesajı ekranda gösterir. */
   onRetry: () => Promise<void>;
   /** Kullanıcı oturumu kapatıp çıkmak isterse. */
   onSignOut: () => void;
 }) {
+  const text = reason === "service" ? SERVICE_TEXT : PROFILE_TEXT;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,8 +63,8 @@ export function ProfileUnavailableScreen({
 
   return (
     <AuthShell
-      title="Bilgileriniz okunamadı"
-      description="Kullanıcı bilgileriniz yüklenirken bir sorun oluştu. Bu genellikle geçici bir bağlantı durumudur; sorun devam ederse kurum yöneticinize başvurun."
+      title={text.title}
+      description={text.description}
       footer={footer}
     >
       <div className="space-y-4">

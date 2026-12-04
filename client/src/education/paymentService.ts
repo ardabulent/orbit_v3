@@ -549,7 +549,7 @@ export async function savePaymentPlan(input: {
   });
 
   if (error) {
-    throw new Error(translatePaymentError(error));
+    throw new Error(translatePaymentError(error), { cause: error });
   }
 
   return data as string;
@@ -572,7 +572,7 @@ export async function archivePaymentPlan(
     .select("id");
 
   if (error) {
-    throw new Error(translatePaymentError(error));
+    throw new Error(translatePaymentError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -596,7 +596,7 @@ export async function restorePaymentPlan(
     .select("id");
 
   if (error) {
-    throw new Error(translatePaymentError(error));
+    throw new Error(translatePaymentError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -635,7 +635,7 @@ export async function loadPlanInstallments(
     .order("due_date", { ascending: true });
 
   if (error) {
-    throw new Error(translatePaymentError(error));
+    throw new Error(translatePaymentError(error), { cause: error });
   }
 
   return (data ?? []).map(row => ({
@@ -676,7 +676,7 @@ export async function loadInstallmentsForPlans(
     .order("due_date", { ascending: true });
 
   if (error) {
-    throw new Error(translatePaymentError(error));
+    throw new Error(translatePaymentError(error), { cause: error });
   }
 
   for (const row of data ?? []) {
@@ -715,7 +715,7 @@ export async function markInstallmentPaid(
     .select("id");
 
   if (error) {
-    throw new Error(translatePaymentError(error));
+    throw new Error(translatePaymentError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -739,7 +739,7 @@ export async function unmarkInstallmentPaid(
     .select("id");
 
   if (error) {
-    throw new Error(translatePaymentError(error));
+    throw new Error(translatePaymentError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {

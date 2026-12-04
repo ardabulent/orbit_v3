@@ -25,6 +25,7 @@ export default function Home() {
     switchDemoRole,
     completeRequiredPasswordChange,
     refreshIdentity,
+    serviceUnavailable,
   } = useAuth();
 
   const handleLogout = async () => {
@@ -59,6 +60,19 @@ export default function Home() {
   // yapmaya çalışır ve şifresini asla belirleyemez.
   if (passwordRecovery) {
     return <Redirect to="/sifre-belirle" />;
+  }
+
+  // Oturum açık ama sunucu yanıt vermiyor (R1): giriş formu göstermek
+  // kullanıcıya "çıkış yaptınız" demek olurdu. Kimlik arka planda yeniden
+  // okunuyor; "Tekrar dene" hemen dener.
+  if (!identity && serviceUnavailable) {
+    return (
+      <ProfileUnavailableScreen
+        reason="service"
+        onRetry={refreshIdentity}
+        onSignOut={() => void handleLogout()}
+      />
+    );
   }
 
   if (!identity) {

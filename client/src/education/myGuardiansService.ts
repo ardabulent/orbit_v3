@@ -22,7 +22,7 @@ export function toMyGuardians(
 export async function loadMyGuardians(): Promise<MyGuardian[]> {
   const { data, error } = await supabase.rpc("my_guardian_names");
   if (error) {
-    throw new Error("Veli bilgisi okunamadı.");
+    throw new Error("Veli bilgisi okunamadı.", { cause: error });
   }
   return toMyGuardians(
     (data ?? []) as { guardian_id: string; full_name: string }[]

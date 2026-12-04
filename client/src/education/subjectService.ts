@@ -87,7 +87,7 @@ export async function loadSubjects(
     .limit(limit);
 
   if (error) {
-    throw new Error(translateSubjectError(error));
+    throw new Error(translateSubjectError(error), { cause: error });
   }
 
   const rawRows = (data ?? []) as RawSubjectRow[];
@@ -119,7 +119,7 @@ export async function createSubject(
     .single();
 
   if (error) {
-    throw new Error(translateSubjectError(error));
+    throw new Error(translateSubjectError(error), { cause: error });
   }
 
   return mapSubject(data as RawSubjectRow);
@@ -148,7 +148,7 @@ export async function updateSubject(
     .select("id, organization_id, name, archived_at, created_at, updated_at");
 
   if (error) {
-    throw new Error(translateSubjectError(error));
+    throw new Error(translateSubjectError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -179,7 +179,7 @@ export async function archiveSubject(
     .select("id");
 
   if (error) {
-    throw new Error(translateSubjectError(error));
+    throw new Error(translateSubjectError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -205,7 +205,7 @@ export async function restoreSubject(
     .select("id");
 
   if (error) {
-    throw new Error(translateSubjectError(error));
+    throw new Error(translateSubjectError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {

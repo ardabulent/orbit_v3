@@ -122,9 +122,11 @@ export async function issueAccountLinkCode(): Promise<string> {
   if (error) {
     const details = (error as { details?: string | null })?.details?.trim();
     if (details && details in LINK_ERROR_MESSAGES) {
-      throw new Error(LINK_ERROR_MESSAGES[details]);
+      throw new Error(LINK_ERROR_MESSAGES[details], { cause: error });
     }
-    throw new Error(userFacingErrorText(error) ?? "Bağlama kodu üretilemedi.");
+    throw new Error(userFacingErrorText(error) ?? "Bağlama kodu üretilemedi.", {
+      cause: error,
+    });
   }
 
   if (!data || typeof data !== "string") {
@@ -152,7 +154,10 @@ export async function unlinkAccounts(): Promise<number> {
 
   if (error) {
     throw new Error(
-      translateLinkError(error as { details?: string | null; message?: string })
+      translateLinkError(
+        error as { details?: string | null; message?: string }
+      ),
+      { cause: error }
     );
   }
 
@@ -176,7 +181,7 @@ export async function linkAccounts(linkCode: string): Promise<string> {
   });
 
   if (error) {
-    throw new Error(translateLinkError(error));
+    throw new Error(translateLinkError(error), { cause: error });
   }
 
   return data as string;
@@ -194,7 +199,8 @@ export async function loadLinkedAccounts(): Promise<LinkedAccount[]> {
 
   if (error) {
     throw new Error(
-      userFacingErrorText(error) ?? "Bağlı hesaplar yüklenemedi."
+      userFacingErrorText(error) ?? "Bağlı hesaplar yüklenemedi.",
+      { cause: error }
     );
   }
 
@@ -265,18 +271,20 @@ export async function switchAccount(targetUserId: string): Promise<void> {
       errorCode === "forbidden" ||
       (error as Error).message?.includes("403")
     ) {
-      throw new Error("Bu hesaba geçiş yapılamadı.");
+      throw new Error("Bu hesaba geçiş yapılamadı.", { cause: error });
     }
 
     if (errorCode === "request_in_progress") {
-      throw new Error("İşlem devam ediyor. Lütfen bekleyin.");
+      throw new Error("İşlem devam ediyor. Lütfen bekleyin.", { cause: error });
     }
 
     if (errorCode === "rate_limited") {
-      throw new Error("Çok fazla deneme yapıldı. Lütfen biraz bekleyin.");
+      throw new Error("Çok fazla deneme yapıldı. Lütfen biraz bekleyin.", {
+        cause: error,
+      });
     }
 
-    throw new Error("Bu hesaba geçiş yapılamadı.");
+    throw new Error("Bu hesaba geçiş yapılamadı.", { cause: error });
   }
 
   const payload = (
@@ -304,7 +312,7 @@ export async function switchAccount(targetUserId: string): Promise<void> {
   });
 
   if (setSessionError) {
-    throw new Error("Yeni oturum başlatılamadı.");
+    throw new Error("Yeni oturum başlatılamadı.", { cause: setSessionError });
   }
 }
 
@@ -378,14 +386,16 @@ export async function revokeParkedSession(
 
   if (setSessionError) {
     throw new Error(
-      `Park edilmiş oturum açılamadı: ${(setSessionError as Error).message || "Bilinmeyen hata"}`
+      `Park edilmiş oturum açılamadı: ${(setSessionError as Error).message || "Bilinmeyen hata"}`,
+      { cause: setSessionError }
     );
   }
 
   const { error: signOutError } = await secondaryClient.auth.signOut();
   if (signOutError) {
     throw new Error(
-      `Park edilmiş oturum kapatılamadı: ${(signOutError as Error).message || "Bilinmeyen hata"}`
+      `Park edilmiş oturum kapatılamadı: ${(signOutError as Error).message || "Bilinmeyen hata"}`,
+      { cause: signOutError }
     );
   }
 }

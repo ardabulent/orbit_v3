@@ -91,7 +91,7 @@ export async function loadSubstitutes(
     .limit(limit);
 
   if (error) {
-    throw new Error(translateSubstituteError(error));
+    throw new Error(translateSubstituteError(error), { cause: error });
   }
 
   const rows = ((data ?? []) as RawSubstituteRow[]).map(mapSubstitute);
@@ -121,7 +121,7 @@ export async function createSubstitute(
     .single();
 
   if (error) {
-    throw new Error(translateSubstituteError(error));
+    throw new Error(translateSubstituteError(error), { cause: error });
   }
 
   return mapSubstitute(data as RawSubstituteRow);
@@ -144,7 +144,7 @@ export async function cancelSubstitute(
     .select("id");
 
   if (error) {
-    throw new Error(translateSubstituteError(error));
+    throw new Error(translateSubstituteError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {

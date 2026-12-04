@@ -503,6 +503,66 @@ describe("v1.3-07: Kimlik çözümü sürerken yapılan çıkış (#213)", () =>
     expect(seen.context?.identity?.displayName).toBe("İkinci Kullanıcı");
   });
 
+  async function renderWithMembershipError(error: unknown) {
+    const seen: { context: AuthContextValue | null } = { context: null };
+    function TestConsumer() {
+      seen.context = useContext(AuthContext);
+      return null;
+    }
+    fromMock.mockImplementation((table: string) => {
+      if (table === "organization_memberships") {
+        return chainReturning({ data: null, error });
+      }
+      return chainReturning(empty);
+    });
+    const rootDiv = mockDoc.createElement("div");
+    mockDoc.body.appendChild(rootDiv);
+    const root = ReactDOM.createRoot(rootDiv as unknown as HTMLElement);
+    await React.act(async () => {
+      root.render(
+        React.createElement(
+          QueryClientProvider,
+          { client: new QueryClient() },
+          React.createElement(
+            AuthProvider,
+            null,
+            React.createElement(TestConsumer)
+          )
+        )
+      );
+    });
+    await React.act(async () => {
+      authChangeListener!("INITIAL_SESSION", testSession);
+      await new Promise(r => setTimeout(r, 20));
+    });
+    return { seen, root };
+  }
+
+  it("R1 — sunucu zaman aşımında kimlik okunamazsa kullanıcı giriş ekranına atılmaz", async () => {
+    signOutMock.mockClear();
+    const { seen, root } = await renderWithMembershipError({
+      message: "RequestTimeoutError: Sunucu 15 saniyede yanıt vermedi.",
+      code: "",
+    });
+    expect(seen.context?.identity).toBeNull();
+    expect(seen.context?.serviceUnavailable).toBe(true);
+    expect(signOutMock).not.toHaveBeenCalled();
+    // "Yükleniyor" kilidi okuma bitince kalkar; ekran "sistem yanıt vermiyor" der.
+    expect(seen.context?.loading).toBe(false);
+    // Söküm bekleyen yeniden deneme zamanlayıcısını iptal eder.
+    await React.act(async () => root.unmount());
+  });
+
+  it("R1 — yetki reddinde eskisi gibi kimlik temizlenir, 'sistem yanıt vermiyor' denmez", async () => {
+    const { seen, root } = await renderWithMembershipError({
+      code: "42501",
+      message: "permission denied",
+    });
+    expect(seen.context?.identity).toBeNull();
+    expect(seen.context?.serviceUnavailable).toBe(false);
+    await React.act(async () => root.unmount());
+  });
+
   it("Test 4 — kimlik okuması başarısızken signIn fırlatmalı ve signOut çağrılmalı", async () => {
     const seen: { context: AuthContextValue | null } = { context: null };
 

@@ -104,7 +104,7 @@ export async function loadAttendanceWeeks(
   });
 
   if (error) {
-    throw new Error(translateReportError(error));
+    throw new Error(translateReportError(error), { cause: error });
   }
 
   if (!data) {
@@ -178,7 +178,7 @@ export async function loadExamAverages(
   });
 
   if (error) {
-    throw new Error(translateReportError(error));
+    throw new Error(translateReportError(error), { cause: error });
   }
 
   if (!data) {
@@ -254,7 +254,7 @@ export async function loadHomeworkWeeks(
   });
 
   if (error) {
-    throw new Error(translateReportError(error));
+    throw new Error(translateReportError(error), { cause: error });
   }
 
   if (!data) {
@@ -346,7 +346,7 @@ export async function loadClassComparison(
   });
 
   if (error) {
-    throw new Error(translateReportError(error));
+    throw new Error(translateReportError(error), { cause: error });
   }
 
   const rows: ClassComparisonRow[] = [];
@@ -420,7 +420,7 @@ export async function loadAttentionStudents(
   });
 
   if (error) {
-    throw new Error(translateReportError(error));
+    throw new Error(translateReportError(error), { cause: error });
   }
 
   const rows: AttentionStudent[] = [];

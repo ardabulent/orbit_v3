@@ -5,6 +5,7 @@ import { isDemoMode } from "@/auth/runtime";
 import { supabase } from "@/lib/supabaseClient";
 import { realtime } from "@/lib/realtimeClient";
 import { reportError } from "@/errorReporting/installErrorReporting";
+import { reconnectStaggerMs } from "@/lib/jitter";
 import { communicationKeys } from "@/communication/communicationQueries";
 
 /**
@@ -25,6 +26,7 @@ export function useUserChannel(): void {
     if (!userId) return;
     let active = true;
     let hadDisconnected = false;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
     const refresh = () =>
       queryClient.invalidateQueries({ queryKey: communicationKeys.all });
@@ -58,8 +60,15 @@ export function useUserChannel(): void {
       channel.subscribe(status => {
         if (!active) return;
         if (status === "SUBSCRIBED") {
-          // Kopukken gelen dürtmeler kaçmış olabilir.
-          if (hadDisconnected) void refresh();
+          // Kopukken gelen dürtmeler kaçmış olabilir. Tazeleme 0–10 sn
+          // yayılır (R1): kesinti dönüşünde herkes aynı anda bağlanır.
+          if (hadDisconnected) {
+            if (reconnectTimer) clearTimeout(reconnectTimer);
+            reconnectTimer = setTimeout(() => {
+              reconnectTimer = null;
+              if (active) void refresh();
+            }, reconnectStaggerMs());
+          }
           hadDisconnected = false;
         } else if (
           status === "TIMED_OUT" ||
@@ -73,6 +82,7 @@ export function useUserChannel(): void {
 
     return () => {
       active = false;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
       if (channel) void realtime.removeChannel(channel);
     };
   }, [userId, queryClient]);

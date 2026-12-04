@@ -3,6 +3,7 @@ import { FunctionsClient } from "@supabase/functions-js";
 import { createFileStorage } from "./fileStorage";
 import { PostgrestClient } from "@supabase/postgrest-js";
 import { createClockSkewRetryFetch } from "./clockSkewRetryFetch";
+import { createTimeoutFetch } from "./requestTimeout";
 import {
   newTabId,
   removeLegacyAuthTokens,
@@ -62,6 +63,20 @@ const baseFetch = createClockSkewRetryFetch((input, init) =>
   fetch(input, init)
 );
 
+/**
+ * İstek süre sınırları (R1, 2026-12-04; ayrıntı `requestTimeout.ts`). Süre
+ * yanıtın başlığı gelene kadar sayılır.
+ *   - veri (PostgREST): 15 sn — veritabanı zaten 8 sn'de keser
+ *     (`statement_timeout`); 15 sn ağ ve kuyruk payı.
+ *   - oturum: 20 sn — oturum istemcisi zaman aşımını kendisi yeniden dener.
+ *   - Edge fonksiyonları: 60 sn — toplu içe aktarma, kurum silme gibi uzun işler.
+ *   - dosya deposu: 120 sn — yavaş telefon bağlantısında 10 MB yükleme.
+ */
+export const REST_TIMEOUT_MS = 15_000;
+const AUTH_TIMEOUT_MS = 20_000;
+const FUNCTIONS_TIMEOUT_MS = 60_000;
+const STORAGE_TIMEOUT_MS = 120_000;
+
 const auth = new AuthClient({
   url: `${SUPABASE_URL}/auth/v1`,
   headers: {
@@ -73,7 +88,7 @@ const auth = new AuthClient({
   persistSession: true,
   autoRefreshToken: true,
   detectSessionInUrl: true,
-  fetch: baseFetch,
+  fetch: createTimeoutFetch(baseFetch, AUTH_TIMEOUT_MS),
 });
 
 /** Oturum varsa kullanıcının jetonu, yoksa null. */
@@ -87,18 +102,26 @@ export async function currentAccessToken(): Promise<string | null> {
  * yoksa anonim anahtarla gider. `@supabase/supabase-js` istemcisinin
  * `fetchWithAuth` davranışının aynısıdır (2.118.0).
  */
-const fetchWithAuth: typeof fetch = async (input, init) => {
-  const token = await currentAccessToken();
-  const headers = new Headers(init?.headers);
-  if (!headers.has("apikey")) headers.set("apikey", SUPABASE_ANON_KEY);
-  if (!headers.has("Authorization")) {
-    headers.set("Authorization", `Bearer ${token ?? SUPABASE_ANON_KEY}`);
-  }
-  return baseFetch(input, { ...init, headers });
-};
+function createFetchWithAuth(timeoutMs: number): typeof fetch {
+  const timed = createTimeoutFetch(baseFetch, timeoutMs);
+  return async (input, init) => {
+    const token = await currentAccessToken();
+    const headers = new Headers(init?.headers);
+    if (!headers.has("apikey")) headers.set("apikey", SUPABASE_ANON_KEY);
+    if (!headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${token ?? SUPABASE_ANON_KEY}`);
+    }
+    return timed(input, { ...init, headers });
+  };
+}
 
+// `retry: false` (R1, 2026-12-04): istemcinin kendi okuma tekrarı (3 kez,
+// 1-2-4 sn, rastgelelik yok) kapalı; tekrar kuralının tek yeri
+// `lib/queryRetry.ts`. İkisi birlikte kesintide istek sayısını 8'e
+// katlıyordu.
 const rest = new PostgrestClient(`${SUPABASE_URL}/rest/v1`, {
-  fetch: fetchWithAuth,
+  fetch: createFetchWithAuth(REST_TIMEOUT_MS),
+  retry: false,
 });
 
 /**
@@ -119,7 +142,10 @@ export const supabase = {
   from: (relation: string) => rest.from(relation),
   rpc: rest.rpc.bind(rest),
   functions: new FunctionsClient(`${SUPABASE_URL}/functions/v1`, {
-    customFetch: fetchWithAuth,
+    customFetch: createFetchWithAuth(FUNCTIONS_TIMEOUT_MS),
   }),
-  storage: createFileStorage(`${SUPABASE_URL}/storage/v1`, fetchWithAuth),
+  storage: createFileStorage(
+    `${SUPABASE_URL}/storage/v1`,
+    createFetchWithAuth(STORAGE_TIMEOUT_MS)
+  ),
 };

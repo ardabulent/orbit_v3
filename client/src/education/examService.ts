@@ -464,7 +464,7 @@ export async function loadLatestExam(
     .limit(1);
 
   if (error) {
-    throw new Error(translateExamError(error));
+    throw new Error(translateExamError(error), { cause: error });
   }
 
   const rawRows = (data ?? []) as RawLatestExamRow[];
@@ -527,7 +527,7 @@ export async function createExam(
     .single();
 
   if (error) {
-    throw new Error(translateExamError(error));
+    throw new Error(translateExamError(error), { cause: error });
   }
 
   return { id: data.id };
@@ -570,7 +570,7 @@ export async function updateExam(
     .select("id");
 
   if (error) {
-    throw new Error(translateExamError(error));
+    throw new Error(translateExamError(error), { cause: error });
   }
 
   // K-14: sıfır satır etkileyen bir yazma "oldu" demez. RLS satırı
@@ -597,7 +597,7 @@ export async function archiveExam(
     .select("id");
 
   if (error) {
-    throw new Error(translateExamError(error));
+    throw new Error(translateExamError(error), { cause: error });
   }
 
   // K-14: sıfır satır etkileyen bir yazma "oldu" demez. RLS satırı
@@ -625,7 +625,7 @@ export async function restoreExam(
     .select("id");
 
   if (error) {
-    throw new Error(translateExamError(error));
+    throw new Error(translateExamError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -671,7 +671,7 @@ export async function loadExamSheet(
     .maybeSingle();
 
   if (examError) {
-    throw new Error(translateExamError(examError));
+    throw new Error(translateExamError(examError), { cause: examError });
   }
   if (!examData) {
     throw new Error(translateExamError({ code: "23503" }));
@@ -755,7 +755,7 @@ export async function loadExamSheet(
     : { data: [], error: null };
 
   if (enrollError) {
-    throw new Error(translateExamError(enrollError));
+    throw new Error(translateExamError(enrollError), { cause: enrollError });
   }
 
   // 3. Sınava ait mevcut sonuçları çek
@@ -766,7 +766,7 @@ export async function loadExamSheet(
     .eq("exam_id", examId);
 
   if (resultsError) {
-    throw new Error(translateExamError(resultsError));
+    throw new Error(translateExamError(resultsError), { cause: resultsError });
   }
 
   const scoreByStudentId = new Map<string, number>();
@@ -863,7 +863,7 @@ export async function saveExamResults(
   });
 
   if (error) {
-    throw new Error(translateExamError(error));
+    throw new Error(translateExamError(error), { cause: error });
   }
 
   return typeof data === "number" ? data : Number(data) || 0;

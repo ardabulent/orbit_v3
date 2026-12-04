@@ -141,7 +141,8 @@ export async function importStudents(
     throw new Error(
       error.code === "42501"
         ? "Toplu aktarımı yalnız kurum yöneticisi yapabilir."
-        : "Aktarım tamamlanamadı; hiçbir kayıt yazılmadı."
+        : "Aktarım tamamlanamadı; hiçbir kayıt yazılmadı.",
+      { cause: error }
     );
   }
 
@@ -187,7 +188,9 @@ export async function findExistingStudentNumbers(
     .in("student_number", unique);
 
   if (error) {
-    throw new Error("Kayıtlı öğrenciler denetlenemedi; hiçbir şey yazılmadı.");
+    throw new Error("Kayıtlı öğrenciler denetlenemedi; hiçbir şey yazılmadı.", {
+      cause: error,
+    });
   }
   return new Set(
     (data ?? [])

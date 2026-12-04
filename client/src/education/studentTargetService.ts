@@ -49,7 +49,7 @@ export async function loadStudentTargets(
     .eq("student_id", studentId)
     .not("target_net", "is", null);
   if (error) {
-    throw new Error(translateTargetError(error));
+    throw new Error(translateTargetError(error), { cause: error });
   }
   const targets: StudentTarget[] = [];
   for (const row of (data ?? []) as {
@@ -103,6 +103,6 @@ export async function saveStudentTargets(
     { onConflict: "student_id,subject_id" }
   );
   if (error) {
-    throw new Error(translateTargetError(error));
+    throw new Error(translateTargetError(error), { cause: error });
   }
 }

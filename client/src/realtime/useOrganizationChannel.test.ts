@@ -161,6 +161,12 @@ function createMockChannel(topic: string, opts: unknown): ChannelInstance {
   return instance;
 }
 
+// Kesinti sonrası tazelemenin rastgele gecikmesi (R1): testte elle ayarlanır.
+const jitter = vi.hoisted(() => ({ staggerMs: 0 }));
+vi.mock("@/lib/jitter", () => ({
+  reconnectStaggerMs: () => jitter.staggerMs,
+}));
+
 vi.mock("@/auth/runtime", () => ({
   get isDemoMode() {
     return isDemoModeMock;
@@ -593,6 +599,51 @@ describe("useOrganizationChannel (v1.3-05 Realtime Aboneliği ve Invalidation)",
     });
 
     await unmount();
+  });
+
+  it("12b. Yeniden bağlanınca toptan tazeleme rastgele gecikmeyle yapılır, hemen değil (R1)", async () => {
+    jitter.staggerMs = 80;
+    const { render, unmount } = renderHook({ organizationId: "org-yayma" });
+    await render();
+    const channel = activeChannels[activeChannels.length - 1];
+
+    await React.act(async () => {
+      channel.statusCallback?.("CHANNEL_ERROR", new Error("koptu"));
+      channel.statusCallback?.("SUBSCRIBED");
+      await new Promise(r => setTimeout(r, 10));
+    });
+    expect(invalidateQueriesSpy).not.toHaveBeenCalledWith({
+      queryKey: educationKeys.all,
+    });
+
+    await React.act(async () => {
+      await new Promise(r => setTimeout(r, 100));
+    });
+    expect(invalidateQueriesSpy).toHaveBeenCalledWith({
+      queryKey: educationKeys.all,
+    });
+
+    jitter.staggerMs = 0;
+    await unmount();
+  });
+
+  it("12c. Gecikme dolmadan sayfa kapanırsa tazeleme yapılmaz", async () => {
+    jitter.staggerMs = 80;
+    const { render, unmount } = renderHook({ organizationId: "org-kapanis" });
+    await render();
+    const channel = activeChannels[activeChannels.length - 1];
+
+    await React.act(async () => {
+      channel.statusCallback?.("CHANNEL_ERROR", new Error("koptu"));
+      channel.statusCallback?.("SUBSCRIBED");
+      await new Promise(r => setTimeout(r, 10));
+    });
+    await unmount();
+    await new Promise(r => setTimeout(r, 100));
+    expect(invalidateQueriesSpy).not.toHaveBeenCalledWith({
+      queryKey: educationKeys.all,
+    });
+    jitter.staggerMs = 0;
   });
 
   it("13. Oturum okunamazsa hata yutulmaz: durum hatayı taşır ve kaydediciye gider", async () => {

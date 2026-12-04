@@ -69,7 +69,10 @@ export async function loadStudentExams(
     .eq("organization_id", organizationId)
     .eq("student_id", studentId)
     .is("archived_at", null);
-  if (enrollmentError) throw new Error(translateExamError(enrollmentError));
+  if (enrollmentError)
+    throw new Error(translateExamError(enrollmentError), {
+      cause: enrollmentError,
+    });
   // Şube geneli sınav (1.5) yalnız öğrencinin şubesine; RLS öğrenciye ve
   // veliye kendi/çocuğunun kaydını açar.
   const { data: studentRow, error: studentError } = await supabase
@@ -78,7 +81,8 @@ export async function loadStudentExams(
     .eq("organization_id", organizationId)
     .eq("id", studentId)
     .maybeSingle();
-  if (studentError) throw new Error(translateExamError(studentError));
+  if (studentError)
+    throw new Error(translateExamError(studentError), { cause: studentError });
   const branchId = (studentRow as { branch_id?: string | null } | null)
     ?.branch_id;
   const classIds = [

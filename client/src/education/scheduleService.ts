@@ -270,7 +270,7 @@ async function loadSchedulePage(
     .range(from, to);
 
   if (error) {
-    throw new Error("Ders programı yüklenemedi.");
+    throw new Error("Ders programı yüklenemedi.", { cause: error });
   }
 
   return (data ?? []) as RawScheduleRow[];
@@ -351,7 +351,7 @@ export async function createScheduleEntry(
     .single();
 
   if (error) {
-    throw new Error(translateScheduleError(error));
+    throw new Error(translateScheduleError(error), { cause: error });
   }
 
   return { id: data.id };
@@ -419,7 +419,7 @@ export async function updateScheduleEntry(
     .select("id");
 
   if (error) {
-    throw new Error(translateScheduleError(error));
+    throw new Error(translateScheduleError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -448,7 +448,7 @@ export async function archiveScheduleEntry(
     .select("id");
 
   if (error) {
-    throw new Error(translateScheduleError(error));
+    throw new Error(translateScheduleError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {

@@ -87,7 +87,7 @@ export async function loadScheduleTemplates(
     .order("name", { ascending: true });
 
   if (error) {
-    throw new Error(translateTemplateError(error));
+    throw new Error(translateTemplateError(error), { cause: error });
   }
 
   return ((data ?? []) as RawTemplate[]).map(row => ({
@@ -128,7 +128,7 @@ export async function saveScheduleTemplate(input: {
   });
 
   if (error) {
-    throw new Error(translateTemplateError(error));
+    throw new Error(translateTemplateError(error), { cause: error });
   }
 
   return data as string;
@@ -152,7 +152,7 @@ export async function applyScheduleTemplate(input: {
   });
 
   if (error) {
-    throw new Error(translateTemplateError(error));
+    throw new Error(translateTemplateError(error), { cause: error });
   }
 
   return mapApplyResult(data);
@@ -202,7 +202,7 @@ export async function clearClassSchedule(classId: string): Promise<number> {
   });
 
   if (error) {
-    throw new Error(translateTemplateError(error));
+    throw new Error(translateTemplateError(error), { cause: error });
   }
 
   return Number(data ?? 0);
@@ -225,7 +225,7 @@ export async function archiveScheduleTemplate(
     .select("id");
 
   if (error) {
-    throw new Error(translateTemplateError(error));
+    throw new Error(translateTemplateError(error), { cause: error });
   }
   if (!data || data.length === 0) {
     throw new Error("Şablon bulunamadı veya işlem yetkiniz yok.");

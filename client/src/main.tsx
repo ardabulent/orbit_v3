@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import { AuthProvider } from "./auth/AuthProvider";
 import { purgeDemoStorageIfProduction } from "./lib/demoStorage";
+import { queryRetryDelayMs, shouldRetryQuery } from "./lib/queryRetry";
 import { installErrorReporting } from "./errorReporting/installErrorReporting";
 import "./index.css";
 
@@ -13,21 +14,6 @@ purgeDemoStorageIfProduction();
 // Ekrandaki yakalanmamış hatalar kendi veritabanımıza yazılır (v1.5-06).
 installErrorReporting();
 
-function isPermissionOrAuthError(error: unknown): boolean {
-  if (!error || typeof error !== "object") {
-    return false;
-  }
-  const err = error as Record<string, unknown>;
-  const status = err.status ?? err.statusCode;
-  if (status === 401 || status === 403) {
-    return true;
-  }
-  if (err.code === "42501" || err.code === "PGRST301") {
-    return true;
-  }
-  return false;
-}
-
 /**
  * React Query istemci varsayılanları (v1.3-00, mimari kararlar).
  *
@@ -35,6 +21,9 @@ function isPermissionOrAuthError(error: unknown): boolean {
  *    yeniden deneme yapılmaz. RLS'in reddettiği bir sorgu tekrar denense de reddedilir;
  *    tek sonucu kullanıcının hatayı üç kat geç görmesi ve sunucuya gereksiz yük
  *    binmesidir. Geçici ağ hatalarında 1 kez denemek yeterlidir.
+ *    **Sonradan düzeltme (2026-12-04, R1):** kural `lib/queryRetry.ts`'e taşındı.
+ *    Ağ hatası ve 5xx 2 kez, rastgele aralıkla (1–2 sn,
+ *    3–6 sn); zaman aşımı 1 kez; yetki ve sorgu süre sınırı hiç; bilinmeyen 1 kez.
  *
  * 2. Pencere odağında yeniden çekme (refetchOnWindowFocus): Kapalıdır.
  *    Dershanedeki ortak bilgisayarlarda sekmeler arası geçiş yoğundur; her odaklanmada
@@ -55,12 +44,8 @@ function isPermissionOrAuthError(error: unknown): boolean {
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: (failureCount, error) => {
-        if (isPermissionOrAuthError(error)) {
-          return false;
-        }
-        return failureCount < 1;
-      },
+      retry: shouldRetryQuery,
+      retryDelay: queryRetryDelayMs,
       refetchOnWindowFocus: false,
       staleTime: 60 * 1000,
       // Bağlantı yokken ya da sekme arka plandayken BEKLEME, dene ve hatayı

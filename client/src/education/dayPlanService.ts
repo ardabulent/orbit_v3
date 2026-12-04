@@ -347,7 +347,7 @@ export async function loadTasks(
     .limit(limit);
 
   if (error) {
-    throw new Error(translateDayPlanError(error));
+    throw new Error(translateDayPlanError(error), { cause: error });
   }
 
   const rawRows = (data ?? []) as RawTaskRow[];
@@ -386,7 +386,7 @@ export async function createTask(input: CreateTaskInput): Promise<TaskItem> {
     .single();
 
   if (error) {
-    throw new Error(translateDayPlanError(error));
+    throw new Error(translateDayPlanError(error), { cause: error });
   }
 
   return mapTaskRow(data as RawTaskRow);
@@ -425,7 +425,7 @@ export async function updateTask(
     .select(TASK_COLUMNS);
 
   if (error) {
-    throw new Error(translateDayPlanError(error));
+    throw new Error(translateDayPlanError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -458,7 +458,7 @@ export async function completeTask(
     .select(TASK_COLUMNS);
 
   if (error) {
-    throw new Error(translateDayPlanError(error));
+    throw new Error(translateDayPlanError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -491,7 +491,7 @@ export async function uncompleteTask(
     .select(TASK_COLUMNS);
 
   if (error) {
-    throw new Error(translateDayPlanError(error));
+    throw new Error(translateDayPlanError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -525,7 +525,7 @@ export async function archiveTask(
     .select("id");
 
   if (error) {
-    throw new Error(translateDayPlanError(error));
+    throw new Error(translateDayPlanError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -581,7 +581,7 @@ export async function loadCalendarEvents(
     .limit(limit);
 
   if (error) {
-    throw new Error(translateDayPlanError(error));
+    throw new Error(translateDayPlanError(error), { cause: error });
   }
 
   const rawRows = (data ?? []) as RawCalendarEventRow[];
@@ -637,7 +637,7 @@ export async function createCalendarEvent(
     .single();
 
   if (error) {
-    throw new Error(translateDayPlanError(error));
+    throw new Error(translateDayPlanError(error), { cause: error });
   }
 
   return mapCalendarEventRow(data as RawCalendarEventRow);
@@ -703,7 +703,7 @@ export async function updateCalendarEvent(
     );
 
   if (error) {
-    throw new Error(translateDayPlanError(error));
+    throw new Error(translateDayPlanError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -737,7 +737,7 @@ export async function archiveCalendarEvent(
     .select("id");
 
   if (error) {
-    throw new Error(translateDayPlanError(error));
+    throw new Error(translateDayPlanError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {

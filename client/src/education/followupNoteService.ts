@@ -86,7 +86,7 @@ export async function loadFollowupNotes(
     p_student_id: studentId,
   });
   if (error) {
-    throw new Error(translateNoteError(error));
+    throw new Error(translateNoteError(error), { cause: error });
   }
   const notes: FollowupNote[] = [];
   for (const row of (data ?? []) as Record<string, unknown>[]) {
@@ -119,7 +119,7 @@ export async function createFollowupNote(
     body: input.body.trim(),
   });
   if (error) {
-    throw new Error(translateNoteError(error));
+    throw new Error(translateNoteError(error), { cause: error });
   }
 }
 
@@ -134,7 +134,7 @@ async function updateNote(
     .eq("id", id)
     .select("id");
   if (error) {
-    throw new Error(translateNoteError(error));
+    throw new Error(translateNoteError(error), { cause: error });
   }
   if (!data || data.length === 0) {
     throw new Error("Bu notu yalnız yazan ya da yönetici değiştirebilir.");

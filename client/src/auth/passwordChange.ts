@@ -41,7 +41,8 @@ export async function changeOwnPassword(input: {
     throw new Error(
       signInError.status === 429
         ? "Çok fazla deneme yapıldı; birkaç dakika sonra yeniden deneyin."
-        : "Mevcut şifre yanlış."
+        : "Mevcut şifre yanlış.",
+      { cause: signInError }
     );
   }
 
@@ -54,7 +55,8 @@ export async function changeOwnPassword(input: {
         ? "Yeni şifre mevcut şifreyle aynı olamaz."
         : error.code === "weak_password"
           ? "Yeni şifre kuralları karşılamıyor."
-          : "Şifre değiştirilemedi; mevcut şifreniz geçerli kaldı. Lütfen yeniden deneyin."
+          : "Şifre değiştirilemedi; mevcut şifreniz geçerli kaldı. Lütfen yeniden deneyin.",
+      { cause: error }
     );
   }
 

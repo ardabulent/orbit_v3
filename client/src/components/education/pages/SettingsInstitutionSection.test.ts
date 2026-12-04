@@ -91,6 +91,7 @@ function renderWithAuth(
     cancelPasswordRecovery: vi.fn(),
     completeRequiredPasswordChange: vi.fn(),
     refreshIdentity: vi.fn(),
+    serviceUnavailable: false,
   };
 
   return renderToStaticMarkup(

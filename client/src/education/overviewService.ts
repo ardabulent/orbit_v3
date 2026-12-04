@@ -132,7 +132,7 @@ export async function loadAdminOverviewCounts(
   });
 
   if (error) {
-    throw new Error("Genel bakış sayıları yüklenemedi.");
+    throw new Error("Genel bakış sayıları yüklenemedi.", { cause: error });
   }
 
   const rows = (data ?? []) as RawCountsRow[];
@@ -147,7 +147,7 @@ export async function loadTodayLessons(
   });
 
   if (error) {
-    throw new Error("Bugünün dersleri yüklenemedi.");
+    throw new Error("Bugünün dersleri yüklenemedi.", { cause: error });
   }
 
   return ((data ?? []) as RawTodayLessonRow[]).map(mapTodayLessonRow);
@@ -176,7 +176,7 @@ export async function loadTeacherOverviewCounts(
   });
 
   if (error) {
-    throw new Error("Genel bakış sayıları yüklenemedi.");
+    throw new Error("Genel bakış sayıları yüklenemedi.", { cause: error });
   }
 
   const rows = (data ?? []) as RawTeacherCountsRow[];
@@ -192,7 +192,7 @@ export async function loadMyLessonsToday(
   });
 
   if (error) {
-    throw new Error("Bugünün dersleri yüklenemedi.");
+    throw new Error("Bugünün dersleri yüklenemedi.", { cause: error });
   }
 
   return ((data ?? []) as RawTodayLessonRow[]).map(mapTodayLessonRow);
@@ -285,7 +285,7 @@ export async function loadStudentOverview(
   });
 
   if (error) {
-    throw new Error("Genel bakış sayıları yüklenemedi.");
+    throw new Error("Genel bakış sayıları yüklenemedi.", { cause: error });
   }
 
   const rows = (data ?? []) as RawStudentOverviewRow[];
@@ -300,7 +300,7 @@ export async function loadStudentUpcomingHomework(
   });
 
   if (error) {
-    throw new Error("Yaklaşan ödevler yüklenemedi.");
+    throw new Error("Yaklaşan ödevler yüklenemedi.", { cause: error });
   }
 
   return ((data ?? []) as RawUpcomingHomeworkRow[]).map(row => ({
@@ -320,7 +320,7 @@ export async function loadStudentLessonsToday(
   });
 
   if (error) {
-    throw new Error("Bugünün dersleri yüklenemedi.");
+    throw new Error("Bugünün dersleri yüklenemedi.", { cause: error });
   }
 
   return ((data ?? []) as RawTodayLessonRow[]).map(mapTodayLessonRow);
@@ -341,7 +341,7 @@ export async function loadStudentOverdueInstallments(
   });
 
   if (error) {
-    throw new Error("Ödeme durumu yüklenemedi.");
+    throw new Error("Ödeme durumu yüklenemedi.", { cause: error });
   }
 
   const row = ((data ?? []) as { overdue_count: number | string | null }[])[0];

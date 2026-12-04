@@ -5,6 +5,7 @@ import { isDemoMode } from "@/auth/runtime";
 import { supabase } from "@/lib/supabaseClient";
 import { realtime } from "@/lib/realtimeClient";
 import { reportError } from "@/errorReporting/installErrorReporting";
+import { reconnectStaggerMs } from "@/lib/jitter";
 import { educationKeys } from "@/education/educationQueries";
 import {
   getAffectedQueryKeys,
@@ -51,6 +52,9 @@ export type UseOrganizationChannelOptions = {
  * 6. **Birleştirme (Debounce):** Arka arkaya gelen mesajlar 300 ms penceresinde toplanıp tekilleştirilir.
  * 7. **Kopma ve yeniden bağlanma (K-22):** Bağlantı koptuktan sonra tekrar `SUBSCRIBED` olunduğunda,
  *    kopukluk sırasında kaçırılan olayları telafi etmek için `educationKeys.all` bir kez toptan tazelenir.
+ *    Tazeleme 0–10 sn rastgele gecikmeyle başlar (R1, 2026-12-04): sunucu kesintiden dönünce
+ *    bütün ekranlar aynı anda yeniden bağlanır; gecikmesiz tazeleme herkesin bütün
+ *    sorgularını aynı saniyede sunucuya yollar.
  */
 export function useOrganizationChannel(
   options?: UseOrganizationChannelOptions
@@ -83,6 +87,7 @@ export function useOrganizationChannel(
   // Arka arkaya gelen mesajları biriktirme ve tekilleştirme
   const pendingTablesRef = useRef<Set<string>>(new Set());
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!isEnabled || !organizationId) {
@@ -180,8 +185,15 @@ export function useOrganizationChannel(
         // Bağlantı koptuktan sonra geri geldiyse: aradaki kaçan mesajları telafi etmek
         // için tüm eğitim sorguları tek seferlik toptan tazelenir (K-22).
         if (hadDisconnectedRef.current) {
-          queryClient.invalidateQueries({ queryKey: educationKeys.all });
           hadDisconnectedRef.current = false;
+          if (reconnectTimerRef.current) {
+            clearTimeout(reconnectTimerRef.current);
+          }
+          reconnectTimerRef.current = setTimeout(() => {
+            reconnectTimerRef.current = null;
+            if (!active) return;
+            queryClient.invalidateQueries({ queryKey: educationKeys.all });
+          }, reconnectStaggerMs());
         }
 
         wasConnectedRef.current = true;
@@ -206,6 +218,10 @@ export function useOrganizationChannel(
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
         debounceTimerRef.current = null;
+      }
+      if (reconnectTimerRef.current) {
+        clearTimeout(reconnectTimerRef.current);
+        reconnectTimerRef.current = null;
       }
       pendingTables.clear();
       authListener.subscription.unsubscribe();

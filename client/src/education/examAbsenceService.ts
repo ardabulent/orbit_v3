@@ -23,7 +23,7 @@ export async function loadExamAbsences(
     .eq("exam_id", examId)
     .is("archived_at", null);
 
-  if (error) throw new Error(translateAbsenceError(error));
+  if (error) throw new Error(translateAbsenceError(error), { cause: error });
 
   return new Map(
     ((data ?? []) as { student_id: string; reason: string | null }[]).map(
@@ -42,7 +42,7 @@ export async function markExamAbsent(input: {
     p_student_id: input.studentId,
     p_reason: input.reason.trim() || null,
   });
-  if (error) throw new Error(translateAbsenceError(error));
+  if (error) throw new Error(translateAbsenceError(error), { cause: error });
 }
 
 export async function restoreExamResult(input: {
@@ -53,7 +53,7 @@ export async function restoreExamResult(input: {
     p_exam_id: input.examId,
     p_student_id: input.studentId,
   });
-  if (error) throw new Error(translateAbsenceError(error));
+  if (error) throw new Error(translateAbsenceError(error), { cause: error });
 }
 
 export function translateAbsenceError(error: unknown): string {

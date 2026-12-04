@@ -21,6 +21,12 @@
 export const NETWORK_ERROR_TEXT =
   "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.";
 
+/** Süre sınırı (R1, `requestTimeout.ts`): bağlantı var, sunucu yavaş. */
+export const TIMEOUT_ERROR_TEXT =
+  "Sunucu zamanında yanıt vermedi. Biraz sonra tekrar deneyin.";
+
+const TIMEOUT_PATTERN = /RequestTimeoutError/;
+
 const NETWORK_PATTERN =
   /failed to fetch|networkerror|load failed|fetcherror|network request failed|network unreachable|connection timeout|timed out|econnrefused|etimedout|err_network|err_internet_disconnected/i;
 
@@ -35,6 +41,12 @@ function messageOf(error: unknown): string {
   return typeof error === "string" ? error : "";
 }
 
+function nameOf(error: unknown): string {
+  return typeof error === "object" && error !== null && "name" in error
+    ? String((error as { name?: unknown }).name)
+    : "";
+}
+
 export function isNetworkError(error: unknown): boolean {
   return NETWORK_PATTERN.test(messageOf(error));
 }
@@ -43,6 +55,10 @@ export function isNetworkError(error: unknown): boolean {
 export function userFacingErrorText(error: unknown): string | null {
   const message = messageOf(error).trim();
   if (!message) return null;
+  // Zaman aşımı ağ deseninden önce: mesajı "yanıt vermedi" içeriyor ve
+  // kullanıcıya "internetinizi kontrol edin" demek yanlış olur.
+  if (TIMEOUT_PATTERN.test(message) || nameOf(error) === "RequestTimeoutError")
+    return TIMEOUT_ERROR_TEXT;
   if (NETWORK_PATTERN.test(message)) return NETWORK_ERROR_TEXT;
   if (TURKISH_LETTER.test(message)) return message;
   return null;

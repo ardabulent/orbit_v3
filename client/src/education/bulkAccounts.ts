@@ -108,7 +108,8 @@ const invokeBulk: InvokeBulk = async (studentIds, includeGuardians, key) => {
       memberErrorMessage(
         await readFunctionErrorCode(error),
         "Hesaplar açılamadı. Tekrar deneyin."
-      )
+      ),
+      { cause: error }
     );
   const payload = (data as { data?: { items?: unknown; replayed?: unknown } })
     ?.data;

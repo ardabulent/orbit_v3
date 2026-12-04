@@ -68,7 +68,7 @@ export async function recordAnswerSheets(
       answers: s.answers,
     })),
   });
-  if (error) throw new Error(translateExamError(error));
+  if (error) throw new Error(translateExamError(error), { cause: error });
   return typeof data === "number" ? data : Number(data) || 0;
 }
 
@@ -80,7 +80,7 @@ export async function loadSheetStudentIds(
     .from("exam_answer_sheets")
     .select("student_id")
     .eq("exam_id", examId);
-  if (error) throw new Error(translateExamError(error));
+  if (error) throw new Error(translateExamError(error), { cause: error });
   return new Set(
     ((data ?? []) as { student_id: string }[]).map(r => r.student_id)
   );
@@ -94,7 +94,7 @@ export async function loadExamsWithSheet(
     .from("exam_answer_sheets")
     .select("exam_id")
     .eq("student_id", studentId);
-  if (error) throw new Error(translateExamError(error));
+  if (error) throw new Error(translateExamError(error), { cause: error });
   return new Set(((data ?? []) as { exam_id: string }[]).map(r => r.exam_id));
 }
 
