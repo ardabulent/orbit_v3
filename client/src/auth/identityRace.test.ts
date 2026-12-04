@@ -658,7 +658,6 @@ describe("v1.3-07: Kimlik çözümü sürerken yapılan çıkış (#213)", () =>
         // kullanıyor ve bu dosyada demo kapalı. Tip zorunlu kıldığı için
         // yazılıyor — demoya özgü bir alanın her girişte zorunlu olması ayrı
         // bir kusur ve PR'da not düşüldü.
-        demoRole: "admin",
       });
       // window.setTimeout(..., 0)'ın çalışıp ikinci applyIdentity'yi başlatması için bekleme
       await new Promise(r => setTimeout(r, 10));
@@ -845,7 +844,6 @@ describe("v1.3-07: Kimlik çözümü sürerken yapılan çıkış (#213)", () =>
         // kullanıyor ve bu dosyada demo kapalı. Tip zorunlu kıldığı için
         // yazılıyor — demoya özgü bir alanın her girişte zorunlu olması ayrı
         // bir kusur ve PR'da not düşüldü.
-        demoRole: "admin",
       });
       await new Promise(r => setTimeout(r, 10));
     });

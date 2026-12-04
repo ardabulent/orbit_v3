@@ -83,13 +83,4 @@ describe("validateLoginForm", () => {
       /e-posta adresinizi/
     );
   });
-
-  it("demo kipinde yalnız boşluk denetlenir", () => {
-    expect(
-      hasFieldErrors(validateLoginForm("demo", "x", { demoMode: true }))
-    ).toBe(false);
-    expect(validateLoginForm("", "x", { demoMode: true }).identifier).toBe(
-      "E-posta adresinizi yazın."
-    );
-  });
 });

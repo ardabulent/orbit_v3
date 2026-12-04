@@ -85,6 +85,7 @@ client/src/
 │   │   ├── educationData.ts  # Demo/üretim ayrımının tek kapısı: üretimde boş döner
 │   │   ├── shared.tsx        # Badge, StatCard, PageHeader vb. paylaşılan UI parçaları
 │   │   ├── LoginScreen.tsx   # EducationLoginScreen — form, alan uyarıları, kalıcı hata kutusu (Y5)
+│   │   ├── DemoLoginScreen.tsx # Demo derlemesinin girişi: dört rol kartı, şifresiz; canlı pakete girmez (A2)
 │   │   ├── LoginShowcase.tsx # Giriş ekranının tanıtım paneli, telefondaki koyu üst bant ve ilk giriş notu; sayı taşımaz (K-03)
 │   │   ├── StudentDetail.tsx # Öğrenci profil çekmecesi
 │   │   ├── EducationPlatform.tsx # Kompozisyon kökü: durum, sekme yönlendirmesi, yerleşim (2026-10-25'te bölündü, ana plan 5.3)

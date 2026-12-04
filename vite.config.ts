@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { defineConfig, loadEnv } from "vite";
 import {
-  isDemoEnvironment,
+  resolveDemoBuild,
   resolveDeploymentEnvironment,
 } from "./client/src/auth/deploymentEnvironment.ts";
 import {
@@ -55,7 +55,16 @@ export default defineConfig(({ mode }) => {
   // Üretim derlemesinde (production build) Supabase URL ve anon anahtarı zorunludur.
   // Eksik veya boş yapılandırmayla sessizce yer tutucuya düşüp ölü bir uygulamanın
   // yayınlanmasını önlemek amacıyla derleme açık bir hatayla durdurulur (K-04, v1.3-00).
-  if (deploymentEnvironment === "production") {
+  // Demo sitesi (A2): ayrı Vercel projesi, yalnız o projede ORBIT_DEMO_SITE=1.
+  // Veritabanı ayarı varsa `resolveDemoBuild` derlemeyi durdurur.
+  const demoSite = process.env.ORBIT_DEMO_SITE === "1";
+  const demoBuild = resolveDemoBuild({
+    environment: deploymentEnvironment,
+    demoSite,
+    hasSupabaseConfig: Boolean(supabaseUrl || supabaseAnonKey),
+  });
+
+  if (deploymentEnvironment === "production" && !demoSite) {
     if (!supabaseUrl || !supabaseAnonKey) {
       throw new Error(
         "[vite.config.ts] Üretim derlemesi için VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY ortam değişkenleri tanımlı olmalıdır. " +
@@ -116,9 +125,7 @@ export default defineConfig(({ mode }) => {
       __ORBIT_APP_VERSION__: JSON.stringify(
         (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || "yerel"
       ),
-      __ORBIT_DEMO_MODE__: JSON.stringify(
-        isDemoEnvironment(deploymentEnvironment)
-      ),
+      __ORBIT_DEMO_MODE__: JSON.stringify(demoBuild),
     },
     resolve: {
       alias: {

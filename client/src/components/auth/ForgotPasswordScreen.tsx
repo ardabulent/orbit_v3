@@ -55,7 +55,7 @@ export function ForgotPasswordScreen({
     return (
       <AuthShell
         title="Şifre sıfırlama"
-        description="Bu ekran yalnızca canlı ortamda çalışır. Demo modunda tüm hesaplar demo123 şifresini kullanır."
+        description="Bu ekran yalnızca canlı ortamda çalışır. Demoda giriş rol kartlarıyla yapılır."
         footer={
           <Link href="/" className="font-bold text-blue-600">
             Giriş ekranına dön

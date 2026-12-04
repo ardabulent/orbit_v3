@@ -111,7 +111,7 @@ VITE_SUPABASE_ANON_KEY=<supabase status'taki ANON_KEY>
 pnpm dev                        # http://localhost:5173
 ```
 
-**Gerçek kipte olduğunun kanıtı:** giriş ekranında rol kartları ve "Demo şifresi" satırı **görünmez**; giriş numarası istenir. Demo kipine dönmek için `.env.local`'ı silmek ya da yeniden adlandırmak yeter (demo şifresi `demo123`).
+**Gerçek kipte olduğunun kanıtı:** giriş ekranı giriş numarası ve şifre ister. Demo kipinde form yoktur; dört rol kartından birine tıklanır (şifresiz, 2026-12-04). Demo kipine dönmek için `.env.local`'ı silmek ya da yeniden adlandırmak yeter.
 
 ⚠️ **`VERCEL_ENV` değişkenini set etme.** O varken `vite.config.ts`'in CSP kapısı devreye girer ve yerel adresle derleme durur (`v1.5-09`).
 
@@ -122,6 +122,7 @@ pnpm dev                        # http://localhost:5173
 | Yığını başlat / durdur                | `npx supabase start` / `npx supabase stop` (veri korunur)                  |
 | Veritabanını sıfırla + örnek veri     | `npx supabase db reset && pnpm yerel:tohum`                                |
 | Sıfırla + 4 kurumlu örnek veri        | `npx supabase db reset && pnpm yerel:tohum:coklu && pnpm yerel:dogrula`    |
+| Demo sitesini güncelle (`orbit-demo`) | `git fetch origin && git push origin origin/main:demo`                     |
 | Gönderilen e-postaları gör            | `npx supabase status` → Mailpit adresi (varsayılan http://127.0.0.1:54324) |
 | Veritabanı panosu (Studio)            | `npx supabase status` → Studio adresi (varsayılan http://127.0.0.1:54323)  |
 | Edge Function değişikliğini yükle     | `docker restart supabase_edge_runtime_orbit_v3`                            |

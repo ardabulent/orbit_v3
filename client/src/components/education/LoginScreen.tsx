@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { isDemoMode } from "@/auth/runtime";
 import type { FormEvent, KeyboardEvent } from "react";
 import { OrbitMark } from "@/components/OrbitMark";
 import { Link } from "wouter";
@@ -25,35 +24,20 @@ import {
   LoginMobileHero,
   LoginShowcasePanel,
 } from "./LoginShowcase";
-import { demoRoleNames, roleMeta } from "./roleMeta";
-import { roleEmail } from "./demoData";
-import type { Role } from "./types";
 
 /**
- * Derleme anında belli olan demo bayrağı (2026-10-17, Hız 2). Ayrıntı ve
- * gerekçe: `educationData.ts`'teki aynı adlı sabit. Kapı:
- * `scripts/check-demo-leak.mjs`.
+ * Canlı giriş ekranı. Demo derlemesi bunu çizmez; demo girişi
+ * `DemoLoginScreen.tsx`'tedir (A2, 2026-12-04). Önceden demo dalları
+ * (rol kartları, hazır doldurulmuş demo şifresi) bu dosyanın içindeydi.
  */
-const DEMO_BUILD =
-  typeof __ORBIT_DEMO_MODE__ === "boolean" ? __ORBIT_DEMO_MODE__ : isDemoMode;
-
 export function EducationLoginScreen({
   onLogin,
-  demoMode,
 }: {
   onLogin: (input: LoginInput) => Promise<void>;
-  demoMode: boolean;
 }) {
-  const [selectedRole, setSelectedRole] = useState<Role>("admin");
-  const [identifier, setIdentifier] = useState(
-    DEMO_BUILD && demoMode ? roleEmail.admin : ""
-  );
-  // `isDemoMode` derleme sabiti: üretimde `false`a katlanır ve demo şifresi
-  // pakete girmez (B12, 2026-10-11). `demoMode` tek başına çalışma anında
-  // gelen bir değer olduğu için dalı elemeye yetmiyordu.
-  const [password, setPassword] = useState(
-    DEMO_BUILD && demoMode ? "demo123" : ""
-  );
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
@@ -63,17 +47,13 @@ export function EducationLoginScreen({
     suggestReset: boolean;
   } | null>(null);
   const [capsLock, setCapsLock] = useState(false);
-  const selectRole = (role: Role) => {
-    if (!DEMO_BUILD || !demoMode) return;
-    setSelectedRole(role);
-    setIdentifier(roleEmail[role]);
-  };
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFailure(null);
 
     // Yalnız biçim (boş alan, 8 hane); hiçbir şey sunucuya sorulmaz.
-    const errors = validateLoginForm(identifier, password, { demoMode });
+    const errors = validateLoginForm(identifier, password);
     setFieldErrors(errors);
     if (hasFieldErrors(errors)) return;
 
@@ -89,13 +69,8 @@ export function EducationLoginScreen({
       await onLogin({
         email: resolved ? resolved.email : identifier.trim(),
         password,
-        demoRole: selectedRole,
       });
-      toast.success(
-        demoMode
-          ? `Hoş geldiniz, ${demoRoleNames[selectedRole]}`
-          : "Hoş geldiniz"
-      );
+      toast.success("Hoş geldiniz");
     } catch (error) {
       // Hata formun içinde, kullanıcı düzeltene kadar durur (Y5). Giriş
       // sonrası kimlik okuma hataları (`authService`) kendi Türkçe
@@ -165,45 +140,10 @@ export function EducationLoginScreen({
                 Kurumunuzun verdiği giriş numarası ve şifreyle girin.
               </p>
             </div>
-            {/*
-              Rol kartları YALNIZCA demo modunda görünür. Gerçek girişte rol
-              kullanıcının kendi üyelik kaydından gelir; seçilecek bir şey
-              yoktur. Önceden kartlar `disabled` olarak duruyordu — tıklanmayan
-              ama görünen dört kart, "önce rolümü seçmem mi gerekiyor?"
-              sorusunu doğuruyordu ve giriş ekranının tek işi bunu sormamaktı.
-            */}
-            {demoMode ? (
-              <div className="mt-7 grid grid-cols-2 gap-2">
-                {(Object.keys(roleMeta) as Role[]).map(role => {
-                  const Icon = roleMeta[role].icon;
-                  const selected = selectedRole === role;
-                  return (
-                    <button
-                      key={role}
-                      type="button"
-                      onClick={() => selectRole(role)}
-                      className={`rounded-xl border p-3 text-left transition ${selected ? "border-slate-900 bg-slate-900 text-white shadow-[0_8px_18px_rgba(15,23,42,.12)]" : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50/50"}`}
-                    >
-                      <Icon
-                        className={`h-4 w-4 ${selected ? "text-white" : "text-blue-600"}`}
-                      />
-                      <p className="mt-2 text-[11px] font-extrabold">
-                        {roleMeta[role].label}
-                      </p>
-                      <p
-                        className={`mt-0.5 text-[9px] ${selected ? "text-white/70" : "text-slate-400"}`}
-                      >
-                        {roleMeta[role].description}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
             <form onSubmit={submit} noValidate className="mt-7 space-y-4">
               <label className="block">
                 <span className="mb-1.5 block text-[13px] font-bold text-slate-600 sm:text-[12px]">
-                  {demoMode ? "E-posta adresi" : "Giriş numarası veya e-posta"}
+                  Giriş numarası veya e-posta
                 </span>
                 {/*
                   `type="email"` DEĞİL. Tarayıcı doğrulaması `10011000` girdisini
@@ -222,18 +162,16 @@ export function EducationLoginScreen({
                     }));
                   }}
                   type="text"
-                  inputMode={demoMode ? "email" : "text"}
+                  inputMode="text"
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
-                  placeholder={demoMode ? undefined : "10011000"}
+                  placeholder="10011000"
                   aria-invalid={fieldErrors.identifier ? true : undefined}
                   aria-describedby={
                     fieldErrors.identifier
                       ? "giris-numara-hata"
-                      : demoMode
-                        ? undefined
-                        : "giris-numara-ipucu"
+                      : "giris-numara-ipucu"
                   }
                   className={authInputClassName}
                 />
@@ -242,7 +180,7 @@ export function EducationLoginScreen({
                     id="giris-numara-hata"
                     message={fieldErrors.identifier}
                   />
-                ) : !demoMode ? (
+                ) : (
                   <span
                     id="giris-numara-ipucu"
                     className="mt-1.5 block text-[12px] leading-4 text-slate-500 sm:text-[11px]"
@@ -250,7 +188,7 @@ export function EducationLoginScreen({
                     Size verilen 8 haneli numarayı yazın. E-posta adresi
                     tanımlıysa onunla da giriş yapabilirsiniz.
                   </span>
-                ) : null}
+                )}
               </label>
               <div>
                 <div className="mb-1.5 flex items-baseline justify-between gap-3">
@@ -260,14 +198,12 @@ export function EducationLoginScreen({
                   >
                     Şifre
                   </label>
-                  {DEMO_BUILD && demoMode ? null : (
-                    <Link
-                      href="/sifre-sifirla"
-                      className="tap-target text-[13px] font-bold text-blue-600 hover:text-blue-700 sm:text-[12px]"
-                    >
-                      Şifremi unuttum
-                    </Link>
-                  )}
+                  <Link
+                    href="/sifre-sifirla"
+                    className="tap-target text-[13px] font-bold text-blue-600 hover:text-blue-700 sm:text-[12px]"
+                  >
+                    Şifremi unuttum
+                  </Link>
                 </div>
                 <div className="relative">
                   <input
@@ -326,24 +262,11 @@ export function EducationLoginScreen({
                 <AuthAlert title={failure.title}>{failure.detail}</AuthAlert>
               ) : null}
               <button disabled={loading} className={authButtonClassName}>
-                {loading
-                  ? "Giriş yapılıyor"
-                  : demoMode
-                    ? `${roleMeta[selectedRole].label} olarak giriş yap`
-                    : "Giriş yap"}
+                {loading ? "Giriş yapılıyor" : "Giriş yap"}
                 <ChevronRight className="h-4 w-4" />
               </button>
             </form>
-            {DEMO_BUILD && demoMode ? (
-              <p className="mt-5 text-[10px] leading-5 text-slate-400">
-                Demo şifresi:{" "}
-                <strong className="font-bold text-slate-600">demo123</strong>.
-                Rol kartı seçildiğinde ilgili demo e-posta hesabı otomatik
-                doldurulur.
-              </p>
-            ) : (
-              <LoginFirstTimeNote />
-            )}
+            <LoginFirstTimeNote />
           </div>
           <LoginShowcasePanel />
         </section>

@@ -1,5 +1,15 @@
 import { OrbitMark } from "@/components/OrbitMark";
 import { EducationLoginScreen } from "@/components/education/LoginScreen";
+import { DemoLoginScreen } from "@/components/education/DemoLoginScreen";
+import { isDemoMode } from "@/auth/runtime";
+
+/**
+ * Derleme anında belli olan demo bayrağı: canlı derlemede `false`'a katlanır
+ * ve demo giriş ekranı pakete hiç girmez (A2; kalıp ve gerekçe
+ * `educationData.ts`, kapı `scripts/check-demo-leak.mjs`).
+ */
+const DEMO_BUILD =
+  typeof __ORBIT_DEMO_MODE__ === "boolean" ? __ORBIT_DEMO_MODE__ : isDemoMode;
 import { lazy } from "react";
 import { ForcePasswordChangeScreen } from "@/components/auth/ForcePasswordChangeScreen";
 import { ProfileUnavailableScreen } from "@/components/auth/ProfileUnavailableScreen";
@@ -76,7 +86,13 @@ export default function Home() {
   }
 
   if (!identity) {
-    return <EducationLoginScreen demoMode={demoMode} onLogin={signIn} />;
+    // Demo derlemesi (yerel `pnpm dev`, önizleme, demo sitesi): form yok,
+    // rol kartıyla girilir (A2).
+    return DEMO_BUILD && demoMode ? (
+      <DemoLoginScreen onSelectRole={switchDemoRole} />
+    ) : (
+      <EducationLoginScreen onLogin={signIn} />
+    );
   }
 
   // Profil okunamadığında fail-closed davranışı: kullanıcı panele alınmaz,

@@ -337,14 +337,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [applyIdentity, clearIdentity, scheduleIdentityRetry, setRecovering]);
 
   const signIn = useCallback(
-    async ({ email, password, demoRole }: LoginInput) => {
+    async ({ email, password }: LoginInput) => {
+      // Demo derlemesinde form yok; giriş rol kartıyla `switchDemoRole`
+      // üzerinden yapılır (A2, 2026-12-04, `DemoLoginScreen`).
       if (isDemoMode) {
-        if (password !== "demo123") {
-          throw new Error("Demo şifresi demo123 olarak ayarlanmıştır.");
-        }
-
-        setIdentity(createDemoIdentity(demoRole));
-        return;
+        throw new Error("Demo sitesinde giriş rol kartlarıyla yapılır.");
       }
 
       if (!supabaseConfigured) {
@@ -535,7 +532,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const requestPasswordReset = useCallback(async (identifier: string) => {
     if (isDemoMode) {
       throw new Error(
-        "Şifre sıfırlama yalnızca canlı ortamda kullanılabilir. Demo şifresi giriş ekranında yazılıdır."
+        "Şifre sıfırlama yalnızca canlı ortamda kullanılabilir. Demoda giriş rol kartlarıyla yapılır."
       );
     }
 
