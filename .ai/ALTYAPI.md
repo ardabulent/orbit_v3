@@ -53,6 +53,8 @@ Her satır: parça düşerse kullanıcı ne görür · bugünkü koruma · açı
 | 11  | **Hesap sahipliği** (tek kişi)                | Kurum sahibi ulaşılamazsa panel işi, birleştirme, şifre yenileme yapılamaz           | —                                                                                       | Ortak GitHub'da değil (0.2); Supabase/Vercel/Gmail tek kişide                                                                                                   | 0.2, C3          |
 | 12  | **Alan adı**                                  | `orbit-v3-kappa.vercel.app` — sağlayıcı değişince adres değişir                      | —                                                                                       | Kurumun yazdığı adres sağlayıcıya bağlı; e-posta da alan adı bekliyor                                                                                           | C1               |
 
+> **Sonradan düzeltme (2026-12-04, R1):** 2. satırdaki _"sorgu süre sınırı yok"_ yanlıştı. Supabase rolleri zaten sınırlı kuruyor (anon 3 sn, authenticated 8 sn; canlıda salt okunur sorguyla ölçüldü), yalnız bu hiçbir göçte ve belgede yazılı değildi: düz Postgres'e geçişte kaybolurdu. `20261210000000_queries_have_an_explicit_time_limit.sql` aynı değerleri göçe yazdı, `statement_timeout.test.sql` korur. İstemci tarafında süre sınırı gerçekten yoktu; #554 ekledi (veri 15 sn).
+
 ---
 
 ## 3. API katmanı kararı — yeniden ölçüldü, değişmedi
