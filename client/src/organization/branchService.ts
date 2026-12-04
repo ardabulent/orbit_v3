@@ -84,7 +84,7 @@ export async function loadBranches(
     .limit(limit);
 
   if (error) {
-    throw new Error(translateBranchError(error));
+    throw new Error(translateBranchError(error), { cause: error });
   }
 
   const rawRows = (data ?? []) as RawBranchRow[];
@@ -138,7 +138,7 @@ export async function createBranch(input: CreateBranchInput): Promise<Branch> {
     .single();
 
   if (error) {
-    throw new Error(translateBranchError(error));
+    throw new Error(translateBranchError(error), { cause: error });
   }
 
   return mapBranch(data as RawBranchRow);
@@ -174,7 +174,7 @@ export async function updateBranch(
     );
 
   if (error) {
-    throw new Error(translateBranchError(error));
+    throw new Error(translateBranchError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -207,7 +207,7 @@ export async function setDefaultBranch(
     );
 
   if (error) {
-    throw new Error(translateBranchError(error));
+    throw new Error(translateBranchError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -238,7 +238,7 @@ export async function archiveBranch(
     .select("id");
 
   if (error) {
-    throw new Error(translateBranchError(error));
+    throw new Error(translateBranchError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -264,7 +264,7 @@ export async function restoreBranch(
     .select("id");
 
   if (error) {
-    throw new Error(translateBranchError(error));
+    throw new Error(translateBranchError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {

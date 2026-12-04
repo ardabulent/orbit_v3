@@ -126,7 +126,7 @@ export async function loadTrackingMetrics(
     p_student_id: scope.studentId ?? null,
   });
   if (error) {
-    throw new Error(translateTrackingError(error));
+    throw new Error(translateTrackingError(error), { cause: error });
   }
   const rows: TrackingStudentRow[] = [];
   for (const raw of (data ?? []) as MetricsRow[]) {
@@ -146,7 +146,7 @@ export async function loadTrackingDefaults(
     .select("metric, risk_limit, safe_limit")
     .eq("organization_id", organizationId);
   if (error) {
-    throw new Error(translateTrackingError(error));
+    throw new Error(translateTrackingError(error), { cause: error });
   }
   const defaults: TrackingDefaults = {};
   for (const row of (data ?? []) as MetricsRow[]) {
@@ -180,6 +180,6 @@ export async function saveTrackingDefaults(
     .from("tracking_threshold_defaults")
     .upsert(rows, { onConflict: "organization_id,metric" });
   if (error) {
-    throw new Error(translateTrackingError(error));
+    throw new Error(translateTrackingError(error), { cause: error });
   }
 }

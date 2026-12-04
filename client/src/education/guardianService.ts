@@ -303,7 +303,7 @@ export async function createGuardian(
     .single();
 
   if (error) {
-    throw new Error(translateGuardianError(error));
+    throw new Error(translateGuardianError(error), { cause: error });
   }
 
   return data;
@@ -341,7 +341,7 @@ export async function updateGuardian(
     .select("id");
 
   if (error) {
-    throw new Error(translateGuardianError(error));
+    throw new Error(translateGuardianError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -366,7 +366,7 @@ export async function archiveGuardian(
     .select("id");
 
   if (error) {
-    throw new Error(translateGuardianError(error));
+    throw new Error(translateGuardianError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -391,7 +391,7 @@ export async function restoreGuardian(
     .select("id");
 
   if (error) {
-    throw new Error(translateGuardianError(error));
+    throw new Error(translateGuardianError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -412,7 +412,7 @@ export async function linkGuardianAccount(
   });
 
   if (error) {
-    throw new Error(translateGuardianError(error));
+    throw new Error(translateGuardianError(error), { cause: error });
   }
 }
 
@@ -425,7 +425,7 @@ export async function unlinkGuardianAccount(guardianId: string): Promise<void> {
   });
 
   if (error) {
-    throw new Error(translateGuardianError(error));
+    throw new Error(translateGuardianError(error), { cause: error });
   }
 }
 
@@ -460,7 +460,7 @@ export async function loadStudentGuardianLinks(
     .is("archived_at", null);
 
   if (error) {
-    throw new Error("Öğrenci–veli bağları yüklenemedi.");
+    throw new Error("Öğrenci–veli bağları yüklenemedi.", { cause: error });
   }
 
   type RawLinkRow = {
@@ -552,7 +552,9 @@ export async function linkStudentGuardian(
     .maybeSingle();
 
   if (existingErr) {
-    throw new Error(translateGuardianError(existingErr));
+    throw new Error(translateGuardianError(existingErr), {
+      cause: existingErr,
+    });
   }
 
   if (existing) {
@@ -568,7 +570,7 @@ export async function linkStudentGuardian(
       .select("id");
 
     if (updateErr) {
-      throw new Error(translateGuardianError(updateErr));
+      throw new Error(translateGuardianError(updateErr), { cause: updateErr });
     }
 
     if (!updated || updated.length === 0) {
@@ -590,7 +592,7 @@ export async function linkStudentGuardian(
     .single();
 
   if (error) {
-    throw new Error(translateGuardianError(error));
+    throw new Error(translateGuardianError(error), { cause: error });
   }
 
   return data;
@@ -612,7 +614,7 @@ export async function unlinkStudentGuardian(
     .select("id");
 
   if (error) {
-    throw new Error(translateGuardianError(error));
+    throw new Error(translateGuardianError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -636,7 +638,7 @@ export async function restoreStudentGuardianLink(
     .select("id");
 
   if (error) {
-    throw new Error(translateGuardianError(error));
+    throw new Error(translateGuardianError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {

@@ -392,7 +392,7 @@ export async function createStudent(
     .single();
 
   if (error) {
-    throw new Error(translateStudentError(error));
+    throw new Error(translateStudentError(error), { cause: error });
   }
 
   return data;
@@ -431,7 +431,7 @@ export async function updateStudent(
     .select("id");
 
   if (error) {
-    throw new Error(translateStudentError(error));
+    throw new Error(translateStudentError(error), { cause: error });
   }
 
   // K-14: sıfır satır etkileyen bir yazma "oldu" demez. RLS satırı
@@ -450,7 +450,7 @@ export async function archiveStudent(studentId: string): Promise<void> {
     .select("id");
 
   if (error) {
-    throw new Error(translateStudentError(error));
+    throw new Error(translateStudentError(error), { cause: error });
   }
 
   // K-14: sıfır satır etkileyen bir yazma "oldu" demez. RLS satırı
@@ -469,7 +469,7 @@ export async function restoreStudent(studentId: string): Promise<void> {
     .select("id");
 
   if (error) {
-    throw new Error(translateStudentError(error));
+    throw new Error(translateStudentError(error), { cause: error });
   }
 
   // K-14: sıfır satır etkileyen bir yazma "oldu" demez. RLS satırı
@@ -490,7 +490,7 @@ export async function linkStudentAccount(
   });
 
   if (error) {
-    throw new Error(translateStudentError(error));
+    throw new Error(translateStudentError(error), { cause: error });
   }
 }
 
@@ -500,6 +500,6 @@ export async function unlinkStudentAccount(studentId: string): Promise<void> {
   });
 
   if (error) {
-    throw new Error(translateStudentError(error));
+    throw new Error(translateStudentError(error), { cause: error });
   }
 }

@@ -95,7 +95,8 @@ export async function loadOpticalTemplates(
     .eq("organization_id", organizationId)
     .is("archived_at", null)
     .order("name");
-  if (error) throw new Error(translateOpticalTemplateError(error));
+  if (error)
+    throw new Error(translateOpticalTemplateError(error), { cause: error });
   return ((data ?? []) as RawRow[]).map(row => ({
     id: row.id,
     name: row.name,
@@ -131,7 +132,8 @@ export async function saveOpticalTemplate(input: {
         definition: input.template,
       });
   const { data, error } = await query.select("id");
-  if (error) throw new Error(translateOpticalTemplateError(error));
+  if (error)
+    throw new Error(translateOpticalTemplateError(error), { cause: error });
   const id = (data as { id: string }[] | null)?.[0]?.id;
   // RLS sessizce sıfır satır döndürebilir; başarı sayılmaz (K-14).
   if (!id) throw new Error(translateOpticalTemplateError({ code: "42501" }));
@@ -148,7 +150,8 @@ export async function archiveOpticalTemplate(
     .eq("id", id)
     .eq("organization_id", organizationId)
     .select("id");
-  if (error) throw new Error(translateOpticalTemplateError(error));
+  if (error)
+    throw new Error(translateOpticalTemplateError(error), { cause: error });
   if (!data || data.length === 0)
     throw new Error(translateOpticalTemplateError({ code: "42501" }));
 }

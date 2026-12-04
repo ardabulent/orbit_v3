@@ -158,7 +158,7 @@ export async function loadOrganizations(
     .limit(limit);
 
   if (error) {
-    throw new Error("Kurum listesi yüklenemedi.");
+    throw new Error("Kurum listesi yüklenemedi.", { cause: error });
   }
 
   const rows = (data ?? []).map(row => ({
@@ -193,7 +193,7 @@ export async function loadOperators(
     .limit(limit);
 
   if (error) {
-    throw new Error("Operatör listesi yüklenemedi.");
+    throw new Error("Operatör listesi yüklenemedi.", { cause: error });
   }
 
   const rawRows = data ?? [];
@@ -234,7 +234,7 @@ export async function loadAuditEvents(
   const { data, error } = await query.limit(limit + 1);
 
   if (error) {
-    throw new Error("Denetim kaydı yüklenemedi.");
+    throw new Error("Denetim kaydı yüklenemedi.", { cause: error });
   }
 
   const rawRows = data ?? [];
@@ -335,7 +335,8 @@ export async function resetAdminPassword(
 
   if (error) {
     throw new Error(
-      createOrganizationErrorMessage(await readFunctionErrorCode(error))
+      createOrganizationErrorMessage(await readFunctionErrorCode(error)),
+      { cause: error }
     );
   }
 
@@ -489,10 +490,14 @@ export async function deleteOrganization(
     // hatalardan farklı bir mesaj hak ediyor: burada yapılacak şey "tekrar
     // denemek" değil, neyin engellediğine bakmaktır.
     if (body?.error === "organization_not_empty") {
-      throw new Error(organizationNotEmptyMessage(body.blocking_content));
+      throw new Error(organizationNotEmptyMessage(body.blocking_content), {
+        cause: error,
+      });
     }
 
-    throw new Error(createOrganizationErrorMessage(body?.error));
+    throw new Error(createOrganizationErrorMessage(body?.error), {
+      cause: error,
+    });
   }
 
   const payload = ((data as { data?: Record<string, unknown> } | null)?.data ??

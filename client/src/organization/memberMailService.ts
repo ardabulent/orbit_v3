@@ -36,7 +36,8 @@ export async function loadMemberMailStatus(): Promise<
   const { data, error } = await supabase.rpc("member_email_status");
   if (error) {
     throw new Error(
-      userFacingErrorText(error) ?? "Üyelerin e-posta durumu alınamadı."
+      userFacingErrorText(error) ?? "Üyelerin e-posta durumu alınamadı.",
+      { cause: error }
     );
   }
   return new Map(

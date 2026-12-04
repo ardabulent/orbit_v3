@@ -94,7 +94,9 @@ export async function loadHomeworkAttachments(
     .order("created_at", { ascending: true })
     .limit(2000);
   if (error)
-    throw new Error(userFacingErrorText(error) ?? "Ödev ekleri alınamadı.");
+    throw new Error(userFacingErrorText(error) ?? "Ödev ekleri alınamadı.", {
+      cause: error,
+    });
   return ((data ?? []) as Row[]).map(row => ({
     id: row.id,
     homeworkId: row.homework_id,
@@ -145,7 +147,9 @@ export async function uploadHomeworkAttachment({
           cleanupError
         )
       );
-    throw new Error(userFacingErrorText(error) ?? "Ek kaydedilemedi.");
+    throw new Error(userFacingErrorText(error) ?? "Ek kaydedilemedi.", {
+      cause: error,
+    });
   }
 }
 
@@ -158,7 +162,10 @@ export async function removeHomeworkAttachment(
     .delete()
     .eq("id", attachment.id)
     .select("id");
-  if (error) throw new Error(userFacingErrorText(error) ?? "Ek kaldırılamadı.");
+  if (error)
+    throw new Error(userFacingErrorText(error) ?? "Ek kaldırılamadı.", {
+      cause: error,
+    });
   // Sıfır satır başarı sayılmaz (K-14): yetki yok ya da kayıt yok.
   if (!data || data.length === 0) throw new Error("Ek kaldırılamadı.");
   await supabase.storage.remove(HOMEWORK_BUCKET, [attachment.objectPath]);

@@ -83,7 +83,8 @@ export async function requestPasswordResetLink(
       await functionErrorText(
         error,
         "Şifre sıfırlama isteği gönderilemedi. Lütfen daha sonra tekrar deneyin."
-      )
+      ),
+      { cause: error }
     );
   }
 }
@@ -100,7 +101,8 @@ export async function sendRecoveryCode(email: string): Promise<void> {
       await functionErrorText(
         error,
         "Doğrulama kodu gönderilemedi. Lütfen tekrar deneyin."
-      )
+      ),
+      { cause: error }
     );
   }
 }
@@ -114,7 +116,8 @@ export async function confirmRecoveryCode(
   });
   if (error) {
     throw new Error(
-      userFacingErrorText(error) ?? "Kod doğrulanamadı. Lütfen tekrar deneyin."
+      userFacingErrorText(error) ?? "Kod doğrulanamadı. Lütfen tekrar deneyin.",
+      { cause: error }
     );
   }
   return typeof data === "string" ? data : null;
@@ -125,7 +128,8 @@ export async function removeRecoveryEmail(): Promise<void> {
   if (error) {
     throw new Error(
       userFacingErrorText(error) ??
-        "Kurtarma adresi kaldırılamadı. Lütfen tekrar deneyin."
+        "Kurtarma adresi kaldırılamadı. Lütfen tekrar deneyin.",
+      { cause: error }
     );
   }
 }

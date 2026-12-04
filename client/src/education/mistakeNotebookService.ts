@@ -132,7 +132,7 @@ export async function loadMistakeEntries(
     .eq("student_id", studentId)
     .is("archived_at", null)
     .order("created_at", { ascending: false });
-  if (error) throw new Error(translateMistakeError(error));
+  if (error) throw new Error(translateMistakeError(error), { cause: error });
   return ((data ?? []) as RawEntry[]).map(fromRaw);
 }
 
@@ -158,7 +158,7 @@ export async function addMistakeEntry(input: {
       correct_answer: draft.source?.correctAnswer ?? null,
     })
     .select("id");
-  if (error) throw new Error(translateMistakeError(error));
+  if (error) throw new Error(translateMistakeError(error), { cause: error });
   const id = (data as { id: string }[] | null)?.[0]?.id;
   // RLS sessizce sıfır satır döndürebilir; başarı sayılmaz (K-14).
   if (!id) throw new Error(translateMistakeError({ code: "42501" }));
@@ -171,7 +171,7 @@ async function updateEntry(id: string, patch: Record<string, unknown>) {
     .update(patch)
     .eq("id", id)
     .select("id");
-  if (error) throw new Error(translateMistakeError(error));
+  if (error) throw new Error(translateMistakeError(error), { cause: error });
   if (!data || data.length === 0)
     throw new Error(translateMistakeError({ code: "42501" }));
 }

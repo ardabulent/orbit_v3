@@ -133,7 +133,9 @@ export async function loadOrganizationMembers(
     .eq("organization_id", organizationId);
 
   if (membershipsError) {
-    throw new Error("Kurum üyeleri yüklenemedi. Lütfen tekrar deneyin.");
+    throw new Error("Kurum üyeleri yüklenemedi. Lütfen tekrar deneyin.", {
+      cause: membershipsError,
+    });
   }
 
   const rows: MembershipQueryRow[] = memberships ?? [];
@@ -570,7 +572,8 @@ export async function createMember(
       memberErrorMessage(
         await readFunctionErrorCode(error),
         "Üye oluşturulamadı. Bilgileri kontrol edip tekrar deneyin."
-      )
+      ),
+      { cause: error }
     );
   }
 
@@ -649,7 +652,8 @@ export async function resetMemberPassword(
       memberErrorMessage(
         await readFunctionErrorCode(error),
         "Yeni şifre üretilemedi. Lütfen tekrar deneyin."
-      )
+      ),
+      { cause: error }
     );
   }
 

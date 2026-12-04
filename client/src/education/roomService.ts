@@ -75,7 +75,7 @@ export async function loadRooms(
     .order("id", { ascending: true })
     .limit(ROOM_LIMIT);
   if (error) {
-    throw new Error(translateRoomError(error));
+    throw new Error(translateRoomError(error), { cause: error });
   }
   return ((data ?? []) as RawRoom[]).map(mapRoom);
 }
@@ -95,7 +95,7 @@ export async function createRoom(input: {
     .select("id, name, shareable, archived_at")
     .single();
   if (error) {
-    throw new Error(translateRoomError(error));
+    throw new Error(translateRoomError(error), { cause: error });
   }
   return mapRoom(data as RawRoom);
 }
@@ -110,7 +110,7 @@ async function updateRoomRow(
     .eq("id", roomId)
     .select("id");
   if (error) {
-    throw new Error(translateRoomError(error));
+    throw new Error(translateRoomError(error), { cause: error });
   }
   // K-14: sıfır satır etkileyen yazma "oldu" demez.
   if (!data || data.length === 0) {

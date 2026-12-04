@@ -409,7 +409,9 @@ export async function openAttendanceSession(
   const { data: existing, error: selectError } = await findExisting();
 
   if (selectError) {
-    throw new Error(translateAttendanceError(selectError));
+    throw new Error(translateAttendanceError(selectError), {
+      cause: selectError,
+    });
   }
 
   if (existing) {
@@ -437,7 +439,9 @@ export async function openAttendanceSession(
         return { id: retryExisting.id };
       }
     }
-    throw new Error(translateAttendanceError(insertError));
+    throw new Error(translateAttendanceError(insertError), {
+      cause: insertError,
+    });
   }
 
   return { id: data.id };
@@ -491,7 +495,7 @@ export async function loadAttendanceHistory(
 
   const { data, error } = await query;
   if (error) {
-    throw new Error(translateAttendanceError(error));
+    throw new Error(translateAttendanceError(error), { cause: error });
   }
 
   type Raw = {
@@ -565,7 +569,9 @@ export async function loadAttendanceSheet(
     .maybeSingle();
 
   if (sessionError) {
-    throw new Error(translateAttendanceError(sessionError));
+    throw new Error(translateAttendanceError(sessionError), {
+      cause: sessionError,
+    });
   }
   if (!sessionData) {
     throw new Error(translateAttendanceError({ code: "23503" }));
@@ -593,7 +599,9 @@ export async function loadAttendanceSheet(
     .order("created_at", { ascending: true });
 
   if (enrollError) {
-    throw new Error(translateAttendanceError(enrollError));
+    throw new Error(translateAttendanceError(enrollError), {
+      cause: enrollError,
+    });
   }
 
   // 3. Bu oturumdaki mevcut yoklama durumlarını çek
@@ -604,7 +612,9 @@ export async function loadAttendanceSheet(
     .eq("session_id", sessionId);
 
   if (recordsError) {
-    throw new Error(translateAttendanceError(recordsError));
+    throw new Error(translateAttendanceError(recordsError), {
+      cause: recordsError,
+    });
   }
 
   const statusByStudentId = new Map<string, AttendanceState | null>();
@@ -682,7 +692,7 @@ export async function saveAttendance(
   });
 
   if (error) {
-    throw new Error(translateAttendanceError(error));
+    throw new Error(translateAttendanceError(error), { cause: error });
   }
 
   return typeof data === "number" ? data : Number(data) || 0;
@@ -727,7 +737,7 @@ export async function loadStudentAttendanceRecords(
     .limit(limit);
 
   if (error) {
-    throw new Error(translateAttendanceError(error));
+    throw new Error(translateAttendanceError(error), { cause: error });
   }
 
   type Raw = {

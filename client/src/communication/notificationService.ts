@@ -50,7 +50,9 @@ export async function loadNotifications(): Promise<{
   ]);
   const error = list.error ?? unread.error;
   if (error) {
-    throw new Error(userFacingErrorText(error) ?? "Bildirimler alınamadı.");
+    throw new Error(userFacingErrorText(error) ?? "Bildirimler alınamadı.", {
+      cause: error,
+    });
   }
   return {
     rows: (
@@ -95,7 +97,9 @@ export async function loadUnreadNotifications(): Promise<{
     .order("id", { ascending: false })
     .limit(UNREAD_PAGE);
   if (error) {
-    throw new Error(userFacingErrorText(error) ?? "Bildirimler alınamadı.");
+    throw new Error(userFacingErrorText(error) ?? "Bildirimler alınamadı.", {
+      cause: error,
+    });
   }
   return {
     rows: (
@@ -130,7 +134,8 @@ export async function markNotificationsRead(ids?: string[]): Promise<void> {
   });
   if (error) {
     throw new Error(
-      userFacingErrorText(error) ?? "Bildirimler güncellenemedi."
+      userFacingErrorText(error) ?? "Bildirimler güncellenemedi.",
+      { cause: error }
     );
   }
 }
@@ -149,7 +154,8 @@ export async function loadUpdatesOnLogin(userId: string): Promise<boolean> {
     .maybeSingle<{ show_updates_on_login: boolean | null }>();
   if (error) {
     throw new Error(
-      userFacingErrorText(error) ?? "Bildirim tercihi okunamadı."
+      userFacingErrorText(error) ?? "Bildirim tercihi okunamadı.",
+      { cause: error }
     );
   }
   return data?.show_updates_on_login ?? true;
@@ -166,7 +172,8 @@ export async function saveUpdatesOnLogin(
     .select("id");
   if (error) {
     throw new Error(
-      userFacingErrorText(error) ?? "Bildirim tercihi kaydedilemedi."
+      userFacingErrorText(error) ?? "Bildirim tercihi kaydedilemedi.",
+      { cause: error }
     );
   }
   // Sıfır satır etkileyen yazma başarı sayılmaz (K-14).

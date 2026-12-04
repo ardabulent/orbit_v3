@@ -298,7 +298,7 @@ export async function loadFeedPosts(
     .limit(limit);
 
   if (error) {
-    throw new Error(translateFeedError(error));
+    throw new Error(translateFeedError(error), { cause: error });
   }
 
   const rawRows = (data ?? []) as RawFeedPostRow[];
@@ -362,7 +362,7 @@ export async function createFeedPost(
     .single();
 
   if (error) {
-    throw new Error(translateFeedError(error));
+    throw new Error(translateFeedError(error), { cause: error });
   }
 
   const rawRow = data as RawFeedPostRow;
@@ -439,7 +439,7 @@ export async function updateFeedPost(
     );
 
   if (error) {
-    throw new Error(translateFeedError(error));
+    throw new Error(translateFeedError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -477,7 +477,7 @@ export async function archiveFeedPost(
     .select("id");
 
   if (error) {
-    throw new Error(translateFeedError(error));
+    throw new Error(translateFeedError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -509,7 +509,7 @@ export async function restoreFeedPost(
     .select("id");
 
   if (error) {
-    throw new Error(translateFeedError(error));
+    throw new Error(translateFeedError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -550,7 +550,7 @@ export async function loadCalendarNotices(
     .limit(200);
 
   if (error) {
-    throw new Error(translateFeedError(error));
+    throw new Error(translateFeedError(error), { cause: error });
   }
 
   return (

@@ -55,7 +55,7 @@ export function translateMessageError(error: unknown): string {
 
 export async function loadMessageContacts(): Promise<MessageContact[]> {
   const { data, error } = await supabase.rpc("list_message_contacts");
-  if (error) throw new Error(translateMessageError(error));
+  if (error) throw new Error(translateMessageError(error), { cause: error });
   return (
     (data ?? []) as {
       membership_id: string;
@@ -73,7 +73,7 @@ export async function loadMessageContacts(): Promise<MessageContact[]> {
 
 export async function loadConversations(): Promise<ConversationSummary[]> {
   const { data, error } = await supabase.rpc("list_conversations");
-  if (error) throw new Error(translateMessageError(error));
+  if (error) throw new Error(translateMessageError(error), { cause: error });
   return (
     (data ?? []) as {
       conversation_id: string;
@@ -108,7 +108,7 @@ export async function loadMessages(
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(MESSAGE_PAGE);
-  if (error) throw new Error(translateMessageError(error));
+  if (error) throw new Error(translateMessageError(error), { cause: error });
   const rows = (
     (data ?? []) as {
       id: string;
@@ -133,7 +133,7 @@ export async function startConversation(
   const { data, error } = await supabase.rpc("start_conversation", {
     target_membership_id: targetMembershipId,
   });
-  if (error) throw new Error(translateMessageError(error));
+  if (error) throw new Error(translateMessageError(error), { cause: error });
   return data as string;
 }
 
@@ -145,7 +145,7 @@ export async function sendMessage(
     target_conversation_id: conversationId,
     message_body: body,
   });
-  if (error) throw new Error(translateMessageError(error));
+  if (error) throw new Error(translateMessageError(error), { cause: error });
 }
 
 export async function markConversationRead(
@@ -154,5 +154,5 @@ export async function markConversationRead(
   const { error } = await supabase.rpc("mark_conversation_read", {
     target_conversation_id: conversationId,
   });
-  if (error) throw new Error(translateMessageError(error));
+  if (error) throw new Error(translateMessageError(error), { cause: error });
 }

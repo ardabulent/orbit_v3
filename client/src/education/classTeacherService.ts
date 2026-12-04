@@ -97,7 +97,7 @@ export async function loadClassTeachers(
     .limit(limit);
 
   if (error) {
-    throw new Error(translateClassTeacherError(error));
+    throw new Error(translateClassTeacherError(error), { cause: error });
   }
 
   const rawRows = (data ?? []) as RawClassTeacherRow[];
@@ -144,7 +144,7 @@ export async function assignTeacher(
     .single();
 
   if (error) {
-    throw new Error(translateClassTeacherError(error));
+    throw new Error(translateClassTeacherError(error), { cause: error });
   }
 
   return { id: data.id };
@@ -170,7 +170,7 @@ export async function unassignTeacher(
     .select("id");
 
   if (error) {
-    throw new Error(translateClassTeacherError(error));
+    throw new Error(translateClassTeacherError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {

@@ -31,7 +31,8 @@ export async function loadProfileContact(): Promise<{
 
   if (error) {
     throw new Error(
-      "Profil iletişim bilgileri yüklenemedi. Lütfen tekrar deneyin."
+      "Profil iletişim bilgileri yüklenemedi. Lütfen tekrar deneyin.",
+      { cause: error }
     );
   }
 
@@ -50,6 +51,8 @@ export async function saveProfilePhone(phone: string | null): Promise<void> {
     .eq("id", userId);
 
   if (error) {
-    throw new Error("Telefon bilgisi kaydedilemedi. Lütfen tekrar deneyin.");
+    throw new Error("Telefon bilgisi kaydedilemedi. Lütfen tekrar deneyin.", {
+      cause: error,
+    });
   }
 }

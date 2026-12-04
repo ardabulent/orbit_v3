@@ -174,7 +174,7 @@ export async function loadClasses(
     .limit(limit);
 
   if (error) {
-    throw new Error("Sınıf listesi yüklenemedi.");
+    throw new Error("Sınıf listesi yüklenemedi.", { cause: error });
   }
 
   const rawRows = (data ?? []) as RawClassRow[];
@@ -231,7 +231,7 @@ export async function createClass(
     .single();
 
   if (error) {
-    throw new Error(translateClassError(error, "class"));
+    throw new Error(translateClassError(error, "class"), { cause: error });
   }
 
   return data;
@@ -280,7 +280,7 @@ export async function updateClass(
     .select("id");
 
   if (error) {
-    throw new Error(translateClassError(error, "class"));
+    throw new Error(translateClassError(error, "class"), { cause: error });
   }
 
   // K-14: sıfır satır etkileyen bir yazma "oldu" demez. RLS satırı
@@ -299,7 +299,7 @@ export async function archiveClass(classId: string): Promise<void> {
     .select("id");
 
   if (error) {
-    throw new Error(translateClassError(error, "class"));
+    throw new Error(translateClassError(error, "class"), { cause: error });
   }
 
   // K-14: sıfır satır etkileyen bir yazma "oldu" demez. RLS satırı
@@ -318,7 +318,7 @@ export async function restoreClass(classId: string): Promise<void> {
     .select("id");
 
   if (error) {
-    throw new Error(translateClassError(error, "class"));
+    throw new Error(translateClassError(error, "class"), { cause: error });
   }
 
   // K-14: sıfır satır etkileyen bir yazma "oldu" demez. RLS satırı
@@ -359,7 +359,7 @@ export async function loadClassEnrollments(
   const { data, error } = await query.order("created_at", { ascending: true });
 
   if (error) {
-    throw new Error(translateClassError(error, "enrollment"));
+    throw new Error(translateClassError(error, "enrollment"), { cause: error });
   }
 
   const rows = (data ?? []) as RawClassEnrollmentRow[];
@@ -401,7 +401,7 @@ export async function enrollStudent(
     .single();
 
   if (error) {
-    throw new Error(translateClassError(error, "enrollment"));
+    throw new Error(translateClassError(error, "enrollment"), { cause: error });
   }
 
   return data;
@@ -415,7 +415,7 @@ export async function unenrollStudent(enrollmentId: string): Promise<void> {
     .select("id");
 
   if (error) {
-    throw new Error(translateClassError(error, "enrollment"));
+    throw new Error(translateClassError(error, "enrollment"), { cause: error });
   }
 
   // K-14: sıfır satır etkileyen bir yazma "oldu" demez. RLS satırı

@@ -52,7 +52,9 @@ async function loadMembershipIdentity(
     .maybeSingle<MembershipRow>();
 
   if (membershipError) {
-    throw new Error("Kurum üyeliği doğrulanamadı. Lütfen tekrar deneyin.");
+    throw new Error("Kurum üyeliği doğrulanamadı. Lütfen tekrar deneyin.", {
+      cause: membershipError,
+    });
   }
 
   if (!membership) {
@@ -137,7 +139,9 @@ async function loadPlatformOperatorIdentity(
     .maybeSingle<{ role: "owner" | "operator" }>();
 
   if (error) {
-    throw new Error("Platform yetkisi doğrulanamadı. Lütfen tekrar deneyin.");
+    throw new Error("Platform yetkisi doğrulanamadı. Lütfen tekrar deneyin.", {
+      cause: error,
+    });
   }
 
   return data ? { role: data.role } : null;

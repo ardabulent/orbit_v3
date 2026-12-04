@@ -388,7 +388,7 @@ export async function loadAuditActors(): Promise<
     .order("display_name");
 
   if (error) {
-    throw new Error("Kişi listesi yüklenemedi.");
+    throw new Error("Kişi listesi yüklenemedi.", { cause: error });
   }
 
   return (data ?? [])
@@ -451,7 +451,7 @@ export async function loadOrganizationAuditEvents(
   });
 
   if (error) {
-    throw new Error("Denetim kaydı yüklenemedi.");
+    throw new Error("Denetim kaydı yüklenemedi.", { cause: error });
   }
 
   const rawRows = (data ?? []) as AuditRow[];

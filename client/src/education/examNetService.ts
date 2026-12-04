@@ -110,7 +110,7 @@ export async function loadExams(
   if (options?.classId) query = query.eq("class_id", options.classId);
 
   const { data, error } = await query;
-  if (error) throw new Error(translateExamError(error));
+  if (error) throw new Error(translateExamError(error), { cause: error });
 
   const raw = (data ?? []) as RawExamRow[];
   const averages = await loadExamAverages(raw.map(r => r.id));
@@ -156,7 +156,7 @@ export async function loadExamAverages(
   const { data, error } = await supabase.rpc("exam_averages", {
     target_exam_ids: examIds,
   });
-  if (error) throw new Error(translateExamError(error));
+  if (error) throw new Error(translateExamError(error), { cause: error });
 
   type Raw = {
     exam_id: string;
@@ -190,7 +190,7 @@ export async function loadExamSections(examId: string): Promise<ExamSection[]> {
     .eq("exam_id", examId)
     .is("archived_at", null)
     .order("position", { ascending: true });
-  if (error) throw new Error(translateExamError(error));
+  if (error) throw new Error(translateExamError(error), { cause: error });
 
   return (
     (data ?? []) as {
@@ -231,7 +231,7 @@ export async function saveExamSections(
       .update({ archived_at: new Date().toISOString() })
       .eq("id", removed.id)
       .eq("organization_id", organizationId);
-    if (error) throw new Error(translateExamError(error));
+    if (error) throw new Error(translateExamError(error), { cause: error });
   }
 
   for (const [index, draft] of drafts.entries()) {
@@ -247,14 +247,14 @@ export async function saveExamSections(
         .update(fields)
         .eq("id", draft.id)
         .eq("organization_id", organizationId);
-      if (error) throw new Error(translateExamError(error));
+      if (error) throw new Error(translateExamError(error), { cause: error });
     } else {
       const { error } = await supabase.from("exam_sections").insert({
         organization_id: organizationId,
         exam_id: examId,
         ...fields,
       });
-      if (error) throw new Error(translateExamError(error));
+      if (error) throw new Error(translateExamError(error), { cause: error });
     }
   }
 }
@@ -266,7 +266,7 @@ export async function loadSectionResults(
     .from("exam_section_results")
     .select("section_id, student_id, correct, wrong")
     .eq("exam_id", examId);
-  if (error) throw new Error(translateExamError(error));
+  if (error) throw new Error(translateExamError(error), { cause: error });
   return (
     (data ?? []) as {
       section_id: string;
@@ -296,7 +296,7 @@ export async function saveSectionResults(
       wrong: e.wrong,
     })),
   });
-  if (error) throw new Error(translateExamError(error));
+  if (error) throw new Error(translateExamError(error), { cause: error });
   return typeof data === "number" ? data : Number(data) || 0;
 }
 

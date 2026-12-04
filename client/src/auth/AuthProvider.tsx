@@ -20,6 +20,23 @@ import type { AuthIdentity, AuthProviderProps, LoginInput } from "./types";
 import { recordOwnPasswordChange } from "./passwordChange";
 import { requestPasswordResetLink } from "./recoveryService";
 import { LoginFailedError, loginFailureKind } from "./loginErrors";
+import { classifyQueryError } from "@/lib/queryRetry";
+
+/**
+ * Kimlik okunamadığında sebep sunucunun geçici yokluğu mu (R1, 2026-12-04).
+ * Öyleyse kullanıcı giriş ekranına atılmaz: oturum duruyor, sunucu dönünce
+ * kimlik kendiliğinden okunur. Yetki reddi ya da bilinmeyen hata eskisi gibi
+ * kimliği temizler (fail-closed).
+ */
+function isServiceUnavailable(error: unknown): boolean {
+  const kind = classifyQueryError(error);
+  return kind === "transient" || kind === "slow";
+}
+
+/** Sunucu yokken kimliği yeniden okuma aralığı: 5–15 sn, rastgele. */
+function identityRetryDelayMs(): number {
+  return 5000 + Math.round(Math.random() * 10_000);
+}
 
 function createDemoIdentity(role: EducationRole): AuthIdentity {
   return {
@@ -95,6 +112,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const queryClient = useQueryClient();
   const currentUserIdRef = useRef<string | null>(null);
 
+  // Sunucu geçici olarak yanıt vermediği için kimlik okunamadı (R1). Bu
+  // sırada oturum açık kalır, ekran "sistem yanıt vermiyor" der ve okuma
+  // arka planda rastgele aralıkla yinelenir.
+  const [serviceUnavailable, setServiceUnavailable] = useState(false);
+  const identityRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+  const cancelIdentityRetry = useCallback(() => {
+    if (identityRetryTimerRef.current) {
+      clearTimeout(identityRetryTimerRef.current);
+      identityRetryTimerRef.current = null;
+    }
+  }, []);
+
   const applyIdentity = useCallback(
     async (session: Session, forcedRequestId?: number) => {
       const requestId = forcedRequestId ?? ++identityRequestIdRef.current;
@@ -124,6 +155,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         setIdentity(nextIdentity);
         resolvedTokenRef.current = session.access_token;
+        cancelIdentityRetry();
+        setServiceUnavailable(false);
       } finally {
         // Hata halinde de temizleniyor ve bu bilinçli: başarısız bir okuma
         // jetonu "çözülmüş" saymaz, dolayısıyla sonraki olay yeniden dener.
@@ -135,7 +168,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
       }
     },
-    [queryClient]
+    [queryClient, cancelIdentityRetry]
   );
 
   const clearIdentity = useCallback(() => {
@@ -147,13 +180,51 @@ export function AuthProvider({ children }: AuthProviderProps) {
     pendingTokenRef.current = null;
     currentUserIdRef.current = null;
     setIdentity(null);
+    cancelIdentityRetry();
+    setServiceUnavailable(false);
 
     // Oturum kapandığında veya kimlik sıfırlandığında paylaşılan dershane
     // bilgisayarında bir sonraki kullanıcının önceki kullanıcının verilerini
     // görmemesi için React Query önbelleği tamamen temizlenir (#132, v1.3-00).
     // useQueryClient() sağlayıcı yoksa fırlatır; sessiz bozulma önlenir (K-04).
     queryClient.clear();
-  }, [queryClient]);
+  }, [queryClient, cancelIdentityRetry]);
+
+  /**
+   * Sunucu yokken kimliği rastgele aralıkla yeniden okur. Başarıda
+   * `applyIdentity` bayrağı indirir; sunucu hâlâ yoksa yeniden kurulur;
+   * başka bir hata (yetki reddi vb.) kimliği temizler (fail-closed).
+   */
+  const scheduleIdentityRetry = useCallback(() => {
+    cancelIdentityRetry();
+    const attempt = () => {
+      identityRetryTimerRef.current = setTimeout(() => {
+        identityRetryTimerRef.current = null;
+        void (async () => {
+          const { data } = await supabase.auth.getSession();
+          if (!data.session) {
+            clearIdentity();
+            return;
+          }
+          const requestId = ++identityRequestIdRef.current;
+          try {
+            await applyIdentity(data.session, requestId);
+          } catch (error) {
+            if (requestId !== identityRequestIdRef.current) return;
+            if (isServiceUnavailable(error)) attempt();
+            else clearIdentity();
+          }
+        })().catch((error: unknown) => {
+          // Oturum deposu okunamadı: yine sunucu yokluğu sayılır, yeniden dene.
+          if (isServiceUnavailable(error)) attempt();
+          else clearIdentity();
+        });
+      }, identityRetryDelayMs());
+    };
+    attempt();
+  }, [applyIdentity, cancelIdentityRetry, clearIdentity]);
+
+  useEffect(() => cancelIdentityRetry, [cancelIdentityRetry]);
 
   useEffect(() => {
     if (isDemoMode) {
@@ -195,7 +266,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
           // yok sayar; kilit karara bağlansaydı kurtarma bağlantısıyla gelen
           // kullanıcı sonsuz spinner görürdü — bugüne kadar o kilidi kaldıran
           // şey, yukarıda kaldırılan `getSession()` yoluydu.
-          if (releasesLoading) {
+          // Kimliği okunacak bir oturum varsa kilit okuma BİTİNCE kalkar
+          // (R1, 2026-12-04): önceden hemen kalkıyordu ve sunucu yanıt
+          // vermezken kullanıcı 15 sn giriş formunu görüp çıkış yaptığını
+          // sanıyordu. Okuma her yolda biter (süre sınırı var).
+          const willApply =
+            Boolean(session) &&
+            action !== "enter-recovery" &&
+            action !== "ignore" &&
+            action !== "skip-resolved" &&
+            action !== "skip-pending" &&
+            action !== "clear";
+          if (releasesLoading && !willApply) {
             setLoading(false);
           }
 
@@ -223,10 +305,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
             // en güncel istekse kimliği sıfırla. Araya çıkış veya yeni bir
             // oturum girmişse bayat hata yeni oturumu sıfırlamamalı (#213 revizyon 1).
             const requestId = ++identityRequestIdRef.current;
-            void applyIdentity(session, requestId).catch(() => {
-              if (requestId === identityRequestIdRef.current) {
-                clearIdentity();
+            const applied = applyIdentity(session, requestId);
+            if (releasesLoading) {
+              void applied.then(
+                () => setLoading(false),
+                () => setLoading(false)
+              );
+            }
+            void applied.catch((error: unknown) => {
+              if (requestId !== identityRequestIdRef.current) return;
+              // Sunucu geçici olarak yoksa kullanıcı giriş ekranına
+              // atılmaz (R1, 2026-12-04): süre sınırı gelmeden önce bu
+              // durumda istek hiç bitmiyor, ekran sonsuz "yükleniyor"da
+              // kalıyordu; süre sınırıyla birlikte giriş ekranına düşüyordu.
+              if (isServiceUnavailable(error)) {
+                setServiceUnavailable(true);
+                scheduleIdentityRetry();
+                return;
               }
+              clearIdentity();
             });
           }
         }, 0);
@@ -237,7 +334,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       active = false;
       subscription.subscription.unsubscribe();
     };
-  }, [applyIdentity, clearIdentity, setRecovering]);
+  }, [applyIdentity, clearIdentity, scheduleIdentityRetry, setRecovering]);
 
   const signIn = useCallback(
     async ({ email, password, demoRole }: LoginInput) => {
@@ -306,7 +403,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!isDemoMode && supabaseConfigured) {
       const { error } = await supabase.auth.signOut();
       if (error) {
-        throw new Error("Oturum güvenli şekilde kapatılamadı.");
+        throw new Error("Oturum güvenli şekilde kapatılamadı.", {
+          cause: error,
+        });
       }
     }
 
@@ -401,7 +500,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       if (error) {
         throw new Error(
-          "Şifre güncellenemedi. Lütfen tekrar deneyin; sorun sürerse kurum yöneticinize başvurun."
+          "Şifre güncellenemedi. Lütfen tekrar deneyin; sorun sürerse kurum yöneticinize başvurun.",
+          { cause: error }
         );
       }
 
@@ -467,7 +567,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       if (error) {
         throw new Error(
-          "Şifre güncellenemedi. Bağlantının süresi dolmuş olabilir; sıfırlama işlemini yeniden başlatın."
+          "Şifre güncellenemedi. Bağlantının süresi dolmuş olabilir; sıfırlama işlemini yeniden başlatın.",
+          { cause: error }
         );
       }
 
@@ -537,6 +638,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       cancelPasswordRecovery,
       completeRequiredPasswordChange,
       refreshIdentity,
+      serviceUnavailable,
     }),
     [
       identity,
@@ -550,6 +652,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       cancelPasswordRecovery,
       completeRequiredPasswordChange,
       refreshIdentity,
+      serviceUnavailable,
     ]
   );
 

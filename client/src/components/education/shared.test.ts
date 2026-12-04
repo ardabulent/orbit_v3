@@ -29,6 +29,7 @@ function withAuth(children: React.ReactNode) {
     cancelPasswordRecovery: vi.fn(),
     completeRequiredPasswordChange: vi.fn(),
     refreshIdentity: vi.fn(),
+    serviceUnavailable: false,
   };
   return createElement(AuthContext.Provider, { value: dummyAuth }, children);
 }

@@ -117,6 +117,12 @@ export type AuthContextValue = {
    * ekranında kullanıcının işlemi tekrar denemesini sağlar.
    */
   refreshIdentity: () => Promise<void>;
+  /**
+   * Oturum açık ama kimlik okunamıyor, çünkü sunucu geçici olarak yanıt
+   * vermiyor (R1, 2026-12-04). Kimlik arka planda yeniden okunuyor; ekran
+   * giriş formu yerine "sistem yanıt vermiyor" gösterir.
+   */
+  serviceUnavailable: boolean;
 };
 
 export type AuthProviderProps = {

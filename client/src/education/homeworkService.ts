@@ -462,7 +462,7 @@ export async function createHomework(
     .single();
 
   if (error) {
-    throw new Error(translateHomeworkError(error));
+    throw new Error(translateHomeworkError(error), { cause: error });
   }
 
   return { id: data.id };
@@ -505,7 +505,7 @@ export async function updateHomework(
     .select("id");
 
   if (error) {
-    throw new Error(translateHomeworkError(error));
+    throw new Error(translateHomeworkError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -529,7 +529,7 @@ export async function archiveHomework(
     .select("id");
 
   if (error) {
-    throw new Error(translateHomeworkError(error));
+    throw new Error(translateHomeworkError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -553,7 +553,7 @@ export async function restoreHomework(
     .select("id");
 
   if (error) {
-    throw new Error(translateHomeworkError(error));
+    throw new Error(translateHomeworkError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -594,7 +594,7 @@ export async function loadHomeworkSubmissions(
     .limit(limit);
 
   if (error) {
-    throw new Error(translateHomeworkSubmissionError(error));
+    throw new Error(translateHomeworkSubmissionError(error), { cause: error });
   }
 
   const rawRows = (data ?? []) as {
@@ -650,7 +650,7 @@ export async function markSubmission(
     .single();
 
   if (error) {
-    throw new Error(translateHomeworkSubmissionError(error));
+    throw new Error(translateHomeworkSubmissionError(error), { cause: error });
   }
 
   return { id: data.id };
@@ -675,7 +675,7 @@ export async function unmarkSubmission(
     .select("id");
 
   if (error) {
-    throw new Error(translateHomeworkSubmissionError(error));
+    throw new Error(translateHomeworkSubmissionError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {
@@ -705,7 +705,7 @@ export async function setSubmissionsRecorded(
     .select("id, submissions_recorded_at");
 
   if (error) {
-    throw new Error(translateHomeworkError(error));
+    throw new Error(translateHomeworkError(error), { cause: error });
   }
 
   if (!data || data.length === 0) {

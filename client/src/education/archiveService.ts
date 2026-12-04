@@ -171,7 +171,7 @@ export async function restoreArchived(
     .select("id");
 
   if (error) {
-    throw new Error(translateRestoreError(kind, error));
+    throw new Error(translateRestoreError(kind, error), { cause: error });
   }
   // K-14: sıfır satır etkileyen yazma "oldu" demez.
   if (!data || data.length === 0) {
