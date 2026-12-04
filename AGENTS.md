@@ -15,20 +15,21 @@ ORBIT, dershane ve eğitim kurumları için çok kiracılı (multi-tenant) bir y
 
 Her dosyanın tek bir sorusu var. Hepsini birden okuma; sorunun hangisi olduğunu bul.
 
-| Sorun                                             | Dosya                                                 |
-| ------------------------------------------------- | ----------------------------------------------------- |
-| **Şu an neredeyiz?**                              | `.ai/ROADMAP.md` **§0** — tek durum kaynağı           |
-| **Projeye yeni mi katıldın?**                     | `.ai/ILK_GUN.md` — mimari, ilk gün, ısıran kurallar   |
-| **Sırada ne var?**                                | `.ai/ROADMAP.md` **§4.27** — ana plan                 |
-| **O iş neye dayanıyor, geçmişte ne ölçüldü?**     | `.ai/arsiv/ROADMAP-gecmis.md` — §4.6 dilimler, turlar |
-| **Sistem bugün ne yapıyor, ne eksik?**            | `.ai/PROJECT_STATE.md` **§6.1** — 2026-08-29 denetimi |
-| **Bu daha önce kararlaştırıldı mı, neden böyle?** | `.ai/DECISION_LOG.md` — başındaki indeksten gir       |
-| **Ürün ne, roller neler, dosyalar nerede?**       | `.ai/PROJECT_STATE.md`                                |
-| **Supabase/Vercel/GitHub panelinde ne ayarlı?**   | `.ai/PLATFORM_SETTINGS.md`                            |
-| **Bu bir hata mı, yoksa bilinçli bir açık mı?**   | `.ai/PLATFORM_SETTINGS.md` **§5**                     |
-| **İki ajanlı çalışma düzeni nasıl işliyor?**      | `.ai/AGENT_WORKFLOW.md`                               |
-| **Branch, commit, PR kuralları?**                 | `CONTRIBUTING.md`                                     |
-| **Projeyi nasıl çalıştırırım?**                   | `README.md`                                           |
+| Sorun                                             | Dosya                                                  |
+| ------------------------------------------------- | ------------------------------------------------------ |
+| **Şu an neredeyiz?**                              | `.ai/ROADMAP.md` **§0** — tek durum kaynağı            |
+| **Projeye yeni mi katıldın?**                     | `.ai/ILK_GUN.md` — mimari, ilk gün, ısıran kurallar    |
+| **Sırada ne var?**                                | `.ai/ROADMAP.md` **§4.27** — ana plan                  |
+| **O iş neye dayanıyor, geçmişte ne ölçüldü?**     | `.ai/arsiv/ROADMAP-gecmis.md` — §4.6 dilimler, turlar  |
+| **Sistem bugün ne yapıyor, ne eksik?**            | `.ai/PROJECT_STATE.md` **§6.1** — 2026-08-29 denetimi  |
+| **Bu daha önce kararlaştırıldı mı, neden böyle?** | `.ai/DECISION_LOG.md` — başındaki indeksten gir        |
+| **Ürün ne, roller neler, dosyalar nerede?**       | `.ai/PROJECT_STATE.md`                                 |
+| **Supabase/Vercel/GitHub panelinde ne ayarlı?**   | `.ai/PLATFORM_SETTINGS.md`                             |
+| **Hangi parça düşerse ne olur, açık nerede?**     | `.ai/ALTYAPI.md` — bileşen grafiği, tek hata noktaları |
+| **Bu bir hata mı, yoksa bilinçli bir açık mı?**   | `.ai/PLATFORM_SETTINGS.md` **§5**                      |
+| **İki ajanlı çalışma düzeni nasıl işliyor?**      | `.ai/AGENT_WORKFLOW.md`                                |
+| **Branch, commit, PR kuralları?**                 | `CONTRIBUTING.md`                                      |
+| **Projeyi nasıl çalıştırırım?**                   | `README.md`                                            |
 
 `.ai/tasks/` altındaki dosyalar **tek seferlik görev brifingleridir** ve git'e girmez (`.gitignore`). Sana verilmediyse seni ilgilendirmez; işi biten silinir. Kalıcı kayıt PR açıklamasındadır.
 
