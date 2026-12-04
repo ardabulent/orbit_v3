@@ -112,17 +112,14 @@ export type LoginFieldErrors = {
  */
 export function validateLoginForm(
   identifier: string,
-  password: string,
-  { demoMode = false }: { demoMode?: boolean } = {}
+  password: string
 ): LoginFieldErrors {
   const errors: LoginFieldErrors = {};
   const trimmed = identifier.trim();
 
   if (trimmed.length === 0) {
-    errors.identifier = demoMode
-      ? "E-posta adresinizi yazın."
-      : "Giriş numaranızı yazın.";
-  } else if (!demoMode && !trimmed.includes("@")) {
+    errors.identifier = "Giriş numaranızı yazın.";
+  } else if (!trimmed.includes("@")) {
     if (/^\d+$/.test(trimmed)) {
       if (trimmed.length !== 8) {
         errors.identifier =

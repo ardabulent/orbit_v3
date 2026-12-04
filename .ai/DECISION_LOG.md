@@ -192,6 +192,7 @@
 - Giriş ekranı hatayı sebebine göre söyler; kayıtlı olmayan numara ayrı mesaj almaz
 - Altyapı analizi (A1): API katmanı kararı ölçümle doğrulandı; izleme GitHub zamanlayıcısına emanet edilmez
 - Hetzner + Coolify: canlı şimdi taşınmaz, verisiz prova ortamı kurulur; geçiş şartları ölçümle yazılır
+- A2: deneme veritabanı kurulmaz; herkese açık demo sitesi ayrı Vercel projesidir, `demo` dalından elle güncellenir
 
 ---
 
@@ -5003,3 +5004,27 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Gerekçe:** Bu ölçekte Hetzner para kazandırmıyor (≈ Supabase Pro). Buna karşılık yedek, güncelleme, fonksiyon dağıtımı, göç uygulama ve tek sunucunun işletimi iki kişilik ekibe geçer. Pilottan sekiz hafta önce 2–3 haftalık bir taşıma riskini ilk kurumun önüne koyar. Prova ise bu riskleri canlıya dokunmadan ölçer.
 
 **Alternatifler:** Şimdi taşımak — yukarıdaki işletim yükü ve takvim riski. Hiç denememek — 6.5 geldiğinde ilk kez denemek; kırılacaklar listesi o güne kadar yalnız kâğıt üstünde kalır.
+
+---
+
+### Karar: A2: deneme veritabanı kurulmaz; herkese açık demo sitesi ayrı Vercel projesidir, `demo` dalından elle güncellenir
+
+**Durum:** Kabul edildi · ROADMAP A2
+**Tarih:** 2026-12-04
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** A2 "ikinci ücretsiz Supabase projesi + Vercel ön izlemesi" olarak yazılmıştı: geliştiricilerin değişikliği canlıdan önce gerçek bir veritabanında denemesi. Planlama sırasında kurum sahibinin asıl ihtiyacının başka olduğu ortaya çıktı: müşteri adaylarının dört rolle girip özellikleri görebileceği, herkese açık, veritabanına bağlı olmayan bir **demo sitesi**; ileride kurulacak tanıtım sitesindeki "Demoyu dene" düğmesi buraya bağlanacak.
+
+**Karar:**
+
+1. **Deneme veritabanı kurulmaz.** Canlıdan önce deneme, yerel Supabase kopyasında (Docker, 4 kurumlu örnek veri) yapılmaya devam eder. PR önizlemeleri eskisi gibi demo kipinde kalır.
+2. **Demo sitesi ayrı bir Vercel projesidir (`orbit-demo`)**, aynı depodan yalnız `demo` dalını yayınlar. Vercel'e göre "production" olduğu için önizleme korumasına girmez, herkese açıktır. Onu demo yapan, yalnız o projede tanımlı `ORBIT_DEMO_SITE=1` değişkenidir (`vite.config.ts` → `resolveDemoBuild`).
+3. **Demo sitesinde veritabanı ayarı olamaz.** `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` tanımlıysa derleme durur (fail-closed). Ziyaretçinin yaptığı her şey kendi tarayıcısında kalır (`lib/demoStorage.ts`); bir ziyaretçinin mesajı başkasına gitmez.
+4. **Demo elle güncellenir.** `main`'e yapılan birleştirmeler demoya dokunmaz. Kurum sahibi istediğinde `demo` dalı o günkü `main`'e getirilir ve demo yeniden yayınlanır.
+5. **Demo girişi şifresizdir:** dört rol kartı, tek tık (`DemoLoginScreen.tsx`). `demo123` şifresi koddan kaldırıldı. Canlı giriş ekranı demo dalı taşımaz; demo giriş ekranı canlı pakete girmez (`check-demo-leak.mjs` işareti).
+
+**Gerekçe:** Para maliyeti sıfır (Hobby planında ek proje ücretsiz), ikinci bir Supabase projesinin bakımı (uykuya geçme, göç senkronu, gizli anahtarlar) yok. Demo veritabanına bağlı olmadığı için herkese açık olması canlıya hiçbir yol açmaz. Elle güncelleme, demonun her birleştirmede değişip sunum ortasında kırılmasını önler.
+
+**Alternatifler:** (a) İkinci Supabase projesi + önizlemeleri ona bağlamak — geliştirici ihtiyacını karşılar, demo ihtiyacını karşılamaz; yerel kopya bugün bu işi görüyor. (b) Demoyu aynı Vercel projesinde bir dal önizlemesi olarak yayınlamak — önizleme koruması herkese açılmasını engeller; korumayı kaldırmak bütün PR önizlemelerini açardı.
+
+**Yeniden açılma koşulu:** ortak geliştiricinin yerel kurulumu yetmezse ya da ilk ücretli kurumdan önce canlıya en yakın bir deneme ortamı gerekirse deneme veritabanı yeniden değerlendirilir.

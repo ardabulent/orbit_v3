@@ -81,7 +81,6 @@ export type AuthIdentity = {
 export type LoginInput = {
   email: string;
   password: string;
-  demoRole: EducationRole;
 };
 
 export type AuthContextValue = {

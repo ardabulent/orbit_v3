@@ -25,6 +25,8 @@ const MARKERS = [
   "Seda Kılıç",
   "YKS Sayısal Paket",
   "demo123",
+  // Demo giriş ekranı (A2, 2026-12-04): canlı pakete girmemeli.
+  "ORBIT'i bir rolle deneyin",
 ];
 
 const root = path.resolve(process.argv[2] ?? "dist");
