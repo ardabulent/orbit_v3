@@ -33,6 +33,7 @@ import {
   kullanicilar,
   kurumVarMi,
   operatoruHazirla,
+  operatoruKilitle,
   rpc,
   sifreyiAyarla,
   tablo,
@@ -1033,6 +1034,11 @@ async function tohumla() {
   console.log(
     `\n  Şifre hepsinde aynı: ${process.env.ORBIT_YEREL_SIFRE ? "ORBIT_YEREL_SIFRE'de verdiğiniz değer" : "README → Yerel kurulum"}. Bütün hesaplar yönetici ekranındaki listelerde.`
   );
+
+  if (process.env.ORBIT_DEMO_TOHUM === "1") {
+    await operatoruKilitle();
+    console.log("[tohum] Demo: operatör şifresi rastgele yapıldı.");
+  }
 
   mkdirSync("temp", { recursive: true });
   writeFileSync(

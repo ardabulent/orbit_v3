@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "@/auth/useAuth";
-import { isDemoMode } from "@/auth/runtime";
+import { isDemoMode, isDemoSite } from "@/auth/runtime";
 import { IDLE_TIMEOUT_MS } from "@/auth/idleTimeout";
 import {
   accountLinkKeys,
@@ -256,7 +256,7 @@ export function SettingsSecuritySection() {
       </p>
 
       {/* Şifremi değiştir (2026-09-29) */}
-      <ChangePasswordCard disabled={isDemoMode} />
+      <ChangePasswordCard disabled={isDemoMode || isDemoSite} />
 
       {/* Hesaplarım arasında geçiş (v1.4-17; ad 2026-09-30) */}
       <div className="mt-8 border-t border-slate-200 pt-6">

@@ -42,33 +42,58 @@ export function isDemoEnvironment(environment: DeploymentEnvironment): boolean {
   return environment !== "production";
 }
 
+/** Canlı Supabase projesi. Demo sitesi buna asla bağlanamaz. */
+export const LIVE_SUPABASE_REF = "vlduktyygzfjpjdzuhxy";
+/** Demo sitesinin sahte örnek veri taşıyan ayrı projesi (A2, 2026-12-04). */
+export const DEMO_SUPABASE_REF = "rkvlfqqhmgoygslvtchn";
+
+export type BuildFlavor = {
+  /** Tarayıcı içi sahte veri (yerel `pnpm dev` ayarsız, PR önizlemeleri). */
+  demoMode: boolean;
+  /** Herkese açık demo sitesi: gerçek uygulama, demo veritabanı, kart girişi. */
+  demoSite: boolean;
+};
+
 /**
- * Derlemenin demo (sahte veri) derlemesi olup olmadığı (A2, 2026-12-04).
+ * Derlemenin türü (A2, kurum sahibi kararı 2026-12-04).
  *
- * İki yol var:
- *   1. Üretim dışındaki her ortam (yerel `pnpm dev`, PR önizlemesi) — eskisi gibi.
- *   2. **Demo sitesi**: ayrı Vercel projesi (`orbit-demo`), `demo` dalından
- *      yayınlanır ve Vercel'e göre "production"dır. Onu demo yapan, o
- *      projeye özel `ORBIT_DEMO_SITE=1` değişkenidir.
- *
- * Demo sitesi herkese açık. Fail-closed: demo sitesinde veritabanı ayarı
- * (VITE_SUPABASE_URL / ANON_KEY) bulunursa derleme DURUR — açık bir sahte
- * veri sitesinin yanlışlıkla gerçek bir veritabanına bağlanmasının tek
- * kapısı burası.
+ * Demo sitesi (`ORBIT_DEMO_SITE=1`, yalnız `orbit-demo` Vercel projesinde)
+ * gerçek uygulamadır; sahte veri değil, **ayrı demo veritabanına** bağlanır.
+ * Kilit fail-closed: veritabanı adresi yoksa, demo projesinin adresi değilse
+ * ya da canlı projeyi gösteriyorsa derleme durur. Herkese açık, şifresi
+ * pakette yazılı bir sitenin canlıya bağlanması mümkün olmamalı.
  */
-export function resolveDemoBuild(input: {
+export function resolveBuildFlavor(input: {
   environment: DeploymentEnvironment;
   demoSite: boolean;
-  hasSupabaseConfig: boolean;
-}): boolean {
-  if (input.demoSite) {
-    if (input.hasSupabaseConfig) {
-      throw new Error(
-        "Demo sitesi derlemesinde VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY tanımlı. " +
-          "Demo sitesi herkese açık ve hiçbir veritabanına bağlanmamalı; bu değişkenleri orbit-demo projesinden kaldırın."
-      );
-    }
-    return true;
+  supabaseUrl: string | undefined;
+  hasAnonKey: boolean;
+}): BuildFlavor {
+  if (!input.demoSite) {
+    return { demoMode: isDemoEnvironment(input.environment), demoSite: false };
   }
-  return isDemoEnvironment(input.environment);
+  if (!input.supabaseUrl || !input.hasAnonKey) {
+    throw new Error(
+      "Demo sitesi derlemesinde VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY demo veritabanını göstermeli; eksik."
+    );
+  }
+  let host: string;
+  try {
+    host = new URL(input.supabaseUrl).hostname;
+  } catch {
+    throw new Error(
+      "Demo sitesi derlemesinde VITE_SUPABASE_URL geçerli bir adres değil."
+    );
+  }
+  if (host.startsWith(`${LIVE_SUPABASE_REF}.`)) {
+    throw new Error(
+      "Demo sitesi derlemesi CANLI veritabanını gösteriyor. Derleme durduruldu; orbit-demo projesindeki VITE_SUPABASE_URL demo veritabanı olmalı."
+    );
+  }
+  if (host !== `${DEMO_SUPABASE_REF}.supabase.co`) {
+    throw new Error(
+      `Demo sitesi yalnız demo veritabanına (${DEMO_SUPABASE_REF}) bağlanır; VITE_SUPABASE_URL başka bir yeri gösteriyor.`
+    );
+  }
+  return { demoMode: false, demoSite: true };
 }

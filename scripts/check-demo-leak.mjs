@@ -27,6 +27,9 @@ const MARKERS = [
   "demo123",
   // Demo giriş ekranı (A2, 2026-12-04): canlı pakete girmemeli.
   "ORBIT'i bir rolle deneyin",
+  // Demo sitesinin kart hesapları (A2): şifre ve bir kart adı.
+  "Orbit-Demo-2026",
+  "Damla Özdemir",
 ];
 
 const root = path.resolve(process.argv[2] ?? "dist");

@@ -1,0 +1,96 @@
+# Demo veritabanını her gece sıfırlar ve sahte örnek veriyle yeniden kurar
+# (A2, kurum sahibi kararı 2026-12-04).
+#
+# NEDEN: herkese açık demo sitesinde (orbit-demo-ten.vercel.app) bütün
+# ziyaretçiler aynı sahte veriyi görür. Biri mesaj atar, kayıt siler ya da
+# değiştirirse ertesi sabah her şey temiz başlar. Yan faydası: ücretsiz plan
+# bir hafta kullanılmayan projeyi uyutur; her gece kullanılan proje uyumaz.
+#
+# NE YAPAR (her gece 03.30, Türkiye saati; ya da Actions → "Run workflow"):
+#   1. Bağlantı adresinin DEMO projesi olduğunu denetler; canlıyı görürse durur.
+#   2. `scripts/demo/sifirla.sql`: tabloları boşaltır, hesapları siler. Betik
+#      ayrıca veritabanında `orbit_demo_isareti` rolünü arar; yoksa (canlıda
+#      yok) hiçbir şeye dokunmadan durur. İkinci kilit.
+#   3. `scripts/yerel-tohum-coklu.mjs`: dört kurumlu sahte örnek veri.
+#   4. `scripts/demo/kartlari-dogrula.mjs`: demo sitesinin dört kart hesabıyla
+#      giriş yapılabildiğini sınar. Olmazsa iş kırmızı yanar, GitHub e-posta atar.
+#
+# Tablo yapısı ve sunucu fonksiyonları burada kurulmaz; onları Supabase'in
+# GitHub entegrasyonu `demo` dalından uygular (canlının `main`'den aldığı yol).
+# Kod da `demo` dalından alınır: demo sitesi hangi sürümdeyse veri o sürümle kurulur.
+#
+# Gizli anahtarlar (insan kaydeder, `PLATFORM_SETTINGS.md` §3.5a):
+#   DEMO_SUPABASE_DB_URL      demo projesinin bağlantı adresi (Session pooler)
+#   DEMO_SUPABASE_SECRET_KEY  demo projesinin secret anahtarı (sb_secret_…)
+
+name: Demo veritabanını sıfırla
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-sifirla
+  cancel-in-progress: false
+
+jobs:
+  sifirla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DEMO_PROJE: rkvlfqqhmgoygslvtchn
+      CANLI_PROJE: vlduktyygzfjpjdzuhxy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: demo
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Hedef demo projesi mi
+        env:
+          DB_URL: ${{ secrets.DEMO_SUPABASE_DB_URL }}
+          SECRET_KEY: ${{ secrets.DEMO_SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$SECRET_KEY" ]; then
+            echo "::error::DEMO_SUPABASE_DB_URL ya da DEMO_SUPABASE_SECRET_KEY kayıtlı değil."
+            exit 1
+          fi
+          case "$DB_URL" in
+            *"$CANLI_PROJE"*)
+              echo "::error::Bağlantı adresi CANLI projeyi gösteriyor. Durduruldu, hiçbir şeye dokunulmadı."
+              exit 1 ;;
+            *"$DEMO_PROJE"*) echo "Hedef demo projesi." ;;
+            *)
+              echo "::error::Bağlantı adresi demo projesini ($DEMO_PROJE) göstermiyor. Durduruldu."
+              exit 1 ;;
+          esac
+
+      - name: Sıfırla
+        env:
+          DB_URL: ${{ secrets.DEMO_SUPABASE_DB_URL }}
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f scripts/demo/sifirla.sql
+
+      - name: Örnek veriyi kur
+        env:
+          API_URL: https://${{ env.DEMO_PROJE }}.supabase.co
+          # Herkese açık anahtar; demo sitesinin paketinde de duruyor.
+          ANON_KEY: sb_publishable_U71QhENu8gP5U4iEu-4OEA_Fz4B1-sh
+          SERVICE_ROLE_KEY: ${{ secrets.DEMO_SUPABASE_SECRET_KEY }}
+          ORBIT_DEMO_TOHUM: "1"
+          # Demo sitesinin kart şifresi (`client/src/auth/demoSiteAccounts.ts`).
+          ORBIT_YEREL_SIFRE: Orbit-Demo-2026
+          ORBIT_TOHUM_ORIGIN: https://orbit-demo-ten.vercel.app
+        run: node scripts/yerel-tohum-coklu.mjs
+
+      - name: Kart hesaplarını sına
+        env:
+          API_URL: https://${{ env.DEMO_PROJE }}.supabase.co
+          ANON_KEY: sb_publishable_U71QhENu8gP5U4iEu-4OEA_Fz4B1-sh
+        run: node scripts/demo/kartlari-dogrula.mjs

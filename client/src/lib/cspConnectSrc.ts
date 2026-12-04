@@ -128,15 +128,34 @@ export function checkCspSupabaseOriginsConsistent(csp: string): string | null {
   return null;
 }
 
-/** `vercel.json`'ın okunmuş hâlinden CSP başlığının değerini çıkarır. */
+/** Demo sitesinin herkese açık adresi (A2). `vercel.json` CSP'yi buna göre seçer. */
+export const DEMO_SITE_HOST = "orbit-demo-ten.vercel.app";
+
+/**
+ * `vercel.json`'ın okunmuş hâlinden CSP başlığının değerini çıkarır.
+ *
+ * İki CSP var (A2, 2026-12-04): canlı adreslerde yalnız canlı veritabanına,
+ * demo sitesinin adresinde (`has: host`) yalnız demo veritabanına izin
+ * verilir. Tek başlıkta ikisine birden izin vermek canlıyı zayıflatırdı: demo
+ * hesaplarının şifresi açık, canlıda çalışan zararlı bir betik veriyi o
+ * hesaplarla demo veritabanına yazıp dışarı taşıyabilirdi.
+ */
 export function extractCspFromVercelConfig(
-  vercelConfig: unknown
+  vercelConfig: unknown,
+  variant: "live" | "demo" = "live"
 ): string | null {
   const kok = vercelConfig as {
-    headers?: { headers?: { key?: string; value?: string }[] }[];
+    headers?: {
+      has?: { type?: string; value?: string }[];
+      headers?: { key?: string; value?: string }[];
+    }[];
   };
 
   for (const kural of kok?.headers ?? []) {
+    const demoKurali = (kural?.has ?? []).some(
+      kosul => kosul?.type === "host" && kosul?.value === DEMO_SITE_HOST
+    );
+    if (demoKurali !== (variant === "demo")) continue;
     for (const baslik of kural?.headers ?? []) {
       if (baslik?.key?.toLowerCase() === "content-security-policy") {
         return baslik.value ?? null;

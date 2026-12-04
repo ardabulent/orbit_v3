@@ -6,7 +6,7 @@ import { saveProfilePhone } from "@/auth/profileContactService";
 import { settingsKeys, useProfileContact } from "@/settings/settingsQueries";
 import { demoRoleNames, roleMeta } from "../roleMeta";
 import { roleEmail } from "../demoData";
-import { isDemoMode } from "@/auth/runtime";
+import { isDemoMode, isDemoSite } from "@/auth/runtime";
 import type { Role } from "../types";
 import { SettingsFormField } from "./SettingsFormField";
 import { RecoveryEmailCard } from "./RecoveryEmailCard";
@@ -109,7 +109,7 @@ export function SettingsProfileSection({ role }: { role: Role }) {
         ) : (
           <RecoveryEmailCard
             current={recoveryEmail.trim() || null}
-            disabled={loading || Boolean(loadError)}
+            disabled={isDemoSite || loading || Boolean(loadError)}
           />
         )}
       </div>

@@ -117,16 +117,16 @@ pnpm dev                        # http://localhost:5173
 
 ### Günlük kullanım
 
-| İş                                    | Komut                                                                      |
-| :------------------------------------ | :------------------------------------------------------------------------- |
-| Yığını başlat / durdur                | `npx supabase start` / `npx supabase stop` (veri korunur)                  |
-| Veritabanını sıfırla + örnek veri     | `npx supabase db reset && pnpm yerel:tohum`                                |
-| Sıfırla + 4 kurumlu örnek veri        | `npx supabase db reset && pnpm yerel:tohum:coklu && pnpm yerel:dogrula`    |
-| Demo sitesini güncelle (`orbit-demo`) | `git fetch origin && git push origin origin/main:demo`                     |
-| Gönderilen e-postaları gör            | `npx supabase status` → Mailpit adresi (varsayılan http://127.0.0.1:54324) |
-| Veritabanı panosu (Studio)            | `npx supabase status` → Studio adresi (varsayılan http://127.0.0.1:54323)  |
-| Edge Function değişikliğini yükle     | `docker restart supabase_edge_runtime_orbit_v3`                            |
-| `supabase/functions/.env` değişikliği | `npx supabase stop && npx supabase start`                                  |
+| İş                                    | Komut                                                                                                              |
+| :------------------------------------ | :----------------------------------------------------------------------------------------------------------------- |
+| Yığını başlat / durdur                | `npx supabase start` / `npx supabase stop` (veri korunur)                                                          |
+| Veritabanını sıfırla + örnek veri     | `npx supabase db reset && pnpm yerel:tohum`                                                                        |
+| Sıfırla + 4 kurumlu örnek veri        | `npx supabase db reset && pnpm yerel:tohum:coklu && pnpm yerel:dogrula`                                            |
+| Demo sitesini güncelle (`orbit-demo`) | `git fetch origin && git push origin origin/main:demo`, sonra Actions → "Demo veritabanını sıfırla" → Run workflow |
+| Gönderilen e-postaları gör            | `npx supabase status` → Mailpit adresi (varsayılan http://127.0.0.1:54324)                                         |
+| Veritabanı panosu (Studio)            | `npx supabase status` → Studio adresi (varsayılan http://127.0.0.1:54323)                                          |
+| Edge Function değişikliğini yükle     | `docker restart supabase_edge_runtime_orbit_v3`                                                                    |
+| `supabase/functions/.env` değişikliği | `npx supabase stop && npx supabase start`                                                                          |
 
 Yeni bir göç yazdığında `npx supabase db reset` onu sıfırdan uygular; tohum betiği arayüzün kullandığı RPC ve Edge Function'lardan geçtiği için göç bir akışı bozarsa tohum da durur ve hangi adımda durduğunu söyler.
 

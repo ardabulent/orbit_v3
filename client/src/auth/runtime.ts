@@ -38,3 +38,14 @@ export const isDemoMode =
   typeof __ORBIT_DEMO_MODE__ === "boolean"
     ? __ORBIT_DEMO_MODE__
     : isDemoEnvironment(deploymentEnvironment);
+
+/**
+ * Herkese açık demo sitesi (A2, 2026-12-04): gerçek uygulama, demo
+ * veritabanı, kart hesapları ortak ve şifreleri açık. Ziyaretçinin ortak
+ * hesabın şifresini ya da kurtarma e-postasını değiştirip demoyu herkese
+ * kilitlemesini önlemek için bu düğmeler kapalı. Sunucu tarafında engel
+ * değildir (API'yi doğrudan çağıran yine değiştirebilir); o durumda gece
+ * sıfırlaması (`demo-sifirla.yml`) hesabı geri kurar.
+ */
+export const isDemoSite =
+  typeof __ORBIT_DEMO_SITE__ === "boolean" ? __ORBIT_DEMO_SITE__ : false;

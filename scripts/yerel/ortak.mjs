@@ -4,14 +4,21 @@
 // Bu modülü içe aktaran her betik, API adresi yerel değilse daha bir istek
 // atmadan durur: tohumlar bilinen bir şifreyle hesap açar; yerel dışında
 // koşmaları bir arka kapı açmak demektir.
+//
+// Tek istisna demo veritabanıdır (A2, 2026-12-04): herkese açık demo sitesi
+// zaten bilinen şifreyle sahte hesaplara girer. İzin yalnız
+// `ORBIT_DEMO_TOHUM=1` verilirse ve adres tam olarak demo projesiyse açılır;
+// canlı projenin adresi her durumda reddedilir. Bunu koşan tek yer
+// `.github/workflows/demo-sifirla.yml`.
 
 import { execSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
+import { tohumHedefiUygunMu } from "./hedef.mjs";
 
 export const VARSAYILAN_SIFRE = "Yerel-Orbit-2026";
 export const SIFRE = process.env.ORBIT_YEREL_SIFRE || VARSAYILAN_SIFRE;
 export const OPERATOR_EPOSTA = "operator@orbit.test";
-const ORIGIN = "http://127.0.0.1:5173";
+const ORIGIN = process.env.ORBIT_TOHUM_ORIGIN || "http://127.0.0.1:5173";
 
 function anahtarlariOku() {
   const ortam = {
@@ -55,10 +62,9 @@ if (!API_URL || !ANON_KEY || !SERVICE_ROLE_KEY) {
   console.error("[tohum] API adresi veya anahtarlar okunamadı.");
   process.exit(1);
 }
-const host = new URL(API_URL).hostname;
-if (!["127.0.0.1", "localhost", "[::1]", "::1"].includes(host)) {
+if (!tohumHedefiUygunMu(API_URL, process.env.ORBIT_DEMO_TOHUM === "1")) {
   console.error(
-    `[tohum] ${API_URL} yerel bir adres değil. Tohum yalnız yerel veritabanına yazılır.`
+    `[tohum] ${API_URL} yerel bir adres değil. Tohum yalnız yerel veritabanına (ve ORBIT_DEMO_TOHUM=1 ile demo projesine) yazılır.`
   );
   process.exit(1);
 }
@@ -235,6 +241,21 @@ export async function operatoruHazirla() {
     }
   );
   return girisYap("operatör girişi", OPERATOR_EPOSTA, SIFRE);
+}
+
+/**
+ * Demo veritabanında (A2) operatör hesabının şifresini rastgele yapar.
+ * Kart hesaplarının şifresi herkese açık; operatör bütün kurumları
+ * yönetebildiği için onunki açık kalmamalı. Yerelde çağrılmaz.
+ */
+export async function operatoruKilitle() {
+  const kimlik = (await kullanicilar()).get(OPERATOR_EPOSTA);
+  if (!kimlik) return;
+  await cagir("operatör kilidi", `${API_URL}/auth/v1/admin/users/${kimlik}`, {
+    method: "PUT",
+    headers: servis(),
+    body: JSON.stringify({ password: randomBytes(32).toString("base64url") }),
+  });
 }
 
 export async function kurumVarMi(kisaAd) {

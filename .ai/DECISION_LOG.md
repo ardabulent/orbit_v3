@@ -193,6 +193,7 @@
 - Altyapı analizi (A1): API katmanı kararı ölçümle doğrulandı; izleme GitHub zamanlayıcısına emanet edilmez
 - Hetzner + Coolify: canlı şimdi taşınmaz, verisiz prova ortamı kurulur; geçiş şartları ölçümle yazılır
 - A2: deneme veritabanı kurulmaz; herkese açık demo sitesi ayrı Vercel projesidir, `demo` dalından elle güncellenir
+- A2 düzeltmesi: demo sitesi sahte veri değil gerçek uygulamadır; ayrı demo veritabanına bağlanır, her gece sıfırlanır
 
 ---
 
@@ -5009,6 +5010,8 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: A2: deneme veritabanı kurulmaz; herkese açık demo sitesi ayrı Vercel projesidir, `demo` dalından elle güncellenir
 
+> **Sonradan düzeltme (2026-12-04, aynı gün):** 1. ve 3. maddeler geri alındı. Yayına alınan veritabanısız demoda Genel Bakış boştu, sekmelerin çoğu "Sistem şu an yanıt vermiyor" diyordu: tarayıcı içi sahte veri yalnız birkaç ekranı kapsıyor. Kurum sahibinin "yereldeki gibi" dediği ekran da sahte veri değildi; yerel uygulaması `.env.local` ile canlıya bağlı. Yeni karar aşağıda: "A2 düzeltmesi: demo sitesi … ayrı demo veritabanına bağlanır". 2., 4. ve 5. maddeler (ayrı Vercel projesi, elle güncelleme, kart girişi) geçerli.
+
 **Durum:** Kabul edildi · ROADMAP A2
 **Tarih:** 2026-12-04
 **Onaylayan:** Arda Bülent
@@ -5028,3 +5031,38 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Alternatifler:** (a) İkinci Supabase projesi + önizlemeleri ona bağlamak — geliştirici ihtiyacını karşılar, demo ihtiyacını karşılamaz; yerel kopya bugün bu işi görüyor. (b) Demoyu aynı Vercel projesinde bir dal önizlemesi olarak yayınlamak — önizleme koruması herkese açılmasını engeller; korumayı kaldırmak bütün PR önizlemelerini açardı.
 
 **Yeniden açılma koşulu:** ortak geliştiricinin yerel kurulumu yetmezse ya da ilk ücretli kurumdan önce canlıya en yakın bir deneme ortamı gerekirse deneme veritabanı yeniden değerlendirilir.
+
+---
+
+### Karar: A2 düzeltmesi: demo sitesi sahte veri değil gerçek uygulamadır; ayrı demo veritabanına bağlanır, her gece sıfırlanır
+
+**Durum:** Kabul edildi · ROADMAP A2 · önceki A2 kararının 1. ve 3. maddelerinin yerine
+**Tarih:** 2026-12-04
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** Veritabanısız demo yayına alındıktan sonra kurum sahibi Genel Bakış'ın boş olduğunu ve İletişim'in açılmadığını gördü. Ölçüldü: yönetici rolünde 14 sekmenin 12'si, öğrenci rolünde 9 sekmenin 7'si hata veriyordu. Sebep: tarayıcı içi sahte veri (`educationData.ts`) uygulamanın yalnız bir kısmını taklit ediyor, geri kalan ekranlar demo kipinde de gerçek veritabanına soruyor. İstek "yereldeki gibi" idi; yerel uygulama canlı veritabanına bağlı olduğu için dolu görünüyor.
+
+**Karar:**
+
+1. **Demo sitesi gerçek uygulamadır.** Ayrı, ücretsiz bir Supabase projesine (`rkvlfqqhmgoygslvtchn`) bağlanır. Bu projede yereldeki dört kurumlu **sahte** örnek veri (`yerel-tohum-coklu.mjs`) durur; gerçek kişi yoktur. Her yeni özellik demoda kendiliğinden çalışır, ayrıca sahte veri yazılmaz.
+2. **Kilit tersine döndü, yine fail-closed.** `ORBIT_DEMO_SITE=1` derlemesi bir veritabanı adresi ister. Adres demo projesi değilse ya da canlı projeyse derleme durur (`resolveBuildFlavor`). Tohum betiği de canlı adresi her durumda reddeder; demo projesine yalnız `ORBIT_DEMO_TOHUM=1` ile yazar (`scripts/yerel/hedef.mjs`).
+3. **Kart girişi demo hesaplarıyla yapılır.** Dört kart, demo veritabanındaki dört sahte hesaba (ilk kurum: yönetici, öğretmen, kardeşli öğrenci, iki çocuklu veli) açık yazılmış ortak bir şifreyle girer (`demoSiteAccounts.ts`). Şifre ve hesaplar canlı pakete girmez (`check-demo-leak.mjs` işaretleri).
+4. **Her gece sıfırlanır.** `.github/workflows/demo-sifirla.yml`, 03.30'da çalışır:
+   - tabloları boşaltır ve hesapları siler;
+   - örnek veriyi yeniden kurar;
+   - dört kart hesabıyla girişi sınar, olmazsa kırmızı yanar.
+
+   İki kilidi var. İş akışı bağlantı adresinde demo projesini arar, canlıyı görürse durur. SQL betiği de veritabanında `orbit_demo_isareti` rolünü arar; bu rol canlıda yoktur.
+
+5. **Numaralar sabit.** Giriş numaraları sırayla verilir. Toplu hesap açan fonksiyon velileri sırasız okuduğu için numaralar her kurulumda kayıyordu. Fonksiyona sabit sıra eklendi: seçilen öğrenci sırası, sonra veli adı. Canlıda da geçerli ve zararsız.
+6. **Ortak hesabı kilitlemeye karşı:** demo sitesinde şifre ve kurtarma e-postası değiştirme kapalı, operatör hesabının şifresi her kurulumda rastgele. Sunucu tarafı engel değildir. API'yi doğrudan çağıran biri kart şifresini değiştirebilir ya da yönetici kartıyla veri silebilir; o durumda demo en geç ertesi gece düzelir, Actions'tan elle de çalıştırılabilir.
+
+**Gerekçe:** Tarayıcı içi sahte veriyi bütün ekranlara yaymak 15+ ekranda ayrı iş demekti. Ayrıca her yeni özellikte demo için ayrıca veri yazmak gerekirdi; demo zamanla gerçek uygulamadan ayrışırdı. Ayrı veritabanı para maliyeti getirmiyor (ücretsiz planın ikinci projesi). Gece işi aynı zamanda projeyi uykudan korur.
+
+**Alternatifler:** Tarayıcı içi sahte veriyi bütün ekranlara yaymak — yukarıdaki iş ve bakım yükü (kurum sahibi seçmedi). Canlı veriyi demoya kopyalamak — KVKK, olmaz.
+
+**Bilinen sınırlar:**
+
+- Ziyaretçiler aynı veriyi görür; biri mesaj atarsa öbürü görebilir.
+- Supabase ücretsiz planı bir hafta kullanılmayan projeyi uyutur. Gece işi bunu önlemeli; ölçülmedi.
+- Dosya deposundaki (ödev eki, yanlış defteri fotoğrafı) dosyalar gece silinmez, yalnız kayıtları silinir.
