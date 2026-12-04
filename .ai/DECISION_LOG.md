@@ -188,6 +188,8 @@
 - Yanlış soru defteri öğrencinindir; optik yalnız "deftere ekle" önerir
 - Pilot planı: sekiz haftada ilk kurum; Supabase'de kalınır, çökmeme tasarımla sağlanır
 - Öğrenci velisinin adını görür; `guardians` açılmaz, yalnız ad döndüren fonksiyon
+- Birleştirme yöntemi: squash şartı kalkar
+- Giriş ekranı hatayı sebebine göre söyler; kayıtlı olmayan numara ayrı mesaj almaz
 
 ---
 
@@ -4930,3 +4932,35 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Gerekçe:** `guardians_select`'i öğrenciye genişletmek satırı açar; satırda `phone` ve telefonu içeren `search_key` var ve RLS sütun gizleyemez. #228'de öğretmen adı için aynı sebeple `class_staff_names` yazılmıştı; bu onun aynası.
 
 **Alternatifler:** Politikayı genişletip istemcide yalnız `full_name` seçmek — telefon yine API'den okunabilir olurdu, güvenlik sınırı istemciye kayardı. Ayrı bir görünüm (view) — `security_invoker` olmayan görünüm aynı definer davranışını daha az görünür biçimde yapar; fonksiyon, `function_grants` ve advisor kaydıyla zaten izlenen bir aile.
+
+---
+
+### Karar: Birleştirme yöntemi: squash şartı kalkar
+
+**Durum:** Kabul edildi · uygulandı (Y5 PR'ı)
+**Tarih:** 2026-12-04
+**Onaylayan:** Arda Bülent — _"uygundur"_
+
+**Bağlam:** `CONTRIBUTING.md` kural 2 birleştirmenin squash ile yapılacağını söylüyordu. Y4'te ölçüldü: GitHub'da üç yöntem de açık ve `main`'in son 60 birleştirmesinin 60'ı da "Merge pull request" commit'i; squash hiç kullanılmamış.
+
+**Karar:** Ayara dokunulmaz; kural gerçeğe uydurulur. Normal birleştirme yöntemdir, squash serbesttir. Dal commit'leri `main` geçmişine girdiği için her commit başlığı Conventional Commits formatında yazılır.
+
+**Gerekçe:** Squash'ın getirisi dağınık ara commit'leri gizlemektir; ajan PR'ları zaten bir iki düzgün commit'le açılıyor. Yöntem CI'ı, göçlerin canlıya uygulanmasını ve güvenliği etkilemiyor. Bedeli: geçmiş biraz kalabalık, bir PR'ı geri almak `git revert -m 1` ister.
+
+**Alternatifler:** GitHub'da yalnız squash'ı açık bırakmak (panel işi, tek tık) — geçmiş temizlenir ama bugünkü alışkanlık değişir ve bir kazanç ölçülmedi. Geçmiş kalabalıklaşırsa her zaman geçilebilir.
+
+---
+
+### Karar: Giriş ekranı hatayı sebebine göre söyler; kayıtlı olmayan numara ayrı mesaj almaz
+
+**Durum:** Kabul edildi · uygulandı (pilot planı Y5)
+**Tarih:** 2026-12-04
+**Onaylayan:** Arda Bülent — tasarım üç turda tarayıcıda sunuldu; _"uygun, başlayabilirsin"_
+
+**Bağlam:** Başarısız her giriş tek cümleydi — "E-posta veya şifre doğrulanamadı." — ve köşede kaybolan bir bildirimdi. Numarayla giren "e-posta" okuyordu; deneme sınırı, internet kopukluğu ve sunucu kesintisi de yanlış şifre gibi görünüyordu. Telefonda açıklamalar 10–11 px'ti.
+
+**Karar:** `client/src/auth/loginErrors.ts` sebebi ayırır: yanlış bilgi · deneme sınırı (429) · bağlantı (çevrim dışı, yeniden denenebilir fetch hatası) · sunucu kesintisi (5xx). Mesaj formun içinde, `role="alert"` kutusunda, kullanıcı yeniden deneyene kadar durur. Gönderimden önce yalnız biçim denetlenir (boş alan, 8 hane). Şifre alanında büyük harf kilidi uyarısı; "Şifremi unuttum" şifre etiketinin yanında. Açıklama ve uyarılar telefonda 12–13 px. Alan yazısı zaten 16 px'ti ve öyle kalır: `index.css`'teki katmansız `button, input { font: inherit; }` Tailwind boy sınıflarını ezer (Y5'te ölçüldü) — iPhone yakınlaşması bu yüzden hiç olmuyordu; o kurala dokunulmadı. Düzen ve renkler aynı kaldı (kurum sahibinin seçimi); sağ panelin anlamsız yazıları ("Kurum genel görünümü", "Örnek görünüm", "…giriş yaptıktan sonra görünür") yerine altı gerçek özellik ve iki güven notu geldi, telefonda formun altında etiket olarak görünür. Ortak `AuthShell` aynı hata kutusunu ve boyları "Şifremi unuttum" sayfasına da taşır.
+
+**Gerekçe:** "Bu numara kayıtlı değil" ile "şifre yanlış" bilerek **aynı** mesajdır: ayırmak hangi numaraların var olduğunu dışarıya söylerdi (`loginIdentifier.ts` aynı gerekçeyle çözümlenemeyen girdiyi de sunucuya gönderir). 8 hane kuralı zaten herkese açık olduğu için istemcide söylenebilir. Bilinmeyen hata "yanlış bilgi" sayılır — en sık sebep odur ve bir şey sızdırmaz. Tanıtım paneli sayı taşımaz (#144, K-03).
+
+**Alternatifler:** Tek kart / yol gösteren (rol seçtiren) düzen — taslakları sunuldu; kurum sahibi bugünkü düzeni korumayı seçti. Rol rol fayda metni — sunuldu; tek özellik listesi seçildi.

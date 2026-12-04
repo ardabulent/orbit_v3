@@ -1,0 +1,146 @@
+/**
+ * Giriş ekranının hata dili (pilot planı Y5, 2026-12-04).
+ *
+ * Önceden her başarısız giriş tek cümleydi — "E-posta veya şifre
+ * doğrulanamadı." — ve köşede kaybolan bir bildirimle gösteriliyordu. Numarayla
+ * giren kullanıcı "e-posta" okuyordu; internet kopukluğu, deneme sınırı ve
+ * sunucu kesintisi de yanlış şifre gibi görünüyordu.
+ *
+ * Burada sebep ayrılır, ama tek bir ayrım bilerek YAPILMAZ: "bu numara kayıtlı
+ * değil" ile "şifre yanlış" aynı mesajdır. Ayırmak, hangi numaraların var
+ * olduğunu dışarıya söylerdi (`loginIdentifier.ts` aynı gerekçeyle çözümlenemeyen
+ * girdiyi de sunucuya gönderiyor). Biçim kuralları (8 hane) zaten herkese
+ * açık olduğu için istemcide söylenebilir.
+ *
+ * İstemcideki bu kontroller yalnız kullanıcı deneyimidir; yetki ve deneme
+ * sınırı sunucudadır (GoTrue).
+ */
+
+export type LoginFailureKind =
+  "invalid_credentials" | "rate_limited" | "network" | "unavailable";
+
+export type LoginFailureMessage = {
+  title: string;
+  detail: string;
+  /** "Şifremi unuttum" yolu bu hatada işe yarar mı? */
+  suggestReset: boolean;
+};
+
+const MESSAGES: Record<LoginFailureKind, LoginFailureMessage> = {
+  invalid_credentials: {
+    title: "Giriş numarası ya da şifre hatalı.",
+    detail: "Tekrar deneyin ya da “Şifremi unuttum” ile yeni şifre isteyin.",
+    suggestReset: true,
+  },
+  rate_limited: {
+    title: "Çok sayıda deneme yapıldı.",
+    detail: "Güvenliğiniz için birkaç dakika bekleyip tekrar deneyin.",
+    suggestReset: false,
+  },
+  network: {
+    title: "İnternet bağlantısı yok gibi görünüyor.",
+    detail: "Bağlantınızı kontrol edip tekrar deneyin.",
+    suggestReset: false,
+  },
+  unavailable: {
+    title: "Şu an giriş yapılamıyor.",
+    detail: "Sorun sizde değil. Birkaç dakika sonra tekrar deneyin.",
+    suggestReset: false,
+  },
+};
+
+export function loginFailureMessage(
+  kind: LoginFailureKind
+): LoginFailureMessage {
+  return MESSAGES[kind];
+}
+
+type AuthLikeError = {
+  name?: unknown;
+  status?: unknown;
+  code?: unknown;
+};
+
+/**
+ * Supabase Auth hatasını sebebine ayırır. `@supabase/auth-js` sınıflarına
+ * bağlanmamak için alanlara bakar (`status`, `code`, `name`); bilinmeyen her
+ * şey "hatalı bilgi" sayılır — en sık sebep odur ve hiçbir şey sızdırmaz.
+ */
+export function loginFailureKind(
+  error: unknown,
+  online: boolean = true
+): LoginFailureKind {
+  if (!online) return "network";
+
+  const candidate = (
+    typeof error === "object" && error !== null ? error : {}
+  ) as AuthLikeError;
+  const status =
+    typeof candidate.status === "number" ? candidate.status : undefined;
+  const code = typeof candidate.code === "string" ? candidate.code : "";
+  const name = typeof candidate.name === "string" ? candidate.name : "";
+
+  if (status === 429 || code === "over_request_rate_limit") {
+    return "rate_limited";
+  }
+  if (status !== undefined && status >= 500) return "unavailable";
+  if (name === "AuthRetryableFetchError" || status === 0) return "network";
+  if (error instanceof TypeError) return "network"; // fetch'in kendi hatası
+  return "invalid_credentials";
+}
+
+/** `signIn`'in fırlattığı, sebebini taşıyan hata. `message` başlıktır. */
+export class LoginFailedError extends Error {
+  readonly kind: LoginFailureKind;
+
+  constructor(kind: LoginFailureKind) {
+    super(MESSAGES[kind].title);
+    this.name = "LoginFailedError";
+    this.kind = kind;
+  }
+}
+
+export type LoginFieldErrors = {
+  identifier?: string;
+  password?: string;
+};
+
+/**
+ * Gönderimden önce yalnız biçim denetlenir: boş alan ve 8 hane olmayan numara.
+ * `@` içeren girdi e-posta sayılır ve biçimi sunucuya bırakılır
+ * (`resolveLoginIdentifier` ile aynı kural).
+ */
+export function validateLoginForm(
+  identifier: string,
+  password: string,
+  { demoMode = false }: { demoMode?: boolean } = {}
+): LoginFieldErrors {
+  const errors: LoginFieldErrors = {};
+  const trimmed = identifier.trim();
+
+  if (trimmed.length === 0) {
+    errors.identifier = demoMode
+      ? "E-posta adresinizi yazın."
+      : "Giriş numaranızı yazın.";
+  } else if (!demoMode && !trimmed.includes("@")) {
+    if (/^\d+$/.test(trimmed)) {
+      if (trimmed.length !== 8) {
+        errors.identifier =
+          "Giriş numarası 8 hanedir; size verilen numarayı kontrol edin.";
+      }
+    } else {
+      errors.identifier =
+        "Giriş numaranızı (8 hane) ya da e-posta adresinizi yazın.";
+    }
+  }
+
+  if (password.length === 0) {
+    errors.password = "Şifrenizi yazın.";
+  }
+
+  return errors;
+}
+
+export function hasFieldErrors(errors: LoginFieldErrors): boolean {
+  return Boolean(errors.identifier || errors.password);
+}

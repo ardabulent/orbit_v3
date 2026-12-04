@@ -32,7 +32,7 @@
 - **Kullanılan YZ Araçları:** Claude Code, Codex, Antigravity.
 - **Hedef Takvim:** ~~Birkaç gün içinde Vercel üzerinde yayına çıkacak MVP.~~ **Sonradan düzeltme (2026-12-04):** canlı 2026-08'den beri yayında; ilk gerçek kurumla açılış hedefi **sekiz haftalık pilot planı** (2026-12-03, `ROADMAP.md` §4.27 "Sıra kararı (2026-12-03)"). Bütçe ilkesi orada: önce ücretsiz, Supabase Pro yalnız tetikleyicide (C4).
 - **Bütçe:** 0₺ (Tamamen ücretsiz katmanlar). ⚠️ **Bu kısıt v1.5'te karara açıldı (2026-09-16):** `ROADMAP` §4.12'nin tetikleyici tablosu _"Supabase Pro → ilk gerçek kurum verisi girmeden önce"_ diyor ve ölçüldü — organizasyon planı bugün `free`, yani **otomatik yedek de PITR de yok.** İkisi birlikte doğru olamaz; karar `v1.5-08`'e bağlandı. Pilot, gerçek çocuk verisini geri dönüşü olmayan bir veritabanına koymak demektir.
-- **Çalışma Prensibi:** Tek doğruluk kaynağı (`.ai/`), tür önekli dal, PR, bir insan onayı ve squash birleştirme. Kurallar: `CONTRIBUTING.md` ve `AGENTS.md`.
+- **Çalışma Prensibi:** Tek doğruluk kaynağı (`.ai/`), tür önekli dal, PR, bir insan onayı ve birleştirme (squash şartı 2026-12-04'te kalktı). Kurallar: `CONTRIBUTING.md` ve `AGENTS.md`.
 - **Karar Alma İlkesi (Graph-First):** Herhangi bir kod yazılmadan önce problem 6 Boyutlu Graf Haritası (Teknik Tipler/State/DB, Ticari Bütçe, Hata/Fallback, KVKK/Gizlilik, Pik Yük/Darboğaz, Güvenlik) olarak analiz edilir; risk varsa proaktif itiraz (pushback) yapılır.
 
 ---
@@ -84,7 +84,8 @@ client/src/
 │   │   ├── demoData.ts       # YALNIZ demo verisi — üretim paketinde elenir (#144)
 │   │   ├── educationData.ts  # Demo/üretim ayrımının tek kapısı: üretimde boş döner
 │   │   ├── shared.tsx        # Badge, StatCard, PageHeader vb. paylaşılan UI parçaları
-│   │   ├── LoginScreen.tsx   # EducationLoginScreen
+│   │   ├── LoginScreen.tsx   # EducationLoginScreen — form, alan uyarıları, kalıcı hata kutusu (Y5)
+│   │   ├── LoginShowcase.tsx # Giriş ekranının tanıtım paneli ve telefondaki etiketleri; sayı taşımaz (K-03)
 │   │   ├── StudentDetail.tsx # Öğrenci profil çekmecesi
 │   │   ├── EducationPlatform.tsx # Kompozisyon kökü: durum, sekme yönlendirmesi, yerleşim (2026-10-25'te bölündü, ana plan 5.3)
 │   │   ├── useEducationLists.ts # Bütün liste sorguları ve türetmeler; sorgu yalnız onu kullanan sekmede çalışır
@@ -103,7 +104,7 @@ client/src/
 │   │                         #   SettingsMembersSection + MemberCreateDialog: üye tablosu ve ekleme
 │   ├── credentials/        # Giriş fişi: bir kez göster, yazdır. Operatör ve kurum
 │   │                       #   yöneticisi aynı bileşeni kullanır; ikinci kopya yok
-│   ├── auth/               # AuthShell + SetPasswordScreen, ForgotPasswordScreen,
+│   ├── auth/               # AuthShell (+ AuthAlert, AuthFieldError) + SetPasswordScreen, ForgotPasswordScreen,
 │   │                       #   ForcePasswordChangeScreen (ilk giriş kilidi), AccountSwitchMenu
 │   ├── educationAccess.ts  # Rol bazlı yetki matrisi (RBAC)
 │   ├── educationAccess.test.ts # Vitest yetki testleri
@@ -117,6 +118,7 @@ client/src/
 │   ├── recoveryService.ts # Kurtarma adresi (kod gönder/doğrula/kaldır) ve numarayla şifremi unuttum (2026-10-13)
 │   ├── types.ts            # AuthIdentity — üyelik ve platform operatörlüğü iki bağımsız eksen
 │   ├── loginIdentifier.ts  # Giriş numarası ↔ sentetik adres; giriş ekranına bağlı (E3)
+│   ├── loginErrors.ts      # Giriş hatasının sebebi ve Türkçe mesajı, biçim denetimi; kayıtlı olmayan numara ayrı mesaj almaz (Y5)
 │   ├── passwordPolicy.ts   # Şifre kuralları, Türkçe harflerle uyumlu
 │   ├── passwordChange.ts   # Kişinin kendi isteğiyle şifre değiştirmesi ve denetim kaydı (2026-09-29)
 │   ├── idleTimeout.ts / useIdleTimeout.ts  # 30 dk hareketsizlik sayacı

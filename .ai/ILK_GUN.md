@@ -34,7 +34,7 @@ Dosyaların nerede durduğu: `PROJECT_STATE.md` §5 (bir test bu ağacın eksiks
 1. **Yerel kurulum** — `README.md` → "Yerel Kurulum". Sonunda örnek kurumla, her rolde girebildiğin bir kopyan olur. Canlıya bağlanmaz.
 2. **Kapıları bir kez çalıştır** — `pnpm format && pnpm check && pnpm lint && pnpm test`, sonra `npx supabase test db`. Hepsi yeşilse ortam doğru.
 3. **Uygulamayı dört rolle gez** — yönetici, öğretmen, öğrenci, veli (giriş numaraları tohumun çıktısında).
-4. **Çalışma kurallarını oku** — `CONTRIBUTING.md` (kısa). Özet: `main`'e doğrudan yazılmaz; tür önekli dal → PR → bir insan onayı → birleştirme. Kendi PR'ını onaylayamazsın. (Kural squash diyor; uygulamada PR'lar "Merge pull request" commit'iyle giriyor — `CONTRIBUTING.md` kural 2'nin notu.)
+4. **Çalışma kurallarını oku** — `CONTRIBUTING.md` (kısa). Özet: `main`'e doğrudan yazılmaz; tür önekli dal → PR → bir insan onayı → birleştirme. Kendi PR'ını onaylayamazsın. Dal commit'leri `main` geçmişine girer; her commit başlığı Conventional Commits formatında olsun.
 5. **Planı oku** — `ROADMAP.md` §0 ve §4.27. Sıradaki iş oradan seçilir.
 
 ## 4. Seni ısıracak on şey

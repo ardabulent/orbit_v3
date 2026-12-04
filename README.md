@@ -178,6 +178,6 @@ git update-index --skip-worktree supabase/config.toml   # git artık bu dosyadak
 
 ## 🤝 Geliştirme ve Git Kuralları
 
-Kurallar tek yerde yaşar: **[`CONTRIBUTING.md`](CONTRIBUTING.md)**. Özet — `main`'e doğrudan commit yok; her iş tür önekli bir dalda (`fix/…`, `feat/…`) PR olarak ilerler, bir insan onayıyla squash birleştirilir. YZ ajanları PR açar, birleştirmez.
+Kurallar tek yerde yaşar: **[`CONTRIBUTING.md`](CONTRIBUTING.md)**. Özet — `main`'e doğrudan commit yok; her iş tür önekli bir dalda (`fix/…`, `feat/…`) PR olarak ilerler, bir insan onayıyla birleştirilir. YZ ajanları PR açar, birleştirmez.
 
 YZ ajanlarıyla çalışma düzeni için `.ai/AGENT_WORKFLOW.md`, projeye giriş için kökteki **[`AGENTS.md`](AGENTS.md)**.
