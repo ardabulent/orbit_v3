@@ -1081,8 +1081,11 @@ async function kurumKur(OP, kurum, kurumSira) {
     siniflar,
     ogretmenler,
     kartOgretmen: ogretmenler[0],
-    ogrenci: kardesA,
-    ogrenciNo: ogrenciHesap?.login_number,
+    defterler: kardesCiftleri[0].map(k => ({
+      ogrenci: k,
+      no: acilan.find(i => i.kind === "student" && i.fullName === k.ad)
+        ?.login_number,
+    })),
     sonDenemeler,
   });
   hesapDefteri.push(
