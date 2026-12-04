@@ -203,7 +203,7 @@ function ExamResultCard({
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              className="mt-1.5 text-[11px] font-bold text-blue-700 hover:underline"
+              className="tap-target mt-1.5 text-[11px] font-bold text-blue-700 hover:underline"
             >
               Cevap kâğıdını gör
             </button>

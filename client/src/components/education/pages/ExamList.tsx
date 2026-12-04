@@ -95,8 +95,9 @@ function ExamGroup({
               <button
                 type="button"
                 onClick={() => onOpen(exam)}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-slate-50"
+                className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-left transition hover:bg-slate-50 sm:flex-nowrap"
               >
+                {/* Telefonda iki satır: ad + ok üstte, rozetler altta (Y3). */}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-bold text-slate-800">
                     {exam.name}
@@ -111,7 +112,7 @@ function ExamGroup({
                       .join(" · ")}
                   </span>
                 </span>
-                <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                <span className="order-last flex w-full flex-wrap items-center gap-1.5 sm:order-none sm:w-auto sm:shrink-0 sm:justify-end">
                   {isNetExam(exam.netPenalty) ? (
                     <Badge tone="violet">
                       Net · {netKindLabel(exam.netPenalty)}

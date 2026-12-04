@@ -758,3 +758,25 @@ input[type="checkbox"] {
     color: #000;
   }
 }
+
+/*
+ * Dokunma payı (pilot planı Y3, 2026-12-04). Telefon taramasında metin
+ * biçimli düğmelerin ("Detay", "Düzenle", "Programı aç" …) yüksekliği 24
+ * pikselde kaldı: WCAG 2.2'nin alt sınırı, parmak için dar. Düğmeyi büyütmek
+ * kart düzenlerini bozardı; bunun yerine görünmez bir `::after` basılabilir
+ * alanı her yönde genişletir, görünüm aynı kalır.
+ *
+ * Yalnız dokunmatikte ya da dar ekranda. Yan yana düğmelerde aradaki boşluk
+ * (gap-2 = 8 px) yatay payın iki katından büyük kalmalı, yoksa paylar üst
+ * üste biner. Zaten `absolute` olan bir öğeye verilmez.
+ */
+@media (pointer: coarse), (max-width: 1023px) {
+  .tap-target {
+    position: relative;
+  }
+  .tap-target::after {
+    content: "";
+    position: absolute;
+    inset: -8px -3px;
+  }
+}

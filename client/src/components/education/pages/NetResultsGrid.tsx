@@ -372,13 +372,13 @@ export function NetResultsGrid({
           }}
         />
       ) : null}
-      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-        <p className="text-[11px] text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
+        <p className="min-w-[12rem] flex-1 text-[11px] text-slate-500">
           D: doğru · Y: yanlış · {netRuleText(netPenalty)} · boş bırakılan ders
           girilmemiş sayılır
         </p>
         {canEdit ? (
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setImportOpen(true)}

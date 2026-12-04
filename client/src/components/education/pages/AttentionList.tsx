@@ -77,7 +77,7 @@ export function AttentionList({
                 <button
                   type="button"
                   onClick={() => onOpenStudent(row.studentId)}
-                  className="text-[13px] font-extrabold text-slate-800 hover:text-blue-700"
+                  className="tap-target text-[13px] font-extrabold text-slate-800 hover:text-blue-700"
                 >
                   {row.studentName}
                 </button>

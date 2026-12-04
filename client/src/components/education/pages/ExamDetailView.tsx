@@ -570,8 +570,8 @@ export function ExamDetailView({
         <div className="mt-6 space-y-6">
           {/* Sınav Başlık Kartı */}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,.025)]">
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
                 <h2 className="font-display text-[17px] font-extrabold text-slate-900">
                   {activeExam.name}
                 </h2>
@@ -586,7 +586,7 @@ export function ExamDetailView({
                   )}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="slate">{examScopeLabel(activeExam)}</Badge>
                 <Badge tone="blue">Kayıtlı Sınav</Badge>
                 {canManageExams ? (
@@ -632,7 +632,7 @@ export function ExamDetailView({
 
           {/* Sınav Sonuçları Tablosu */}
           <section className="rounded-2xl border border-slate-200 bg-white shadow-[0_4px_16px_rgba(15,23,42,.025)]">
-            <div className="flex items-center justify-between border-b border-slate-100 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
               <div>
                 <h3 className="font-display text-[15px] font-extrabold text-slate-900">
                   Sınav Sonuçları

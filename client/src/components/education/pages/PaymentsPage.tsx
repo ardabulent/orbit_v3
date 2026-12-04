@@ -209,7 +209,7 @@ export function PaymentsPage({
                           <button
                             type="button"
                             onClick={() => onSelectPlan(item)}
-                            className="text-[11px] font-bold text-blue-600 hover:text-blue-700"
+                            className="tap-target text-[11px] font-bold text-blue-600 hover:text-blue-700"
                           >
                             Detay
                           </button>
