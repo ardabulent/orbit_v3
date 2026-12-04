@@ -1,8 +1,15 @@
 name: Sağlık Kontrolü
 
 # Üretimin çalışıp çalışmadığını ve ücretsiz plan sınırlarına ne kadar
-# yaklaştığını yarım saatte bir ölçer (2026-10-12, ROADMAP v1.5-06'nın kalanı:
-# çalışma süresi izleme ve bütçe alarmı).
+# yaklaştığını ölçer (2026-10-12, ROADMAP v1.5-06'nın kalanı: çalışma süresi
+# izleme ve bütçe alarmı).
+#
+# 2026-12-05 (A3): "site açık mı" sorusunun asıl sahibi artık dışarıdaki
+# bekçi (UptimeRobot, beş dakikada bir; sağlık adresi supabase/functions/saglik).
+# GitHub zamanlanmış işleri sözünü tutmuyordu: "yarım saatte bir" yazan bu iş
+# günde 2–4 kez koşuyordu (ALTYAPI.md §2b). Bu iş günde bire indi; asıl değeri
+# bekçinin göremediği sınırlar: veritabanı ve dosya deposu boyutu, sahipsiz
+# dosya. Site ve API adımları yedek gözlem olarak kaldı.
 #
 # Yeni bir sağlayıcı eklenmedi (AGENTS.md kısıt 6): ölçüm GitHub Actions'ta,
 # sır olarak gece yedeğinin SUPABASE_DB_URL'i kullanılıyor.
@@ -17,11 +24,13 @@ name: Sağlık Kontrolü
 #     yükseltme kararı için zaman kalsın.
 #   - Son bir saatteki istemci hata kaydı: 25'i geçerse alarm. Pilotta saatte
 #     birkaç kayıt olağan; 25 bir şeyin topluca kırıldığı anlamına gelir.
+#     Günde bir koşunca bu yalnız anlık bir yoklamadır; hataların asıl
+#     uyarısı A3'ün saatlik e-posta özeti olacak (ROADMAP A3c).
 
 on:
   schedule:
-    # Her yarım saatte, :07 ve :37'de. Tam saatler GitHub'da kalabalık.
-    - cron: "7,37 * * * *"
+    # Günde bir, 06:07 TR (03:07 UTC). Tam saatler GitHub'da kalabalık.
+    - cron: "7 3 * * *"
   workflow_dispatch:
 
 permissions:

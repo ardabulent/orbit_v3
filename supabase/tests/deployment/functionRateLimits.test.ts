@@ -28,6 +28,9 @@ const gocKoku = path.join(depoKoku, "supabase", "migrations");
 
 const KAPIDAN_MUAF: Record<string, string> = {
   "request-password-reset": "oturumsuz; genel sınır ana plan 2.13",
+  // A3 (2026-12-05): dışarıdaki bekçi jetonsuz çağırır; veri döndürmez,
+  // yazmaz, çağrı başına tek hafif sorgu.
+  saglik: "oturumsuz; bekçinin sağlık adresi, veri döndürmez",
 };
 
 function fonksiyonDizinleri(): string[] {

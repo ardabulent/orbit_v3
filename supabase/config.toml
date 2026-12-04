@@ -448,6 +448,11 @@ verify_jwt = true
 [functions.request-password-reset]
 verify_jwt = false
 
+# Sağlık adresi (A3, 2026-12-05): dışarıdaki bekçi jetonsuz çağırır; veri
+# döndürmez, yazmaz, yalnız veritabanının cevap verip vermediğini söyler.
+[functions.saglik]
+verify_jwt = false
+
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 

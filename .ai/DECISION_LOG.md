@@ -195,6 +195,7 @@
 - A2: deneme veritabanı kurulmaz; herkese açık demo sitesi ayrı Vercel projesidir, `demo` dalından elle güncellenir
 - A2 düzeltmesi: demo sitesi sahte veri değil gerçek uygulamadır; ayrı demo veritabanına bağlanır, her gece sıfırlanır
 - A2 demo koruması: örnek kayıtlar silinemez, örnek hesaplar değiştirilemez; ziyaretçi ekler ve düzenler; kilitler yalnız demo veritabanında
+- A3 izleme: dışarıdan bekçi UptimeRobot, yedek alarmı Healthchecks.io, durum sayfası yok, hata uyarısı saatlik e-posta; gecikme ve yavaş sorgu da izlenir; uyarılar yalnız kurum sahibine
 
 ---
 
@@ -5108,3 +5109,42 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
   - yoklama satırları;
   - bildirim, e-posta, hata raporu, istek sayacı ve tek kullanımlık kodlar.
 - Bir sınıfın programını şablonla baştan kurmak ya da programı temizlemek, örnek satırları arşivleyeceği için örnek sınıflarda reddedilir.
+
+---
+
+### Karar: A3 izleme: dışarıdan bekçi UptimeRobot, yedek alarmı Healthchecks.io, durum sayfası yok, hata uyarısı saatlik e-posta; gecikme ve yavaş sorgu da izlenir; uyarılar yalnız kurum sahibine
+
+**Durum:** Kabul edildi · ROADMAP A3
+**Tarih:** 2026-12-05
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** A1 ölçtü: "yarım saatte bir" yazan GitHub sağlık kontrolü günde 2–4 kez koşuyordu ve 2–4 Aralık'ta sessizce kırmızıydı; gece yedeği 3 Aralık'ta hiç koşmadı ve kimse haber almadı; ekran hataları tabloya yazılıyor ama kimseye haber gitmiyordu. Kurum sahibi ayrıca A3'ün yalnız "açık mı" değil, gecikmeyi, sebebi ve kullanıcıların karşılaştığı sorunları da izlemesini istedi.
+
+**Karar** (kurum sahibinin seçtikleri):
+
+1. **Dışarıdan bekçi: UptimeRobot** (ücretsiz, 5 dakikada bir). Site, demo ve yeni oturumsuz sağlık adresi `saglik` (veritabanına tek hafif sorgu; veri döndürmez, yazmaz).
+   - Sağlık adresi veritabanında `anon`'a açık bir fonksiyon değil, Edge Function: `public` şemasında hiçbir fonksiyon `anon`'a açılmaz (`function_grants.test.sql`).
+2. **Yedek alarmı: Healthchecks.io** (ücretsiz, açık kaynak). Gece yedeği bitince sinyal gönderir; sinyal gelmezse e-posta.
+3. **Durum sayfası yok.** Uyarılar yalnız bize.
+4. **Ekran hataları kendi tablomuzda kalır** (2026-10-05 kararı geçerli); saatlik e-posta özeti, gruplama ve seviye eklenir.
+5. **Gecikme ve sebep de izlenir:** kullanıcı tarafında gecikme ölçümü kendi tablomuza; haftalık yavaş sorgu özeti `pg_stat_statements`'ten.
+6. **Uyarılar yalnız kurum sahibine.** Ekip bugün tek kişi (kurum sahibi, 2026-12-05).
+7. Beş PR: A3a bekçi ve sağlık adresi, A3b yedek alarmı, A3c hata özeti, A3d gecikme, A3e yavaş sorgular. GitHub sağlık kontrolü günde bire iner.
+
+**Gerekçe:**
+
+- Bekçi GitHub'ın zamanlayıcısına emanet edilemez (ölçüldü).
+- Hesap açmak sorun değilse iki tanınmış, ücretsiz servis; bekçi 5 dakikada bir bakıyor.
+- İzleme düz HTTP istekleri: servis değiştirmek ya da kendi sunucumuza taşımak yalnız adres değiştirmek (`AGENTS.md` kısıt 6).
+- Hata ve gecikme verisi yurt dışına üçüncü bir firmaya gitmiyor; KVKK seti henüz hazır değil.
+
+**Alternatifler:**
+
+- **Better Stack** (3 dakikada bir, bekçi + heartbeat + durum sayfası tek hesapta): önerilmişti; kurum sahibi UptimeRobot + Healthchecks.io'yu seçti. Durum sayfası istenmeyince Better Stack'in en büyük artısı kalktı.
+- **Sentry (AB bölgesi):** gecikme, satır bilgisi ve gruplama hazır gelir; yeni bir yurt dışı aktarımı olur ve 2026-10-05 kararının tetikleyicileri (ikinci kurum, KVKK seti) oluşmadı.
+- **İzlemeyi GitHub'da sıklaştırmak:** zamanlayıcı sözünü tutmuyor ve gizli depoda dakika harcıyor.
+
+**Bilinen sınırlar:**
+
+- UptimeRobot ücretsiz planda 5 dakikada bir bakar: kesinti en geç ~5 dakikada fark edilir.
+- Hesap açmak, izleyicileri girmek ve Healthchecks.io adresini GitHub sırrı olarak eklemek kurum sahibinin işi (`AGENTS.md` kısıt 4); kurulmadıkça bekçi yok.
