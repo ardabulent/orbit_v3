@@ -121,9 +121,9 @@ export function EducationLoginScreen({
   return (
     // Telefonda (lg altı) koyu üst bant + beyaz yaprak; bilgisayarda kart ve
     // sağ panel (Y5, kurum sahibinin seçimi "A · Koyu üst bant").
-    <main className="flex min-h-screen flex-col overflow-hidden bg-white lg:block lg:bg-[#eef7ff] lg:px-10 lg:py-6">
+    <main className="flex min-h-screen flex-col overflow-hidden bg-white lg:block lg:bg-[#eef7ff] lg:px-10 lg:py-4 [@media(max-height:720px)]:lg:py-3">
       <LoginMobileHero />
-      <div className="relative -mt-6 flex flex-1 flex-col lg:mx-auto lg:mt-0 lg:min-h-[calc(100vh-3rem)] lg:max-w-[1200px]">
+      <div className="relative -mt-6 flex flex-1 flex-col lg:mx-auto lg:mt-0 lg:min-h-[calc(100vh-2rem)] lg:max-w-[1200px]">
         <header className="hidden items-center gap-2.5 lg:flex">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-slate-900 p-2">
             <OrbitMark
@@ -145,7 +145,7 @@ export function EducationLoginScreen({
           </div>
         </header>
         <section className="flex-1 rounded-t-[24px] bg-white lg:my-auto lg:grid lg:flex-none lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:overflow-hidden lg:rounded-[28px] lg:border lg:border-white/80 lg:shadow-[0_26px_80px_rgba(75,135,180,.18)]">
-          <div className="px-6 pb-8 pt-7 sm:px-10 lg:p-14">
+          <div className="px-6 pb-8 pt-7 sm:px-10 lg:p-12">
             <h1 className="font-display text-[24px] font-extrabold tracking-[-.04em] text-slate-950 lg:hidden">
               Giriş yapın
             </h1>

@@ -46,13 +46,20 @@ const loginFeatures = [
 const FIRST_LOGIN_NOTE =
   "İlk girişte size verilen geçici şifreyi kendi şifrenizle değiştirirsiniz.";
 
-/** Bilgisayarda formun sağındaki koyu panel. */
+/**
+ * Bilgisayarda formun sağındaki koyu panel.
+ *
+ * Sığma (2026-12-04, kurum sahibi): 1366×768 dizüstünde sayfa kaydırma
+ * istiyordu. Aralıklar daraltıldı; kısa ekranda (yükseklik ≤ 720 px)
+ * paneldeki "ORBIT education" satırı gizlenir — aynı yazı hemen üstteki
+ * logoda zaten var.
+ */
 export function LoginShowcasePanel() {
   return (
-    <aside className="relative hidden overflow-hidden bg-slate-900 p-10 text-white lg:block">
+    <aside className="relative hidden overflow-hidden bg-slate-900 px-8 py-7 text-white lg:block">
       <div className="absolute -right-20 -top-16 h-72 w-72 rounded-full bg-blue-500/35 blur-3xl" />
       <div className="relative">
-        <div className="border-b border-white/15 pb-5">
+        <div className="border-b border-white/15 pb-4 [@media(max-height:720px)]:hidden">
           <p
             lang="en"
             className="text-[10px] font-extrabold uppercase tracking-[.14em] text-sky-200"
@@ -60,16 +67,16 @@ export function LoginShowcasePanel() {
             ORBIT education
           </p>
         </div>
-        <h2 className="mt-10 max-w-md font-display text-[38px] font-extrabold leading-[1.08] tracking-[-.06em]">
+        <h2 className="mt-5 max-w-md [@media(max-height:720px)]:mt-0 font-display text-[34px] font-extrabold leading-[1.08] tracking-[-.06em]">
           Eğitim ekibinizin günlük ritmi, tek yerde.
         </h2>
-        <p className="mt-4 max-w-md text-[13px] leading-6 text-slate-300">
+        <p className="mt-3 max-w-lg text-[13px] leading-6 text-slate-300 [@media(max-height:660px)]:leading-5">
           Yönetici, öğretmen, öğrenci ve veli aynı sistemde buluşur. Derse kimin
           gelmediğini, hangi öğrencinin desteğe ihtiyacı olduğunu ve hangi
           ödemenin yaklaştığını herkes zamanında görür.
         </p>
-        <div className="mt-10 rounded-2xl border border-white/15 bg-white/[.06] p-4">
-          <div className="flex items-center gap-2 border-b border-white/15 pb-3">
+        <div className="mt-5 rounded-2xl border border-white/15 bg-white/[.06] p-3.5">
+          <div className="flex items-center gap-2 border-b border-white/15 pb-2.5">
             <span className="grid h-7 w-7 place-items-center rounded-lg border border-white/15 bg-white/[.06]">
               <LayoutDashboard className="h-3.5 w-3.5 text-sky-100" />
             </span>
@@ -77,11 +84,11 @@ export function LoginShowcasePanel() {
               Kurumunuzun ihtiyacı olan her şey, tek yerde
             </span>
           </div>
-          <ul className="mt-3 grid grid-cols-2 gap-2">
+          <ul className="mt-2.5 grid grid-cols-2 gap-2">
             {loginFeatures.map(feature => (
               <li
                 key={feature.title}
-                className="rounded-xl border border-white/15 p-3 text-[11px] leading-[1.45] text-slate-400"
+                className="rounded-xl border border-white/15 px-3 py-2 text-[11px] leading-[1.35] text-slate-400"
               >
                 <span className="mb-0.5 block text-[12px] font-bold text-slate-50">
                   {feature.title}
@@ -90,7 +97,7 @@ export function LoginShowcasePanel() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 flex items-start gap-2 border-t border-white/10 pt-3 text-[11px] font-semibold leading-5 text-slate-200">
+          <p className="mt-2.5 flex items-start gap-2 border-t border-white/10 pt-2.5 text-[11px] font-semibold leading-5 text-slate-200">
             <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" />
             {FIRST_LOGIN_NOTE}
           </p>
