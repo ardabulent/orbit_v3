@@ -8,7 +8,7 @@
 
 ## Nasıl çalışır
 
-1. `supabase db dump` üç dosya çıkarır: roller, şema ve veri. Veri `auth` ve `public` şemalarıyla sınırlıdır: kullanıcı hesapları (şifre özetleri dahil) ve bütün uygulama tabloları. Dosya deposu (`storage`) kullanılmadığı için alınmaz; kullanılmaya başlanırsa görev güncellenmelidir.
+1. `supabase db dump` üç dosya çıkarır: roller, şema ve veri. Veri `auth` ve `public` şemalarıyla sınırlıdır: kullanıcı hesapları (şifre özetleri dahil) ve bütün uygulama tabloları. Dosya deposu (`storage`) kullanılmadığı için alınmaz; kullanılmaya başlanırsa görev güncellenmelidir. **Sonradan düzeltme (2026-12-04, A1):** kullanılmaya başlandı (ödev eki 2026-12-02, defter fotoğrafı 2026-12-03) ve görev güncellenmedi — dosyalar bugün yedekte **yok**. Depolar henüz boş; kapsayan yedek ve prova ROADMAP T4'ün alt işi.
 2. Üç dosya tek arşive konur ve repodaki **açık anahtarla** şifrelenir.
 3. Şifreli dosya, o gecenin GitHub Actions koşusuna ek (artifact) olarak konur ve 90 gün saklanır.
 

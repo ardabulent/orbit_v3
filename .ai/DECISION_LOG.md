@@ -190,6 +190,7 @@
 - Öğrenci velisinin adını görür; `guardians` açılmaz, yalnız ad döndüren fonksiyon
 - Birleştirme yöntemi: squash şartı kalkar
 - Giriş ekranı hatayı sebebine göre söyler; kayıtlı olmayan numara ayrı mesaj almaz
+- Altyapı analizi (A1): API katmanı kararı ölçümle doğrulandı; izleme GitHub zamanlayıcısına emanet edilmez
 
 ---
 
@@ -4964,3 +4965,24 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Gerekçe:** "Bu numara kayıtlı değil" ile "şifre yanlış" bilerek **aynı** mesajdır: ayırmak hangi numaraların var olduğunu dışarıya söylerdi (`loginIdentifier.ts` aynı gerekçeyle çözümlenemeyen girdiyi de sunucuya gönderir). 8 hane kuralı zaten herkese açık olduğu için istemcide söylenebilir. Bilinmeyen hata "yanlış bilgi" sayılır — en sık sebep odur ve bir şey sızdırmaz. Tanıtım paneli sayı taşımaz (#144, K-03).
 
 **Alternatifler:** Tek kart / yol gösteren (rol seçtiren) düzen — taslakları sunuldu; kurum sahibi bugünkü düzeni korumayı seçti. Rol rol fayda metni — sunuldu; tek özellik listesi seçildi.
+
+---
+
+### Karar: Altyapı analizi (A1): API katmanı kararı ölçümle doğrulandı; izleme GitHub zamanlayıcısına emanet edilmez
+
+**Durum:** Kabul edildi · belge `.ai/ALTYAPI.md`
+**Tarih:** 2026-12-04
+**Onaylayan:** Arda Bülent — A1'in kendisi pilot planında onaylıydı; §4'teki iki konu karar bekliyor
+
+**Bağlam:** Pilot planı A1, R1'den önce sistemin parçalarını, tek hata noktalarını, API katmanı kararını ve taşınabilirliği ölçmeyi istiyordu. Ölçüm koddan, GitHub koşu geçmişinden ve canlıdan salt okunur yapıldı.
+
+**Karar:**
+
+- **Ayrı API sunucusu yine yok.** Yüzey 2026-09'dan bu yana büyüdü (46 → 168 tablo çağrısı, 9 → 63 RPC, 5 → 11 Edge Function) ama büyüme ağır işi zaten SQL fonksiyonlarına ve Edge'e itiyor; güvenlik sınırı RLS'te tek yerde kalıyor. Yeniden açılma şartları `ALTYAPI.md` §3'te.
+- **İzleme GitHub'ın zamanlanmış işlerine emanet edilmez.** "Yarım saatte bir" yazan sağlık kontrolü günde 2–4 kez koşuyordu ve 2–4 Aralık'ta bir sayı biçimi yüzünden sessizce kırmızıydı (#549). A3'te dışarıdan bakan bekçi şart; gece yedeğine "dün yedek yok" alarmı.
+- **Dosyalar yedeğe girer** (T4 alt işi). Gece yedeği `storage` almıyordu; görev "kullanılmaya başlanırsa güncellenir" diyordu ve 4.19/4.21 güncellemedi (K-11). Depolar bugün boş.
+- **Kurum sahibine iki konu:** Vercel Hobby planı ticari kullanım için değil (Pro ya da ücretsiz ve ticari kullanıma açık statik barındırma; C1 ile birlikte). Depo gizliye alındığından beri GitHub Actions dakika kotası riski (2,7 günde ~459 koşu-dakikası); faturalanan kullanım panelden okunmalı.
+
+**Gerekçe:** Tek hata noktalarının hiçbiri "araya sunucu olmamasından" doğmuyor; hepsi önbellek, özet tablo, yedek ve izleme işi — zaten R1/R1b/A3/T4'te. API katmanı eklemek yetkiyi iki yerde yazmak ya da RLS'i atlamak demekti.
+
+**Alternatifler:** İnce bir API katmanı (yalnız okuma önbelleği için) — R1'in tarayıcı önbelleği ve özet tablolarıyla aynı kazancı sunucusuz veriyor; pilot sonrası ölçümle tekrar bakılır. İzlemeyi GitHub'da sıklaştırmak — zamanlayıcı zaten sözünü tutmuyor ve gizli depoda dakika harcıyor.

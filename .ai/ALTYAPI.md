@@ -1,0 +1,124 @@
+# ALTYAPI.md — Sistem hangi parçalardan oluşur, hangisi düşerse ne olur?
+
+> Pilot planı **A1** (2026-12-04). Bu belge tek bir soruya cevap verir: **ORBIT'i ayakta tutan her parça ne, düşerse kullanıcı ne görür, bugün neyle korunuyor, açık nerede?** Kararlar `DECISION_LOG.md`'de, panel ayarları `PLATFORM_SETTINGS.md`'de, sıra `ROADMAP.md` §4.27'de kalır; burada yalnız gönderme yapılır (**K-06**).
+>
+> Sayılar 2026-12-04'te koddan, GitHub'dan ve canlıdan **salt okunur** ölçüldü. Eskidiğinde üzerine "Sonradan güncelleme" yazılır, silinmez.
+
+---
+
+## 1. Bileşen grafiği
+
+```text
+                         ┌──────────────────────── Kullanıcı (tarayıcı / telefon) ────────────────────────┐
+                         │  React SPA · oturum jetonu tarayıcıda · yetki kararı VERMEZ (yalnız gösterir)  │
+                         └───────┬───────────────────────────────┬──────────────────────────────┬─────────┘
+                                 │ sayfa dosyaları (statik)      │ HTTPS: veri, giriş, dosya    │ WSS: canlı bildirim
+                                 ▼                               ▼                              ▼
+                   ┌──────────────────────┐   ┌───────────────────────── Supabase (tek proje, Frankfurt, ücretsiz plan) ─────────────────────────┐
+                   │ Vercel (Hobby)       │   │ GoTrue (Auth) ── giriş, şifre, jeton                                                              │
+                   │ statik dosya + CSP   │   │ PostgREST ────── 41 tabloya 168 çağrı yeri, 63 RPC ─┐                                            │
+                   │ orbit-v3-kappa       │   │ Storage ──────── 2 gizli depo (ödev eki, defter foto) │                                          │
+                   └──────────────────────┘   │ Realtime ─────── 2 kanal: `org:<kurum>`, `user:<kişi>` ├──► Postgres + RLS (yetkinin TAMAMI)   │
+                                              │ Edge Functions ─ 11 fonksiyon (kimlik/hesap işleri) ───┘     pg_cron: gece temizliği,           │
+                                              │                   └─► SMTP (kişisel Gmail, 465)               pazartesi rapor bildirimi         │
+                                              └───────────────────────────────────────────────────────────────────────────────────────────────────┘
+                   ┌──────────────────────────── GitHub (gizli depo) ────────────────────────────┐
+                   │ Kod + PR · CI (quality-gate, Tenant RLS, yıkıcı göç, CodeQL, sır taraması)   │
+                   │ Birleşince göçler canlıya kendiliğinden uygulanır                           │
+                   │ Gece Yedeği (pg_dump → şifreli → 90 gün ek) · Sağlık Kontrolü (zamanlanmış)  │
+                   └─────────────────────────────────────────────────────────────────────────────┘
+                   Kurum sahibinin masaüstü: yedeği açan TEK gizli anahtar (ajanlar dokunmaz)
+```
+
+**Arada kendi sunucumuz yok.** Tarayıcı doğrudan Supabase'e konuşur; kimin neyi göreceğine Postgres'teki RLS kuralları karar verir ve pgTAP ile sınanır (116 dosya, 1623 iddia).
+
+---
+
+## 2. Tek hata noktaları
+
+Her satır: parça düşerse kullanıcı ne görür · bugünkü koruma · açık · karşılayan plan maddesi.
+
+| #   | Parça                                         | Düşerse                                                                              | Bugünkü koruma                                                                          | Açık                                                                                                                                                            | Plan             |
+| --- | --------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| 1   | **Supabase projesi** (tek bölge, ücretsiz)    | Giriş yok, veri yok: uygulama açılır ama her ekran hata verir                        | Supabase'in kendi işletimi; gece yedeği                                                 | Sayfa veritabanından bağımsız açılmıyor; son veri tarayıcıda tutulmuyor; kesinti mesajı yok. Noktasal geri dönüş (PITR) yok — en kötü kayıp **bir günlük veri** | R1, R1b, C4      |
+| 2   | **Postgres bağlantı/sorgu kapasitesi**        | Yavaşlama, zaman aşımı                                                               | `definer` + `visible` CTE kalıbı (ölçülmüş), indeksler                                  | Ağır sayılar her açılışta yeniden hesaplanıyor; sorgu süre sınırı yok; 300–500 kişide ölçülmedi                                                                 | R1, R1b, T2      |
+| 3   | **Realtime** (ücretsiz plan 200 bağlantı)     | Bildirim ve canlı güncelleme gelmez; veri yine okunur                                | Yok                                                                                     | Sınır dolunca uygulama periyodik kontrole düşmüyor. 300–500 eş zamanlı kullanıcıda **ilk darboğaz bu** (pilot planı kararı)                                     | R1, T2           |
+| 4   | **Storage** (ödev eki, defter fotoğrafı)      | Dosya açılmaz/yüklenmez; kayıt durur                                                 | Önce kayıt sonra dosya sırası; sahipsiz dosya sayımı                                    | 🔴 **Dosyalar yedeklenmiyor** (aşağıda §4-c)                                                                                                                    | T4 (yeni alt iş) |
+| 5   | **Edge Functions → SMTP (kişisel Gmail)**     | Şifre sıfırlama/kurtarma e-postası gitmez; giriş çalışır                             | Gönderim hatası fonksiyon kaydına yazılıyor                                             | Kişisel hesap: günlük gönderim sınırı, hesap kilitlenirse tüm e-posta durur, uygulama şifresi bir kişide                                                        | C1               |
+| 6   | **Vercel** (Hobby)                            | Sayfa açılmaz                                                                        | Statik dosya + Vercel CDN; düşme olasılığı en düşük parça                               | 🔴 **Hobby planı ticari kullanım için değil** (aşağıda §4-a). Supabase adresi CSP'de sabit (`vercel.json`) — taşınırken elle değişir                            | C1/C4 ile karar  |
+| 7   | **GitHub Actions** (CI, yedek, izleme)        | PR birleştirilemez (zorunlu kapılar), yedek ve izleme durur — kullanıcı hemen görmez | —                                                                                       | 🔴 Zamanlanmış işler güvenilmez ve dakika kotası riski (aşağıda §4-b)                                                                                           | A3               |
+| 8   | **İzleme** (Sağlık Kontrolü)                  | Kesinti fark edilmez                                                                 | GitHub'da zamanlanmış iş; kırmızı koşu bildirimi                                        | 🔴 "Yarım saatte bir" değil **günde 2–4 kez** koşuyor; 2–4 Aralık arasında **sessizce kırmızıydı** (#549 düzeltir). Dışarıdan bakan bir bekçi yok               | A3               |
+| 9   | **Gece Yedeği**                               | Yedek alınmaz                                                                        | Şifreli `pg_dump`, 90 gün; boş yedek kırmızıya döner; geri yükleme provası (2026-10-07) | 00:17'de koşması gerekirken 01:05 – 21:34 arasında koşuyor, 3 Aralık'ta **hiç koşmamış**. Dosyalar dışarıda. Prova iki aydır tekrarlanmadı                      | A3, T4           |
+| 10  | **Yedek anahtarı** (kurum sahibinin masaüstü) | Anahtar kaybolursa **bütün yedekler açılamaz**                                       | Kurum sahibinin bilinçli MVP kararı (2026-10-07)                                        | Tek kopya; ilk gerçek kurum verisinden önce yeniden değerlendirilmesi kayıtlı                                                                                   | C3               |
+| 11  | **Hesap sahipliği** (tek kişi)                | Kurum sahibi ulaşılamazsa panel işi, birleştirme, şifre yenileme yapılamaz           | —                                                                                       | Ortak GitHub'da değil (0.2); Supabase/Vercel/Gmail tek kişide                                                                                                   | 0.2, C3          |
+| 12  | **Alan adı**                                  | `orbit-v3-kappa.vercel.app` — sağlayıcı değişince adres değişir                      | —                                                                                       | Kurumun yazdığı adres sağlayıcıya bağlı; e-posta da alan adı bekliyor                                                                                           | C1               |
+
+---
+
+## 3. API katmanı kararı — yeniden ölçüldü, değişmedi
+
+**Karar:** araya ayrı bir API sunucusu konmaz (DECISION_LOG — "Pilot planı …", 2026-12-03). A1'in işi bu kararı ölçümle sınamaktı:
+
+| Yüzey                     | Bugün (2026-12-04)                   | 2026-09-10 |
+| ------------------------- | ------------------------------------ | ---------- |
+| Tablo sorgusu (PostgREST) | **168 çağrı yeri, 41 tablo**         | 46 çağrı   |
+| RPC (SQL fonksiyonu)      | **63 farklı fonksiyon**, 64 çağrı    | 9          |
+| Edge Function             | **11** fonksiyon, 11 çağrı yeri      | 5          |
+| Realtime                  | **2** kanal                          | 1          |
+| Auth                      | ~26 çağrı / 7 metot                  | 16 / 7     |
+| `definer` fonksiyon       | 164 (`authenticated` çağırabilen 83) | 38         |
+
+**Neden hâlâ doğru:**
+
+- **Güvenlik sınırı tek yerde.** Yetki RLS'te ve 1623 iddiayla sınanıyor. Araya bir API konsa ya yetkiyi ikinci kez yazar (iki kural birbirinden kayar) ya da `service_role` ile RLS'i atlar (sınır API koduna taşınır ve pgTAP onu görmez).
+- **Pilotun ihtiyacı API değil, dayanıklılık.** §2'deki açıkların hiçbiri "araya sunucu olmamasından" doğmuyor; hepsi önbellek, özet tablo, yedek ve izleme işi (R1/R1b/A3/T4).
+- **Büyüme ağır işi zaten sunucuya itiyor:** 9 → 63 RPC. Çok adımlı ya da sır gerektiren işler Edge Function'da (Zoom yönlendirmesi U1, formlar U5, QR yoklama U8 da öyle olacak).
+
+**Yeniden açılma şartları** (biri gerçekleşirse karar tekrar konuşulur): (1) kendi sunucuya taşınma (6.5); (2) tarayıcıdan doğrudan Postgres'e gidemeyen bir istemci (ör. üçüncü taraf entegrasyon, mobil uygulama mağazası şartı); (3) RLS ile ifade edilemeyen ve `definer` ile de güvenle yazılamayan bir yetki kuralı.
+
+---
+
+## 4. Ölçümde çıkan ve karar bekleyen üç konu
+
+**a) Vercel Hobby planı ticari kullanım için değildir.** Vercel'in kullanım koşulları Hobby planını kişisel, ticari olmayan projelerle sınırlıyor. Ücret alınan ilk kurumla birlikte ORBIT ticari kullanım olur. İki yol:
+
+- **Vercel Pro** (kişi başı aylık ücret; bugünkü kurulum aynen kalır).
+- **Ücretsiz ve ticari kullanıma açık bir statik barındırma** (ör. Cloudflare Pages). Uygulama statik bir paket olduğu için taşınması küçük iş: derleme komutu aynı; `vercel.json`'daki güvenlik başlıkları (CSP) yeni sağlayıcının biçimine çevrilir; önizleme ortamı ve alan adı yeniden bağlanır.
+
+Karar kurum sahibinin (bütçe), zamanı C1 (alan adı) ile birlikte.
+
+**b) GitHub Actions: zamanlanmış işler güvenilmez, gizli depoda dakika kotası var.**
+
+- Sağlık Kontrolü `7,37 * * * *` (günde 48) yazılı ama son iki haftada günde **2–4** koştu; Gece Yedeği 00:17 yerine saatlerce geç, 3 Aralık'ta hiç koşmadı. GitHub zamanlanmış işleri yoğunlukta erteler ya da atlar; bu kendi belgesinde yazılıdır.
+- Depo 2026-12-02'de gizliye alındı. GitHub ücretsiz hesapta gizli depolara aylık dakika kotası verir. 2–4 Aralık'ta 179 koşu, toplam **~459 koşu-dakikası** ölçüldü (2,7 gün); bu hızla ay sonunda kotanın üzerine çıkılır. Kota biterse **zorunlu CI kapıları koşmaz → PR birleştirilemez, gece yedeği durur.** Faturalanan gerçek dakika ajanın yetkisiyle okunamadı (ek GitHub izni ister); kurum sahibi GitHub → Settings → Billing → Usage'dan bakmalı.
+- Sonuç: izleme GitHub'ın zamanlayıcısına emanet edilemez → A3'te dışarıdan bakan ücretsiz bir bekçi (dakikalık); yedek de zamanında koşacak bir yere ya da en azından "dün yedek alınmadı" alarmına bağlanmalı.
+
+**c) Dosyalar yedeklenmiyor.** Gece yedeği yalnız `auth` ve `public` şemalarını alıyor; görev dosyası ve `ops/yedek/README.md` _"storage kullanılmaya başlanırsa güncellenmeli"_ diyordu ve 4.19 (ödev eki, 2026-12-02) ile 4.21 (defter fotoğrafı, 2026-12-03) bunu yapmadı (**K-11**: zemini değiştiren iş, kaydını da yapar). Bugün iki depo da boş (0 MB) — yani kayıp yok, açık gerçek veri gelmeden kapanmalı. T4'ün (kötü gün tatbikatları) içine alt iş olarak eklenir: dosyaları da kapsayan yedek + bir geri yükleme provası.
+
+---
+
+## 5. Taşınabilirlik — bugünkü durum
+
+Kural: sağlayıcı bir tercihtir, bağımlılık değil (`AGENTS.md` kısıt 6). Kendi sunucuya (Hetzner) taşınma günü her parçanın karşılığı:
+
+| Parça          | Sağlayıcıya bağ                                                | Taşınırken                                                                                   |
+| -------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Postgres + RLS | Düz Postgres; `auth.uid()` jetondan okunur                     | Supabase açık kaynak yığını Docker'da (CI'da her PR'da zaten böyle koşuyor)                  |
+| Auth (GoTrue)  | Supabase'in açık kaynak bileşeni                               | Aynı yığınla gelir; kullanıcılar `auth` şemasıyla birlikte taşınır (gece yedeği bunu alıyor) |
+| Storage        | İstemci standart HTTP uç noktası kullanıyor (`fileStorage.ts`) | S3 uyumlu her depo; **dosyaların kendisi yedekte yok** (§4-c)                                |
+| Realtime       | 2 kanal                                                        | Aynı yığınla gelir ya da kendi WebSocket'imiz                                                |
+| Edge Functions | Deno, `Deno.serve`                                             | Herhangi bir Deno/Node sunucusu                                                              |
+| pg_cron        | Standart Postgres eklentisi                                    | Aynen                                                                                        |
+| Statik arayüz  | Vercel; CSP başlıkları `vercel.json`'da, Supabase adresi sabit | Her statik barındırma; başlıklar ve adres elle taşınır                                       |
+| E-posta        | SMTP (standart)                                                | Ayar değişikliği                                                                             |
+
+Taşınabilirliği bozan yeni bir bağ yok. Tek pürüz: Supabase adresinin CSP'de sabit yazılı olması (`vite.config.ts` derlemede uyuşmazlığı yakalıyor).
+
+---
+
+## 6. Plana etkisi
+
+- **R1 (dayanıklılık tasarımı)** §2'nin 1–3. satırlarını tasarlar; sırası değişmez.
+- **A3 (izleme)** önem kazandı: GitHub zamanlayıcısının yerine dışarıdan bakan bekçi; "dün yedek yok" alarmı.
+- **T4 (kötü gün)** alt iş aldı: dosyaları da kapsayan yedek ve geri yükleme provası.
+- **Kurum sahibinin kararı gereken:** Vercel planı (§4-a) ve GitHub dakika kullanımına bakmak (§4-b).
