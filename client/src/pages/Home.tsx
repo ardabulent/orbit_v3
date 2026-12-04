@@ -113,7 +113,7 @@ export default function Home() {
       return (
         <DemoLoginScreen
           names={demoSiteNames()}
-          note="Örnek kurum verisi; gerçek kişi yok. Veriler her gece sıfırlanır."
+          note="Örnek kurum verisi; gerçek kişi yok, siz de gerçek kişi bilgisi girmeyin. Örnek kayıtlar silinemez; her şey her gece sıfırlanır."
           onSelectRole={async role => {
             const email = syntheticEmailFor(demoSiteAccounts[role].loginNumber);
             if (!email) throw new Error("Demo hesabı tanımlı değil.");

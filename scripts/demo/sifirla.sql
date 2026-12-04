@@ -11,8 +11,11 @@
 --
 -- Ne yapar: `public` şemasındaki bütün tabloları boşaltır ve sayaçları başa
 -- alır (boş kurulumda bu tabloların hepsi boştur — 2026-12-04'te yerelde
--- `db reset` sonrası sayıldı), bütün oturum hesaplarını siler. Sonrasında
+-- `db reset` sonrası sayıldı), bütün oturum hesaplarını siler. İlk iş demo
+-- kilitlerini (`orbit_demo` şeması, `kilitler.sql`) kaldırır. Sonrasında
 -- `yerel-tohum-coklu.mjs` aynı hesap numaralarıyla yeniden kurar.
+
+set client_min_messages = warning;
 
 do $$
 declare
@@ -21,6 +24,10 @@ begin
   if not exists (select 1 from pg_roles where rolname = 'orbit_demo_isareti') then
     raise exception 'Bu veritabanı demo olarak işaretli değil (orbit_demo_isareti rolü yok). Sıfırlama durduruldu, hiçbir şey silinmedi.';
   end if;
+
+  -- Önce demo kilitleri (`kilitler.sql`): tohum kilitsiz kurulur, kilitler
+  -- tohumdan sonra yeniden kurulur. Hesap kilidi kalkmadan hesaplar silinemez.
+  drop schema if exists orbit_demo cascade;
 
   select string_agg(format('public.%I', tablename), ', ')
     into tablolar

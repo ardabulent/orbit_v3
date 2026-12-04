@@ -282,16 +282,17 @@ Herkese açık, veritabanına bağlı olmayan demo sitesi. Karar: `DECISION_LOG.
 
 Demo sitesinin arkasındaki ayrı, ücretsiz proje. İçinde yalnız sahte örnek veri var, her gece sıfırlanır (`.github/workflows/demo-sifirla.yml`). Karar: `DECISION_LOG.md` — "A2 düzeltmesi".
 
-| Ayar                     | Değer / kim yapar                                                                                                                                                                  |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Proje                    | `rkvlfqqhmgoygslvtchn`, Frankfurt, ücretsiz plan; kurum sahibi açtı (2026-12-04)                                                                                                   |
-| Herkese açık anahtar     | `sb_publishable_U71QhENu8gP5U4iEu-4OEA_Fz4B1-sh` — gizli değil; demo sitesinin paketinde ve `demo-sifirla.yml`'de açık                                                             |
-| Tablolar ve fonksiyonlar | Supabase GitHub entegrasyonu, **production dalı `demo`** (canlı `main`'den alır). Kurum sahibi panelden bağlar                                                                     |
-| Demo işareti             | SQL Editor'da bir kez: `create role orbit_demo_isareti nologin;` — sıfırlama betiği bu rolü görmezse hiçbir şey silmez. Canlıda **açılmaz**                                        |
-| Edge Function sırrı      | `ALLOWED_ORIGINS` = `https://orbit-demo-ten.vercel.app` (Edge Functions → Secrets). Kurum sahibi girer                                                                             |
-| Auth                     | Authentication → Sign In / Providers: **Allow new users to sign up** kapalı (canlıyla aynı; hesapları yalnız tohum açar). Kurum sahibi                                             |
-| GitHub sırları           | `DEMO_SUPABASE_DB_URL` (Session pooler adresi, şifreli) ve `DEMO_SUPABASE_SECRET_KEY` (`sb_secret_…`). Kurum sahibi `gh secret set` ile girer; değerler ajana gösterilmez          |
-| Kart hesapları           | İlk kurum (Atlas YKS): 10001000 yönetici, 10001001 öğretmen, 10001011 öğrenci, 10001021 veli; şifre `client/src/auth/demoSiteAccounts.ts`. Operatör şifresi her kurulumda rastgele |
+| Ayar                     | Değer / kim yapar                                                                                                                                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proje                    | `rkvlfqqhmgoygslvtchn`, Frankfurt, ücretsiz plan; kurum sahibi açtı (2026-12-04)                                                                                                                               |
+| Herkese açık anahtar     | `sb_publishable_U71QhENu8gP5U4iEu-4OEA_Fz4B1-sh` — gizli değil; demo sitesinin paketinde ve `demo-sifirla.yml`'de açık                                                                                         |
+| Tablolar ve fonksiyonlar | Supabase GitHub entegrasyonu, **production dalı `demo`** (canlı `main`'den alır). Kurum sahibi panelden bağlar                                                                                                 |
+| Demo işareti             | SQL Editor'da bir kez: `create role orbit_demo_isareti nologin;` — sıfırlama betiği bu rolü görmezse hiçbir şey silmez. Canlıda **açılmaz**                                                                    |
+| Edge Function sırrı      | `ALLOWED_ORIGINS` = `https://orbit-demo-ten.vercel.app` (Edge Functions → Secrets). Kurum sahibi girer                                                                                                         |
+| Auth                     | Authentication → Sign In / Providers: **Allow new users to sign up** kapalı (canlıyla aynı; hesapları yalnız tohum açar). Kurum sahibi                                                                         |
+| GitHub sırları           | `DEMO_SUPABASE_DB_URL` (Session pooler adresi, şifreli) ve `DEMO_SUPABASE_SECRET_KEY` (`sb_secret_…`). Kurum sahibi `gh secret set` ile girer; değerler ajana gösterilmez                                      |
+| Kart hesapları           | İlk kurum (Atlas YKS): 10001000 yönetici, 10001001 öğretmen, 10001011 öğrenci, 10001021 veli; şifre `client/src/auth/demoSiteAccounts.ts`. Operatör şifresi her kurulumda rastgele                             |
+| Kilitler (2026-12-05)    | Panel ayarı değil: gece işi tohumdan sonra `scripts/demo/kilitler.sql` koşar (örnek kayıt silinmez, örnek hesap değişmez). Sıfırlamadan önce yüklenen dosyalar silinir. Karar: DECISION_LOG "A2 demo koruması" |
 
 > ⏳ **Kurulum bekliyor (2026-12-04):** yukarıdaki panel adımları ve ilk sıfırlama (Actions → "Demo veritabanını sıfırla" → Run workflow). Bitince bu not "Sonradan düzeltme" ile kapatılır.
 >
