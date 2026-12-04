@@ -147,6 +147,7 @@ client/src/
 │   ├── mistakePhoto.ts      # Defter fotoğrafını tarayıcıda JPG ~300 KB'a küçültür (ana plan 4.21 B)
 │   ├── guardianService.ts  # Veli kaydı ve öğrenci–veli bağı (v1.4-10)
 │   ├── subjectService.ts / classTeacherService.ts  # Ders ve öğretmen ataması (v1.4-11)
+│   ├── myGuardiansService.ts # Öğrencinin kendi velilerinin adları (`my_guardian_names` RPC) — profil kartı
 │   ├── myTeachingService.ts  # Öğretmenin kendi sınıfları, dersleri ve rehberlikleri — profil kartı (pilot planı Y2)
 │   ├── feedService.ts      # Günlük akış (v1.4-12)
 │   ├── dayPlanService.ts   # Gün planı: görev ve takvim (v1.4-13)

@@ -187,6 +187,7 @@
 - Okuyucunun .dat çıktısı da kabul edilir; şablonla tarayıcıda okunur, kurallar ekranda yazar
 - Yanlış soru defteri öğrencinindir; optik yalnız "deftere ekle" önerir
 - Pilot planı: sekiz haftada ilk kurum; Supabase'de kalınır, çökmeme tasarımla sağlanır
+- Öğrenci velisinin adını görür; `guardians` açılmaz, yalnız ad döndüren fonksiyon
 
 ---
 
@@ -4913,3 +4914,19 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Gerekçe:** pilot tarihi, şart olan işlerin (her satırda işaretli) zamanında bitmesine bağlıdır; geri kalanı pilotun geri bildirimiyle sıralanmalıdır. Ücretsiz katmanın sınırları (7 gün hareketsizlikte duraklatma, 200 canlı bağlantı, 500 MB, noktasal geri dönüş yok) her biri bir plan maddesiyle karşılandı.
 
 **Alternatifler:** kendi sunucuya (Docker / Hetzner) hemen geçmek — işletme yükü pilottan önce gereksiz, taşınabilirlik kuralı kapıyı açık tutuyor. Hemen Pro — ihtiyaç ölçülmeden ödeme. Ayrı API katmanı — yukarıda. Zoom'u uygulamaya gömmek — SDK yükü ve bağlantıyı yine tam gizlememesi.
+
+---
+
+### Karar: Öğrenci velisinin adını görür; `guardians` açılmaz, yalnız ad döndüren fonksiyon
+
+**Durum:** Kabul edildi · uygulandı (pilot planı Y2 eki)
+**Tarih:** 2026-12-04
+**Onaylayan:** Arda Bülent — _"evet görünsün"_
+
+**Bağlam:** Y2 profil kartında öğrenciye sınıfı ve bugünkü dersleri gösteriliyordu; velisinin adı gösterilmiyordu, çünkü öğrenci `guardians` tablosunu okuyamıyor (`guardians_select` yalnız yönetici, velinin kendisi ve öğrenciyi okutan öğretmene açık). Öğrenci bağ satırını (`student_guardians`) görüyor, adı görmüyordu.
+
+**Karar:** `public.my_guardian_names()` — `security definer`, `search_path = ''`, `authenticated`'a açık, anon'a kapalı. Kapsamı içeride çözer: çağıranın **kendi** öğrenci kaydına (`students.auth_user_id = auth.uid()`) arşivsiz bağla bağlı, arşivsiz veliler. Yalnız `guardian_id` ve `full_name` döner. Şifre değiştirme kilidinde boş döner. 6 pgTAP iddiası (`my_guardian_names.test.sql`), çoğu olumsuz: başka öğrencinin velisi, arşivlenmiş bağ, öğrenci kaydı olmayan çağıran, kilit, anon.
+
+**Gerekçe:** `guardians_select`'i öğrenciye genişletmek satırı açar; satırda `phone` ve telefonu içeren `search_key` var ve RLS sütun gizleyemez. #228'de öğretmen adı için aynı sebeple `class_staff_names` yazılmıştı; bu onun aynası.
+
+**Alternatifler:** Politikayı genişletip istemcide yalnız `full_name` seçmek — telefon yine API'den okunabilir olurdu, güvenlik sınırı istemciye kayardı. Ayrı bir görünüm (view) — `security_invoker` olmayan görünüm aynı definer davranışını daha az görünür biçimde yapar; fonksiyon, `function_grants` ve advisor kaydıyla zaten izlenen bir aile.
