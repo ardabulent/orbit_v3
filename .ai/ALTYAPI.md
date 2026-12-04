@@ -99,7 +99,7 @@ Her satır: parça düşerse kullanıcı ne görür · bugünkü koruma · açı
 - Depo 2026-12-02'de gizliye alındı; gizli depoda Actions dakikası kotadan düşer. Hesap **GitHub Pro** (eğitim indirimiyle ücretsiz): ayda **3.000 dakika** dahil. Fatura panelinden (kurum sahibiyle birlikte, 2026-12-04): Aralık'ın ilk dört gününde **755 dakika**, faturalanan $0. Depo gizlendikten sonraki hız günde ~200 dakika → ay sonunda **~6.000 dakika**, kotanın yaklaşık iki katı. Bütçe tanımlı değil (panel: "bütçe yoksa kullanım sınırsız"); kota aşılınca ya dakika başı ücret ($0,006 → aşım ~$18–20/ay) ya da kayıtlı ödeme yoksa işler durur: **zorunlu kapılar koşmaz → PR birleştirilemez, gece yedeği durur.**
 - Dakikanın **yarısı CodeQL'e** gidiyor (2–4 Aralık: CodeQL 234, CI 124, Supabase testleri 95, yedek 4 dakika). Gizli depoda CodeQL sonuç da yüklemiyor (`PLATFORM_SETTINGS.md` §3.6) — her PR'da koşması en pahalı ve en az getirili iş. Öneri: CodeQL'i haftalık zamanlanmış + elle tetiklenir yapmak, zorunlu kontrollerden çıkarmak (panel ayarı, insan işi); bu tek başına aylık kullanımı kotanın altına indirir.
 - **CodeQL düzeltildi (#551):** birleştirme sonrası ikinci tarama ve belge PR'ları kalktı, pazartesi haftalık tam tarama eklendi. Bu, CodeQL payını kabaca yarıya indirir; toplam günde ~200 dakikadan ~150'ye. Bugünkü geliştirme hızında Aralık yine ~4.500 dakikaya gider ve kota ayın üçüncü haftasında dolar. Kota dolunca ne olacağını ödeme yöntemi belirler: kayıtlı kart varsa dakika başı ücret, yoksa gizli depodaki işler ay başına kadar durur (uygulamanın kendisi etkilenmez). Bu yüzden bütçe kurulur.
-- **Bütçe ayarı (kurum sahibi, GitHub → Settings → Billing → Budgets and alerts):** bugün bütçe yok, yani kota aşılırsa harcama sınırsız. Önerilen: **Actions** ürünü için aylık **5 $** bütçe, "Stop usage when budget limit is reached" **açık**, uyarılar %75 / %90 / %100. Böylece kota biraz aşılırsa iş durmaz (5 $ ≈ 830 dakika), kontrolden çıkarsa en kötü fatura 5 $ olur ve e-posta erken gelir. "Included usage alerts: On" zaten açık: ücretsiz kotanın dolmasına yaklaşıldığında e-posta gönderir.
+- **Bütçe kurulamaz, gerek de yok (2026-12-04, panelden):** hesapta **kayıtlı ödeme yöntemi yok**; GitHub bütçe oluşturmak için önce kart istiyor. Sonucu: Actions'tan **ücret çıkamaz**; ücretsiz kota (3.000 dk) dolarsa gizli depodaki işler **ay başına kadar durur** — zorunlu kapılar koşmaz (PR birleştirilemez), gece yedeği ve sağlık kontrolü durur; canlı uygulama etkilenmez. Kotanın %75/%90/%100'ünde "Included usage alerts" e-postası gelir; gelince ya kart + bütçe eklenir ya da o ay belge PR'ları ertelenir.
 - Sonuç: izleme GitHub'ın zamanlayıcısına emanet edilemez → A3'te dışarıdan bakan ücretsiz bir bekçi (dakikalık); yedek de zamanında koşacak bir yere ya da en azından "dün yedek alınmadı" alarmına bağlanmalı.
 
 **c) Dosyalar yedeklenmiyor.** Gece yedeği yalnız `auth` ve `public` şemalarını alıyor; görev dosyası ve `ops/yedek/README.md` _"storage kullanılmaya başlanırsa güncellenmeli"_ diyordu ve 4.19 (ödev eki, 2026-12-02) ile 4.21 (defter fotoğrafı, 2026-12-03) bunu yapmadı (**K-11**: zemini değiştiren iş, kaydını da yapar). Bugün iki depo da boş (0 MB) — yani kayıp yok, açık gerçek veri gelmeden kapanmalı. T4'ün (kötü gün tatbikatları) içine alt iş olarak eklenir: dosyaları da kapsayan yedek + bir geri yükleme provası.
@@ -123,6 +123,23 @@ Kural: sağlayıcı bir tercihtir, bağımlılık değil (`AGENTS.md` kısıt 6)
 
 Taşınabilirliği bozan yeni bir bağ yok. Tek pürüz: Supabase adresinin CSP'de sabit yazılı olması (`vite.config.ts` derlemede uyuşmazlığı yakalıyor).
 
+### 5.1 Hetzner + Coolify: şimdi prova, sonra ölçülü karar (2026-12-04)
+
+Kurum sahibi Hetzner'e Coolify ile şimdiden geçmeyi sordu. Karar: **canlı Supabase Cloud'da kalır; Hetzner'de canlı verisiz bir prova ortamı kurulur** (ROADMAP **H1**).
+
+- **Şimdi geçmemenin sebebi.** Bu ölçekte maliyet aynı: sunucu + yedek deposu ≈ 20–30 €/ay, Supabase Pro ≈ 25 $/ay. Hetzner 2026'da fiyatlarını iki kez artırdı; rakam karar anında panelden okunur. Supabase'in görünmeden yaptığı işler bize geçer:
+  - noktasal yedek (wal-g/pgBackRest) ve dosya yedeği,
+  - sürüm güncellemesi (Coolify şablonu üst sürümün gerisinde kalabiliyor; güncellemede Realtime'ın koptuğu bildirilmiş),
+  - Edge fonksiyonlarının elle dağıtımı,
+  - göçlerin kendi CI adımıyla uygulanması,
+  - tek sunucunun gece düşmesi.
+
+  §2'deki 1. tek hata noktası büyür. Pilot sekiz hafta uzakta; 2–3 haftalık bir geçiş riski ilk kurumun önüne taşır.
+
+- **Prova ne kazandırır?** T4'ün yedekten geri dönüşü gerçek bir makinede yapılır. T2'nin 500/1000 bağlantı ölçümü iki ortamda karşılaştırılır. 6.5'in kırılacaklar listesi denenerek doğrulanır.
+- **Geçiş şartları prova sonunda rakamla yazılır.** Örnek biçim: Supabase aylık faturası X'i geçerse, kurum sayısı N'yi geçerse ya da Pro'nun bağlantı sınırı ek ücretle bile yetmezse.
+- **Arayüz Cloudflare'de kalır** (C1b). Sunucu düşse de sayfa açılır.
+
 ---
 
 ## 6. Plana etkisi
@@ -131,4 +148,5 @@ Taşınabilirliği bozan yeni bir bağ yok. Tek pürüz: Supabase adresinin CSP'
 - **A3 (izleme)** önem kazandı: GitHub zamanlayıcısının yerine dışarıdan bakan bekçi; "dün yedek yok" alarmı.
 - **T4 (kötü gün)** alt iş aldı: dosyaları da kapsayan yedek ve geri yükleme provası.
 - **Cloudflare Pages'e geçiş** kararlaştırıldı (§4-a) → ROADMAP **C1b**, C1 ile birlikte.
-- **Kurum sahibinin panel işi:** Actions bütçesi (§4-b).
+- **Hetzner + Coolify prova ortamı** → ROADMAP **H1** (§5.1).
+- **R1** canlı bağlantı tutumunu da kapsar: işlemsiz sekmede hat kapanır, sekmeler tek hattı paylaşır, yedek yol periyodik kontrol.

@@ -191,6 +191,7 @@
 - Birleştirme yöntemi: squash şartı kalkar
 - Giriş ekranı hatayı sebebine göre söyler; kayıtlı olmayan numara ayrı mesaj almaz
 - Altyapı analizi (A1): API katmanı kararı ölçümle doğrulandı; izleme GitHub zamanlayıcısına emanet edilmez
+- Hetzner + Coolify: canlı şimdi taşınmaz, verisiz prova ortamı kurulur; geçiş şartları ölçümle yazılır
 
 ---
 
@@ -4986,3 +4987,19 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Gerekçe:** Tek hata noktalarının hiçbiri "araya sunucu olmamasından" doğmuyor; hepsi önbellek, özet tablo, yedek ve izleme işi — zaten R1/R1b/A3/T4'te. API katmanı eklemek yetkiyi iki yerde yazmak ya da RLS'i atlamak demekti.
 
 **Alternatifler:** İnce bir API katmanı (yalnız okuma önbelleği için) — R1'in tarayıcı önbelleği ve özet tablolarıyla aynı kazancı sunucusuz veriyor; pilot sonrası ölçümle tekrar bakılır. İzlemeyi GitHub'da sıklaştırmak — zamanlayıcı zaten sözünü tutmuyor ve gizli depoda dakika harcıyor.
+
+---
+
+### Karar: Hetzner + Coolify: canlı şimdi taşınmaz, verisiz prova ortamı kurulur; geçiş şartları ölçümle yazılır
+
+**Durum:** Kabul edildi · ROADMAP H1 · ayrıntı `.ai/ALTYAPI.md` §5.1
+**Tarih:** 2026-12-04
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** Ücretsiz plandaki sınırlar (özellikle 200 canlı bağlantı) konuşulurken kurum sahibi Hetzner'e Coolify ile şimdiden geçmeyi önerdi.
+
+**Karar:** Canlı Supabase Cloud'da kalır (pilot planı kararı değişmez). Hetzner'de canlı veri taşımayan bir prova ortamı kurulur; yedekten geri dönüş (T4), yük testi karşılaştırması (T2) ve 6.5 taşınmasının provası orada yapılır. Geçiş şartları prova sonunda rakamla yazılır. Canlı bağlantı sınırı ayrıca R1'de tasarımla karşılanır: işlemsiz sekmede hat kapanır, sekmeler tek hattı paylaşır, hat yoksa periyodik kontrole düşülür. Sınır yine dolarsa Pro'da ek bağlantı satın alınır.
+
+**Gerekçe:** Bu ölçekte Hetzner para kazandırmıyor (≈ Supabase Pro). Buna karşılık yedek, güncelleme, fonksiyon dağıtımı, göç uygulama ve tek sunucunun işletimi iki kişilik ekibe geçer. Pilottan sekiz hafta önce 2–3 haftalık bir taşıma riskini ilk kurumun önüne koyar. Prova ise bu riskleri canlıya dokunmadan ölçer.
+
+**Alternatifler:** Şimdi taşımak — yukarıdaki işletim yükü ve takvim riski. Hiç denememek — 6.5 geldiğinde ilk kez denemek; kırılacaklar listesi o güne kadar yalnız kâğıt üstünde kalır.
