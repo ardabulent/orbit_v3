@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
 import * as React from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -115,5 +117,47 @@ describe("rapor kartı az veriyle", () => {
 
   it("çubuk genişliği sınırlı: tek çubuk kartı kaplamaz", () => {
     expect(kart([64.6])).toContain("max-w-[56px]");
+  });
+});
+
+/**
+ * Dokunma payı (pilot planı Y3, 2026-12-04): metin biçimli küçük düğmeler
+ * telefonda görünmez bir `::after` ile genişler. Kural silinirse ya da
+ * `absolute` bir öğeye verilirse (konumunu bozar) burada yakalanır.
+ */
+describe("dokunma payı", () => {
+  const css = readFileSync(
+    path.join(import.meta.dirname, "..", "..", "index.css"),
+    "utf8"
+  );
+
+  it("kural dar ekranda ve dokunmatikte var, düğmeyi her yönde genişletir", () => {
+    expect(css).toMatch(
+      /@media \(pointer: coarse\), \(max-width: 1023px\)\s*\{\s*\.tap-target\s*\{\s*position: relative;/
+    );
+    expect(css).toMatch(/\.tap-target::after\s*\{[^}]*inset: -8px -3px;/);
+  });
+
+  it("tap-target zaten konumlanmış bir öğeye verilmez", () => {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.name.endsWith(".tsx")) files.push(full);
+      }
+    };
+    walk(import.meta.dirname);
+    const used = files.flatMap(file =>
+      [
+        ...readFileSync(file, "utf8").matchAll(
+          /className="([^"]*tap-target[^"]*)"/g
+        ),
+      ].map(match => match[1])
+    );
+    expect(used.length).toBeGreaterThanOrEqual(12);
+    for (const classes of used) {
+      expect(classes).not.toMatch(/\b(absolute|fixed|sticky)\b/);
+    }
   });
 });

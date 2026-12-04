@@ -51,7 +51,7 @@ export function UpcomingExamsPanel({
         <button
           type="button"
           onClick={() => onNavigate("Sınavlar")}
-          className="text-blue-600"
+          className="tap-target text-blue-600"
         >
           <span className="text-[11px] font-bold">Sınavlara git</span>
         </button>

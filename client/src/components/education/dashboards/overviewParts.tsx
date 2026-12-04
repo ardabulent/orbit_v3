@@ -258,7 +258,7 @@ export function LessonsPanel({
         <button
           type="button"
           onClick={() => onNavigate("Ders Programı")}
-          className="text-blue-600"
+          className="tap-target text-blue-600"
         >
           <span className="text-[11px] font-bold">Programı aç</span>
         </button>
@@ -403,7 +403,7 @@ export function HomeworkPanel({
         <button
           type="button"
           onClick={() => onNavigate("Ödevler")}
-          className="text-blue-600"
+          className="tap-target text-blue-600"
         >
           <span className="text-[11px] font-bold">Tüm ödevler</span>
         </button>

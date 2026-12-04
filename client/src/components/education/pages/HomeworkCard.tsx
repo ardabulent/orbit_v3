@@ -93,7 +93,7 @@ export function HomeworkCard({
                 <button
                   type="button"
                   onClick={() => onManageSubmissions(homework)}
-                  className="font-semibold text-blue-600 hover:text-blue-800"
+                  className="tap-target font-semibold text-blue-600 hover:text-blue-800"
                 >
                   Teslimler
                 </button>
@@ -102,7 +102,7 @@ export function HomeworkCard({
                 <button
                   type="button"
                   onClick={() => onEdit(homework)}
-                  className="font-semibold text-slate-600 hover:text-slate-800"
+                  className="tap-target font-semibold text-slate-600 hover:text-slate-800"
                 >
                   Düzenle
                 </button>
@@ -112,7 +112,7 @@ export function HomeworkCard({
                   type="button"
                   onClick={() => void onArchive(homework)}
                   disabled={isArchiving}
-                  className="font-semibold text-rose-600 hover:text-rose-700 disabled:opacity-50"
+                  className="tap-target font-semibold text-rose-600 hover:text-rose-700 disabled:opacity-50"
                 >
                   {isArchiving ? "Arşivleniyor…" : "Arşivle"}
                 </button>

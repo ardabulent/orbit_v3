@@ -114,7 +114,7 @@ export function AdminPaymentsTable({
                 <button
                   type="button"
                   onClick={() => onSelectPlan(row)}
-                  className="shrink-0 rounded-lg px-2 py-1 text-[11px] font-bold text-blue-600 hover:bg-blue-50"
+                  className="tap-target shrink-0 rounded-lg px-2 py-1 text-[11px] font-bold text-blue-600 hover:bg-blue-50"
                 >
                   Detay
                 </button>
@@ -175,7 +175,7 @@ export function AdminPaymentsTable({
                     <button
                       type="button"
                       onClick={() => onSelectPlan(row)}
-                      className="text-blue-600 hover:text-blue-700"
+                      className="tap-target text-blue-600 hover:text-blue-700"
                     >
                       <span className="text-[11px] font-bold">Detay</span>
                     </button>

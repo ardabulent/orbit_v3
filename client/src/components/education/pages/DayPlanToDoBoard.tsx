@@ -251,7 +251,7 @@ export function DayPlanToDoBoard({
                   <button
                     onClick={() => handleColumnAdd(column.status)}
                     aria-label={`${column.status} sütununa görev ekle`}
-                    className="grid h-6 w-6 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    className="tap-target grid h-6 w-6 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
