@@ -268,11 +268,13 @@ Herkese açık, veritabanına bağlı olmayan demo sitesi. Karar: `DECISION_LOG.
 | Proje              | `orbit-demo`, aynı Hobby kapsamı, aynı depo (`ardabulent/orbit_v3`)                                                          |
 | Production dalı    | **`demo`** (main değil). `main`'e birleştirme demoyu değiştirmez                                                             |
 | Ortam değişkenleri | **Yalnız** `ORBIT_DEMO_SITE=1` (Production). `VITE_SUPABASE_*` **girilmez** — girilirse derleme durur (`resolveDemoBuild`)   |
-| Adres              | Proje açılınca yazılacak (`orbit-demo….vercel.app`). Herkese açık; tanıtım sitesindeki "Demoyu dene" buraya bağlanır         |
+| Adres              | **https://orbit-demo-ten.vercel.app** (2026-12-04). Herkese açık; tanıtım sitesindeki "Demoyu dene" buraya bağlanır          |
 | Önizlemeler        | Bu projede önizleme gerekmez; `demo` dışındaki dallar için "Ignored Build Step" ile kapatılabilir                            |
 | Güncelleme         | Kurum sahibi istediğinde `demo` dalı `main`'e getirilir (`git push origin main:demo`); Vercel kendiliğinden yeniden yayınlar |
 
 > ⏳ **Kurulum bekliyor (2026-12-04):** proje panelden açılınca bu satır silinir, adres yazılır.
+>
+> **Sonradan düzeltme (2026-12-04, aynı gün):** kurulum bitti, ilk yayın `demo` dalından çıktı (`d07adc4`). Panelden okunan durum: depo bağlı; production dalı `demo` (ilk açılışta `main` gelir, elle değiştirildi); `ORBIT_DEMO_SITE` Production + Preview'da, Supabase değişkeni yok; koruma **Standard Protection** — yayın adresi girişsiz açılır, `*-hash` önizleme adresleri Vercel girişi ister (oturumsuz `curl` ile 200 doğrulandı). Denetim: dört rol tek tıkla açıldı; yönetici panelinde beş sekme gezildi, giden 24 isteğin hepsi demo adresinin kendisine (veritabanına ya da dışarıya istek yok); pakette canlı proje adresi yok. Ignored Build Step kurulmadı (isteğe bağlı).
 
 ### 3.6 GitHub
 
