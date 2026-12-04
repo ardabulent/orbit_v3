@@ -51,8 +51,7 @@ export async function ozellikleriKur({
   siniflar,
   ogretmenler,
   kartOgretmen,
-  ogrenci,
-  ogrenciNo,
+  defterler,
   sonDenemeler,
 }) {
   const [yonetici] = await tablo(
@@ -368,10 +367,13 @@ export async function ozellikleriKur({
     message_body: "Olur, 09.00'da okulda olurum.",
   });
 
-  // Yanlış soru defteri: kardeşli öğrenci son denemede yanlış yaptığı
-  // sorulardan bazılarını ve elle eklediği birkaçını biriktirmiş.
-  if (ogrenciNo) {
-    const S = await girisYap("kart öğrencisi", girisEpostasi(ogrenciNo));
+  // Yanlış soru defteri: iki kardeş de son denemede yanlış yaptıkları
+  // sorulardan bazılarını ve elle ekledikleri birkaçını biriktirmiş. İkisi
+  // birden: veli hangi çocuğu seçerse seçsin defter dolu görünsün
+  // (2026-12-05, demo denetimi — veli önce kardeşle açılıyordu).
+  for (const { ogrenci, no: ogrenciNo } of defterler) {
+    if (!ogrenciNo) continue;
+    const S = await girisYap("kardeş öğrenci", girisEpostasi(ogrenciNo));
     const kayitlar = [];
     const kendiDenemesi = sonDenemeler.find(d =>
       d.kagitlar.some(k => k.student_id === ogrenci.id)

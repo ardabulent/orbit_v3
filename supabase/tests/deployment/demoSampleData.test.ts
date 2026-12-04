@@ -62,5 +62,7 @@ describe("demo örnek verisi", () => {
     const tohum = oku("scripts/yerel-tohum-coklu.mjs");
     expect(tohum).toContain('"record_exam_answer_sheets"');
     expect(tohum).toContain('"mark_exam_absent"');
+    // Veli hangi çocuğu seçerse seçsin yanlış defteri dolu: iki kardeş de.
+    expect(tohum).toContain("defterler: kardesCiftleri[0].map(");
   });
 });
