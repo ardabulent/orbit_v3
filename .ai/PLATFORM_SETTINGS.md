@@ -276,6 +276,25 @@ Herkese açık, veritabanına bağlı olmayan demo sitesi. Karar: `DECISION_LOG.
 >
 > **Sonradan düzeltme (2026-12-04, aynı gün):** kurulum bitti, ilk yayın `demo` dalından çıktı (`d07adc4`). Panelden okunan durum: depo bağlı; production dalı `demo` (ilk açılışta `main` gelir, elle değiştirildi); `ORBIT_DEMO_SITE` Production + Preview'da, Supabase değişkeni yok; koruma **Standard Protection** — yayın adresi girişsiz açılır, `*-hash` önizleme adresleri Vercel girişi ister (oturumsuz `curl` ile 200 doğrulandı). Denetim: dört rol tek tıkla açıldı; yönetici panelinde beş sekme gezildi, giden 24 isteğin hepsi demo adresinin kendisine (veritabanına ya da dışarıya istek yok); pakette canlı proje adresi yok. Ignored Build Step kurulmadı (isteğe bağlı).
 
+> **Sonradan düzeltme (2026-12-04, akşam):** "Ortam değişkenleri" satırı geçersiz. Demo sitesi artık demo veritabanına bağlı gerçek uygulama (§3.5b); `orbit-demo` projesine `ORBIT_DEMO_SITE=1` yanında `VITE_SUPABASE_URL` = `https://rkvlfqqhmgoygslvtchn.supabase.co` ve `VITE_SUPABASE_ANON_KEY` = demo projesinin publishable anahtarı girilir. Adres demo projesi değilse ya da canlıysa derleme durur (`resolveBuildFlavor`). Supabase→Vercel entegrasyonu **kullanılmaz** (servis anahtarını da basar; §2 notu).
+
+### 3.5b Supabase — demo veritabanı (`rkvlfqqhmgoygslvtchn`, A2, 2026-12-04)
+
+Demo sitesinin arkasındaki ayrı, ücretsiz proje. İçinde yalnız sahte örnek veri var, her gece sıfırlanır (`.github/workflows/demo-sifirla.yml`). Karar: `DECISION_LOG.md` — "A2 düzeltmesi".
+
+| Ayar                     | Değer / kim yapar                                                                                                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proje                    | `rkvlfqqhmgoygslvtchn`, Frankfurt, ücretsiz plan; kurum sahibi açtı (2026-12-04)                                                                                                   |
+| Herkese açık anahtar     | `sb_publishable_U71QhENu8gP5U4iEu-4OEA_Fz4B1-sh` — gizli değil; demo sitesinin paketinde ve `demo-sifirla.yml`'de açık                                                             |
+| Tablolar ve fonksiyonlar | Supabase GitHub entegrasyonu, **production dalı `demo`** (canlı `main`'den alır). Kurum sahibi panelden bağlar                                                                     |
+| Demo işareti             | SQL Editor'da bir kez: `create role orbit_demo_isareti nologin;` — sıfırlama betiği bu rolü görmezse hiçbir şey silmez. Canlıda **açılmaz**                                        |
+| Edge Function sırrı      | `ALLOWED_ORIGINS` = `https://orbit-demo-ten.vercel.app` (Edge Functions → Secrets). Kurum sahibi girer                                                                             |
+| Auth                     | Authentication → Sign In / Providers: **Allow new users to sign up** kapalı (canlıyla aynı; hesapları yalnız tohum açar). Kurum sahibi                                             |
+| GitHub sırları           | `DEMO_SUPABASE_DB_URL` (Session pooler adresi, şifreli) ve `DEMO_SUPABASE_SECRET_KEY` (`sb_secret_…`). Kurum sahibi `gh secret set` ile girer; değerler ajana gösterilmez          |
+| Kart hesapları           | İlk kurum (Atlas YKS): 10001000 yönetici, 10001001 öğretmen, 10001011 öğrenci, 10001021 veli; şifre `client/src/auth/demoSiteAccounts.ts`. Operatör şifresi her kurulumda rastgele |
+
+> ⏳ **Kurulum bekliyor (2026-12-04):** yukarıdaki panel adımları ve ilk sıfırlama (Actions → "Demo veritabanını sıfırla" → Run workflow). Bitince bu not "Sonradan düzeltme" ile kapatılır.
+
 ### 3.6 GitHub
 
 | Ayar                      | Değer                                                                                                                                                                                                                                                                                    |

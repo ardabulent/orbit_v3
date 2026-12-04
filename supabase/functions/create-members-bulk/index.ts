@@ -216,13 +216,31 @@ Deno.serve(async request => {
       };
       // Tipsiz istemci gömülü ilişkiyi dizi sanıyor; PostgREST çoka-bir
       // ilişkide tek nesne döndürür. İkisi de kabul edilir.
-      for (const link of (links ?? []) as unknown as Array<{
+      type LinkRow = {
         student_id: string;
         guardians: GuardianRow | GuardianRow[] | null;
-      }>) {
-        const guardian = Array.isArray(link.guardians)
+      };
+      const guardianOf = (link: LinkRow) =>
+        Array.isArray(link.guardians)
           ? (link.guardians[0] ?? null)
           : link.guardians;
+      // Sıra sabit (A2, 2026-12-04): seçilen öğrencilerin sırası, sonra veli
+      // adı. PostgREST sırasız döndürür; giriş numaraları sırayla verildiği
+      // için aynı istek iki kez farklı numaralar üretiyordu. Demo sitesinin
+      // kart hesapları her gece aynı numarayla kurulmak zorunda.
+      const studentOrder = new Map(studentIds.map((id, index) => [id, index]));
+      const orderedLinks = [...((links ?? []) as unknown as LinkRow[])].sort(
+        (a, b) =>
+          (studentOrder.get(a.student_id) ?? 0) -
+            (studentOrder.get(b.student_id) ?? 0) ||
+          (guardianOf(a)?.full_name ?? "").localeCompare(
+            guardianOf(b)?.full_name ?? "",
+            "tr"
+          ) ||
+          (guardianOf(a)?.id ?? "").localeCompare(guardianOf(b)?.id ?? "")
+      );
+      for (const link of orderedLinks) {
+        const guardian = guardianOf(link);
         if (!guardian || guardian.archived_at || seen.has(guardian.id))
           continue;
         seen.add(guardian.id);

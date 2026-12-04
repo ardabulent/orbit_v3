@@ -2,6 +2,10 @@ import { OrbitMark } from "@/components/OrbitMark";
 import { EducationLoginScreen } from "@/components/education/LoginScreen";
 import { DemoLoginScreen } from "@/components/education/DemoLoginScreen";
 import { isDemoMode } from "@/auth/runtime";
+import { syntheticEmailFor } from "@/auth/loginIdentifier";
+import { DEMO_SITE_PASSWORD, demoSiteAccounts } from "@/auth/demoSiteAccounts";
+import { demoRoleNames } from "@/components/education/roleMeta";
+import type { EducationRole } from "@/components/educationAccess";
 
 /**
  * Derleme anında belli olan demo bayrağı: canlı derlemede `false`'a katlanır
@@ -10,6 +14,23 @@ import { isDemoMode } from "@/auth/runtime";
  */
 const DEMO_BUILD =
   typeof __ORBIT_DEMO_MODE__ === "boolean" ? __ORBIT_DEMO_MODE__ : isDemoMode;
+
+/**
+ * Herkese açık demo sitesi (A2): gerçek uygulama, demo veritabanı. Canlı
+ * derlemede `false`'a katlanır; kart hesapları ve şifresi pakete girmez.
+ */
+const DEMO_SITE =
+  typeof __ORBIT_DEMO_SITE__ === "boolean" ? __ORBIT_DEMO_SITE__ : false;
+
+/** Kart adları; yalnız demo sitesi dalında kurulur ki canlı pakete girmesin. */
+function demoSiteNames(): Record<EducationRole, string> {
+  return Object.fromEntries(
+    Object.entries(demoSiteAccounts).map(([role, account]) => [
+      role,
+      account.name,
+    ])
+  ) as Record<EducationRole, string>;
+}
 import { lazy } from "react";
 import { ForcePasswordChangeScreen } from "@/components/auth/ForcePasswordChangeScreen";
 import { ProfileUnavailableScreen } from "@/components/auth/ProfileUnavailableScreen";
@@ -86,10 +107,33 @@ export default function Home() {
   }
 
   if (!identity) {
-    // Demo derlemesi (yerel `pnpm dev`, önizleme, demo sitesi): form yok,
-    // rol kartıyla girilir (A2).
+    // Demo sitesi ve tarayıcı içi sahte veri: form yok, rol kartıyla
+    // girilir (A2).
+    if (DEMO_SITE) {
+      return (
+        <DemoLoginScreen
+          names={demoSiteNames()}
+          note="Örnek kurum verisi; gerçek kişi yok. Veriler her gece sıfırlanır."
+          onSelectRole={async role => {
+            const email = syntheticEmailFor(demoSiteAccounts[role].loginNumber);
+            if (!email) throw new Error("Demo hesabı tanımlı değil.");
+            try {
+              await signIn({ email, password: DEMO_SITE_PASSWORD });
+            } catch {
+              throw new Error(
+                "Demo girişi şu an yapılamadı. Biraz sonra yeniden deneyin."
+              );
+            }
+          }}
+        />
+      );
+    }
     return DEMO_BUILD && demoMode ? (
-      <DemoLoginScreen onSelectRole={switchDemoRole} />
+      <DemoLoginScreen
+        names={demoRoleNames}
+        note="Gerçek veri yok; yaptıklarınız yalnız bu tarayıcıda kalır."
+        onSelectRole={switchDemoRole}
+      />
     ) : (
       <EducationLoginScreen onLogin={signIn} />
     );

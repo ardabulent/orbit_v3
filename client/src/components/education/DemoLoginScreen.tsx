@@ -1,30 +1,52 @@
-import { ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { ChevronRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { OrbitMark } from "@/components/OrbitMark";
 import { LoginMobileHero, LoginShowcasePanel } from "./LoginShowcase";
-import { demoRoleNames, roleMeta } from "./roleMeta";
+import { roleMeta } from "./roleMeta";
 import type { Role } from "./types";
 
 /**
  * Demo sitesinin giriş ekranı (A2, kurum sahibinin tasarım onayı 2026-12-04).
  *
- * Herkese açık demo sitesinde form yok: dört rol kartından birine tıklayan
- * o rolle panele girer, şifre yazılmaz. Veri sahte ve ziyaretçinin kendi
- * tarayıcısında kalır (`lib/demoStorage.ts`); sunucuya hiçbir şey gitmez.
+ * Form yok: dört rol kartından birine tıklayan o rolle panele girer, şifre
+ * yazılmaz. İki yerde kullanılır (`Home.tsx`):
+ * - **Demo sitesi** (`__ORBIT_DEMO_SITE__`): kart, demo veritabanındaki sahte
+ *   örnek hesapla gerçek girişi yapar (`demoSiteAccounts.ts`).
+ * - **Tarayıcı içi sahte veri** (yerel ayarsız `pnpm dev`, PR önizlemeleri):
+ *   kart rolü değiştirir, veri tarayıcıda kalır (`lib/demoStorage.ts`).
  *
- * Yalnız demo derlemesinde çizilir (`Home.tsx`). Canlı giriş ekranı
- * (`LoginScreen.tsx`) bundan etkilenmez ve demo dalı taşımaz.
+ * Canlı derlemede hiç çizilmez; canlı giriş ekranı (`LoginScreen.tsx`)
+ * demo dalı taşımaz.
  */
 const ROLE_ORDER: Role[] = ["admin", "teacher", "student", "parent"];
 
 export function DemoLoginScreen({
+  names,
+  note,
   onSelectRole,
 }: {
-  onSelectRole: (role: Role) => void;
+  names: Record<Role, string>;
+  note: string;
+  onSelectRole: (role: Role) => void | Promise<void>;
 }) {
-  const enter = (role: Role) => {
-    onSelectRole(role);
-    toast.success(`Hoş geldiniz, ${demoRoleNames[role]}`);
+  const [pending, setPending] = useState<Role | null>(null);
+
+  const enter = async (role: Role) => {
+    if (pending) return;
+    setPending(role);
+    try {
+      await onSelectRole(role);
+      toast.success(`Hoş geldiniz, ${names[role]}`);
+    } catch (error) {
+      toast.error(
+        error instanceof Error && error.message
+          ? error.message
+          : "Giriş yapılamadı. Biraz sonra yeniden deneyin."
+      );
+    } finally {
+      setPending(null);
+    }
   };
 
   return (
@@ -60,7 +82,7 @@ export function DemoLoginScreen({
               ORBIT'i bir rolle deneyin
             </h1>
             <p className="mt-2 max-w-md text-[13px] leading-6 text-slate-500">
-              Gerçek veri yok; yaptıklarınız yalnız bu tarayıcıda kalır.
+              {note}
             </p>
 
             <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
@@ -70,8 +92,10 @@ export function DemoLoginScreen({
                   <button
                     key={role}
                     type="button"
-                    onClick={() => enter(role)}
-                    className="group flex min-h-[64px] items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-left transition hover:border-blue-200 hover:bg-blue-50/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+                    onClick={() => void enter(role)}
+                    disabled={pending !== null}
+                    aria-busy={pending === role}
+                    className="group disabled:cursor-wait disabled:opacity-70 flex min-h-[64px] items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-left transition hover:border-blue-200 hover:bg-blue-50/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
                   >
                     <span
                       className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${roleMeta[role].color}`}
@@ -83,13 +107,20 @@ export function DemoLoginScreen({
                         {roleMeta[role].short}
                       </span>
                       <span className="block truncate text-[12px] text-slate-500">
-                        {demoRoleNames[role]}
+                        {names[role]}
                       </span>
                     </span>
-                    <ChevronRight
-                      className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-blue-600"
-                      aria-hidden
-                    />
+                    {pending === role ? (
+                      <Loader2
+                        className="h-4 w-4 shrink-0 animate-spin text-blue-600"
+                        aria-hidden
+                      />
+                    ) : (
+                      <ChevronRight
+                        className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-blue-600"
+                        aria-hidden
+                      />
+                    )}
                   </button>
                 );
               })}

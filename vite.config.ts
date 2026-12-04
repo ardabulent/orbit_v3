@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { defineConfig, loadEnv } from "vite";
 import {
-  resolveDemoBuild,
+  resolveBuildFlavor,
   resolveDeploymentEnvironment,
 } from "./client/src/auth/deploymentEnvironment.ts";
 import {
@@ -56,15 +56,16 @@ export default defineConfig(({ mode }) => {
   // Eksik veya boş yapılandırmayla sessizce yer tutucuya düşüp ölü bir uygulamanın
   // yayınlanmasını önlemek amacıyla derleme açık bir hatayla durdurulur (K-04, v1.3-00).
   // Demo sitesi (A2): ayrı Vercel projesi, yalnız o projede ORBIT_DEMO_SITE=1.
-  // Veritabanı ayarı varsa `resolveDemoBuild` derlemeyi durdurur.
-  const demoSite = process.env.ORBIT_DEMO_SITE === "1";
-  const demoBuild = resolveDemoBuild({
+  // Gerçek uygulamadır ve yalnız demo veritabanına bağlanabilir; canlı adresi
+  // görürse `resolveBuildFlavor` derlemeyi durdurur.
+  const flavor = resolveBuildFlavor({
     environment: deploymentEnvironment,
-    demoSite,
-    hasSupabaseConfig: Boolean(supabaseUrl || supabaseAnonKey),
+    demoSite: process.env.ORBIT_DEMO_SITE === "1",
+    supabaseUrl,
+    hasAnonKey: Boolean(supabaseAnonKey),
   });
 
-  if (deploymentEnvironment === "production" && !demoSite) {
+  if (deploymentEnvironment === "production") {
     if (!supabaseUrl || !supabaseAnonKey) {
       throw new Error(
         "[vite.config.ts] Üretim derlemesi için VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY ortam değişkenleri tanımlı olmalıdır. " +
@@ -101,7 +102,10 @@ export default defineConfig(({ mode }) => {
     const vercelConfig = JSON.parse(
       readFileSync(path.resolve(import.meta.dirname, "vercel.json"), "utf8")
     );
-    const csp = extractCspFromVercelConfig(vercelConfig);
+    const csp = extractCspFromVercelConfig(
+      vercelConfig,
+      flavor.demoSite ? "demo" : "live"
+    );
 
     if (!csp) {
       throw new Error(
@@ -125,7 +129,8 @@ export default defineConfig(({ mode }) => {
       __ORBIT_APP_VERSION__: JSON.stringify(
         (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || "yerel"
       ),
-      __ORBIT_DEMO_MODE__: JSON.stringify(demoBuild),
+      __ORBIT_DEMO_MODE__: JSON.stringify(flavor.demoMode),
+      __ORBIT_DEMO_SITE__: JSON.stringify(flavor.demoSite),
     },
     resolve: {
       alias: {
