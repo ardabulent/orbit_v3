@@ -189,7 +189,9 @@ export function SchedulePage({
         }
       />
       {canWrite ? (
-        <div className="mt-4 flex border-b border-slate-200">
+        // Beş sekme telefonda sığmıyordu ("Derslikler" ekran dışı kalıyordu);
+        // şerit sığmazsa yana kayar (Y3, 2026-12-04).
+        <div className="mt-4 flex overflow-x-auto border-b border-slate-200">
           <SubTab active={tab === "program"} onClick={() => setTab("program")}>
             Program
           </SubTab>
@@ -394,7 +396,7 @@ function SubTab({
     <button
       type="button"
       onClick={onClick}
-      className={`border-b-2 px-4 py-2.5 transition ${
+      className={`shrink-0 whitespace-nowrap border-b-2 px-2 py-2.5 transition sm:px-4 ${
         active
           ? "border-slate-900 text-slate-900"
           : "border-transparent text-slate-500 hover:text-slate-800"

@@ -434,7 +434,8 @@ describe("PaymentPlanDetailDialog & Taksit Tutarsızlık Uyarı Mantığı (v1.4
       )
     );
 
-    expect(html).toContain("Ödendi (14 Ekim 2026)");
+    expect(html).toContain(">Ödendi<");
+    expect(html).toContain("14 Ekim 2026");
     expect(html).toContain("Bekliyor");
     expect(html).toContain("Ödemeyi Geri Al");
     expect(html).toContain("Ödendi İşaretle");
