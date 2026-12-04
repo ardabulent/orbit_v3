@@ -277,3 +277,12 @@ export const gun = fark =>
 /** 1 = pazartesi … 7 = pazar. */
 export const haftaninGunu = tarih =>
   ((new Date(tarih).getUTCDay() + 6) % 7) + 1;
+/**
+ * İçinde bulunulan haftanın (pazartesi–pazar) `n`. günü; `n` 1 = pazartesi.
+ * "Bu haftanın planı" pazartesi–pazar aralığını gösterir; demo her gece
+ * yeniden kurulduğu için haftanın hangi günü olursa olsun bu haftaya iş düşer
+ * (A2, 2026-12-05).
+ */
+export const haftaGunu = n => gun(n - haftaninGunu(bugun));
+/** İki ISO tarihten geç olanı: geçmişe düşen "bu hafta" işi bugüne çekilir. */
+export const enGec = (a, b) => (a > b ? a : b);
