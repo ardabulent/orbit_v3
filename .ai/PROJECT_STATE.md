@@ -30,7 +30,7 @@
 
 - **Ekip:** ~~1 Kişi (Arda)~~ **İki geliştirici** (kurucu Arda Bülent + yazılımcı ortak, 2026-10-19) ve YZ ajanları. Kim ne yapar: `CONTRIBUTING.md`. _(Sonradan düzeltme 2026-10-21.)_
 - **Kullanılan YZ Araçları:** Claude Code, Codex, Antigravity.
-- **Hedef Takvim:** Birkaç gün içinde Vercel üzerinde yayına çıkacak MVP.
+- **Hedef Takvim:** ~~Birkaç gün içinde Vercel üzerinde yayına çıkacak MVP.~~ **Sonradan düzeltme (2026-12-04):** canlı 2026-08'den beri yayında; ilk gerçek kurumla açılış hedefi **sekiz haftalık pilot planı** (2026-12-03, `ROADMAP.md` §4.27 "Sıra kararı (2026-12-03)"). Bütçe ilkesi orada: önce ücretsiz, Supabase Pro yalnız tetikleyicide (C4).
 - **Bütçe:** 0₺ (Tamamen ücretsiz katmanlar). ⚠️ **Bu kısıt v1.5'te karara açıldı (2026-09-16):** `ROADMAP` §4.12'nin tetikleyici tablosu _"Supabase Pro → ilk gerçek kurum verisi girmeden önce"_ diyor ve ölçüldü — organizasyon planı bugün `free`, yani **otomatik yedek de PITR de yok.** İkisi birlikte doğru olamaz; karar `v1.5-08`'e bağlandı. Pilot, gerçek çocuk verisini geri dönüşü olmayan bir veritabanına koymak demektir.
 - **Çalışma Prensibi:** Tek doğruluk kaynağı (`.ai/`), tür önekli dal, PR, bir insan onayı ve squash birleştirme. Kurallar: `CONTRIBUTING.md` ve `AGENTS.md`.
 - **Karar Alma İlkesi (Graph-First):** Herhangi bir kod yazılmadan önce problem 6 Boyutlu Graf Haritası (Teknik Tipler/State/DB, Ticari Bütçe, Hata/Fallback, KVKK/Gizlilik, Pik Yük/Darboğaz, Güvenlik) olarak analiz edilir; risk varsa proaktif itiraz (pushback) yapılır.
@@ -52,19 +52,19 @@
 
 > **Sonradan düzeltme (2026-10-23):** kayıt denetiminde yüklü paketlerden ve test koşusundan yeniden okundu. Eskimiş dört bilgi düzeltildi: Vite 7.3 → **8.3**, React 19.2 → **19.3**, test sayıları (2026-09-18 → 2026-10-23), "gerçek veri Faz 3'te" (2026-08-29'dan beri canlıda gerçek oturum ve veri). Eklenti satırı da düzeltildi: #496 `pgcrypto`/`uuid-ossp`/`pg_stat_statements`'ı "göçle açılan" diye yazmıştı; üçü Supabase'in varsayılanı, göçle açılan tek eklenti `pg_cron`. Bu satırın bir daha eskimemesi için göçlerdeki her `create extension` ve `cron.schedule`'ın burada adıyla geçmesini `supabase/tests/deployment/extensionsAreDocumented.test.ts` zorlar.
 
-- **Frontend:** Vite 8.3 + React 19.3 + TypeScript 6.0
-- **Yönlendirme:** `wouter` (pnpm patch: `patches/wouter@3.7.1.patch`)
+- **Frontend:** Vite 8.4 + React 19.3 + TypeScript 6.0 (2026-12-04'te yüklü paketlerden okundu)
+- **Yönlendirme:** `wouter` 3.13 (~~pnpm patch: `patches/wouter@3.7.1.patch`~~ — **sonradan düzeltme 2026-12-04:** yama ve `patches/` klasörü artık yok)
 - **UI & Stil:** Radix UI + Tailwind CSS v4 + shadcn/ui (`components.json`) + Lucide Icons + Sonner Toast
 - **Yazı tipleri:** `@fontsource-variable/dm-sans`, `/manrope`, `/plus-jakarta-sans` 5.3.0 — siteyle aynı adresten (2026-10-23, #494; Google Fonts kalktı)
 - **Postgres eklentileri:** Supabase varsayılanı `pgcrypto`, `uuid-ossp`, `pg_stat_statements`, `supabase_vault` · **göçle açılan:** `pg_cron` (2026-10-23, #495)
 - **Zamanlanmış işler (`pg_cron`):** `orbit-saklama-temizligi` — her gün 00:00 UTC, 30 günü dolan kayıtları siler ve sildiğini platform denetim kaydına yazar (#495, #496); ayrıntı `PLATFORM_SETTINGS.md` §3.4 · `orbit-haftalik-rapor-bildirimi` — her pazartesi 03:00 UTC (06:00 TR), açık kurumların aktif üyelerine "Haftalık raporunuz hazır" bildirimi, haftada bir kez (2026-12-02)
 - **Form / Doğrulama:** `react-hook-form` + `zod`
-- **Supabase istemcisi:** `@supabase/auth-js`, `postgrest-js`, `functions-js`, `realtime-js` 2.118 — `supabase-js` yerine alt paketler; dosya depolama (`storage-js`) hiç yüklenmez, canlı kanal yalnız panelin parçasında (2026-11-30, ana plan 4.4; karar `DECISION_LOG.md` "Supabase istemcisi alt paketlerden kurulur")
+- **Supabase istemcisi:** `@supabase/auth-js`, `postgrest-js`, `functions-js`, `realtime-js` 2.119 — `supabase-js` yerine alt paketler; dosya depolama (`storage-js`) hiç yüklenmez, canlı kanal yalnız panelin parçasında (2026-11-30, ana plan 4.4; karar `DECISION_LOG.md` "Supabase istemcisi alt paketlerden kurulur")
 - **Sunucu State:** `@tanstack/react-query` v5
 - **Veri Saklama:** Supabase Postgres (eu-central-1, Frankfurt — karar: `DECISION_LOG.md` "Veri şimdilik Supabase'de (Frankfurt) kalır"), yetki RLS'te; demo kipi yerel örnek veriyle çalışır
-- **Test:** Vitest 5.0 — 134 dosya, **1399 test** + pgTAP **100 dosya, 1451 iddia** (2026-10-25'te koşuldu) + HTTP zincir testleri (`create_member_chain.sh`, `bulk_accounts_chain.mjs`)
+- **Test:** Vitest 5.1 — 158 dosya, **1540 test** + pgTAP **116 dosya, 1623 iddia** (2026-12-04'te koşuldu; önceki ölçüm 2026-10-25: 134/1399 + 100/1451) + HTTP zincir testleri (`create_member_chain.sh`, `bulk_accounts_chain.mjs`)
 - **Edge Functions:** 11 (Deno) — yalnız kimlik ve hesap işleri; liste `supabase/functions/`
-- **Göçler:** 128 (2026-10-25; birleşince canlıyla eşit, sayıyı `migrationOrderIsMonotonic.test.ts` tutar)
+- **Göçler:** 143 (2026-12-04; 2026-10-25'te 128; birleşince canlıyla eşit, sayıyı `migrationOrderIsMonotonic.test.ts` tutar)
 - **Kod Kalitesi:** ESLint 10 (flat config) + typescript-eslint + eslint-plugin-react-hooks **v7** (üç yeni kural `error` seviyesinde etkin, 2026-09-09'da açıldı) + eslint-plugin-react-refresh
 - **CI/CD & Dağıtım:** GitHub Actions + Vercel (`https://orbit-v3-kappa.vercel.app`)
 - **Paket Yöneticisi:** pnpm (v10.4.1)
@@ -283,6 +283,8 @@ Güncel sıra **`ROADMAP.md` bölüm 4.5 — Faz E**'dedir:
 Eski listedeki "sınıf/öğrenci CRUD" ve "yoklama güncellemeleri" maddeleri v1.4'te, `isMock` temizliği E5'te ele alınır.
 
 **Güncelleme (2026-08-29):** Faz E'nin sekiz adımının sekizi de kapandı. Güncel sıra artık `ROADMAP.md` **bölüm 4.6 — Dilimler ve dayandıkları varsayımlar**'dadır. Sıradaki iş **v1.2-01**'dir.
+
+> **Sonradan düzeltme (2026-12-04):** bu bölüm 2026-08-29'da kaldı; v1.2 – v1.4 kapandı, §4.6 arşive taşındı. Sıradaki iş her zaman `ROADMAP.md` **§0** ve **§4.27**'dedir (bugün pilot planı). Bu bölüm bir daha sıra tutmaz.
 
 ---
 

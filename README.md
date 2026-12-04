@@ -139,7 +139,7 @@ deno check supabase/functions/*/index.ts              # Edge Function değiştiy
 pnpm build && node scripts/check-demo-leak.mjs        # demo verisi üretim paketine sızdı mı
 ```
 
-pgTAP ve zincir testi örnek veriden etkilenmez: her test dosyası kendi işleminde koşar ve yalnız o işlemde yazdığı satırları sayar (`created_at >= now()`). Yeni bir pgTAP iddiası tüm tabloyu sayıyorsa aynı süzgeci ekleyin; sabit giriş numarası gerekiyorsa 9000'li aralığı kullanın (örnek kurum 1000'den başlar).
+pgTAP ve zincir testi örnek veriden etkilenmez (2026-12-04'te 4 kurumlu örnek veri yüklü veritabanında 116 dosyanın hepsi geçti; kuralı çiğneyen tek dosya `homework_submission` düzeltildi): her test dosyası kendi işleminde koşar ve yalnız o işlemde yazdığı satırları sayar (`created_at >= now()`). Yeni bir pgTAP iddiası tüm tabloyu sayıyorsa aynı süzgeci ekleyin; sabit giriş numarası gerekiyorsa 9000'li aralığı kullanın (örnek kurum 1000'den başlar).
 
 ### Windows: `supabase start` port hatası verirse
 

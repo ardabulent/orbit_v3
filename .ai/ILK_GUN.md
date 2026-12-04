@@ -1,6 +1,6 @@
 # İLK GÜN — ORBIT'e yeni katılan geliştirici için
 
-> Bu sayfa bir özettir; karar ya da durum **tutmaz**. Bir şey burada yazandan farklıysa doğrusu bağlantı verilen belgededir (**K-06**). Yazıldığı gün: 2026-10-22.
+> Bu sayfa bir özettir; karar ya da durum **tutmaz**. Bir şey burada yazandan farklıysa doğrusu bağlantı verilen belgededir (**K-06**). Yazıldığı gün: 2026-10-22; kodla karşılaştırıldığı son gün 2026-12-04 (Y4).
 
 ## 1. ORBIT bir cümlede
 
@@ -10,13 +10,15 @@ Dershane ve kurs merkezleri için çok kiracılı bir yönetim uygulaması: kuru
 
 ```text
 Tarayıcı (React + Vite, Vercel'de statik)
-   │  supabase-js — anahtar herkese açık; güvenlik burada DEĞİL
+   │  Supabase alt paketleri (auth/postgrest/functions/realtime-js) — anahtar herkese açık; güvenlik burada DEĞİL
    ▼
 Supabase
    ├── Postgres + RLS ........ yetkinin tamamı burada: her tablo, her satır
    ├── RPC (SQL fonksiyonları)  toplu ve ağır işler; `security definer` olanlar yetkiyi kendisi denetler
    ├── Auth (GoTrue) ......... giriş; numara → sentetik adres (aşağıda)
-   └── Edge Functions (Deno) . yalnız kimlik işleri: kurum kurma, üye açma, şifre sıfırlama, e-posta
+   ├── Storage ............... ödev ekleri (gizli depo, yetki storage.objects kurallarında)
+   ├── pg_cron ............... gece saklama temizliği, pazartesi haftalık rapor bildirimi
+   └── Edge Functions (Deno) . yalnız kimlik ve hesap işleri: kurum kurma/silme, üye açma, rol değiştirme, şifre sıfırlama, e-posta
 ```
 
 - **Arka uç sunucusu yok.** Ekran veriyi doğrudan Postgres'ten okur; kimin neyi görebileceğine RLS politikaları karar verir. İstemcideki rol kontrolleri yalnız kullanıcı deneyimidir.
@@ -32,7 +34,7 @@ Dosyaların nerede durduğu: `PROJECT_STATE.md` §5 (bir test bu ağacın eksiks
 1. **Yerel kurulum** — `README.md` → "Yerel Kurulum". Sonunda örnek kurumla, her rolde girebildiğin bir kopyan olur. Canlıya bağlanmaz.
 2. **Kapıları bir kez çalıştır** — `pnpm format && pnpm check && pnpm lint && pnpm test`, sonra `npx supabase test db`. Hepsi yeşilse ortam doğru.
 3. **Uygulamayı dört rolle gez** — yönetici, öğretmen, öğrenci, veli (giriş numaraları tohumun çıktısında).
-4. **Çalışma kurallarını oku** — `CONTRIBUTING.md` (kısa). Özet: `main`'e doğrudan yazılmaz; tür önekli dal → PR → bir insan onayı → squash. Kendi PR'ını onaylayamazsın.
+4. **Çalışma kurallarını oku** — `CONTRIBUTING.md` (kısa). Özet: `main`'e doğrudan yazılmaz; tür önekli dal → PR → bir insan onayı → birleştirme. Kendi PR'ını onaylayamazsın. (Kural squash diyor; uygulamada PR'lar "Merge pull request" commit'iyle giriyor — `CONTRIBUTING.md` kural 2'nin notu.)
 5. **Planı oku** — `ROADMAP.md` §0 ve §4.27. Sıradaki iş oradan seçilir.
 
 ## 4. Seni ısıracak on şey
