@@ -194,6 +194,8 @@ client/src/
 │   ├── useOrganizationChannel.ts  # `org:<id>` özel kanalı; tek abonelik, tek yer
 │   ├── realtimeMapping.ts  # Tablo → sorgu anahtarı eşlemesi (K-06)
 │   ├── useUserChannel.ts   # Kişiye özel `user:<id>` kanalı; dürtünce mesaj/bildirim tazelenir
+│   ├── useLiveChannels.ts  # İki kanal + hat tutumu tek yerde; platform yalnız bunu çağırır (R1)
+│   ├── liveConnectionPolicy.ts # Gizli sekmede 5 dk sonra hattı bırak, kopuşta ~2 dk'lık yedek kontrol (R1)
 │   ├── connectionNotice.ts # Kopma uyarısının metni ve kuralı (v1.5-12, 2026-10-12)
 │   └── ConnectionBanner.tsx # İnternet/canlı kanal kopunca üstteki uyarı
 ├── settings/               # Ayar ekranlarının sorgu katmanı

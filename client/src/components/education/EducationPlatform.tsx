@@ -49,9 +49,8 @@ import { ClassEnrollmentDialog } from "./pages/ClassEnrollmentDialog";
 import { ClassTeachersDialog } from "./pages/ClassTeachersDialog";
 import { PaymentPlanEditorDialog } from "./pages/PaymentPlanEditorDialog";
 import { PaymentPlanDetailDialog } from "./pages/PaymentPlanDetailDialog";
-import { useOrganizationChannel } from "@/realtime/useOrganizationChannel";
 import { ConnectionBanner } from "@/realtime/ConnectionBanner";
-import { useUserChannel } from "@/realtime/useUserChannel";
+import { useLiveChannels } from "@/realtime/useLiveChannels";
 import { STUDENT_TOTAL_CAP } from "@/education/studentService";
 import { DEFAULT_CLASS_LIMIT } from "@/education/classService";
 import { SCHEDULE_TOTAL_CAP } from "@/education/scheduleService";
@@ -299,11 +298,10 @@ export function EducationPlatform({
     demoHomework: homework,
   });
 
-  // Aktif kurumun Realtime kanalına tekil abonelik (v1.3-05).
-  // Demo modunda devre dışıdır; canlı modda arka plandaki veri değişikliklerini dinler.
-  const organizationChannel = useOrganizationChannel();
-  // Kişiye özel bildirim ve mesaj kanalı (2026-10-12).
-  useUserChannel();
+  // Kurum kanalı (v1.3-05) ve kişiye özel kanal (2026-10-12) tek yerde;
+  // gizli sekmede hattı bırakma ve yedek kontrol dahil (R1). Demo modunda
+  // devre dışıdır.
+  const organizationChannel = useLiveChannels();
 
   // Liste tazelenince panel de tazelenir (C-03). Öğrenci arama yüzünden
   // listeden düştüyse son bilinen hâli gösterilir; boş panel çizilmez.
