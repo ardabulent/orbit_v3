@@ -102,7 +102,10 @@ export function NotificationBell({
         <div
           role="dialog"
           aria-label="Bildirimler"
-          className="absolute right-0 top-11 z-40 w-[min(360px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_12px_40px_rgba(15,23,42,.14)]"
+          // Telefonda zil sağ kenarda değil (yanında hesap ve profil
+          // düğmeleri var); zile hizalı panel ekranın solundan taşıyordu
+          // (2026-12-04). sm altında ekrana sabitlenir, iki yandan 16 px.
+          className="fixed inset-x-4 top-[76px] z-40 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-[360px] rounded-2xl border border-slate-200 bg-white shadow-[0_12px_40px_rgba(15,23,42,.14)]"
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <p className="text-[13px] font-extrabold text-slate-900">
@@ -131,7 +134,7 @@ export function NotificationBell({
               Bildirim yok.
             </p>
           ) : (
-            <ul className="max-h-[60vh] divide-y divide-slate-50 overflow-y-auto">
+            <ul className="max-h-[min(60vh,calc(100dvh-160px))] divide-y divide-slate-50 overflow-y-auto">
               {rows.map(item => (
                 <li key={item.id}>
                   <button

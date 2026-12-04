@@ -117,15 +117,18 @@ export function AccountSwitchMenu({
           type="button"
           data-slot="account-switch-trigger"
           disabled={isSwitching}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] sm:px-3 font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           title="Bağlı hesaplar arasında geçiş yap"
+          aria-label="Hesap değiştir"
         >
           {isSwitching ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-600" />
           ) : (
             <ArrowLeftRight className="h-3.5 w-3.5 text-slate-500" />
           )}
-          <span>Hesap Değiştir</span>
+          {/* Telefonda yalnız simge: yazı üst çubukta kurum adının yerini
+            yiyordu (2026-12-04). */}
+          <span className="hidden sm:inline">Hesap Değiştir</span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
