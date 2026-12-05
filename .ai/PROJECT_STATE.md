@@ -58,6 +58,7 @@
 - **Yazı tipleri:** `@fontsource-variable/dm-sans`, `/manrope`, `/plus-jakarta-sans` 5.3.0 — siteyle aynı adresten (2026-10-23, #494; Google Fonts kalktı)
 - **Postgres eklentileri:** Supabase varsayılanı `pgcrypto`, `uuid-ossp`, `pg_stat_statements`, `supabase_vault` · **göçle açılan:** `pg_cron` (2026-10-23, #495), `pg_net` (2026-12-05, A3c: veritabanının saatlik hata özeti için sunucu fonksiyonunu çağırması)
 - **Zamanlanmış işler (`pg_cron`):** `orbit-saklama-temizligi` — her gün 00:00 UTC, 30 günü dolan kayıtları siler ve sildiğini platform denetim kaydına yazar (#495, #496); ayrıntı `PLATFORM_SETTINGS.md` §3.4 · `orbit-haftalik-rapor-bildirimi` — her pazartesi 03:00 UTC (06:00 TR), açık kurumların aktif üyelerine "Haftalık raporunuz hazır" bildirimi, haftada bir kez (2026-12-02) · `orbit-hata-ozeti` — saatte bir (23. dakika), yeni ekran hatası varsa `hata-ozeti` fonksiyonu kurum sahibine gruplu, seviyeli e-posta atar; yoksa hiçbir şey yapmaz (A3c, 2026-12-05); yavaşlayan işlem de bu e-postaya girer (A3d) · `orbit-odeme-hatirlatmasi` — her gün 06:00 UTC (09:00 TR), ödenmemiş taksit için veliye uygulama içi hatırlatma: vadeden 3 gün önce, vade günü, gecikmede bir kez; kurum kapatabilir (U7, 2026-12-06) · `orbit-haftalik-sorgu` — pazartesi 06:07 UTC (09:07 TR), aynı fonksiyondan en çok süre harcayan 10 sorgunun haftalık e-postası; `pg_stat_statements` sayaçlarının haftalık fotoğrafıyla farkı (A3e, 2026-12-05)
+- **QR çizimi:** `qrcode-generator` 2.0.4 (MIT, bağımlılıksız) — yalnız QR yoklamada tahtadaki kodu çizer; ağa çıkmaz (U8, 2026-12-06, kurum sahibi onayladı)
 - **Form / Doğrulama:** `react-hook-form` + `zod`
 - **Supabase istemcisi:** `@supabase/auth-js`, `postgrest-js`, `functions-js`, `realtime-js` 2.119 — `supabase-js` yerine alt paketler; dosya depolama (`storage-js`) hiç yüklenmez, canlı kanal yalnız panelin parçasında (2026-11-30, ana plan 4.4; karar `DECISION_LOG.md` "Supabase istemcisi alt paketlerden kurulur")
 - **Sunucu State:** `@tanstack/react-query` v5
@@ -138,6 +139,8 @@ client/src/
 ├── education/              # Eğitim alanının veri katmanı (v1.3-01) — bileşen değil
 │   ├── studentService.ts   # Öğrenci listesi; Student nesnesinin kurulduğu TEK yer (K-06)
 │   ├── classService.ts / scheduleService.ts / attendanceService.ts
+│   ├── qrAttendanceService.ts # QR yoklama (U8, 2026-12-06): turu aç/kapat, tahtadaki kod, kodla katılım; imza ve denetim sunucuda. Ekranı `components/education/qr/`
+│   ├── qrCheckIn.ts        # Okutulan `/?yoklama=` kodu adresten silinir, girişe kadar sekme belleğinde bekler (en çok 2 dk); sonuç penceresi açıkken Gelişmeler bekler (U8)
 │   ├── classStaffNames.ts  # Öğretmen/vekil adları (`class_staff_names`); dört servisin ortak kaynağı (2026-10-12)
 │   ├── roomService.ts      # Derslikler: liste, ekleme, paylaşım, kapatma (v1.5-15, 2026-10-12); ekranı `pages/RoomsTab.tsx`, doluluk `pages/roomOccupancy.ts`
 │   ├── netImport.ts        # Deneme sonucu dosyadan: başlık/sütun tahmini, numarayla eşleşme (v1.5-16, 2026-10-12); ekranı `pages/NetImportDialog.tsx`
