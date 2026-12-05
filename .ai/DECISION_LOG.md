@@ -196,6 +196,7 @@
 - A2 düzeltmesi: demo sitesi sahte veri değil gerçek uygulamadır; ayrı demo veritabanına bağlanır, her gece sıfırlanır
 - A2 demo koruması: örnek kayıtlar silinemez, örnek hesaplar değiştirilemez; ziyaretçi ekler ve düzenler; kilitler yalnız demo veritabanında
 - A3 izleme: dışarıdan bekçi UptimeRobot, yedek alarmı Healthchecks.io, durum sayfası yok, hata uyarısı saatlik e-posta; gecikme ve yavaş sorgu da izlenir; uyarılar yalnız kurum sahibine
+- A3c hata özeti: veritabanı saatte bir bakar, yeni hata varsa pg_net ile sunucu fonksiyonu e-posta atar; parmak izine göre gruplama, üç seviye; pg_net açıldı
 
 ---
 
@@ -5148,3 +5149,40 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 - UptimeRobot ücretsiz planda 5 dakikada bir bakar: kesinti en geç ~5 dakikada fark edilir.
 - Hesap açmak, izleyicileri girmek ve Healthchecks.io adresini GitHub sırrı olarak eklemek kurum sahibinin işi (`AGENTS.md` kısıt 4); kurulmadıkça bekçi yok.
+
+---
+
+### Karar: A3c hata özeti: veritabanı saatte bir bakar, yeni hata varsa pg_net ile sunucu fonksiyonu e-posta atar; parmak izine göre gruplama, üç seviye; pg_net açıldı
+
+**Durum:** Kabul edildi · ROADMAP A3c
+**Tarih:** 2026-12-05
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** "A3 izleme" kararının 4. maddesi: ekran hataları tabloya yazılıyor ama kimseye haber gitmiyordu. Canlıda 2026-12-05'te tek kayıt vardı (4 Aralık, yeni sürüm anındaki "Importing a module script failed"). E-posta yalnız sunucu fonksiyonlarından gidebiliyor (Gmail SMTP, `_shared/mailer.ts`); veritabanının bir sunucu fonksiyonunu çağırması için `pg_net` gerekiyordu.
+
+**Karar** (kurum sahibi tasarımı ve eşikleri onayladı):
+
+1. **Zamanlayıcı veritabanında:** `orbit-hata-ozeti`, saatte bir (23. dakika). Son özetten bu yana yeni hata yoksa hiçbir şey yapmaz. Varsa `pg_net` ile `hata-ozeti` sunucu fonksiyonunu çağırır.
+2. **Kimlik jetonla değil ortak parolayla:** adres ve parola Vault'ta (`hata_ozeti_adresi`, `hata_ozeti_parolasi`), parolanın eşi fonksiyonun ortam değişkeninde (`HATA_OZETI_PAROLASI`). Kasada yoksa (yerel, demo, kurulmamış canlı) iş hiçbir şey göndermez.
+3. **"Son özet" saati yalnız e-posta gittikten sonra ilerler.** Gitmezse bir sonraki saat yeniden dener; kayıp yok, en kötü tekrar.
+4. **Gruplama:** mesajdaki kimlik, adres ve sayılar çıkarılır, kalan kalıp parmak izidir (`internal_error_fingerprint`). Panelin gruplu görünümü (A3c-2) de bunu kullanır.
+5. **Seviye** (`internal_error_severity`): 3+ farklı kişide aynı hata ya da sayfa çökmesi → kritik; yeni sürüm anındaki eski dosya hatası ya da tek seferlik → düşük; geri kalan → orta. Son 7 günde görülmemiş grup "yeni".
+6. **E-postada kişi kimliği yok:** yalnız sayı, kurum adı, sayfa yolu, sürüm. Alıcı yalnız kurum sahibi (`HATA_OZETI_ALICI`).
+
+**Gerekçe:**
+
+- `pg_net` düz bir Postgres eklentisi; Hetzner'e taşınırken birlikte gelir (`AGENTS.md` kısıt 6). Alternatiflerin hepsi yeni bir dış zamanlayıcı demekti.
+- Seviye ve gruplama SQL'de: e-posta ve panel aynı kuralı kullanır, kural pgTAP ile sınanır.
+- "Yeni hata yoksa hiçbir şey yapma" kuralı sessiz saatlerde fonksiyon çağrısını sıfırda tutar.
+
+**Alternatifler:**
+
+- **GitHub Actions'tan saatlik e-posta:** zamanlayıcı sözünü tutmuyor (A1 ölçtü); reddedildi.
+- **Healthchecks.io ya da UptimeRobot'tan tetiklemek:** dış servise sır ve adres vermek; reddedildi.
+- **Her hatada anında e-posta:** kötü bir sürümde dakikada onlarca e-posta; kurum sahibi saatlik özeti seçti.
+
+**Bilinen sınırlar:**
+
+- Eşikler pilot ölçeğine (~100 kişi) göre önerildi, ölçülmüş değil. Pilotun ilk haftalarından sonra gerçek veriye göre yeniden bakılır.
+- Parola, adres ve alıcı kurum sahibinin kurulumuyla çalışır (`PLATFORM_SETTINGS.md` §3.8); kurulmadıkça iş her saat "ayarsiz" döner, e-posta gitmez.
+- E-posta Gmail SMTP günlük sınırını (`PLATFORM_SETTINGS.md` §3.3) paylaşır; saatte en çok bir özet, günde en çok 24.

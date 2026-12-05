@@ -31,6 +31,9 @@ const KAPIDAN_MUAF: Record<string, string> = {
   // A3 (2026-12-05): dışarıdaki bekçi jetonsuz çağırır; veri döndürmez,
   // yazmaz, çağrı başına tek hafif sorgu.
   saglik: "oturumsuz; bekçinin sağlık adresi, veri döndürmez",
+  // A3c (2026-12-05): yalnız veritabanı zamanlayıcısı, Vault'taki ortak
+  // parolayla çağırır; parolasız çağrı tek karşılaştırmada reddedilir.
+  "hata-ozeti": "oturumsuz; zamanlayıcının parolalı çağrısı, saatte en çok bir",
 };
 
 function fonksiyonDizinleri(): string[] {
