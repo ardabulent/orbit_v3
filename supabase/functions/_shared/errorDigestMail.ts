@@ -2,6 +2,7 @@ import { escapeHtml, type MailContent } from "./mailMessage.ts";
 
 /**
  * Saatlik hata özetinin e-postası (A3c, 2026-12-05) — ağ yok, yalnız metin.
+ * A3d: yavaşlayan işlemler de ("Yavaşlayanlar" bölümü).
  *
  * `hata-ozeti` sunucu fonksiyonu veritabanından gruplu özeti alır, bu modül
  * onu okunur bir e-postaya çevirir. Deno'ya bağlı olmadığı için `pnpm test`
@@ -27,10 +28,22 @@ export type DigestGroup = {
   is_new: boolean;
 };
 
+/** A3d: tamamlanmış saatlerde 20+ çağrı ve p95 > 3 sn. */
+export type DigestSlowOperation = {
+  operation: string;
+  calls: number;
+  p50_ms: number | null;
+  /** null = 8 sn'nin üstü. */
+  p95_ms: number | null;
+  /** 3 sn ve üstü süren çağrı sayısı. */
+  slow_calls: number;
+};
+
 export type Digest = {
   since: string;
   until: string;
   groups: DigestGroup[];
+  slow: DigestSlowOperation[];
 };
 
 const SEVIYE: Record<DigestSeverity, { etiket: string; renk: string }> = {
@@ -73,7 +86,24 @@ export function digestSubject(digest: Digest): string {
     kritik > 0 ? `${kritik} kritik` : null,
     yeni > 0 ? `${yeni} yeni` : null,
   ].filter(Boolean);
-  return `ORBIT: ${digest.groups.length} hata grubu${ekler.length ? ` (${ekler.join(", ")})` : ""}`;
+  const parcalar = [
+    digest.groups.length > 0
+      ? `${digest.groups.length} hata grubu${ekler.length ? ` (${ekler.join(", ")})` : ""}`
+      : null,
+    digest.slow.length > 0 ? `${digest.slow.length} yavaşlayan işlem` : null,
+  ].filter(Boolean);
+  return `ORBIT: ${parcalar.join(" · ")}`;
+}
+
+/** "0,5 sn", "3 sn"; null = "8 sn+". */
+export function sureEtiketi(ms: number | null): string {
+  if (ms === null) return "8 sn+";
+  return `${String(ms / 1000).replace(".", ",")} sn`;
+}
+
+function yavasSatiri(y: DigestSlowOperation): string {
+  const uc = y.p95_ms === null ? "8 sn+" : `≤${sureEtiketi(y.p95_ms)}`;
+  return `${y.operation} · ${y.calls} çağrı · tipik ≤${sureEtiketi(y.p50_ms)} · yavaş uç ${uc} · ${y.slow_calls} çağrı 3 sn'yi aştı`;
 }
 
 function grupSatirlari(g: DigestGroup): string[] {
@@ -96,13 +126,17 @@ export function digestMail(to: string, digest: Digest): MailContent {
     kalan > 0
       ? `…ve ${kalan} grup daha. Tamamı platform panelinde, Hata Kayıtları'nda.`
       : null;
-  const son = "Ayrıntı: platform paneli → Hata Kayıtları.";
+  const son = "Ayrıntı: platform paneli → Hata Kayıtları ve Hız.";
+  const yavaslar = digest.slow.slice(0, EN_FAZLA_GRUP).map(yavasSatiri);
 
   const text = [
     `Hata özeti · ${aralik}`,
     "",
     ...gosterilen.flatMap(g => [...grupSatirlari(g), ""]),
     ...(kalanCumle ? [kalanCumle, ""] : []),
+    ...(yavaslar.length
+      ? ["Yavaşlayanlar (p95 > 3 sn):", ...yavaslar, ""]
+      : []),
     son,
   ].join("\n");
 
@@ -132,6 +166,15 @@ export function digestMail(to: string, digest: Digest): MailContent {
     kartlar +
     (kalanCumle
       ? `<p style="margin:0 0 10px;font-size:13px;color:#334155">${escapeHtml(kalanCumle)}</p>`
+      : "") +
+    (yavaslar.length
+      ? `<p style="margin:16px 0 6px;font-size:14px;font-weight:800;color:#0f172a">🐢 Yavaşlayanlar (p95 &gt; 3 sn)</p>` +
+        yavaslar
+          .map(
+            satir =>
+              `<p style="margin:0 0 6px;font-size:13px;line-height:19px;color:#334155;font-family:Consolas,Menlo,monospace;word-break:break-word">${escapeHtml(satir)}</p>`
+          )
+          .join("")
       : "") +
     `<p style="margin:16px 0 0;font-size:12px;color:#94a3b8">${escapeHtml(son)}</p>` +
     `</div></body></html>`;

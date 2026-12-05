@@ -31,13 +31,22 @@ function grup(ek: Partial<DigestGroup> = {}): DigestGroup {
   };
 }
 
-function ozet(groups: DigestGroup[]): Digest {
+function ozet(groups: DigestGroup[], slow: Digest["slow"] = []): Digest {
   return {
     since: "2026-12-05T08:23:00Z",
     until: "2026-12-05T09:23:00Z",
     groups,
+    slow,
   };
 }
+
+const yavas = {
+  operation: "rpc/list_reports",
+  calls: 42,
+  p50_ms: 500,
+  p95_ms: 8000,
+  slow_calls: 9,
+};
 
 describe("hata özeti e-postası", () => {
   it("konu satırı grup, kritik ve yeni sayısını söyler", () => {
@@ -87,5 +96,23 @@ describe("hata özeti e-postası", () => {
     expect(sameSecret(p.slice(0, 39), p)).toBe(false);
     expect(sameSecret(`${p}b`, p)).toBe(false);
     expect(sameSecret("", p)).toBe(false);
+  });
+
+  it("A3d: yavaşlayanlar kendi bölümünde, konu satırında da", () => {
+    const d = ozet([], [yavas, { ...yavas, operation: "rpc/x", p95_ms: null }]);
+    expect(digestSubject(d)).toBe("ORBIT: 2 yavaşlayan işlem");
+    const { text, html } = digestMail("a@example.test", d);
+    expect(text).toContain("Yavaşlayanlar (p95 > 3 sn):");
+    expect(text).toContain(
+      "rpc/list_reports · 42 çağrı · tipik ≤0,5 sn · yavaş uç ≤8 sn · 9 çağrı 3 sn'yi aştı"
+    );
+    expect(text).toContain("rpc/x · 42 çağrı · tipik ≤0,5 sn · yavaş uç 8 sn+");
+    expect(html).toContain("Yavaşlayanlar (p95 &gt; 3 sn)");
+  });
+
+  it("A3d: hata ve yavaşlayan birlikte", () => {
+    expect(digestSubject(ozet([grup()], [yavas]))).toBe(
+      "ORBIT: 1 hata grubu (1 kritik, 1 yeni) · 1 yavaşlayan işlem"
+    );
   });
 });

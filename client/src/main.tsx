@@ -6,6 +6,7 @@ import { AuthProvider } from "./auth/AuthProvider";
 import { purgeDemoStorageIfProduction } from "./lib/demoStorage";
 import { queryRetryDelayMs, shouldRetryQuery } from "./lib/queryRetry";
 import { installErrorReporting } from "./errorReporting/installErrorReporting";
+import { installLatencyMeasurement } from "./performance/installLatencyMeasurement";
 import "./index.css";
 
 // Üretim ortamında geçmişten kalan ölü demo anahtarlarını uygulama başlangıcında temizle
@@ -13,6 +14,8 @@ purgeDemoStorageIfProduction();
 
 // Ekrandaki yakalanmamış hatalar kendi veritabanımıza yazılır (v1.5-06).
 installErrorReporting();
+// Yanıt süreleri saatlik sayım çizelgesine (A3d, 2026-12-05).
+installLatencyMeasurement();
 
 /**
  * React Query istemci varsayılanları (v1.3-00, mimari kararlar).

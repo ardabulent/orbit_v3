@@ -198,6 +198,7 @@
 - A3 izleme: dışarıdan bekçi UptimeRobot, yedek alarmı Healthchecks.io, durum sayfası yok, hata uyarısı saatlik e-posta; gecikme ve yavaş sorgu da izlenir; uyarılar yalnız kurum sahibine
 - A3c hata özeti: veritabanı saatte bir bakar, yeni hata varsa pg_net ile sunucu fonksiyonu e-posta atar; parmak izine göre gruplama, üç seviye; pg_net açıldı
 - A3c-3 hatanın sebebi: sunucu hataları tek kapıdan kaydedilir (kullanıcı hataları hariç); kod izi saklanmaz, istendiğinde birebir yeniden derlemeyle çözülür; kod izi 1500 karaktere iner
+- A3d yanıt süresi: tarayıcı süreleri altı aralıkta sayar, sunucu saat ve işlem başına tek satır tutar (kişi ve kurum yok, 30 gün); p95 > 3 sn saatlik e-postaya, panelde Hız sekmesi
 
 ---
 
@@ -5230,4 +5231,46 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - Çözücü, sürümün yerelde bulunmasını (`git fetch`) ve Docker'ı ister. İlk çözüm birkaç dakika sürer, sonrakiler geçici klasördeki önbellekten gelir.
 - Derleme ortamının Node sürümü değişirse birebirlik bozulabilir. Betik bunu dosya adlarından anlar ve çözmez; `ORBIT_NODE_IMAGE` ile düzeltilir.
 - Beklenen hata listesi kodun içinde (`serverFailure.ts`, `isExpectedFailure`). Pilotta gürültü çıkarsa genişletilir.
+- Taşıma rehberi: `ALTYAPI.md` §5.2.
+
+---
+
+### Karar: A3d yanıt süresi: tarayıcı süreleri altı aralıkta sayar, sunucu saat ve işlem başına tek satır tutar (kişi ve kurum yok, 30 gün); p95 > 3 sn saatlik e-postaya, panelde Hız sekmesi
+
+**Durum:** Kabul edildi · ROADMAP A3d
+**Tarih:** 2026-12-05
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** A3 kararı "gecikme de izlenir, kendi tablomuza" diyordu (5. madde). Kurum sahibi veritabanının gereksiz büyümemesini ve ileride taşınabilirliği şart koştu. Her isteği tek tek yazmak, 100 öğrencili bir kurumda bile günde on binlerce satır demekti.
+
+**Karar:**
+
+1. **Ne ölçülür:** her sunucu isteğinin süresi (A3c-3'ün gözcüsü `observedFetch.ts` ölçer, yeni bağlantı noktası yok) ve sayfanın açılışı (`sayfa/acilis`, tarayıcının standart Largest Contentful Paint ölçümü, ek paket yok).
+2. **Nasıl saklanır: sayım çizelgesi.** Tarayıcı süreleri altı aralıkta sayar (<0,2 · <0,5 · <1 · <3 · <8 · 8+ sn) ve en çok 4–5 dakikada bir tek paket yollar. Sunucu saat ve işlem başına tek satırda toplar (`request_latency_hourly`). Tablo ve dosyada okuma ile yazma ayrı sayılır.
+3. **Kişi ve kurum yok.** Yalnız işlem adı, saat ve sayılar. Sıklık sınırı için kişinin son gönderim saati ayrı bir tabloda bir gün tutulur.
+4. **Sınırlar:** kişi başına 4 dakikada bir paket, pakette en çok 60 işlem, aralık başına en çok 10.000, saat başına en çok 200 işlem adı, 30 gün saklama. İşlem adı gözcünün biçimine uymazsa yazılmaz.
+5. **Uyarı (kurum sahibinin seçimi):** tamamlanmış saatlerde en az 20 kez çağrılmış ve p95'i 3 saniyeyi geçmiş işlemler saatlik hata e-postasının "Yavaşlayanlar" bölümüne girer. Yeni zamanlayıcı ya da sır yok; yeni hata yoksa ama yavaşlayan varsa e-posta yine gider.
+6. **Panel (kurum sahibinin seçimi):** platform panelinde "Hız" sekmesi. İşlem başına çağrı, tipik (p50) ve yavaş uç (p95). 24 saat / 7 gün / 30 gün, en yavaştan hızlıya.
+
+**Gerekçe:**
+
+- Satır sayısı kurum sayısıyla büyümez: kabaca 50 işlem × 24 saat × 30 gün = en çok 36.000 küçük satır.
+- Ortalama yerine p95: 99 hızlı istek tek bir 30 saniyelik bekleyişi gizler.
+- Aralık sınırlarına 3 sn bilerek kondu: e-posta eşiği aralık sınırına denk gelmeli, yoksa ölçülemez.
+- Taşınabilirlik: düz Postgres tablosu ve fonksiyonlar, tarayıcının standart ölçüm arayüzü. Yeni bağımlılık yok.
+
+**Alternatifler:**
+
+- **Her isteği tek tek yazmak:** en ayrıntılı veri, ama tablo hızla büyür ve kişi kimliği gerekir; reddedildi.
+- **Örnekleme (isteklerin %5'i):** satır az, ama nadir yavaşlıklar gözden kaçar; reddedildi.
+- **Vercel Speed Insights / Sentry:** hazır panel, ama yeni bir yurt dışı aktarımı ve sağlayıcıya bağ; reddedildi (A3 kararı).
+- **Kuruma göre ayrı sayım:** "hangi kurum yavaş" sorusunu cevaplar ama satır sayısını kurum sayısıyla çarpar. Şimdilik yapılmadı; tek bölge, tek veritabanı olduğu için yavaşlık kuruma göre pek değişmez.
+
+**Bilinen sınırlar:**
+
+- Süre, yanıtın başlıkları gelene kadardır; büyük bir dosyanın indirilmesi dahil değil.
+- Sayfa kapatılırken bekleyen paket, son gönderimden 4 dakika geçmediyse kaybolur. İstatistik olduğu için kabul edildi.
+- p50 ve p95 aralığın üst sınırıyla söylenir ("≤3 sn"); tam değer değildir.
+- Sayfa açılışını Largest Contentful Paint'i desteklemeyen tarayıcılar ölçmez. Arka planda açılan sekmeler de ölçülmez.
+- Eşikler (20 çağrı, 3 sn) öneriydi, ölçülmüş değil; pilotun ilk haftalarından sonra yeniden bakılacak.
 - Taşıma rehberi: `ALTYAPI.md` §5.2.

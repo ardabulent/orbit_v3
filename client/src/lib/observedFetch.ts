@@ -20,6 +20,10 @@ import { REQUEST_TIMEOUT_ERROR_NAME } from "./requestTimeout";
  *
  * Bildirilmeyenler: çağıranın iptal ettiği istek (sayfadan ayrılma) ve
  * tarayıcı çevrimdışıyken düşen istek — ikisi de sistem hatası değil.
+ *
+ * A3d (2026-12-05): aynı kapı her isteğin süresini de ölçer ve ikinci bir
+ * dinleyiciye verir (`performance/installLatencyMeasurement.ts`). Süre
+ * yanıtın başlıkları gelene kadardır; gövdenin indirilmesi dahil değil.
  */
 
 type FetchLike = (
@@ -29,12 +33,48 @@ type FetchLike = (
 
 export type ServerFailureListener = (failure: ServerFailure) => void;
 
+/**
+ * A3d: her tamamlanan isteğin süresi. `operation` sayım çizelgesinin
+ * anahtarıdır: "rpc/ad", "tablo/ad (GET)", "depo/kova (POST)".
+ */
+export type RequestTimingListener = (operation: string, ms: number) => void;
+
 let listener: ServerFailureListener | null = null;
+let timingListener: RequestTimingListener | null = null;
+
+export function setRequestTimingListener(
+  next: RequestTimingListener | null
+): void {
+  timingListener = next;
+}
+
+/**
+ * Ölçümün kendi istekleri ölçülmez: kendini besleyen bir döngü olmasın.
+ */
+const UNTIMED = new Set([
+  "rpc/report_request_latency",
+  "rpc/report_client_error",
+]);
+
+/**
+ * Sayım anahtarı. Tablo ve depoda okuma ile yazma ayrı sayılır (aynı tabloya
+ * okuma hızlı, yazma yavaş olabilir); rpc ve fonksiyon her zaman POST'tur.
+ */
+export function timingKey(operation: string, method: string): string | null {
+  if (UNTIMED.has(operation) || !operation.includes("/")) return null;
+  return operation.startsWith("tablo/") || operation.startsWith("depo/")
+    ? `${operation} (${method})`
+    : operation;
+}
 
 export function setServerFailureListener(
   next: ServerFailureListener | null
 ): void {
   listener = next;
+}
+
+function clock(): number {
+  return typeof performance !== "undefined" ? performance.now() : Date.now();
 }
 
 function urlOf(input: RequestInfo | URL): string {
@@ -68,12 +108,15 @@ export function createObservedFetch(
 ): FetchLike {
   return async (input, init) => {
     const notify = listener;
-    if (!notify) return inner(input, init);
+    const time = timingListener;
+    if (!notify && !time) return inner(input, init);
 
     const base = {
       operation: operationOf(urlOf(input)),
       method: methodOf(input, init),
     };
+    const key = time ? timingKey(base.operation, base.method) : null;
+    const started = clock();
 
     let response: Response;
     try {
@@ -81,14 +124,17 @@ export function createObservedFetch(
     } catch (error) {
       const name = error instanceof Error ? error.name : "";
       if (name === REQUEST_TIMEOUT_ERROR_NAME) {
-        notify({ ...base, status: null, code: null, transport: "sure" });
+        // Süre aşımı da bir bekleyiştir: kullanıcı o kadar bekledi.
+        if (key) time?.(key, clock() - started);
+        notify?.({ ...base, status: null, code: null, transport: "sure" });
       } else if (name !== "AbortError" && isOnline()) {
-        notify({ ...base, status: null, code: null, transport: "ag" });
+        notify?.({ ...base, status: null, code: null, transport: "ag" });
       }
       throw error;
     }
+    if (key) time?.(key, clock() - started);
 
-    if (!response.ok) {
+    if (!response.ok && notify) {
       // Bildirim yanıtı bekletmez.
       void codeOf(response).then(code =>
         notify({ ...base, status: response.status, code, transport: null })
