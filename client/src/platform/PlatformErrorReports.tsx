@@ -1,5 +1,9 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { PlatformEmptyState, PlatformSection } from "./PlatformShell";
+import { useMemo, useState } from "react";
+import {
+  PlatformEmptyState,
+  PlatformFilterButton,
+  PlatformSection,
+} from "./PlatformShell";
 import { PlatformErrorGroupCard } from "./PlatformErrorGroupCard";
 import { usePlatformErrorGroups } from "./platformQueries";
 import {
@@ -43,25 +47,25 @@ export function PlatformErrorReports() {
     >
       <div className="flex flex-wrap gap-2">
         {ERROR_WINDOWS.map(option => (
-          <FilterButton
+          <PlatformFilterButton
             key={option.hours}
             active={windowHours === option.hours}
             onClick={() => setWindowHours(option.hours)}
           >
             {option.label}
-          </FilterButton>
+          </PlatformFilterButton>
         ))}
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         {SEVERITY_FILTERS.map(option => (
-          <FilterButton
+          <PlatformFilterButton
             key={option}
             active={severity === option}
             onClick={() => setSeverity(option)}
           >
             {option === "tumu" ? "Tümü" : SEVERITY_LABELS[option]}{" "}
             <span className="text-slate-500">{counts[option]}</span>
-          </FilterButton>
+          </PlatformFilterButton>
         ))}
       </div>
 
@@ -100,31 +104,5 @@ export function PlatformErrorReports() {
         )}
       </div>
     </PlatformSection>
-  );
-}
-
-function FilterButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`rounded-xl border px-3 py-1.5 font-bold transition ${
-        active
-          ? "border-sky-400/50 bg-sky-400/15 text-sky-200"
-          : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
-      }`}
-    >
-      {/* `button { font: inherit }` (index.css) boyut sınıfını ezer. */}
-      <span className="text-[12px]">{children}</span>
-    </button>
   );
 }

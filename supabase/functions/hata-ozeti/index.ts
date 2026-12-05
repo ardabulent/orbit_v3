@@ -12,6 +12,8 @@ import { sendMail, smtpConfig } from "../_shared/mailer.ts";
  * değişkeninde duran ortak parolayla kanıtlanır. Parola yanlışsa hiçbir şey
  * okunmaz.
  *
+ * A3d (2026-12-05): özet, yavaşlayan işlemleri de taşır (p95 > 3 sn).
+ *
  * Yaptığı: gruplu özeti alır, kurum sahibine e-posta gönderir, e-posta
  * gittiyse "son özet" saatini ilerletir. Gitmezse saat ilerlemez; bir sonraki
  * saat aynı hatalar yeniden denenir.
@@ -43,10 +45,20 @@ const grupSemasi = z.object({
   is_new: z.boolean(),
 });
 
+const yavasSemasi = z.object({
+  operation: z.string(),
+  calls: z.number().int(),
+  p50_ms: z.number().int().nullable(),
+  p95_ms: z.number().int().nullable(),
+  slow_calls: z.number().int(),
+});
+
 const ozetSemasi = z.object({
   since: z.string(),
   until: z.string(),
   groups: z.array(grupSemasi),
+  // A3d: eksikse boş sayılır.
+  slow: z.array(yavasSemasi).default([]),
 });
 
 function yanit(durum: number): Response {
@@ -93,7 +105,9 @@ Deno.serve(async request => {
     console.error(`${LOG} özet beklenen biçimde değil`);
     return yanit(500);
   }
-  if (ozet.data.groups.length === 0) return yanit(204);
+  if (ozet.data.groups.length === 0 && ozet.data.slow.length === 0) {
+    return yanit(204);
+  }
 
   try {
     await sendMail(mail, digestMail(alici, ozet.data));
@@ -118,6 +132,8 @@ Deno.serve(async request => {
     return yanit(500);
   }
 
-  console.log(`${LOG} gönderildi: ${ozet.data.groups.length} grup`);
+  console.log(
+    `${LOG} gönderildi: ${ozet.data.groups.length} grup, ${ozet.data.slow.length} yavaşlayan`
+  );
   return yanit(200);
 });

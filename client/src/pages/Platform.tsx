@@ -14,6 +14,7 @@ import { PlatformAuditLog } from "@/platform/PlatformAuditLog";
 import { PlatformErrorReports } from "@/platform/PlatformErrorReports";
 import { PlatformOperators } from "@/platform/PlatformOperators";
 import { PlatformOrganizations } from "@/platform/PlatformOrganizations";
+import { PlatformRequestLatency } from "@/platform/PlatformRequestLatency";
 import {
   platformKeys,
   usePlatformAuditEvents,
@@ -203,6 +204,9 @@ export default function Platform() {
         // Sekme kendi sorgularını yönetir (A3c-2): süre süzgeci ve açılır
         // gruplar ekranın içinde.
         <PlatformErrorReports />
+      ) : tab === "speed" ? (
+        // A3d: kendi sorgusunu ve süre süzgecini yönetir.
+        <PlatformRequestLatency />
       ) : auditEventsQuery.isLoading ? (
         <PlatformNotice
           title="Yükleniyor…"

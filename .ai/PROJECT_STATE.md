@@ -221,13 +221,19 @@ client/src/
 │   ├── platformAuditLabels.ts # Platform denetim kodlarının Türkçe karşılığı; yazılan her kod için zorunlu (`platformAuditLabels.test.ts`, 2026-10-23)
 │   ├── PlatformErrorReports.tsx # "Hata Kayıtları" sekmesi (#443); 2026-12-05'ten beri gruplu, süre ve seviye süzgeçli, kendi sorgusunu yönetir (A3c-2)
 │   ├── PlatformErrorGroupCard.tsx / PlatformErrorGroupRecords.tsx # Bir hata grubu; açılınca grubun tek tek kayıtları (A3c-2)
-│   └── errorGroupView.ts   # Süre seçenekleri (varsayılan 7 gün), seviye etiketleri ve süzgeçleri (A3c-2)
+│   ├── errorGroupView.ts   # Süre seçenekleri (varsayılan 7 gün), seviye etiketleri ve süzgeçleri (A3c-2)
+│   ├── PlatformRequestLatency.tsx # "Hız" sekmesi: işlem başına çağrı, tipik (p50) ve yavaş uç (p95) bekleme (A3d, 2026-12-05)
+│   └── latencyView.ts      # Hız sekmesinin süreleri, renk eşikleri (1 sn / 3 sn) ve işlem türü etiketleri (A3d)
 ├── errorReporting/         # Ekran hataları kendi veritabanımıza (v1.5-06, #443)
 │   ├── scrubErrorText.ts   # Kişisel veri ayıklama — sunucudaki `internal_scrub_error_text` ile aynı kurallar
 │   ├── errorReporter.ts    # Aynı mesaj 10 dk'da bir, açılış başına 20 kayıt
 │   ├── errorReportService.ts # `report_client_error` / `list_client_error_reports`
 │   ├── installErrorReporting.ts # `error` + `unhandledrejection` dinleyicileri ve sunucu gözcüsünün dinleyicisi; demo modunda kapalı
 │   └── serverFailure.ts    # Başarısız sunucu yanıtı → "Sunucu · işlem · HTTP · kod (anlamı)"; beklenen kullanıcı hataları ayıklanır (A3c-3)
+├── performance/            # Yanıt süresi ölçümü, saatlik sayım çizelgesi (A3d, 2026-12-05)
+│   ├── latencyCollector.ts # Süreleri altı aralıkta sayar, en çok 4–5 dk'da bir tek paket; kişi ve kurum yok
+│   ├── latencyService.ts   # `report_request_latency` / `list_request_latency`
+│   └── installLatencyMeasurement.ts # Gözcünün süre dinleyicisi + sayfa açılışı (Largest Contentful Paint); demo modunda kapalı
 ├── contexts/ThemeContext.tsx # ThemeProvider — uygulanan temayı yalnız okur
 ├── theme/orbitTheme.ts     # Tema tercihi (açık/koyu/sistem, `localStorage`), `useApplyOrbitTheme` — 2026-10-16
 ├── koyu-tema.css           # Koyu palet: `html.dark` altında Tailwind renk değişkenleri
@@ -239,7 +245,7 @@ client/src/
 │   ├── fileStorage.ts      # Dosya deposunun küçük HTTP istemcisi (yükle, sil, süreli bağlantı); storage-js yok (ana plan 4.19)
 │   ├── clockSkewRetryFetch.ts # Girişte "JWT issued at future" (401 PGRST303) alan isteği 1 sn sonra yeniden gönderir (2026-10-16)
 │   ├── requestTimeout.ts   # İstek süre sınırı: veri 15 sn, oturum 20, fonksiyon 60, dosya 120; `RequestTimeoutError` (R1, 2026-12-04)
-│   ├── observedFetch.ts    # Sunucu kapısındaki gözcü: başarısız yanıtı hata kaydına bildirir, sonucu değiştirmez (A3c-3, 2026-12-05)
+│   ├── observedFetch.ts    # Sunucu kapısındaki gözcü: başarısız yanıtı hata kaydına bildirir, sonucu değiştirmez (A3c-3, 2026-12-05); her isteğin süresini de ölçer (A3d)
 │   ├── queryRetry.ts       # Sorgu tekrarının tek kuralı: ağ/5xx 2 kez, zaman aşımı 1, yetki/süre sınırı hiç, bilinmeyen 1 (R1)
 │   ├── jitter.ts           # Rastgele aralıklar: tekrar 1–2/3–6 sn, kesinti sonrası tazeleme 0–10 sn (R1)
 │   ├── serviceHealth.ts    # "Sistem yanıt vermiyor" durumu: geçici hatada açılır, ilk başarıda kalkar; arada hatalı ekranları dener (R1)

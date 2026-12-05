@@ -1,0 +1,76 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  bucketOf,
+  createLatencyCollector,
+  MAX_OPERATIONS,
+  MIN_SEND_GAP_MS,
+} from "./latencyCollector";
+
+function setup() {
+  let clock = 1_000_000;
+  const send = vi.fn().mockResolvedValue(undefined);
+  const collector = createLatencyCollector({ send, now: () => clock });
+  return {
+    send,
+    collector,
+    advance: (ms: number) => {
+      clock += ms;
+    },
+  };
+}
+
+describe("yanıt süresi sayım çizelgesi (A3d)", () => {
+  it("süreyi doğru aralığa koyar", () => {
+    expect(
+      [0, 199, 200, 499, 999, 2999, 7999, 8000, 60_000].map(bucketOf)
+    ).toEqual([0, 0, 1, 1, 2, 3, 4, 5, 5]);
+  });
+
+  it("aynı işlemi tek satırda sayar ve tek paket gönderir", () => {
+    const { send, collector } = setup();
+    collector.record("rpc/save_homework", 120);
+    collector.record("rpc/save_homework", 4000);
+    collector.record("tablo/students (GET)", 300);
+    collector.flush();
+    expect(send).toHaveBeenCalledWith([
+      { operation: "rpc/save_homework", buckets: [1, 0, 0, 0, 1, 0] },
+      { operation: "tablo/students (GET)", buckets: [0, 1, 0, 0, 0, 0] },
+    ]);
+    expect(collector.size()).toBe(0);
+  });
+
+  it("4 dakika dolmadan ikinci paketi bekletir", () => {
+    const { send, collector, advance } = setup();
+    collector.record("rpc/a", 10);
+    collector.flush();
+    collector.record("rpc/a", 10);
+    advance(MIN_SEND_GAP_MS - 1);
+    collector.flush();
+    expect(send).toHaveBeenCalledTimes(1);
+    advance(1);
+    collector.flush();
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("boşken göndermez", () => {
+    const { send, collector } = setup();
+    collector.flush();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("biçimi bozuk adı ve geçersiz süreyi saymaz", () => {
+    const { collector } = setup();
+    collector.record("diğer", 10);
+    collector.record("tablo/students?id=eq.5", 10);
+    collector.record("rpc/a", Number.NaN);
+    collector.record("rpc/a", -5);
+    expect(collector.size()).toBe(0);
+  });
+
+  it("en çok 60 işlem tutar", () => {
+    const { collector } = setup();
+    for (let i = 0; i < MAX_OPERATIONS + 10; i++)
+      collector.record(`rpc/f${i}`, 10);
+    expect(collector.size()).toBe(MAX_OPERATIONS);
+  });
+});

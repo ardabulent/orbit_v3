@@ -4,6 +4,7 @@ import {
   type ClientErrorGroupKey,
   type ClientErrorReportPage,
 } from "@/errorReporting/errorReportService";
+import { loadRequestLatency } from "@/performance/latencyService";
 import {
   useInfiniteQuery,
   useQuery,
@@ -52,6 +53,8 @@ export const platformKeys = {
     ["platform", "errorReports", { scope: "platform", ...group }] as const,
   errorGroups: (windowHours: number) =>
     ["platform", "errorGroups", { scope: "platform", windowHours }] as const,
+  requestLatency: (windowHours: number) =>
+    ["platform", "requestLatency", { scope: "platform", windowHours }] as const,
   organizationStats: (organizationId: string) =>
     ["platform", "organizationStats", { organizationId }] as const,
 };
@@ -213,6 +216,24 @@ export function usePlatformErrorGroups(
   return useQuery({
     queryKey: platformKeys.errorGroups(windowHours),
     queryFn: () => loadClientErrorGroups(windowHours),
+    enabled: (options?.enabled ?? true) && isOperator,
+  });
+}
+
+/**
+ * Yanıt süreleri, "Hız" sekmesi (A3d). Yalnız operatörde çalışır; asıl
+ * yetki kontrolü sunucuda (`list_request_latency`).
+ */
+export function usePlatformRequestLatency(
+  windowHours: number,
+  options?: { enabled?: boolean }
+) {
+  const { identity } = useAuth();
+  const isOperator = Boolean(identity?.platformOperator);
+
+  return useQuery({
+    queryKey: platformKeys.requestLatency(windowHours),
+    queryFn: () => loadRequestLatency(windowHours),
     enabled: (options?.enabled ?? true) && isOperator,
   });
 }

@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ServerFailure } from "@/errorReporting/serverFailure";
-import { createObservedFetch, setServerFailureListener } from "./observedFetch";
+import {
+  createObservedFetch,
+  setRequestTimingListener,
+  setServerFailureListener,
+  timingKey,
+} from "./observedFetch";
 import { RequestTimeoutError } from "./requestTimeout";
 
 const URL_RPC = "https://abc.supabase.co/rest/v1/rpc/save_homework";
@@ -11,7 +16,10 @@ function dinle() {
   return gelenler;
 }
 
-afterEach(() => setServerFailureListener(null));
+afterEach(() => {
+  setServerFailureListener(null);
+  setRequestTimingListener(null);
+});
 
 describe("sunucu kapısındaki gözcü (A3c-3)", () => {
   it("başarılı yanıtta sessiz kalır, yanıtı aynen döndürür", async () => {
@@ -88,5 +96,39 @@ describe("sunucu kapısındaki gözcü (A3c-3)", () => {
   it("dinleyici yoksa hiçbir şey yapmaz", async () => {
     const yanit = new Response("", { status: 500 });
     expect(await createObservedFetch(async () => yanit)(URL_RPC)).toBe(yanit);
+  });
+});
+
+describe("süre ölçümü (A3d)", () => {
+  it("tamamlanan isteğin süresini anahtarıyla verir", async () => {
+    const sureler: [string, number][] = [];
+    setRequestTimingListener((k, ms) => sureler.push([k, ms]));
+    await createObservedFetch(async () => new Response("[]"))(
+      "https://abc.supabase.co/rest/v1/students?select=*"
+    );
+    expect(sureler).toHaveLength(1);
+    expect(sureler[0][0]).toBe("tablo/students (GET)");
+    expect(sureler[0][1]).toBeGreaterThanOrEqual(0);
+  });
+
+  it("ölçümün kendi isteklerini ve tanınmayan adresi ölçmez", () => {
+    expect(timingKey("rpc/report_request_latency", "POST")).toBeNull();
+    expect(timingKey("rpc/report_client_error", "POST")).toBeNull();
+    expect(timingKey("diğer", "GET")).toBeNull();
+    expect(timingKey("rpc/save_homework", "POST")).toBe("rpc/save_homework");
+    expect(timingKey("depo/defter", "POST")).toBe("depo/defter (POST)");
+  });
+
+  it("iptal edilen isteği ölçmez", async () => {
+    const sureler: string[] = [];
+    setRequestTimingListener(k => sureler.push(k));
+    const iptal = new Error("iptal");
+    iptal.name = "AbortError";
+    await expect(
+      createObservedFetch(async () => {
+        throw iptal;
+      })("https://abc.supabase.co/rest/v1/rpc/a")
+    ).rejects.toBe(iptal);
+    expect(sureler).toEqual([]);
   });
 });

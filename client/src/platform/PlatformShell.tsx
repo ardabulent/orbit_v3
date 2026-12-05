@@ -163,3 +163,30 @@ export function PlatformEmptyState({
     </div>
   );
 }
+
+/** Süre ve seviye süzgeçlerinin düğmesi (Hata Kayıtları, Hız). */
+export function PlatformFilterButton({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`rounded-xl border px-3 py-1.5 font-bold transition ${
+        active
+          ? "border-sky-400/50 bg-sky-400/15 text-sky-200"
+          : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+      }`}
+    >
+      {/* `button { font: inherit }` (index.css) boyut sınıfını ezer. */}
+      <span className="text-[12px]">{children}</span>
+    </button>
+  );
+}
