@@ -5383,6 +5383,8 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 **1. PR'ın doğrulaması:** aynı değişkenlerle `main` ve dal Vercel gibi derlendi, 47 dosyanın 47'si bayt bayt aynı (Vercel değişmez). Cloudflare gibi derlenen paket, aynı sürüm damgasıyla Vercel paketiyle birebir aynı; fazlası yalnız `_headers` ve `_redirects`. `scripts/barindirma/karsilastir.mjs` canlı Vercel ile yerel Cloudflare'i 12 yol ve 6 başlıkta karşılaştırdı: fark yok; demo sitesine karşı çalıştırıldığında CSP farkını yakaladı.
 
+**Sonradan ek (2026-12-05) — 2. ve 3. adım:** Worker panelde `orbit-v3` adıyla kuruldu (adı `wrangler.json`'la eşlemek için #580); Cloudflare paketi Vercel paketiyle birebir, `karsilastir.mjs` canlı iki adres arasında fark bulmadı. 3. adımda yeni adres dört izin listesine **eklendi** (Turnstile, Supabase yönlendirme, `ALLOWED_ORIGINS`, UptimeRobot); ayrıntı ve doğrulama `PLATFORM_SETTINGS.md` §3.11.
+
 **Alternatifler:** Vercel Pro (sıfır iş, yılda 240 $; ilk ücretli kurumdan önce zorunlu olurdu). Cloudflare Pages (iş aynı, geleceği zayıf; tek artısı alan adını Cloudflare dışında yönetebilmek). Alan adını bekleyip tek geçiş (birkaç gün gecikme; kurum sahibi önce workers.dev'i seçti).
 
 **Kaynaklar:** Vercel Terms of Service · Vercel Pro Plan · Cloudflare Workers Best Practices · Migrate from Pages to Workers · Workers static assets Billing and Limitations · Workers Limits · Workers Builds limits · Workers SPA routing (developers.cloudflare.com, 2026-12-05'te okundu).
