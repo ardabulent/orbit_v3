@@ -199,6 +199,7 @@
 - A3c hata özeti: veritabanı saatte bir bakar, yeni hata varsa pg_net ile sunucu fonksiyonu e-posta atar; parmak izine göre gruplama, üç seviye; pg_net açıldı
 - A3c-3 hatanın sebebi: sunucu hataları tek kapıdan kaydedilir (kullanıcı hataları hariç); kod izi saklanmaz, istendiğinde birebir yeniden derlemeyle çözülür; kod izi 1500 karaktere iner
 - A3d yanıt süresi: tarayıcı süreleri altı aralıkta sayar, sunucu saat ve işlem başına tek satır tutar (kişi ve kurum yok, 30 gün); p95 > 3 sn saatlik e-postaya, panelde Hız sekmesi
+- A3e yavaş sorgu özeti: pazartesi 09:07 e-posta, en çok süre harcayan 10 sorgu; pg_stat_statements sıfırlanmaz, haftalık fotoğrafla fark alınır; yalnız değerleri gizlenmiş sorgular
 
 ---
 
@@ -5273,4 +5274,44 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - p50 ve p95 aralığın üst sınırıyla söylenir ("≤3 sn"); tam değer değildir.
 - Sayfa açılışını Largest Contentful Paint'i desteklemeyen tarayıcılar ölçmez. Arka planda açılan sekmeler de ölçülmez.
 - Eşikler (20 çağrı, 3 sn) öneriydi, ölçülmüş değil; pilotun ilk haftalarından sonra yeniden bakılacak.
+- Taşıma rehberi: `ALTYAPI.md` §5.2.
+
+---
+
+### Karar: A3e yavaş sorgu özeti: pazartesi 09:07 e-posta, en çok süre harcayan 10 sorgu; pg_stat_statements sıfırlanmaz, haftalık fotoğrafla fark alınır; yalnız değerleri gizlenmiş sorgular
+
+**Durum:** Kabul edildi · ROADMAP A3e
+**Tarih:** 2026-12-05
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** A3 kararının 5. maddesi: "haftalık yavaş sorgu özeti `pg_stat_statements`'ten". Canlıda ölçüldü (2026-12-05, salt okuma): eklenti açık, 2.143 sorgu kayıtlı, 36'sının ortalaması 100 ms'nin üstünde; sayaçlar **2026-09-27'den beri hiç sıfırlanmamış**. Yani ham sayaçlar iki buçuk ayın toplamını gösteriyor, bir haftanınkini değil.
+
+**Karar** (kurum sahibinin seçimleri: en çok süre harcayan 10 sorgu; pazartesi 09:00, yalnız e-posta):
+
+1. **Sayaçlar sıfırlanmaz.** Supabase panelinin "Query Performance" ekranı da onları okuyor. Haftalık rakam **fotoğrafla** çıkarılır: her pazartesi sayaçların kopyası (`query_stats_snapshot`) alınır, bir öncekiyle farkı o haftanınkidir. Sayaç fotoğraftan küçükse (dışarıdan sıfırlanmışsa) bugünkü değer fark sayılır.
+2. **Liste:** hafta boyunca toplamda en çok süre harcayan 10 sorgu. Her biri için rol (okunur adla), çağrı sayısı, ortalama süre, toplam süre ve haftalık toplamın yüzdesi yazılır.
+3. **Zaman ve yol:** `orbit-haftalik-sorgu` pazartesi 06:07 UTC (09:07 Türkiye) mevcut `hata-ozeti` fonksiyonunu `{"rapor":"haftalik-sorgu"}` gövdesiyle çağırır. Yeni sır, yeni fonksiyon ya da panel ayarı yok. E-posta gitmezse fotoğraf yenilenmez, ertesi hafta iki haftalık fark gelir.
+4. **Kişisel veri:** yalnız değerleri veritabanınca `$1, $2` ile gizlenmiş sorgular listelenir (`select`, `insert`, `update`, `delete`, `with`, `merge`). Metin ayrıca hata kayıtlarının ayıklayıcısından geçer ve 300 karakterde kesilir. Sorgu metni hiçbir tabloya yazılmaz.
+5. **Dışarıda bırakılanlar:** Supabase'in kendi bakım rolü (`supabase_admin`), bağlantı havuzu (`pgbouncer`), salt okunur panel kullanıcısı ve izlemenin kendi sorguları.
+
+**Gerekçe:**
+
+- "En çok süre harcayan" ölçütü, sık çağrılan orta hızlı sorguyu da yakalar; veritabanının asıl yükü genelde odur.
+- Fotoğraf yalnız son haftayı tutar (canlıda ~2.000 satır); tablo büyümez.
+- Taşınabilirlik: `pg_stat_statements` Postgres'in standart eklentisi, Hetzner'de de vardır.
+
+**Yerel denemede görülen ve düzeltilen:** ilk sürüm `DO $$ … $$` bloklarını da listeliyordu. Veritabanı yönetim komutlarındaki değerleri gizlemez; blokta kimlikler açık metindi. Liste yalnız değerleri gizlenmiş sorgu türleriyle sınırlandı ve pgTAP testi eklendi.
+
+**Alternatifler:**
+
+- **Sayaçları her hafta sıfırlamak:** daha basit, ama Supabase panelinin sorgu ekranını da sıfırlar; reddedildi.
+- **Ortalaması bir eşiği geçenler:** tek tek yavaş sorguyu gösterir ama toplamda yük oluşturanı kaçırır; reddedildi.
+- **Panelde ayrı liste:** kurum sahibi istemedi; Supabase panelinin "Query Performance" ekranı ayrıntı için zaten var.
+
+**Bilinen sınırlar:**
+
+- `pg_stat_statements.track = top`: veritabanı fonksiyonlarının (rpc) içindeki sorgular ayrı görünmez; fonksiyon tek sorgu olarak toplam süresiyle görünür. Sorunlu fonksiyonu bulmaya yeter, içindeki satırı göstermez.
+- Sayaç kapasitesi 5.000 sorgu. Aşılırsa en az kullanılanlar düşer ve o sorguların haftalık farkı eksik çıkabilir. Bugün 2.143.
+- PostgREST'in kendi şema sorguları ("API katmanı") da listede görünebilir. Bunlar bizim kodumuz değil, ama API'nin yeniden başlamasının bedelini gösterir.
+- İlk e-posta "ilk özet" olarak gelir: sayaçların başından (2026-09-27) beri toplamı.
 - Taşıma rehberi: `ALTYAPI.md` §5.2.
