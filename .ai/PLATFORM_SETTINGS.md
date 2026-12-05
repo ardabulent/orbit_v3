@@ -126,7 +126,7 @@ Olayın tamamı üç göçte saklı — `20260928000000` varsayım, `20260929000
 | Şifre karmaşıklığı        | Küçük + büyük harf + rakam                   | Panel                                                      |
 | Secure email change       | **Açık — açık kalacak** (bkz. aşağıdaki not) | Panel                                                      |
 | Email OTP ömrü / uzunluğu | 3600 sn / 8 hane                             | Panel                                                      |
-| Captcha koruması          | Kapalı — A4b'de açılır (§3.10)               | Panel                                                      |
+| Captcha koruması          | **Açık** — Cloudflare Turnstile (A4b, §3.10) | Panel                                                      |
 | Sızmış şifre koruması     | Kapalı — **Pro plan gerektiriyor**           | Panel (bkz. bölüm 5)                                       |
 | Oturum zaman aşımı        | Yapılandırılamıyor — Pro plan gerektiriyor   | Panel; `auth.sessions.not_after` boş                       |
 
@@ -504,6 +504,7 @@ Giriş ekranı ve Ayarlar → Güvenlik → "Şifremi değiştir" (mevcut şifre
 | 4    | Doğrulama                                                    | Jetonsuz giriş reddedilmeli: `curl -s -w ' %{http_code}' -X POST 'https://vlduktyygzfjpjdzuhxy.supabase.co/auth/v1/token?grant_type=password' -H 'apikey: <yayımlanabilir anahtar>' -H 'Content-Type: application/json' -d '{"email":"yok@orbit.invalid","password":"x"}'` → `captcha_failed` ve 400. Ayar kapalıysa aynı istek `invalid_credentials` döner; olmayan hesapla yazma olmaz. Ardından gizli pencerede gerçek giriş |
 
 - **Etkilenmeyenler** (Supabase Auth kaynağı `internal/api/api.go` ve `middleware.go`, 2026-12-05'te okundu; yerelde ölçüldü): açık oturumların yenilenmesi (`refresh_token` muaf; yerelde jetonsuz 200), hesap değiştirme (`switch-account` `/verify` kullanır, o uç noktada doğrulama yok), servis anahtarıyla yapılan yönetici çağrıları (`generateLink`, hesap açma; yönetici rolü muaf), demo sitesi (ayrı veritabanı, ayar orada açılmaz). Ayar `/signup`, `/recover`, `/otp`, `/magiclink` uç noktalarını da kapsar; istemci bunları kullanmıyor.
+- **Kurulum durumu (2026-12-05):** #576 yayına çıktıktan sonra (canlı paket `index-CVMVvIQO.js`, `captcha_failed` eşlemesi ve site anahtarı görüldü) kurum sahibi ayarı açtı. Doğrulama (Supabase kayıtları): olmayan hesapla jetonsuz giriş 15:34:54 UTC'de 400 `captcha_failed`; kurum sahibinin gizli penceredeki gerçek girişi 15:35:31 UTC'de 200. Panel yolu menüde bulunamadı; doğrudan adres çalıştı: `https://supabase.com/dashboard/project/vlduktyygzfjpjdzuhxy/auth/protection`.
 - **Bedeli:** Cloudflare kutusu yüklenemezse (Cloudflare kesintisi, betiği engelleyen ağ ya da eklenti) giriş yapılamaz; ekranda "Robot doğrulaması yüklenemedi" ya da Supabase'in 500'ü üzerine "Şu an giriş yapılamıyor" yazar. Açık oturumlar sürer.
 - **Geri almak:** aynı paneldeki captcha ayarı kapatılır; giriş hemen jetonsuz çalışır. İstemci jeton göndermeye devam eder, yok sayılır.
 - **Yerel deneme:** `supabase/config.toml`'da `[auth.captcha]` geçici olarak `enabled = true`, `provider = "turnstile"`, `secret` = Cloudflare'in test gizli anahtarı; `supabase stop && supabase start`. Bitince geri alınır, commit'lenmez.
