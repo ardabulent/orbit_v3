@@ -9,6 +9,7 @@ import { SettingsDataManagementSection } from "./SettingsDataManagementSection";
 import { SettingsInstitutionSection } from "./SettingsInstitutionSection";
 import { SettingsMembersSection } from "./SettingsMembersSection";
 import { SettingsNotificationsSection } from "./SettingsNotificationsSection";
+import { SettingsOnlineSection } from "./SettingsOnlineSection";
 import { SettingsOpticalSection } from "./SettingsOpticalSection";
 import { SettingsProfileSection } from "./SettingsProfileSection";
 import { SettingsSecuritySection } from "./SettingsSecuritySection";
@@ -53,6 +54,8 @@ export function SettingsPage({
         return <SettingsMembersSection />;
       case "bildirimler":
         return <SettingsNotificationsSection />;
+      case "cevrim-ici":
+        return <SettingsOnlineSection role={role} />;
       case "roller":
         return <SettingsAccessMatrix />;
       case "sistem":

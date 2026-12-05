@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { Video } from "lucide-react";
-import type { OnlineLesson } from "@/education/onlineLessonService";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  setOnlineLessonLink,
+  type OnlineLesson,
+} from "@/education/onlineLessonService";
 import { JoinLessonButton } from "./JoinLessonButton";
 import { OnlineLinkDialog } from "./OnlineLinkDialog";
 
@@ -28,6 +32,12 @@ export function OnlineLessonActions({
   const [editing, setEditing] = useState(false);
   if (!online) return null;
 
+  const description = online.hasOwnLink
+    ? `${lessonLabel}. Bu dersin kendi bağlantısı kayıtlı. Güvenlik için gösterilmez; değiştirmek için yenisini yapıştırın.`
+    : online.hasLink
+      ? `${lessonLabel}. Bu ders öğretmenin çevrim içi odasını kullanıyor (Ayarlar → Çevrim içi ders). Derse özel bir bağlantı girerseniz o açılır.`
+      : `${lessonLabel}. Zoom, Google Meet ya da Teams bağlantısını yapıştırın. Öğrenciler ders saatinde "Derse katıl" ile girer; bağlantı sayfada görünmez. Öğretmenin kalıcı odası Ayarlar → Çevrim içi ders'ten de girilebilir.`;
+
   const join = online.hasLink && online.canJoin && isToday;
   return (
     <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
@@ -53,13 +63,42 @@ export function OnlineLessonActions({
         </span>
       ) : null}
       {editing ? (
-        <OnlineLinkDialog
+        <LessonLinkDialog
           entryId={entryId}
-          lessonLabel={lessonLabel}
-          hasLink={online.hasLink}
+          description={description}
+          hasOwnLink={online.hasOwnLink}
           onClose={() => setEditing(false)}
         />
       ) : null}
     </div>
+  );
+}
+
+/** Yalnız pencere açıkken çizilir; sorgu istemcisini o zaman ister. */
+function LessonLinkDialog({
+  entryId,
+  description,
+  hasOwnLink,
+  onClose,
+}: {
+  entryId: string;
+  description: string;
+  hasOwnLink: boolean;
+  onClose: () => void;
+}) {
+  const queryClient = useQueryClient();
+  return (
+    <OnlineLinkDialog
+      title="Çevrim içi ders"
+      description={description}
+      hasLink={hasOwnLink}
+      onSave={async url => {
+        await setOnlineLessonLink(entryId, url);
+        await queryClient.invalidateQueries({
+          queryKey: ["education", "onlineLessons"],
+        });
+      }}
+      onClose={onClose}
+    />
   );
 }

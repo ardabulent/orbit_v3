@@ -205,6 +205,7 @@
 - U6 maskot: SSS'yi kurum yazar; birebir mesajlaşma kalkar, yerine günde 5 soruluk tek cevaplı soru formu
 - U7 ödeme hatırlatması: yalnız veliye, uygulama içi; 3 gün önce, vade günü, gecikmede bir kez; tutar yazar; kurum kapatabilir; her sabah 09.00
 - U8 QR yoklama: 10 sn'de değişen imzalı kod, okutan hep "geldi", okutmayanı öğretmen bitirince "Gelmedi"; okutup giriş yapana 2 dk; oturumsuz fonksiyon yok; konum yok; `qrcode-generator`
+- U1b öğretmenin çevrim içi odası: Ayarlar'da öğretmen başına kalıcı oda; ders bağlantısı → vekilin odası → öğretmenin odası; Zoom API yok
 - U1 çevrim içi ders: bağlantı her ders saatine, kilitli tabloda (gerçek şifreleme yok); "Derse katıl" yetki ve ders saatini denetler; yoklamada yalnız ipucu; Zoom + Meet + Teams
 
 ---
@@ -5448,6 +5449,26 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Yanında düzeltilen:** zil ve Gelişmeler penceresi bildirimden açılacak sekmeleri iki ayrı listede tutuyordu ve "Haftalık Rapor" yoktu; pazartesi bildirimine tıklayınca hiçbir yere gidilmiyordu. Liste tek dosyaya alındı (`notificationSections.ts`), göçlerdeki bölüm adlarını bir test denetler. Ayarlar → Bildirimler'deki "bildirim gelen durumlar" listesi U6'dan beri "Yeni mesaj" diyordu; güncellendi.
 
 **Alternatifler:** Yönetici günlük özeti — ekranda zaten var, ikinci kanal gürültü. Haftada bir gecikme hatırlatması (en çok 4) — veliyi rahatsız eder. Her kurum için zorunlu açık — istemeyen kurum kapatamazdı. Tutarsız bildirim — veli ne ödeyeceğini görmek için sekmeyi açmak zorunda kalırdı.
+
+---
+
+### Karar: U1b öğretmenin çevrim içi odası: Ayarlar'da bir kez girilir, bağlantısı olmayan ders oradan açılır
+
+**Durum:** Kabul edildi, uygulandı · ROADMAP U1
+**Tarih:** 2026-12-06
+**Onaylayan:** Arda Bülent ("Ayarlara bir sekme eklesek kurum kendi Zoom bilgilerini oraya girse oradan çeksek olmaz mı" sorusu üzerine üç seçenek sunuldu; önerilen "öğretmen başına oda" seçildi)
+
+**Bağlam:** U1'de bağlantı her ders saatine ayrı giriliyordu; 30 dersi olan bir kurumda bu 30 kez yapıştırmak demek. Kurum sahibi bilgilerin Ayarlar'dan bir kez girilmesini istedi.
+
+**Karar:**
+
+1. **Ayarlar → Çevrim İçi Ders.** Her öğretmenin kalıcı Zoom/Meet/Teams odası bir kez girilir. Yönetici kurumun bütün öğretmenlerini (ve programda dersi olan yöneticileri), öğretmen yalnız kendisini görür ve girer. Liste adresi döndürmez; "Oda kayıtlı / girilmedi" yazar.
+2. **Hangi adres açılır:** dersin kendi bağlantısı (U1) → yoksa o gün dersi veren vekilin odası → yoksa dersin öğretmeninin odası. Vekilin odası yoksa izinli öğretmenin odasına düşer.
+3. **Saklama ve denetim U1 ile aynı:** `online_teacher_rooms` kilitli tablo; adres yalnız `join_online_lesson` ile ders saatinde ve yetkiliye döner; denetim izi adresi yazmaz.
+
+**Uygulama ayrıntısı:** Göç `20261222000000`. `internal_online_lesson_url` üç kaynağı sırayla dener; `online_lessons` dönüşüne `has_own_link` eklendi (ders kartındaki pencere "bu ders öğretmenin odasını kullanıyor" diyebilsin). Bağlantı penceresi (`OnlineLinkDialog`) ders ve oda için ortak.
+
+**Alternatifler:** Zoom hesabını API ile bağlamak (ORBIT toplantıyı kendisi açar) — kurumun Zoom gizli anahtarlarını saklamak gerçek şifreleme ister, yalnız Zoom'da çalışır, bir Zoom kullanıcısı aynı anda tek toplantı yönetir; pilot kurumun Zoom planı belli olunca ayrıca değerlendirilir. Tek kurum bağlantısı — aynı saatteki iki ders aynı odaya düşer.
 
 ---
 

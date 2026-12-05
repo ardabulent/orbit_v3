@@ -16,7 +16,10 @@ function fail(error: unknown, fallback: string): never {
 }
 
 export type OnlineLesson = {
+  /** Bugün açılacak bir adres var (derse özel ya da öğretmenin odası). */
   hasLink: boolean;
+  /** Dersin kendi bağlantısı var; yoksa adres öğretmenin odasından (U1b). */
+  hasOwnLink: boolean;
   /** Çağıran bu derse girebilir (kayıtlı öğrenci, öğretmen ya da vekil). */
   canJoin: boolean;
   /** Çağıran bağlantıyı girebilir (yönetici ya da dersin öğretmeni). */
@@ -39,11 +42,13 @@ export async function loadOnlineLessons(
   for (const row of (data ?? []) as {
     entry_id: string;
     has_link: boolean;
+    has_own_link: boolean;
     can_join: boolean;
     can_edit: boolean;
   }[]) {
     result.set(row.entry_id, {
       hasLink: row.has_link === true,
+      hasOwnLink: row.has_own_link === true,
       canJoin: row.can_join === true,
       canEdit: row.can_edit === true,
     });
@@ -61,6 +66,48 @@ export async function setOnlineLessonLink(
     url: url?.trim() ? url.trim() : null,
   });
   if (error) fail(error, "Bağlantı kaydedilemedi.");
+}
+
+export type OnlineTeacherRoom = {
+  membershipId: string;
+  displayName: string;
+  hasRoom: boolean;
+};
+
+/**
+ * Ayarlar → Çevrim içi ders (U1b): yönetici kurumun öğretmenlerini,
+ * öğretmen yalnız kendisini alır. Adres dönmez.
+ */
+export async function loadOnlineTeacherRooms(
+  organizationId: string
+): Promise<OnlineTeacherRoom[]> {
+  const { data, error } = await supabase.rpc("online_teacher_rooms", {
+    target_organization_id: organizationId,
+  });
+  if (error) fail(error, "Öğretmen odaları alınamadı.");
+  return (
+    (data ?? []) as {
+      membership_id: string;
+      display_name: string;
+      has_room: boolean;
+    }[]
+  ).map(row => ({
+    membershipId: row.membership_id,
+    displayName: row.display_name,
+    hasRoom: row.has_room === true,
+  }));
+}
+
+/** `url` boşsa oda kaldırılır. */
+export async function setOnlineTeacherRoom(
+  membershipId: string,
+  url: string | null
+): Promise<void> {
+  const { error } = await supabase.rpc("set_online_teacher_room", {
+    target_membership_id: membershipId,
+    url: url?.trim() ? url.trim() : null,
+  });
+  if (error) fail(error, "Oda kaydedilemedi.");
 }
 
 /** Denetimi geçerse dersin adresini döndürür ve girişi kaydeder. */
