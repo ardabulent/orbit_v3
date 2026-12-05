@@ -328,11 +328,12 @@ Demo sitesinin arkasındaki ayrı, ücretsiz proje. İçinde yalnız sahte örne
 
 **Actions sırları ve zamanlanmış görevler (2026-10-07).** Depo bugüne kadar hiç sır kullanmıyordu (CI yer tutucu değerlerle derliyor). İlk sır gece yedeği için eklendi.
 
-| Ayar                    | Değer                                                                                                                | Nasıl doğrulandı                                                                                                                                                                                                                                                                                                                                                 |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SUPABASE_DB_URL` sırrı | **Session pooler** adresi (`postgres.<proje-kodu>@aws-0-eu-central-1.pooler.supabase.com:5432`). Kurum sahibi girdi. | `gh secret list`. Değer ajana hiç gösterilmedi; biçimi `gece-yedegi.yml`'in "Bağlantı adresi doğru biçimde mi" adımı **şifreyi yazmadan** denetliyor (#446). **2026-10-12:** ikinci kullanıcısı `saglik-kontrolu.yml` (yarım saatte bir, salt okunur işlemle boyut ve hata sayısı okur; **2026-12-02:** dosya deposu boyutu ve sahipsiz ödev dosyası sayısı da). |
-| `Gece Yedeği` görevi    | Her gece 03:17 (TR) + elle tetiklenebilir. Şifreli ek, 90 gün. Ayrıntı `ops/yedek/README.md`                         | İlk başarılı koşu `37675839709` (2026-10-07): 81 KB; ek indirilip `gpg --list-packets` ile alıcının kurum sahibinin şifreleme alt anahtarı (`305D8E2CB73DC5DC`) olduğu görüldü, düz metin yok.                                                                                                                                                                   |
-| Yedek açık anahtarı     | `ops/yedek/yedek-acik-anahtar.asc`, parmak izi `DDFBC73D9FD813DF768415AD861D7B71C62AC28E`                            | Kurum sahibi `anahtar-uret.sh` ile kendi bilgisayarında üretti. **Gizli anahtar kurum sahibinin masaüstünde** — bilinçli MVP kararı (`DECISION_LOG`), ajanlar dokunmaz (`AGENTS.md` kısıt 4).                                                                                                                                                                    |
+| Ayar                           | Değer                                                                                                                | Nasıl doğrulandı                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_DB_URL` sırrı        | **Session pooler** adresi (`postgres.<proje-kodu>@aws-0-eu-central-1.pooler.supabase.com:5432`). Kurum sahibi girdi. | `gh secret list`. Değer ajana hiç gösterilmedi; biçimi `gece-yedegi.yml`'in "Bağlantı adresi doğru biçimde mi" adımı **şifreyi yazmadan** denetliyor (#446). **2026-10-12:** ikinci kullanıcısı `saglik-kontrolu.yml` (yarım saatte bir, salt okunur işlemle boyut ve hata sayısı okur; **2026-12-02:** dosya deposu boyutu ve sahipsiz ödev dosyası sayısı da). |
+| `HEALTHCHECKS_YEDEK_URL` sırrı | Healthchecks.io sinyal adresi (A3b, 2026-12-05; §3.8). Kurum sahibi girer. Yoksa yedek alınır, alarm çalışmaz        | `gh secret list`. Değer ajana gösterilmez                                                                                                                                                                                                                                                                                                                        |
+| `Gece Yedeği` görevi           | Her gece 03:17 (TR) + elle tetiklenebilir. Şifreli ek, 90 gün. Ayrıntı `ops/yedek/README.md`                         | İlk başarılı koşu `37675839709` (2026-10-07): 81 KB; ek indirilip `gpg --list-packets` ile alıcının kurum sahibinin şifreleme alt anahtarı (`305D8E2CB73DC5DC`) olduğu görüldü, düz metin yok.                                                                                                                                                                   |
+| Yedek açık anahtarı            | `ops/yedek/yedek-acik-anahtar.asc`, parmak izi `DDFBC73D9FD813DF768415AD861D7B71C62AC28E`                            | Kurum sahibi `anahtar-uret.sh` ile kendi bilgisayarında üretti. **Gizli anahtar kurum sahibinin masaüstünde** — bilinçli MVP kararı (`DECISION_LOG`), ajanlar dokunmaz (`AGENTS.md` kısıt 4).                                                                                                                                                                    |
 
 > ⚠️ **İlk kurulumda üç tuzak yaşandı, üçü de artık görevin kendisinde yakalanıyor:** (1) "Direct connection" adresi IPv6'dır ve GitHub koşucuları IPv6'ya çıkamaz → `Network is unreachable`. (2) Supabase örneğindeki `[YOUR-PASSWORD]` yazısının köşeli parantezleri şifreye dahil edildi → `password authentication failed`. (3) Python'ın `urlsplit`'i köşeli parantezi IPv6 sanıp çöküyor; kontrol onu ayrıştırmadan önce yakalıyor.
 
@@ -412,23 +413,38 @@ Bu liste bir plan değil, **bugün ölçülmüş bağımlılıklardır**. Taşı
 >
 > Yine de bir şey değişir ve bu KVKK envanterini (v1.5-02) ilgilendirir: bugün veriye erişimi olan zincirde **Supabase Inc. (ABD şirketi)** vardır. Self-host edilirse zincirde yalnız donanımı sağlayan Hetzner (Alman şirketi) kalır ve onun veriye erişimi yoktur. Konum değişmez, **veri işleyen zinciri kısalır**.
 
-### 3.8 Dışarıdan izleme — UptimeRobot (A3a, 2026-12-05)
+### 3.8 Dışarıdan izleme — UptimeRobot (A3a) ve Healthchecks.io (A3b), 2026-12-05
 
 Karar: `DECISION_LOG.md` — "A3 izleme". GitHub'ın zamanlanmış işleri sözünü tutmadığı için (`ALTYAPI.md` §2b) "site açık mı" sorusunu dışarıdaki bir servis sorar. **Hesap ve izleyicileri kurum sahibi kurar** (`AGENTS.md` kısıt 4); ajan yalnız tarif eder.
 
-| Öğe                     | Değer                                                                                                     | Durum                                           |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Hesap                   | UptimeRobot ücretsiz plan (50 izleyici, 5 dakikalık aralık; ticari kullanıma açık)                        | ⏳ kurum sahibi açacak                          |
-| İzleyici 1 — site       | HTTP(s), `https://orbit-v3-kappa.vercel.app/`, 5 dk                                                       | ⏳                                              |
-| İzleyici 2 — veritabanı | HTTP(s), `https://vlduktyygzfjpjdzuhxy.supabase.co/functions/v1/saglik`, 5 dk; 200 dışı her yanıt kesinti | ⏳ A3a birleşip fonksiyon deploy olduktan sonra |
-| İzleyici 3 — demo       | HTTP(s), `https://orbit-demo-ten.vercel.app/`, 5 dk                                                       | ⏳                                              |
-| Uyarı alıcısı           | Yalnız kurum sahibinin e-postası                                                                          | ⏳                                              |
-| Durum sayfası           | **Yok** (kurum sahibi kararı)                                                                             | —                                               |
+| Öğe                     | Değer                                                                                                     | Durum                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Hesap                   | UptimeRobot ücretsiz plan (50 izleyici, 5 dakikalık aralık; ticari kullanıma açık)                        | ✅ kuruldu, panelden doğrulandı (2026-12-05)                          |
+| İzleyici 1 — site       | HTTP(s), `https://orbit-v3-kappa.vercel.app/`, 5 dk                                                       | ✅ Up                                                                 |
+| İzleyici 2 — veritabanı | HTTP(s), `https://vlduktyygzfjpjdzuhxy.supabase.co/functions/v1/saglik`, 5 dk; 200 dışı her yanıt kesinti | ✅ Up; canlıda `{"ok":true}` (ilk ölçüm ortalama 1,16 s)              |
+| İzleyici 3 — demo       | HTTP(s), `https://orbit-demo-ten.vercel.app/`, 5 dk                                                       | ✅ Up                                                                 |
+| Uyarı alıcısı           | Yalnız kurum sahibinin e-postası; olaylar "Down" ve "Up"                                                  | ✅ hesabın e-postası, UptimeRobot raporları ulaşıyor (son 2026-12-02) |
+| Durum sayfası           | **Yok** (kurum sahibi kararı)                                                                             | —                                                                     |
 
 - **Ne yapar, ne yapmaz:** yalnız bu adresleri açar; hiçbir şey yazmaz, hiçbir veriyi okumaz. Sağlık adresi veri döndürmez.
 - **Yurt dışına aktarım:** UptimeRobot'a kişisel veri gitmez; yalnız herkese açık adreslerimiz ve kurum sahibinin uyarı e-postası.
 - **Taşınabilirlik (kısıt 6):** izleme düz HTTP isteği; servis değişirse ya da Hetzner'e geçilirse yalnız adresler yeniden girilir.
+- Aynı hesapta ORBIT dışı, duraklatılmış bir izleyici daha var (`pt-vault.onrender.com`); kurum sahibinin başka işi, dokunulmaz.
 - GitHub "Sağlık Kontrolü" görevi 2026-12-05'te günde bire indi (06:07 TR); bekçinin göremediği sınırları ölçer (veritabanı ve depo boyutu, sahipsiz dosya).
+
+**Healthchecks.io — "dün yedek alınmadı" alarmı (A3b).** Gece yedeği bitince sinyal gönderir (başarıda adresin kendisi, hatada `/fail`). Sinyal hiç gelmezse e-posta.
+
+| Öğe           | Değer                                                                        | Durum                                          |
+| ------------- | ---------------------------------------------------------------------------- | ---------------------------------------------- |
+| Hesap         | Healthchecks.io ücretsiz "Hobbyist" (20 iş)                                  | ⏳ kurum sahibi açacak                         |
+| İş            | Ad "ORBIT gece yedeği"; **Period 1 gün, Grace 12 saat**                      | ⏳                                             |
+| Uyarı alıcısı | Yalnız kurum sahibinin e-postası                                             | ⏳                                             |
+| GitHub sırrı  | `HEALTHCHECKS_YEDEK_URL` = işin sinyal adresi (`https://hc-ping.com/<uuid>`) | ⏳ kurum sahibi girer; değer ajana gösterilmez |
+
+- **Neden 12 saat tolerans:** GitHub zamanlanmış işi 03:17'de değil, saatlerce kayarak koşuyor. 2026-11-27 – 12-05 arasındaki sekiz koşunun aralarındaki boşluk 23,2 – 31,7 saat (`gh run list --workflow gece-yedegi.yml`). 24 + 2 saat her hafta boş alarm verirdi; 24 + 12 = 36 saatte bir yedek gelmezse alarm.
+- **Sır yoksa:** yedek yine alınır, koşu sarı uyarı yazar. Adres `https://hc-ping.com/` ile başlamıyorsa sinyal gönderilmez.
+- **Yurt dışına aktarım:** sinyal boş bir istektir; veri, yedek ya da kişisel bilgi taşımaz.
+- **Taşınabilirlik:** Healthchecks.io açık kaynak; Hetzner'e kendi kopyası kurulabilir, yalnız sır değişir.
 
 ## 4. ⛔ Bilinçli olarak KAPALI bırakılan ayarlar — açmadan önce oku
 
