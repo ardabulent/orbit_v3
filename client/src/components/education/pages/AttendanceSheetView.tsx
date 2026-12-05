@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CheckCheck } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, CheckCheck, QrCode } from "lucide-react";
 import { toast } from "sonner";
 import {
   ATTENDANCE_STATES,
@@ -26,6 +26,10 @@ import {
   type StatusMap,
 } from "./attendanceSheet";
 import { useSubviewHistory } from "../subviewHistory";
+import { getOrbitToday } from "@/education/trDate";
+import { QrAttendancePanel } from "../qr/QrAttendancePanel";
+import { markRemainingAbsent, mergeServerStatuses } from "../qr/qrAttendance";
+import { useQrAttendanceRound } from "../qr/useQrAttendanceRound";
 
 /**
  * Bir dersin yoklama listesi (karar 2026-09-28).
@@ -103,6 +107,41 @@ export function AttendanceSheetView({
     [sheet]
   );
   const isDirty = studentIds.some(id => statuses[id] !== initial[id]);
+
+  // QR yoklama (U8): yalnız bugünün bir dersinde; ders saatini sunucu denetler.
+  const canUseQr =
+    Boolean(target.startsAt) && target.sessionDate === getOrbitToday();
+  const latest = useRef({ studentIds, statuses, initial });
+  useEffect(() => {
+    latest.current = { studentIds, statuses, initial };
+  });
+  const applyServerStatuses = useCallback((server: StatusMap) => {
+    const now = latest.current;
+    const merged = mergeServerStatuses(
+      now.studentIds,
+      now.statuses,
+      now.initial,
+      server
+    );
+    setStatuses(merged.statuses);
+    setInitial(merged.initial);
+  }, []);
+  const qr = useQrAttendanceRound({
+    organizationId,
+    sessionId: sheet?.session.id ?? null,
+    onServerStatuses: applyServerStatuses,
+  });
+  const finishQr = () => {
+    qr.stop();
+    const result = markRemainingAbsent(studentIds, statuses);
+    setStatuses(result.statuses);
+    toast.info(
+      result.marked > 0
+        ? `Okutmayan ${result.marked} öğrenci "Gelmedi" işaretlendi`
+        : "Herkes işaretli",
+      { description: "Listeyi kontrol edip yoklamayı kaydedin." }
+    );
+  };
   const counts = countStatuses(studentIds, statuses);
 
   useEffect(() => {
@@ -188,23 +227,49 @@ export function AttendanceSheetView({
           </div>
         </div>
         {sheet && studentIds.length > 0 ? (
-          <button
-            type="button"
-            onClick={() =>
-              setStatuses(current => markRemainingPresent(studentIds, current))
-            }
-            disabled={counts.unmarked === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-40"
-          >
-            <CheckCheck className="h-4 w-4" />
-            <span className="text-[12px] font-bold">
-              {counts.unmarked === studentIds.length
-                ? "Hepsi var"
-                : "Kalanları var işaretle"}
-            </span>
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {canUseQr ? (
+              <button
+                type="button"
+                onClick={() => void qr.start()}
+                disabled={qr.starting || qr.open}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
+              >
+                <QrCode className="h-4 w-4" />
+                <span className="text-[12px] font-bold">QR ile yoklama</span>
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() =>
+                setStatuses(current =>
+                  markRemainingPresent(studentIds, current)
+                )
+              }
+              disabled={counts.unmarked === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-40"
+            >
+              <CheckCheck className="h-4 w-4" />
+              <span className="text-[12px] font-bold">
+                {counts.unmarked === studentIds.length
+                  ? "Hepsi var"
+                  : "Kalanları var işaretle"}
+              </span>
+            </button>
+          </div>
         ) : null}
       </div>
+
+      {qr.open && sheet ? (
+        <QrAttendancePanel
+          sessionId={sheet.session.id}
+          title={attendanceTargetLabel(target)}
+          scanned={counts["Katıldı"]}
+          total={studentIds.length}
+          onFinish={finishQr}
+          onClose={qr.stop}
+        />
+      ) : null}
 
       {loadError ? (
         <div className="p-5">

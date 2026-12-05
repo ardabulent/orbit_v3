@@ -69,6 +69,7 @@ import {
 import { StudentDetail } from "./StudentDetail";
 import { EducationSidebar } from "./EducationSidebar";
 import { EducationTopBar } from "./EducationTopBar";
+import { QrCheckInDialog } from "./qr/QrCheckInDialog";
 import { UpdatesDialog } from "./UpdatesDialog";
 import { WeeklyReportPage } from "./weekly/WeeklyReportPage";
 import { MistakeNotebookPage } from "./mistakes/MistakeNotebookPage";
@@ -884,6 +885,8 @@ export function EducationPlatform({
             />
             {/* Gelişmeler (4.11): okunmamış bildirim varsa oturumda bir kez. */}
             {!isDemoMode ? <UpdatesDialog onNavigate={navigate} /> : null}
+            {/* QR yoklama (U8): okutulan kodun sonucu, girişten sonra bir kez. */}
+            {!isDemoMode ? <QrCheckInDialog role={role} /> : null}
             <div className="sm:hidden">
               <ChildSwitcher variant="compact" />
             </div>

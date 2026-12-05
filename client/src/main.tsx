@@ -7,6 +7,8 @@ import { purgeDemoStorageIfProduction } from "./lib/demoStorage";
 import { queryRetryDelayMs, shouldRetryQuery } from "./lib/queryRetry";
 import { installErrorReporting } from "./errorReporting/installErrorReporting";
 import { installLatencyMeasurement } from "./performance/installLatencyMeasurement";
+import { isDemoMode } from "./auth/runtime";
+import { captureQrCheckIn } from "./education/qrCheckIn";
 import "./index.css";
 
 // Üretim ortamında geçmişten kalan ölü demo anahtarlarını uygulama başlangıcında temizle
@@ -16,6 +18,8 @@ purgeDemoStorageIfProduction();
 installErrorReporting();
 // Yanıt süreleri saatlik sayım çizelgesine (A3d, 2026-12-05).
 installLatencyMeasurement();
+// QR yoklama (U8): okutulan kod girişten önce 2 dakikalık fişe çevrilir.
+if (!isDemoMode) captureQrCheckIn();
 
 /**
  * React Query istemci varsayılanları (v1.3-00, mimari kararlar).

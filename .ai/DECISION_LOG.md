@@ -204,6 +204,7 @@
 - C1b: Cloudflare Workers (Pages değil); önce workers.dev, alan adı sonra; önizlemeler kapalı; yan yana kur, geç, en son kapat; başlıklar tek kaynaktan
 - U6 maskot: SSS'yi kurum yazar; birebir mesajlaşma kalkar, yerine günde 5 soruluk tek cevaplı soru formu
 - U7 ödeme hatırlatması: yalnız veliye, uygulama içi; 3 gün önce, vade günü, gecikmede bir kez; tutar yazar; kurum kapatabilir; her sabah 09.00
+- U8 QR yoklama: 10 sn'de değişen imzalı kod, okutan hep "geldi", okutmayanı öğretmen bitirince "Gelmedi"; okutup giriş yapana 2 dk; oturumsuz fonksiyon yok; konum yok; `qrcode-generator`
 
 ---
 
@@ -5446,3 +5447,27 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Yanında düzeltilen:** zil ve Gelişmeler penceresi bildirimden açılacak sekmeleri iki ayrı listede tutuyordu ve "Haftalık Rapor" yoktu; pazartesi bildirimine tıklayınca hiçbir yere gidilmiyordu. Liste tek dosyaya alındı (`notificationSections.ts`), göçlerdeki bölüm adlarını bir test denetler. Ayarlar → Bildirimler'deki "bildirim gelen durumlar" listesi U6'dan beri "Yeni mesaj" diyordu; güncellendi.
 
 **Alternatifler:** Yönetici günlük özeti — ekranda zaten var, ikinci kanal gürültü. Haftada bir gecikme hatırlatması (en çok 4) — veliyi rahatsız eder. Her kurum için zorunlu açık — istemeyen kurum kapatamazdı. Tutarsız bildirim — veli ne ödeyeceğini görmek için sekmeyi açmak zorunda kalırdı.
+
+---
+
+### Karar: U8 QR yoklama: 10 sn'de değişen imzalı kod, okutan hep "geldi", okutmayanı öğretmen bitirince "Gelmedi"
+
+**Durum:** Kabul edildi, uygulandı · ROADMAP U8
+**Tarih:** 2026-12-06
+**Onaylayan:** Arda Bülent (dört soru soruldu; geç sayma dışında hepsinde önerilen seçildi)
+
+**Bağlam:** Pilot planı (2026-12-03): elle yoklamanın yanında QR; ders saati, sınıf ve tek okutma sunucuda denetlenir; konum kullanılmaz.
+
+**Karar:**
+
+1. **Akış.** Öğretmen dersin yoklama ekranında "QR ile yoklama"yı açar; tahtada 10 saniyede bir değişen bir QR görünür. Öğrenci telefonunun kendi kamerasıyla okutur; ORBIT `/?yoklama=<kod>` açılır. Uygulamaya ayrı bir tarayıcı (kamera izni) eklenmedi.
+2. **Okutan hep "geldi".** Önerilen "10 dk sonra geç" seçilmedi: geç kalanı öğretmen elle işaretler. Öğretmenin daha önce işaretlediği satıra okutma dokunmaz.
+3. **Okutmayanlar.** "Yoklamayı bitir" turu kapatır ve işaretlenmemişleri ekranda "Gelmedi" yapar; **kaydetmez** — öğretmen listeye bakar, düzeltir, kaydeder. Otomatik iş yok.
+4. **Oturumu kapalı telefon.** Oturum sekmeye özgü olduğu için (#132) kameranın açtığı sekmede öğrenci çoğu zaman giriş yapar. Kod sekme belleğinde bekler; öğrenci girince gönderilir, yeniden okutmaz.
+5. **Bağımlılık:** QR'ı çizmek için `qrcode-generator` (MIT, kendi bağımlılığı yok) — kurum sahibi onayladı; kendimiz yazmak ~400 satır hata düzeltme kodu demekti.
+
+**Uygulama ayrıntısı:** Göç `20261220000000`. İmza düz Postgres'te (pgcrypto HMAC-SHA256, 22 karakter) — sağlayıcıya özgü bir şey yok. Kod `q.<oturum>.<10 sn penceresi>.<imza>`; en çok bir pencere eski kabul edilir (≤ ~20 sn). 20 sn ile 2 dk arası eski kod yalnız oturum kod tahtada göründükten **sonra** açıldıysa kabul edilir (giriş jetonunun standart `iat` alanı): "okuttu, sonra giriş yaptı". İlk taslakta bunun için girişten önce kodu 2 dakikalık bir fişe çeviren oturumsuz bir fonksiyon vardı; şemadaki "anon hiçbir fonksiyonu çalıştıramaz" kuralını (`function_grants.test.sql`) bozduğu için birleşmeden önce bu yola geçildi — güvenlik aynı, oturumsuz uç yok. İmza anahtarı her turda rastgele üretilir ve `attendance_qr_rounds`'ta durur; tabloyu kimse okuyamaz (RLS açık, politika yok, yetki geri alındı). Tur kapanınca eski kodlar ölür; öğretmen ekrandan çıkarsa da tur kapanır. Açma ve katılım yalnız ders sürerken (başlangıçtan 10 dk önce – bitiş; bitişi yazılmamış derste 1 saat, Türkiye saati). Katılım: o sınıfa kayıtlı, etkin öğrenci üyeliği olan, arşivlenmemiş öğrenci; derste bir kez. Öğretmen ekranı açıkken liste 4 saniyede bir sunucudan tazelenir; öğretmenin değiştirdiği satıra dokunulmaz. Olağan durumlar (kodun süresi doldu, ders saati dışı) `P0001` döner ve ekran hata kaydına yazılmaz; yoksa geç okutulan her kod saatlik hata e-postasına düşerdi. Okutma sonucu ekrandayken "Gelişmeler" penceresi bekler (iki pencere üst üste biniyordu).
+
+**Bilinen ve kabul edilen açık:** sınıftaki öğrenci kodu 20 saniye içinde arkadaşına iletebilir; arkadaş, kodu gördükten sonra giriş yaparak 2 dakika içinde kendi hesabıyla katılabilir. Konum kullanılmadığı için (KVKK: ek kişisel veri; iç mekânda yanılgı) bu kapatılamaz; öğretmen canlı sayıyı ("12 / 20 öğrenci katıldı") sınıftaki kişi sayısıyla karşılaştırır ve son sözü söyler.
+
+**Alternatifler:** Uygulama içi kamera tarayıcısı — ikinci bağımlılık ve kamera izni; telefonun kendi kamerası yeterli. Öğretmenin telefonunu öğrencinin okutması (tersi) — sırada bekleme. Konum — reddedildi (yukarıda). Ders bitince otomatik "Gelmedi" — zamanlanmış iş ve öğretmenin son sözünü elinden alır.

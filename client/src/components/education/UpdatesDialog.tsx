@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/auth/useAuth";
@@ -26,6 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Section } from "./types";
+import { isQrCheckInBusy, subscribeQrCheckIn } from "@/education/qrCheckIn";
 import { mascotTabForNotification, openMascot } from "./mascot/mascotEvents";
 import { useGuardianChild } from "./guardianChild/guardianChildState";
 import {
@@ -60,13 +61,21 @@ export function UpdatesDialog({
   const preferenceSettled = preference.isSuccess || preference.isError;
   const windowEnabled = preference.data ?? true;
   const [decided, setDecided] = useState(false);
+  // QR yoklama sonucu ekrandayken bekle (U8): iki pencere üst üste binmesin.
+  const qrBusy = useSyncExternalStore(subscribeQrCheckIn, isQrCheckInBusy);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const guardianChild = useGuardianChild();
 
   // İlk veri geldiğinde bir kez karar verilir (render sırasında eşitleme;
   // effect içinde durum yazmak zincirleme render demek).
-  if (!decided && userId && notifications.data && preferenceSettled) {
+  if (
+    !decided &&
+    !qrBusy &&
+    userId &&
+    notifications.data &&
+    preferenceSettled
+  ) {
     setDecided(true);
     if (
       shouldOpenUpdates({
