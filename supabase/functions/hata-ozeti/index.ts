@@ -1,5 +1,6 @@
 import { createClient, z } from "../_shared/deps.ts";
 import { digestMail, sameSecret } from "../_shared/errorDigestMail.ts";
+import { weeklyQueryMail } from "../_shared/weeklyQueryMail.ts";
 import { isSafeAddress } from "../_shared/mailMessage.ts";
 import { sendMail, smtpConfig } from "../_shared/mailer.ts";
 
@@ -13,6 +14,8 @@ import { sendMail, smtpConfig } from "../_shared/mailer.ts";
  * okunmaz.
  *
  * A3d (2026-12-05): özet, yavaşlayan işlemleri de taşır (p95 > 3 sn).
+ * A3e (2026-12-05): `{"rapor":"haftalik-sorgu"}` gövdesiyle haftalık yavaş
+ * sorgu özeti (`orbit-haftalik-sorgu`, pazartesi 09:07). Aynı parola ve alıcı.
  *
  * Yaptığı: gruplu özeti alır, kurum sahibine e-posta gönderir, e-posta
  * gittiyse "son özet" saatini ilerletir. Gitmezse saat ilerlemez; bir sonraki
@@ -61,6 +64,80 @@ const ozetSemasi = z.object({
   slow: z.array(yavasSemasi).default([]),
 });
 
+function istemciKur(url: string, anahtar: string) {
+  return createClient(url, anahtar, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+type Istemci = ReturnType<typeof istemciKur>;
+
+const govdeSemasi = z.object({
+  rapor: z.enum(["haftalik-sorgu"]).optional(),
+});
+
+const sorguSemasi = z.object({
+  query: z.string(),
+  role: z.string(),
+  calls: z.number().int(),
+  mean_ms: z.number(),
+  total_ms: z.number(),
+  share: z.number(),
+});
+
+const haftalikSemasi = z.object({
+  since: z.string(),
+  until: z.string(),
+  first: z.boolean(),
+  total_ms: z.number(),
+  queries: z.array(sorguSemasi),
+});
+
+/**
+ * Haftalık yavaş sorgu özeti (A3e): listeyi alır, e-postayı gönderir, sonra
+ * fotoğrafı yeniler. E-posta gitmezse fotoğraf yenilenmez; ertesi hafta iki
+ * haftalık fark gelir.
+ */
+async function haftalikSorguOzeti(
+  istemci: Istemci,
+  mail: NonNullable<ReturnType<typeof smtpConfig>>,
+  alici: string
+): Promise<Response> {
+  const { data, error } = await istemci.rpc("internal_weekly_query_report");
+  if (error) {
+    console.error(`${LOG} haftalık rapor okunamadı: ${error.code || "kodsuz"}`);
+    return yanit(500);
+  }
+  const rapor = haftalikSemasi.safeParse(data);
+  if (!rapor.success) {
+    console.error(`${LOG} haftalık rapor beklenen biçimde değil`);
+    return yanit(500);
+  }
+
+  try {
+    await sendMail(mail, weeklyQueryMail(alici, rapor.data));
+  } catch (hata) {
+    console.error(
+      `${LOG} haftalık e-posta gönderilemedi: ${hata instanceof Error ? hata.message : "bilinmeyen"}`
+    );
+    return yanit(502);
+  }
+
+  const { error: fotoHatasi } = await istemci.rpc(
+    "internal_weekly_query_snapshot_save"
+  );
+  if (fotoHatasi) {
+    // E-posta gitti ama fotoğraf yenilenmedi: ertesi hafta iki haftalık fark.
+    console.error(
+      `${LOG} fotoğraf yenilenemedi: ${fotoHatasi.code || "kodsuz"}`
+    );
+    return yanit(500);
+  }
+
+  console.log(`${LOG} haftalık gönderildi: ${rapor.data.queries.length} sorgu`);
+  return yanit(200);
+}
+
 function yanit(durum: number): Response {
   return new Response(null, {
     status: durum,
@@ -91,9 +168,16 @@ Deno.serve(async request => {
     return yanit(503);
   }
 
-  const istemci = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const istemci = istemciKur(supabaseUrl, serviceRoleKey);
+
+  // Hangi rapor: boş gövde saatlik hata özeti, `{"rapor":"haftalik-sorgu"}`
+  // haftalık yavaş sorgu özeti (A3e). Gövdeyi yalnız veritabanının
+  // zamanlanmış işi yazar; yine de şemayla doğrulanır.
+  const govde = govdeSemasi.safeParse(await request.json().catch(() => ({})));
+  if (!govde.success) return yanit(400);
+  if (govde.data.rapor === "haftalik-sorgu") {
+    return await haftalikSorguOzeti(istemci, mail, alici);
+  }
 
   const { data, error } = await istemci.rpc("internal_error_digest_pending");
   if (error) {
