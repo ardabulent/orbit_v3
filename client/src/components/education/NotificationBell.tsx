@@ -12,13 +12,11 @@ import {
 } from "@/communication/notificationService";
 import type { Section } from "./types";
 import { mascotTabForNotification, openMascot } from "./mascot/mascotEvents";
-
-const KNOWN_SECTIONS: Section[] = [
-  "İletişim",
-  "Ödevler",
-  "Sınavlar",
-  "Yoklama",
-];
+import { useGuardianChild } from "./guardianChild/guardianChildState";
+import {
+  notificationSection,
+  paymentNotificationChildId,
+} from "./notificationSections";
 
 function timeAgo(iso: string): string {
   const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -74,6 +72,7 @@ export function NotificationBell({
     }
   };
 
+  const guardianChild = useGuardianChild();
   const openItem = (item: AppNotification) => {
     setOpen(false);
     if (!item.readAt) void markRead([item.id]);
@@ -83,7 +82,13 @@ export function NotificationBell({
       openMascot(mascotTab);
       return;
     }
-    const section = KNOWN_SECTIONS.find(s => s === item.section);
+    const childId = paymentNotificationChildId(
+      item.kind,
+      item.body,
+      guardianChild.children
+    );
+    if (childId) guardianChild.select(childId);
+    const section = notificationSection(item.section);
     if (section) onNavigate(section);
   };
 

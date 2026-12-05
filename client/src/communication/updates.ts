@@ -16,6 +16,8 @@ export const UPDATE_GROUPS: { kind: NotificationKind; label: string }[] = [
   // Pazartesi "Haftalık raporunuz hazır" (2026-12-02): haftanın açılışı, en üstte.
   { kind: "weekly_report", label: "Haftalık rapor" },
   { kind: "exam", label: "Yaklaşan sınavlar" },
+  // U7: vadesi yaklaşan, bugün olan ya da geciken taksit.
+  { kind: "payment", label: "Ödemeler" },
   { kind: "announcement", label: "Duyurular" },
   { kind: "homework", label: "Ödevler" },
   { kind: "exam_result", label: "Sınav sonuçları" },

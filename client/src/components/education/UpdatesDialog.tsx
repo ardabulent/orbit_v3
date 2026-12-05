@@ -27,13 +27,11 @@ import {
 } from "@/components/ui/dialog";
 import type { Section } from "./types";
 import { mascotTabForNotification, openMascot } from "./mascot/mascotEvents";
-
-const KNOWN_SECTIONS: Section[] = [
-  "İletişim",
-  "Ödevler",
-  "Sınavlar",
-  "Yoklama",
-];
+import { useGuardianChild } from "./guardianChild/guardianChildState";
+import {
+  notificationSection,
+  paymentNotificationChildId,
+} from "./notificationSections";
 
 const tabStorage = () =>
   typeof window !== "undefined" ? window.sessionStorage : undefined;
@@ -64,6 +62,7 @@ export function UpdatesDialog({
   const [decided, setDecided] = useState(false);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const guardianChild = useGuardianChild();
 
   // İlk veri geldiğinde bir kez karar verilir (render sırasında eşitleme;
   // effect içinde durum yazmak zincirleme render demek).
@@ -122,7 +121,13 @@ export function UpdatesDialog({
       openMascot(mascotTab);
       return;
     }
-    const section = KNOWN_SECTIONS.find(s => s === item.section);
+    const childId = paymentNotificationChildId(
+      item.kind,
+      item.body,
+      guardianChild.children
+    );
+    if (childId) guardianChild.select(childId);
+    const section = notificationSection(item.section);
     if (section) onNavigate(section);
   };
 
