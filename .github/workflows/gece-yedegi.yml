@@ -21,6 +21,13 @@ name: Gece Yedeği
 #
 # Geri yükleme provası 2026-10-07'de yerelde yapıldı; tarif ve bulunan açık
 # ops/yedek/README.md'de.
+#
+# "Dün yedek alınmadı" alarmı (A3b, 2026-12-05): koşu sonunda Healthchecks.io'ya
+# sinyal gider: başarıda "bitti", hatada "başarısız". GitHub zamanlanmış işi
+# hiç başlatmazsa (3 Aralık'ta oldu) sinyal hiç gitmez ve Healthchecks.io
+# kurum sahibine e-posta atar. Sinyal adresi ikinci sır:
+# HEALTHCHECKS_YEDEK_URL (https://hc-ping.com/<uuid>). Yoksa yedek yine alınır,
+# yalnız uyarı yazılır. Sinyal veri taşımaz; yalnız adrese boş istek.
 
 on:
   schedule:
@@ -155,3 +162,29 @@ jobs:
           if-no-files-found: error
           # Zaten sıkıştırılmış ve şifreli; yeniden sıkıştırmak boşa.
           compression-level: 0
+
+      # A3b: sinyal yedeğin sonucunu değiştirmez. Gönderilemezse yalnız uyarı:
+      # Healthchecks.io sinyal gelmediği için zaten alarm verir.
+      - name: Yedek alarmına bildir
+        if: always()
+        env:
+          SINYAL_URL: ${{ secrets.HEALTHCHECKS_YEDEK_URL }}
+          SONUC: ${{ job.status }}
+        run: |
+          if [ -z "$SINYAL_URL" ]; then
+            echo "::warning::HEALTHCHECKS_YEDEK_URL sırrı tanımlı değil; 'dün yedek yok' alarmı çalışmıyor (PLATFORM_SETTINGS.md §3.8)."
+            exit 0
+          fi
+          case "$SINYAL_URL" in
+            https://hc-ping.com/*) ;;
+            *)
+              echo "::warning::HEALTHCHECKS_YEDEK_URL https://hc-ping.com/ ile başlamıyor; sinyal gönderilmedi."
+              exit 0
+              ;;
+          esac
+          if [ "$SONUC" = "success" ]; then hedef="$SINYAL_URL"; else hedef="$SINYAL_URL/fail"; fi
+          if curl -fsS -m 10 --retry 5 -o /dev/null "$hedef"; then
+            echo "Yedek alarmına bildirildi: $SONUC"
+          else
+            echo "::warning::Healthchecks.io'ya sinyal gönderilemedi; alarm birazdan 'yedek yok' diyebilir."
+          fi

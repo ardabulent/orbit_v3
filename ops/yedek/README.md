@@ -80,3 +80,4 @@ Prova 2026-10-07'de yerelde yapıldı. Sayılar birebir tuttu, kurum kodu sayac�
 - **Günde bir yedek.** Kötü günde en fazla bir günlük veri kaybolur. Saniyesi saniyesine dönüş (PITR) Supabase Pro ister.
 - **Yedeğin tek kopyası GitHub'da.** GitHub hesabı kaybedilirse yedekler de gider. İkinci bir kopya (ör. ayda bir bilgisayara indirmek) elle yapılır.
 - **Hata bildirimi:** gece görevi başarısız olursa GitHub, görevi son değiştirene e-posta atar.
+  - **Sonradan düzeltme (2026-12-05, A3b):** görev hiç başlamazsa GitHub e-posta atmıyordu (3 Aralık'ta yedek hiç koşmadı, kimse haber almadı). Artık koşu sonunda Healthchecks.io'ya sinyal gider; son başarılı yedekten 36 saat geçerse kurum sahibine e-posta. Kurulum: `.ai/PLATFORM_SETTINGS.md` §3.8, sır `HEALTHCHECKS_YEDEK_URL`.
