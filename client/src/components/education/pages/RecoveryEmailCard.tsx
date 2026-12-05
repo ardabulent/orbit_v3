@@ -11,6 +11,10 @@ import {
 import { settingsKeys } from "@/settings/settingsQueries";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  HUMAN_CHECK_PENDING_TEXT,
+  useHumanCheck,
+} from "@/components/auth/useHumanCheck";
 
 type Step =
   { kind: "view" } | { kind: "email" } | { kind: "code"; email: string };
@@ -39,6 +43,8 @@ export function RecoveryEmailCard({
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // A4a: kod gönderimi robot doğrulamasıyla; site anahtarı yoksa kapalı.
+  const humanCheck = useHumanCheck("kurtarma-eposta");
 
   const refresh = async () => {
     if (identity?.userId) {
@@ -63,13 +69,23 @@ export function RecoveryEmailCard({
     }
   };
 
-  const send = () =>
-    run(async () => {
+  const send = () => {
+    if (humanCheck.enabled && !humanCheck.token) {
+      setMessage(humanCheck.problem ?? HUMAN_CHECK_PENDING_TEXT);
+      return Promise.resolve();
+    }
+    return run(async () => {
       const address = email.trim();
-      await sendRecoveryCode(address);
+      try {
+        await sendRecoveryCode(address, humanCheck.token);
+      } finally {
+        // Jeton tek kullanımlık: "Yeniden gönder" için yenisi gerekir.
+        humanCheck.reset();
+      }
       setCode("");
       setStep({ kind: "code", email: address });
     });
+  };
 
   const confirm = (target: string) =>
     run(async () => {
@@ -175,6 +191,9 @@ export function RecoveryEmailCard({
           </button>
         </form>
       ) : null}
+
+      {/* E-posta ve kod adımlarında ortak: "Kodu yeniden gönder" de jeton ister. */}
+      {step.kind !== "view" ? humanCheck.node : null}
 
       {step.kind === "code" ? (
         <form

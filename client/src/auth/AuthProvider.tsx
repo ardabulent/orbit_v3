@@ -529,26 +529,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIdentity(createDemoIdentity(role));
   }, []);
 
-  const requestPasswordReset = useCallback(async (identifier: string) => {
-    if (isDemoMode) {
-      throw new Error(
-        "Şifre sıfırlama yalnızca canlı ortamda kullanılabilir. Demoda giriş rol kartlarıyla yapılır."
-      );
-    }
+  const requestPasswordReset = useCallback(
+    async (identifier: string, captchaToken?: string | null) => {
+      if (isDemoMode) {
+        throw new Error(
+          "Şifre sıfırlama yalnızca canlı ortamda kullanılabilir. Demoda giriş rol kartlarıyla yapılır."
+        );
+      }
 
-    if (!supabaseConfigured) {
-      throw new Error(
-        "Giriş servisi yapılandırılmamış. Sistem yöneticisine başvurun."
-      );
-    }
+      if (!supabaseConfigured) {
+        throw new Error(
+          "Giriş servisi yapılandırılmamış. Sistem yöneticisine başvurun."
+        );
+      }
 
-    // Bağlantıyı GoTrue değil `request-password-reset` üretir ve kişinin
-    // doğrulanmış kurtarma adresine gönderir (2026-10-13, #118): giriş
-    // numarasıyla açılan hesapların adresi (`…@orbit.invalid`) posta almaz.
-    // Hesabın var olup olmadığı yanıttan anlaşılmaz; yalnız servis hataları
-    // yukarı taşınır.
-    await requestPasswordResetLink(identifier);
-  }, []);
+      // Bağlantıyı GoTrue değil `request-password-reset` üretir ve kişinin
+      // doğrulanmış kurtarma adresine gönderir (2026-10-13, #118): giriş
+      // numarasıyla açılan hesapların adresi (`…@orbit.invalid`) posta almaz.
+      // Hesabın var olup olmadığı yanıttan anlaşılmaz; yalnız servis hataları
+      // yukarı taşınır.
+      await requestPasswordResetLink(identifier, captchaToken);
+    },
+    []
+  );
 
   const completePasswordReset = useCallback(
     async (newPassword: string) => {

@@ -101,7 +101,10 @@ export type AuthContextValue = {
    * Bağlantı doğrulanmış kurtarma adresine gider; hesabın kayıtlı olup
    * olmadığını sızdırmaz.
    */
-  requestPasswordReset: (identifier: string) => Promise<void>;
+  requestPasswordReset: (
+    identifier: string,
+    captchaToken?: string | null
+  ) => Promise<void>;
   /** Yeni şifreyi kaydeder ve oturumu kapatır; kullanıcı yeni şifresiyle giriş yapar. */
   completePasswordReset: (newPassword: string) => Promise<void>;
   /** Şifre belirlemeden vazgeçildiğinde kurtarma oturumunu kapatır. */

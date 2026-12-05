@@ -11,6 +11,7 @@ import {
   finishFunctionCall,
   idempotencyKeyFrom,
 } from "../_shared/requestGuard.ts";
+import { checkHuman, humanCheckFailure } from "../_shared/humanCheck.ts";
 
 /**
  * Kurtarma adresine doğrulama kodu gönderir (2026-10-13, #118).
@@ -21,6 +22,9 @@ import {
  * oturumla çağrılır ve pgTAP ile sınanır. Adres yalnız kod doğrulanınca
  * `profiles.recovery_email`'e yazılır.
  *
+ * Robot doğrulaması (A4a, 2026-12-05): kod gönderilmeden önce Turnstile
+ * jetonu doğrulanır (kapıdan önce: geçmeyen istek sınırı tüketmez).
+ *
  * Hız sınırı ortak çağrı kapısında (varsayılan saatte 10); kilitli hesap
  * (geçici şifre) kod isteyemez.
  */
@@ -30,6 +34,8 @@ const LOG = "[recovery-email]";
 
 const requestSchema = z.object({
   email: z.string().trim().min(5).max(254),
+  // A4a: Turnstile jetonu. Anahtar tanımlıyken zorunlu (`humanCheck.ts`).
+  captchaToken: z.string().max(2048).optional(),
 });
 
 Deno.serve(async request => {
@@ -80,6 +86,23 @@ Deno.serve(async request => {
     input = requestSchema.parse(await request.json());
   } catch {
     return jsonResponse({ error: "invalid_input" }, 400, origin);
+  }
+
+  // A4a: robot doğrulaması. Gizli anahtar yoksa (yerel, demo) kapalıdır.
+  const insanMi = await checkHuman({
+    secret: Deno.env.get("TURNSTILE_SECRET_KEY"),
+    token: input.captchaToken,
+    action: "kurtarma-eposta",
+    remoteIp: request.headers.get("cf-connecting-ip"),
+  });
+  const robotHatasi = humanCheckFailure(insanMi);
+  if (robotHatasi) {
+    console.warn(`${LOG} robot doğrulaması: ${insanMi}`);
+    return jsonResponse(
+      { error: robotHatasi.error },
+      robotHatasi.status,
+      origin
+    );
   }
 
   const adminClient = createClient(supabaseUrl, serviceRoleKey, {

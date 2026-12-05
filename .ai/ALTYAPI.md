@@ -112,16 +112,17 @@ Her satır: parça düşerse kullanıcı ne görür · bugünkü koruma · açı
 
 Kural: sağlayıcı bir tercihtir, bağımlılık değil (`AGENTS.md` kısıt 6). Kendi sunucuya (Hetzner) taşınma günü her parçanın karşılığı:
 
-| Parça          | Sağlayıcıya bağ                                                | Taşınırken                                                                                   |
-| -------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Postgres + RLS | Düz Postgres; `auth.uid()` jetondan okunur                     | Supabase açık kaynak yığını Docker'da (CI'da her PR'da zaten böyle koşuyor)                  |
-| Auth (GoTrue)  | Supabase'in açık kaynak bileşeni                               | Aynı yığınla gelir; kullanıcılar `auth` şemasıyla birlikte taşınır (gece yedeği bunu alıyor) |
-| Storage        | İstemci standart HTTP uç noktası kullanıyor (`fileStorage.ts`) | S3 uyumlu her depo; **dosyaların kendisi yedekte yok** (§4-c)                                |
-| Realtime       | 2 kanal                                                        | Aynı yığınla gelir ya da kendi WebSocket'imiz                                                |
-| Edge Functions | Deno, `Deno.serve`                                             | Herhangi bir Deno/Node sunucusu                                                              |
-| pg_cron        | Standart Postgres eklentisi                                    | Aynen                                                                                        |
-| Statik arayüz  | Vercel; CSP başlıkları `vercel.json`'da, Supabase adresi sabit | Her statik barındırma; başlıklar ve adres elle taşınır                                       |
-| E-posta        | SMTP (standart)                                                | Ayar değişikliği                                                                             |
+| Parça             | Sağlayıcıya bağ                                                                          | Taşınırken                                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Postgres + RLS    | Düz Postgres; `auth.uid()` jetondan okunur                                               | Supabase açık kaynak yığını Docker'da (CI'da her PR'da zaten böyle koşuyor)                                              |
+| Auth (GoTrue)     | Supabase'in açık kaynak bileşeni                                                         | Aynı yığınla gelir; kullanıcılar `auth` şemasıyla birlikte taşınır (gece yedeği bunu alıyor)                             |
+| Storage           | İstemci standart HTTP uç noktası kullanıyor (`fileStorage.ts`)                           | S3 uyumlu her depo; **dosyaların kendisi yedekte yok** (§4-c)                                                            |
+| Realtime          | 2 kanal                                                                                  | Aynı yığınla gelir ya da kendi WebSocket'imiz                                                                            |
+| Edge Functions    | Deno, `Deno.serve`                                                                       | Herhangi bir Deno/Node sunucusu                                                                                          |
+| pg_cron           | Standart Postgres eklentisi                                                              | Aynen                                                                                                                    |
+| Statik arayüz     | Vercel; CSP başlıkları `vercel.json`'da, Supabase adresi sabit                           | Her statik barındırma; başlıklar ve adres elle taşınır                                                                   |
+| E-posta           | SMTP (standart)                                                                          | Ayar değişikliği                                                                                                         |
+| Robot doğrulaması | Cloudflare Turnstile (A4a); sunucu tarafı düz bir HTTP çağrısı (`_shared/humanCheck.ts`) | hCaptcha aynı biçimde doğrular: yalnız doğrulama adresi ve betik adresi değişir. Gizli anahtar yoksa doğrulama kapalıdır |
 
 Taşınabilirliği bozan yeni bir bağ yok. Tek pürüz: Supabase adresinin CSP'de sabit yazılı olması (`vite.config.ts` derlemede uyuşmazlığı yakalıyor).
 

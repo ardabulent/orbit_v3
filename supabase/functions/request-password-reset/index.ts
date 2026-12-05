@@ -7,6 +7,7 @@ import {
 import { sendMail, smtpConfig } from "../_shared/mailer.ts";
 import { orbitHtml } from "../_shared/mailMessage.ts";
 import { syntheticEmailFor } from "../_shared/syntheticEmail.ts";
+import { checkHuman, humanCheckFailure } from "../_shared/humanCheck.ts";
 
 /**
  * Şifremi unuttum (2026-10-13, #118).
@@ -23,6 +24,9 @@ import { syntheticEmailFor } from "../_shared/syntheticEmail.ts";
  * gönderimi kadar uzun sürseydi, süreye bakarak hangi numaraların gerçek
  * olduğu öğrenilebilirdi.
  *
+ * Robot doğrulaması (A4a, 2026-12-05): Turnstile jetonu hesap aranmadan
+ * ÖNCE doğrulanır; geçmezse 403, Cloudflare'e ulaşılamazsa 503.
+ *
  * Hız sınırı SQL'de (`internal_claim_password_reset`): kaynak başına saatte
  * 10 istek, kişi başına saatte 3, sistemde saatte 100 gönderim. Kaynak
  * (2026-10-25, ana plan 2.13) Cloudflare'in yazdığı `cf-connecting-ip`'dir;
@@ -32,6 +36,8 @@ import { syntheticEmailFor } from "../_shared/syntheticEmail.ts";
 
 const requestSchema = z.object({
   identifier: z.string().trim().min(3).max(254),
+  // A4a: Turnstile jetonu. Anahtar tanımlıyken zorunlu (`humanCheck.ts`).
+  captchaToken: z.string().max(2048).optional(),
 });
 
 const LOGIN_NUMBER = /^[1-9]\d{3}[1-9]\d{3}$/;
@@ -99,6 +105,23 @@ Deno.serve(async request => {
     input = requestSchema.parse(await request.json());
   } catch {
     return jsonResponse({ error: "invalid_input" }, 400, origin);
+  }
+
+  // A4a: robot doğrulaması. Gizli anahtar yoksa (yerel, demo) kapalıdır.
+  const insanMi = await checkHuman({
+    secret: Deno.env.get("TURNSTILE_SECRET_KEY"),
+    token: input.captchaToken,
+    action: "sifre-sifirlama",
+    remoteIp: request.headers.get("cf-connecting-ip"),
+  });
+  const robotHatasi = humanCheckFailure(insanMi);
+  if (robotHatasi) {
+    console.warn(`[request-password-reset] robot doğrulaması: ${insanMi}`);
+    return jsonResponse(
+      { error: robotHatasi.error },
+      robotHatasi.status,
+      origin
+    );
   }
 
   const loginEmail = loginEmailFor(input.identifier);

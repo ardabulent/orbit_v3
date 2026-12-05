@@ -50,6 +50,11 @@ const ERROR_TEXT: Record<string, string> = {
   request_in_progress:
     "İsteğiniz işleniyor, birkaç saniye sonra tekrar deneyin.",
   invalid_input: "Giriş numaranızı (8 hane) ya da e-posta adresinizi yazın.",
+  // A4a: robot doğrulaması (`supabase/functions/_shared/humanCheck.ts`).
+  human_check_failed:
+    "Robot doğrulaması geçilemedi. Sayfayı yenileyip tekrar deneyin.",
+  human_check_unavailable:
+    "Robot doğrulaması şu anda yapılamıyor. Birkaç dakika sonra tekrar deneyin.",
 };
 
 async function functionErrorText(
@@ -72,11 +77,19 @@ export function isRecoveryIdentifier(value: string): boolean {
   return resolveLoginIdentifier(value) !== null;
 }
 
+/**
+ * `captchaToken`: robot doğrulama jetonu (A4a). Doğrulama kapalıysa
+ * gönderilmez; sunucu anahtar tanımlıyken jetonsuz isteği reddeder.
+ */
 export async function requestPasswordResetLink(
-  identifier: string
+  identifier: string,
+  captchaToken?: string | null
 ): Promise<void> {
   const { error } = await supabase.functions.invoke("request-password-reset", {
-    body: { identifier: identifier.trim() },
+    body: {
+      identifier: identifier.trim(),
+      ...(captchaToken ? { captchaToken } : {}),
+    },
   });
   if (error) {
     throw new Error(
@@ -89,9 +102,12 @@ export async function requestPasswordResetLink(
   }
 }
 
-export async function sendRecoveryCode(email: string): Promise<void> {
+export async function sendRecoveryCode(
+  email: string,
+  captchaToken?: string | null
+): Promise<void> {
   const { error } = await supabase.functions.invoke("recovery-email", {
-    body: { email: email.trim() },
+    body: { email: email.trim(), ...(captchaToken ? { captchaToken } : {}) },
     // Her deneme yeni bir istek: aynı anahtar, gönderilemeyen bir kodun
     // sonucunu tekrar oynatırdı.
     headers: { "Idempotency-Key": crypto.randomUUID() },

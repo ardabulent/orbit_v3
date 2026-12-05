@@ -106,7 +106,8 @@ client/src/
 │   ├── credentials/        # Giriş fişi: bir kez göster, yazdır. Operatör ve kurum
 │   │                       #   yöneticisi aynı bileşeni kullanır; ikinci kopya yok
 │   ├── auth/               # AuthShell (+ AuthAlert, AuthFieldError) + SetPasswordScreen, ForgotPasswordScreen,
-│   │                       #   ForcePasswordChangeScreen (ilk giriş kilidi), AccountSwitchMenu
+│   │                       #   ForcePasswordChangeScreen (ilk giriş kilidi), AccountSwitchMenu,
+│   │                       #   useHumanCheck (robot doğrulama kutusu, A4a)
 │   ├── educationAccess.ts  # Rol bazlı yetki matrisi (RBAC)
 │   ├── educationAccess.test.ts # Vitest yetki testleri
 │   ├── OrbitMark.tsx       # Logo / Marka bileşeni
@@ -117,6 +118,7 @@ client/src/
 │   ├── authService.ts      # loadMembershipIdentity / loadPlatformOperatorIdentity
 │   ├── accountLinkService.ts # Kişi kaydı, bağlama kodu üretme/bağlama, kardeş hesaplar, geçiş
 │   ├── recoveryService.ts # Kurtarma adresi (kod gönder/doğrula/kaldır) ve numarayla şifremi unuttum (2026-10-13)
+│   ├── turnstile.ts        # Robot doğrulaması: Turnstile betiğini yükler; site anahtarı yoksa kapalı (A4a, 2026-12-05)
 │   ├── types.ts            # AuthIdentity — üyelik ve platform operatörlüğü iki bağımsız eksen
 │   ├── loginIdentifier.ts  # Giriş numarası ↔ sentetik adres; giriş ekranına bağlı (E3)
 │   ├── loginErrors.ts      # Giriş hatasının sebebi ve Türkçe mesajı, biçim denetimi; kayıtlı olmayan numara ayrı mesaj almaz (Y5)
