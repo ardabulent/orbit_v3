@@ -94,6 +94,7 @@ client/src/
 │   │   ├── EducationSidebar.tsx / EducationTopBar.tsx / UnsavedChangesDialog.tsx # Kenar menü, üst çubuk, ayrılma uyarısı
 │   │   ├── dashboards/       # AdminDashboard, TeacherDashboard, StudentDashboard, ParentDashboard
 │   │   ├── guardianChild/    # Veli çocuk seçicisi: üst çubukta, bütün veli sekmelerinde geçerli (#423)
+│   │   ├── mascot/           # Maskot (U6): sağ alttaki yardım düğmesi ve paneli; SSS okuma (rol süzgeçli, aramalı) ve yöneticinin SSS düzenlemesi
 │   │   ├── profile/          # Ortada açılan profil kartı ve role özel özeti (pilot planı Y2)
 │   │   ├── weekly/           # Haftalık Rapor sekmesi: rol başına haftalık özet + bu haftanın planı (4.18)
 │   │   ├── familyTabLoading.ts # Liste yalnız onu kullanan sekme açıkken / rolün menüsünde varsa okunur (#441; personel de 2026-10-25, ana plan 5.2)
@@ -192,7 +193,9 @@ client/src/
 │   ├── messageService.ts   # Kişiler, konuşmalar, mesajlar (yalnız RPC + RLS okuma)
 │   ├── notificationService.ts # Zil: son 30 bildirim, okunmamış sayısı, okundu işaretleme
 │   ├── updates.ts          # Girişteki "Gelişmeler" penceresi: okunmamışları türe göre grupla, oturumda bir kez (4.11). Ekranı `components/education/UpdatesDialog.tsx`
-│   └── communicationQueries.ts # Kullanıcıya özel anahtarlar (`communication`)
+│   ├── faqService.ts       # Sık sorulan sorular (U6, 2026-12-05): oku, ekle, düzelt, arşivle; rol süzgeci ve Türkçe arama saf fonksiyonlarda. Ekranı `components/education/mascot/`
+│   ├── faqStarterEntries.ts # "Hazır sorularla başla": cevapsız taslak sorular (hazır cevap yok)
+│   └── communicationQueries.ts # Kullanıcıya özel anahtarlar (`communication`); SSS anahtarı kurumla
 ├── realtime/               # Kurum kanalı aboneliği (v1.3-05)
 │   ├── useOrganizationChannel.ts  # `org:<id>` özel kanalı; tek abonelik, tek yer
 │   ├── realtimeMapping.ts  # Tablo → sorgu anahtarı eşlemesi (K-06)

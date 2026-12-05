@@ -6,6 +6,7 @@ import {
   loadMessageContacts,
   loadMessages,
 } from "./messageService";
+import { loadFaqEntries } from "./faqService";
 import {
   loadNotifications,
   loadUnreadNotifications,
@@ -30,6 +31,9 @@ export const communicationKeys = {
     ["communication", "messages", { conversationId }] as const,
   contacts: (userId: string) =>
     ["communication", "contacts", { userId }] as const,
+  // SSS kurumun ortak içeriği; anahtar kurumla (U6).
+  faq: (organizationId: string) =>
+    ["communication", "faq", { organizationId }] as const,
 };
 
 function useLiveUserId(): string | null {
@@ -91,5 +95,19 @@ export function useMessageContacts(options?: { enabled?: boolean }) {
     queryFn: loadMessageContacts,
     enabled: Boolean(userId) && (options?.enabled ?? true),
     staleTime: 60_000,
+  });
+}
+
+/** Sık sorulan sorular (U6). Demo kipinde yok; kayıtlar gerçek kurumdan gelir. */
+export function useFaqEntries() {
+  const { identity } = useAuth();
+  const organizationId =
+    isDemoMode || !identity?.membership
+      ? ""
+      : identity.membership.organizationId;
+  return useQuery({
+    queryKey: communicationKeys.faq(organizationId),
+    queryFn: loadFaqEntries,
+    enabled: Boolean(organizationId),
   });
 }

@@ -428,6 +428,65 @@ export async function ozellikleriKur({
     await tablo("yanlış soru defteri", S, "POST", "mistake_entries", kayitlar);
   }
 
+  // Sık sorulan sorular (U6): kurumun yazdığı cevaplarla yayında; biri
+  // taslak (yönetici "Cevap bekliyor" durumunu da görsün).
+  const sss = (category, question, answer, okur, sortOrder) => ({
+    organization_id: org,
+    category,
+    question,
+    answer,
+    for_students: okur.includes("ö"),
+    for_guardians: okur.includes("v"),
+    for_teachers: okur.includes("t"),
+    is_published: answer !== "",
+    sort_order: sortOrder,
+  });
+  await tablo("sık sorulan sorular", ADM, "POST", "faq_entries", [
+    sss(
+      "registration",
+      "Kayıt yenileme ne zaman yapılır?",
+      "Kayıt yenileme her yıl haziranın son haftası başlar. Ön kayıt için sekreterliğe uğramanız ya da bizi aramanız yeterli.",
+      "v",
+      10
+    ),
+    sss(
+      "payment",
+      "Taksit tutarımı ve tarihlerimi nereden görebilirim?",
+      "Kayıt ve Ödemeler sekmesinde her taksitin tutarı, vadesi ve ödenip ödenmediği görünür.",
+      "v",
+      10
+    ),
+    sss(
+      "lessons",
+      "Kaçırdığım dersin telafisi nasıl yapılır?",
+      "Telafi dersleri cumartesi 10.00'da yapılır. Hangi derse katılacağınızı danışman öğretmeninize bildirin.",
+      "öv",
+      10
+    ),
+    sss(
+      "lessons",
+      "Devamsızlık hakkım ne kadar?",
+      "Dönem başına en fazla 10 ders. Devamsızlığınızı Yoklama sekmesinden takip edebilirsiniz.",
+      "öv",
+      20
+    ),
+    sss(
+      "exams",
+      "Deneme sonuçları ne zaman açıklanır?",
+      "Denemeden sonraki ilk iş günü, Sınavlar sekmesinde. Yanlışlarınız Yanlış Defteri'ne de düşer.",
+      "öv",
+      10
+    ),
+    sss(
+      "other",
+      "İzin ya da rapor bildirimini nasıl yaparım?",
+      "Gün Planı'na not düşün ve müdür yardımcısına haber verin; ders programındaki vekil ataması yöneticiden yapılır.",
+      "t",
+      10
+    ),
+    sss("other", "Servis güzergâhları nereden öğrenilir?", "", "öv", 20),
+  ]);
+
   log("özellik örnekleri kuruldu");
 }
 

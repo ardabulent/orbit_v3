@@ -105,6 +105,7 @@ async function loadMembershipIdentity(
       organizationCode: organizationResult.data.code,
       branchId: branchResult.data?.id ?? membership.branch_id,
       branchName: branchResult.data?.name ?? null,
+      orgWide: membership.branch_id === null,
     },
     closed: Boolean(organizationResult.data.archived_at),
   };

@@ -202,6 +202,7 @@
 - A3e yavaş sorgu özeti: pazartesi 09:07 e-posta, en çok süre harcayan 10 sorgu; pg_stat_statements sıfırlanmaz, haftalık fotoğrafla fark alınır; yalnız değerleri gizlenmiş sorgular
 - A4 robot doğrulaması: Cloudflare Turnstile, her istekte, görünmez kipte; sunucu doğrular, anahtar yoksa kapalı, Cloudflare'e ulaşılamazsa kilitli; iki PR (A4a kendi fonksiyonlarımız, A4b Supabase Auth)
 - C1b: Cloudflare Workers (Pages değil); önce workers.dev, alan adı sonra; önizlemeler kapalı; yan yana kur, geç, en son kapat; başlıklar tek kaynaktan
+- U6 maskot: SSS'yi kurum yazar; birebir mesajlaşma kalkar, yerine günde 5 soruluk tek cevaplı soru formu
 
 ---
 
@@ -4111,7 +4112,9 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 
 **Durum:** Kabul edildi · uygulandı (mesajlaşma PR'ı, göç `20261031000000`)
 **Tarih:** 2026-10-12
-**Onaylayan:** Arda Bülent (üç soru bu oturumda soruldu ve cevaplandı)
+
+> **Sonradan düzeltme (2026-12-05, kurum sahibi):** birebir mesajlaşma **kaldırılıyor**; yerine maskottaki tek cevaplı soru formu geliyor (günde 5 soru). Gerekçe ve ayrıntı: "U6 maskot: SSS'yi kurum yazar; birebir mesajlaşma kalkar, yerine günde 5 soruluk tek cevaplı soru formu". Kaldırma U6'nın 3. PR'ında yapılır; bildirimler (duyuru, ödev, sınav sonucu, devamsızlık) aynen kalır.
+> **Onaylayan:** Arda Bülent (üç soru bu oturumda soruldu ve cevaplandı)
 
 **Kullanıcının seçimleri:**
 
@@ -5392,3 +5395,26 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Alternatifler:** Vercel Pro (sıfır iş, yılda 240 $; ilk ücretli kurumdan önce zorunlu olurdu). Cloudflare Pages (iş aynı, geleceği zayıf; tek artısı alan adını Cloudflare dışında yönetebilmek). Alan adını bekleyip tek geçiş (birkaç gün gecikme; kurum sahibi önce workers.dev'i seçti).
 
 **Kaynaklar:** Vercel Terms of Service · Vercel Pro Plan · Cloudflare Workers Best Practices · Migrate from Pages to Workers · Workers static assets Billing and Limitations · Workers Limits · Workers Builds limits · Workers SPA routing (developers.cloudflare.com, 2026-12-05'te okundu).
+
+---
+
+### Karar: U6 maskot: SSS'yi kurum yazar; birebir mesajlaşma kalkar, yerine günde 5 soruluk tek cevaplı soru formu
+
+**Durum:** Kabul edildi · 1. PR (SSS ve maskot) uygulandı, 2. ve 3. PR sırada · ROADMAP U6
+**Tarih:** 2026-12-05
+**Onaylayan:** Arda Bülent (tasarım bu oturumda adım adım soruldu ve cevaplandı)
+
+**Bağlam:** U6 (eski 4.13) "maskot: SSS ve kuruma sor" maddesi. İlk tasarımda "Kuruma sor" mevcut birebir mesajlaşmaya bağlanacaktı. Kurum sahibi iki kaygı getirdi: mesajlaşma kullanıcılar arasında sohbete dönüşür, ve çok mesaj veritabanını şişirir. Ölçüm (2026-12-05, canlı, salt okunur): veritabanı 20 MB, mesaj tablosu 96 kB ve 1 mesaj — özellik fiilen kullanılmıyor. Mevcut sınırlar: mesaj 2000 karakter, dakikada 30 mesaj, 30 günde silme; **günlük sınır yoktu**.
+
+**Karar:**
+
+1. **SSS'yi kurum yazar.** Yalnız kurumun bütününün yöneticisi (şubesiz) yazar ve düzeltir; şube yöneticisi okur. Her kayıtta okurlar işaretlenir (öğrenci / veli / öğretmen); kategori sabit listeden (Kayıt · Ücret ve ödeme · Dersler ve telafi · Sınavlar · Diğer). Silme yok, arşivlenir. Cevapsız ya da okursuz kayıt yayına çıkamaz (veritabanı kısıtı). Yapay zekâ yok: cevabı kurum verir.
+2. **"Hazır sorularla başla":** dershanelerde sık sorulan sorular cevapsız taslak olarak eklenir; hazır cevap yok, çünkü genel bir cevap kuruma uymayabilir ve veliye yanlış bilgi gider.
+3. **Maskot** her sekmede sağ altta; telefonda alt menünün üstünde, panel tam ekran. Karakter özgündür (ORBIT'ten türetilmiş yüzlü gezegen ve uydu, SVG).
+4. **Birebir mesajlaşma kaldırılır** (İletişim sekmesinde yalnız Duyurular kalır). Gerekçeler: sohbete dönüşme kaygısı; **çocuk güvenliği** — öğretmen ile öğrencinin kimsenin göremediği birebir yazışması dershane için risk; kullanılmıyor, pilottan önce kaldırmak kolay. Önce ekran ve fonksiyon yetkileri kapanır, tablolar ayrı bir PR'da silinir.
+5. **Yerine soru formu, sohbet değil:** "Kime?" = **Kurum** (kurumun seçtiği tek yönetici; seçilmemişse kurucu yönetici) ya da **Öğretmenim** (sınıfını okutan öğretmen; eski "kim kime" kuralı). Günde toplam **5 soru**, **500 karakter**, **tek cevap**; kalan hak ekranda yazar; soru ve cevap **30 gün** sonra silinir. Soruyu yalnız soran ve alan görür; diğer yöneticiler görmez. Yönetici cevaplarken "SSS'ye de ekle" diyebilir: kayıt **taslak** olarak kopyalanır (kişisel bilgi temizlensin diye), soranın adı kopyalanmaz.
+6. Üç PR: (1) SSS ve maskot, (2) soru formu, bildirimler, sınır ve 30 gün, (3) birebir mesajlaşmanın kaldırılması.
+
+**Etki:** Şişme fiilen kapanır: bir kişi günde en fazla 5 × 500 karakter yazabilir. SSS tablosu kurum başına birkaç düzine satırdır. Gece yedeği iki tabloyu da kendiliğinden kapsar (90 gün, şifreli). Yedekte yüklenen dosyaların olmaması ayrı bir açık: #586.
+
+**Alternatifler:** Ortak "kurum gelen kutusu" (bütün yöneticiler görür) — "iki kişilik konuşma" ve "yönetici başkasının yazışmasını görmez" ilkelerini değiştirir, iş iki katı. Mesajlaşmaya yalnız günlük sınır koymak (öğrenci ve veli 100, personel 500) — şişmeyi çözer ama sohbet ve çocuk güvenliği kaygısını çözmez. Öğrencilere mesajlaşmayı kapatan kurum ayarı — veli hesabında aynı açık kalır.

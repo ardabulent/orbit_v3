@@ -14,6 +14,12 @@ export type MembershipIdentity = {
   organizationCode: number | null;
   branchId: string | null;
   branchName: string | null;
+  /**
+   * Üyelik gerçekten şubesiz mi (kurumun bütünü). `branchId` ekranda
+   * gösterilmek için şubesiz üyeye varsayılan şubeyi taşır; ondan
+   * çıkarılamaz (U6, 2026-12-05). Yalnız kullanıcı deneyimi içindir.
+   */
+  orgWide: boolean;
 };
 
 /** Platform operatörlüğünden gelen kimlik yüzü. */

@@ -57,6 +57,7 @@ describe("demo örnek verisi", () => {
       '"tracking_threshold_defaults"',
       '"homework_attachments"',
       '"mistake_entries"',
+      '"faq_entries"',
     ])
       expect(ozellikler).toContain(yer);
     const tohum = oku("scripts/yerel-tohum-coklu.mjs");
