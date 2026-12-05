@@ -5387,6 +5387,8 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 **Sonradan ek (2026-12-05) — 4. adım:** demo sitesi aynı depodan ikinci Worker `orbit-demo`; ayrı ayar dosyası `wrangler.demo.json` (yalnız ad farklı, test zorlar), deploy komutu `--config wrangler.demo.json`. Demo/canlı seçimi dosyada değil derleme değişkeni `ORBIT_DEMO_SITE=1`'de kalır (A2). Bulgu: Vercel `orbit-demo` projesi `main` derlemelerini yayına almıyordu, demo adresi eski kalmıştı; Cloudflare kopyası güncel. Ayrıntı `PLATFORM_SETTINGS.md` §3.11.
 
+**Sonradan ek (2026-12-05) — 5. adım:** ana adres Cloudflare: Supabase Site URL, depo adresi, sağlık işi, demo sıfırlamanın kaynağı ve hata çözme betiği. Vercel ve izin listelerindeki Vercel adresleri 6. adıma kadar kalır. Şifre sıfırlama bağlantısı zaten isteğin geldiği siteye gidiyor. Yan bulgu: `hata-coz.mjs` A4'ten beri robot doğrulaması anahtarı olmadan derlediği için hiçbir sürümü çözemiyordu; düzeltildi.
+
 **Alternatifler:** Vercel Pro (sıfır iş, yılda 240 $; ilk ücretli kurumdan önce zorunlu olurdu). Cloudflare Pages (iş aynı, geleceği zayıf; tek artısı alan adını Cloudflare dışında yönetebilmek). Alan adını bekleyip tek geçiş (birkaç gün gecikme; kurum sahibi önce workers.dev'i seçti).
 
 **Kaynaklar:** Vercel Terms of Service · Vercel Pro Plan · Cloudflare Workers Best Practices · Migrate from Pages to Workers · Workers static assets Billing and Limitations · Workers Limits · Workers Builds limits · Workers SPA routing (developers.cloudflare.com, 2026-12-05'te okundu).

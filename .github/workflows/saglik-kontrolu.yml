@@ -41,7 +41,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SITE_URL: https://orbit-v3-kappa.vercel.app
+  # C1b 5. adım (2026-12-05): ana adres Cloudflare. Vercel kapanana kadar
+  # UptimeRobot iki adresi de izliyor (PLATFORM_SETTINGS.md §3.8).
+  SITE_URL: https://orbit-v3.ardaabulent71.workers.dev
   SUPABASE_URL: https://vlduktyygzfjpjdzuhxy.supabase.co
   DB_SINIRI_MB: 350
   SAATLIK_HATA_SINIRI: 25

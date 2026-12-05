@@ -57,7 +57,7 @@ ORBIT yerelde iki kipte açılır. **Geliştirme gerçek kipte yapılır**; demo
 | **Demo**   | Yalnız arayüz; veriler koda gömülü örneklerdir. Veritabanı, giriş, yetki (RLS) **hiç çalışmaz** | Ekrana hızlı bakmak, sunum |
 | **Gerçek** | Bilgisayarındaki Supabase: veritabanı, giriş, RLS, Edge Function'lar, e-posta (sahte kutuya)    | Her geliştirme ve her test |
 
-> Yerel kopya canlı sisteme (orbit-v3-kappa.vercel.app) **hiç bağlanmaz**. Yerelde her şeyi silip yeniden kurabilirsin; kimse etkilenmez.
+> Yerel kopya canlı sisteme (orbit-v3.ardaabulent71.workers.dev) **hiç bağlanmaz**. Yerelde her şeyi silip yeniden kurabilirsin; kimse etkilenmez.
 
 ### Gerekenler
 
