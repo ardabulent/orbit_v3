@@ -95,6 +95,9 @@ select is(
   (select metadata from public.platform_audit_events
     where action = 'platform.retention_purged' and created_at >= now()),
   jsonb_build_object('messages', 2, 'message_notifications', 1, 'conversations', 1,
+                     -- U6 (20261217000000): soru 30 gün; bu testte soru yok.
+                     -- `message_notifications` artık soru/cevap bildirimlerini de sayar.
+                     'faq_questions', 0,
                      'client_error_reports', 1, 'email_deliveries', 1,
                      -- Kapı defteri (20261118000000): bu testte eski satır yok.
                      'function_calls', 0, 'password_reset_sources', 0),

@@ -26,6 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Section } from "./types";
+import { mascotTabForNotification, openMascot } from "./mascot/mascotEvents";
 
 const KNOWN_SECTIONS: Section[] = [
   "İletişim",
@@ -115,6 +116,12 @@ export function UpdatesDialog({
         description: err instanceof Error ? err.message : undefined,
       });
     });
+    // Soru ve cevap bir sekmeye değil maskota götürür (U6).
+    const mascotTab = mascotTabForNotification(item.kind);
+    if (mascotTab) {
+      openMascot(mascotTab);
+      return;
+    }
     const section = KNOWN_SECTIONS.find(s => s === item.section);
     if (section) onNavigate(section);
   };

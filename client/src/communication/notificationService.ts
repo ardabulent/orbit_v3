@@ -16,7 +16,10 @@ export type NotificationKind =
   | "exam_result"
   | "attendance"
   | "exam"
-  | "weekly_report";
+  | "weekly_report"
+  // U6 (2026-12-05): maskottan soru ve cevabı; tıklanınca maskot açılır.
+  | "question"
+  | "answer";
 
 export type AppNotification = {
   id: string;

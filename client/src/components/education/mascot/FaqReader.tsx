@@ -17,9 +17,12 @@ import {
 export function FaqReader({
   entries,
   role,
+  onAsk,
 }: {
   entries: FaqEntry[];
   role: EducationRole;
+  /** Soru sorabilen rolde "Bulamadınız mı? Soru sorun" (arama metniyle). */
+  onAsk?: (text: string) => void;
 }) {
   const [query, setQuery] = useState("");
   const visible = useMemo(
@@ -29,11 +32,27 @@ export function FaqReader({
   const groups = groupFaqByCategory(visible);
   const hasAny = visibleFaqEntries(entries, role, "").length > 0;
 
+  const askLink = onAsk ? (
+    <p className="text-center text-[12px] text-slate-500">
+      Bulamadınız mı?{" "}
+      <button
+        type="button"
+        onClick={() => onAsk(query.trim())}
+        className="font-bold text-sky-700 underline"
+      >
+        Soru sorun
+      </button>
+    </p>
+  ) : null;
+
   if (!hasAny) {
     return (
-      <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-[13px] text-slate-500">
-        Kurumunuz henüz sık sorulan soru eklemedi.
-      </p>
+      <div className="space-y-3">
+        <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-[13px] text-slate-500">
+          Kurumunuz henüz sık sorulan soru eklemedi.
+        </p>
+        {askLink}
+      </div>
     );
   }
 
@@ -85,6 +104,7 @@ export function FaqReader({
           </section>
         ))
       )}
+      {askLink}
     </div>
   );
 }

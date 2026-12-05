@@ -11,6 +11,7 @@ import {
   type AppNotification,
 } from "@/communication/notificationService";
 import type { Section } from "./types";
+import { mascotTabForNotification, openMascot } from "./mascot/mascotEvents";
 
 const KNOWN_SECTIONS: Section[] = [
   "İletişim",
@@ -76,6 +77,12 @@ export function NotificationBell({
   const openItem = (item: AppNotification) => {
     setOpen(false);
     if (!item.readAt) void markRead([item.id]);
+    // Soru ve cevap bir sekmeye değil maskota götürür (U6).
+    const mascotTab = mascotTabForNotification(item.kind);
+    if (mascotTab) {
+      openMascot(mascotTab);
+      return;
+    }
     const section = KNOWN_SECTIONS.find(s => s === item.section);
     if (section) onNavigate(section);
   };
