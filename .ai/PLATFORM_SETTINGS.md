@@ -437,6 +437,7 @@ Karar: `DECISION_LOG.md` — "A3 izleme". GitHub'ın zamanlanmış işleri söz�
 - **Taşınabilirlik (kısıt 6):** izleme düz HTTP isteği; servis değişirse ya da Hetzner'e geçilirse yalnız adresler yeniden girilir.
 - Aynı hesapta ORBIT dışı, duraklatılmış bir izleyici daha var (`pt-vault.onrender.com`); kurum sahibinin başka işi, dokunulmaz.
 - GitHub "Sağlık Kontrolü" görevi 2026-12-05'te günde bire indi (06:07 TR); bekçinin göremediği sınırları ölçer (veritabanı ve depo boyutu, sahipsiz dosya).
+- **Yayındaki sürüm (2026-12-05, C1b):** aynı görev Cloudflare canlı ve demo sitesinin `/surum.json` dosyasını okur, `main`'in son commit'iyle karşılaştırır. Farklıysa ve son commit 30 dakikadan eskiyse kırmızı yanar (GitHub e-postası): derleme kırılmış, site eski sürümde kalmış demektir; UptimeRobot bunu göremez. Dosyayı her derleme üretir (`hostingConfig.ts` `renderVersionFile`). Vercel'e bakılmaz (demo projesi `main`'i yayına almıyor, 6. adımda kapanacak). Yerel deneme 2026-12-05: yeni commit uyarı verdi (çıkış 0), eski commit alarm verdi (çıkış 1).
 
 **Healthchecks.io — "dün yedek alınmadı" alarmı (A3b).** Gece yedeği bitince sinyal gönderir (başarıda adresin kendisi, hatada `/fail`). Sinyal hiç gelmezse e-posta.
 

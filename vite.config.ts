@@ -17,6 +17,8 @@ import {
   contentSecurityPolicy,
   renderHeadersFile,
   renderRedirectsFile,
+  renderVersionFile,
+  VERSION_FILE,
   type SiteVariant,
 } from "./client/src/lib/hostingConfig.ts";
 
@@ -79,6 +81,25 @@ function barindirmaDosyalari(variant: SiteVariant): Plugin {
         type: "asset",
         fileName: "_redirects",
         source: renderRedirectsFile(),
+      });
+    },
+  };
+}
+
+/**
+ * `surum.json`: yayındaki sürüm (`hostingConfig.ts`). Her barındırmada
+ * üretilir; sağlık kontrolü canlının `main`'in gerisinde kalıp kalmadığına
+ * bakar.
+ */
+function surumDosyasi(surum: string): Plugin {
+  return {
+    name: "orbit-surum-dosyasi",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: VERSION_FILE,
+        source: renderVersionFile(surum),
       });
     },
   };
@@ -202,15 +223,19 @@ export default defineConfig(({ mode }) => {
     }
   }
 
+  const surum = surumDamgasi();
+
   return {
     plugins: [
       ...plugins,
       barindirmaDosyalari(flavor.demoSite ? "demo" : "live"),
+      surumDosyasi(surum),
     ],
     define: {
       __ORBIT_DEPLOYMENT_ENV__: JSON.stringify(deploymentEnvironment),
       // Hata kayıtlarında hangi yayının çalıştığını söyler (2026-10-05).
-      __ORBIT_APP_VERSION__: JSON.stringify(surumDamgasi()),
+      // `surum.json` ile aynı değer.
+      __ORBIT_APP_VERSION__: JSON.stringify(surum),
       __ORBIT_DEMO_MODE__: JSON.stringify(flavor.demoMode),
       __ORBIT_DEMO_SITE__: JSON.stringify(flavor.demoSite),
     },

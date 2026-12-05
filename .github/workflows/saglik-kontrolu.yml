@@ -69,6 +69,36 @@ jobs:
           echo "::error::Site üç denemede de açılmadı ($SITE_URL, son yanıt HTTP $kod)."
           exit 1
 
+      # Derleme kırılırsa site kapanmaz, eski sürümde kalır; UptimeRobot bunu
+      # göremez (Vercel demosu haftalarca eski kaldı, 2026-12-05). Her derleme
+      # `surum.json` yazar (`hostingConfig.ts`); `main`'in son commit'iyle
+      # aynı olmalı. Son commit 30 dakikadan yeniyse derleme sürüyor olabilir,
+      # alarm verilmez. Yalnız okur.
+      - name: Canlı ve demo son sürümde mi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITELER: https://orbit-v3.ardaabulent71.workers.dev https://orbit-demo.ardaabulent71.workers.dev
+        run: |
+          set -uo pipefail
+          beklenen="${GITHUB_SHA::7}"
+          tarih=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq .commit.committer.date)
+          yas_dk=$(( ( $(date +%s) - $(date -d "$tarih" +%s) ) / 60 ))
+          echo "main: $beklenen ($yas_dk dakika önce)"
+          eski=0
+          for site in $SITELER; do
+            surum=$(curl -sS --max-time 20 "$site/surum.json?t=$(date +%s)" | grep -oE '"surum":"[^"]*"' | cut -d'"' -f4)
+            echo "$site: ${surum:-okunamadı}"
+            [ "$surum" = "$beklenen" ] || eski=1
+          done
+          if [ "$eski" = 1 ]; then
+            if [ "$yas_dk" -lt 30 ]; then
+              echo "::warning::Son commit $yas_dk dakika önce; derleme sürüyor olabilir, alarm verilmedi."
+              exit 0
+            fi
+            echo "::error::Yayındaki sürüm main'in gerisinde. Cloudflare → Workers & Pages → Deployments'ta son derlemeye bakın (PLATFORM_SETTINGS.md §3.11)."
+            exit 1
+          fi
+
       # Anahtarsız istek ağ geçidinden 401 döner: bu, Supabase'in ayakta
       # olduğunu söyler. 5xx ya da yanıt yoksa ayakta değildir.
       - name: Supabase API ayakta mı

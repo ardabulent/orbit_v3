@@ -10,9 +10,11 @@ import {
   HSTS_HEADER,
   SECURITY_HEADERS,
   SPA_ROUTES,
+  VERSION_FILE,
   contentSecurityPolicy,
   renderHeadersFile,
   renderRedirectsFile,
+  renderVersionFile,
 } from "../../../client/src/lib/hostingConfig";
 import { extractCspFromVercelConfig } from "../../../client/src/lib/cspConnectSrc";
 
@@ -172,5 +174,26 @@ describe("wrangler.demo.json (demo Worker, C1b 4. adım)", () => {
     const { name: _canliAdi, ...canliGeri } = canli;
     const { name: _demoAdi, ...demoGeri } = demo;
     expect(demoGeri).toEqual(canliGeri);
+  });
+});
+
+describe("surum.json (yayındaki sürüm, sağlık kontrolü okur)", () => {
+  it("tek satır JSON, yalnız sürüm", () => {
+    expect(renderVersionFile("2e6aff8")).toBe('{"surum":"2e6aff8"}\n');
+  });
+
+  it("derleme her barındırmada üretir ve hata kayıtlarıyla aynı değeri yazar", () => {
+    const vite = oku("vite.config.ts");
+    expect(vite).toContain("surumDosyasi(surum)");
+    expect(vite).toContain("__ORBIT_APP_VERSION__: JSON.stringify(surum)");
+  });
+
+  it("sağlık kontrolü aynı dosyayı canlı ve demo için okur", () => {
+    const is = oku(".github/workflows/saglik-kontrolu.yml");
+    expect(is).toContain(`/${VERSION_FILE}`);
+    expect(is).toContain("https://orbit-v3.ardaabulent71.workers.dev");
+    expect(is).toContain("https://orbit-demo.ardaabulent71.workers.dev");
+    // Okuma için yazma izni gerekmez; iş yalnız okur.
+    expect(is).not.toMatch(/contents:\s*write/);
   });
 });
