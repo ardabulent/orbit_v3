@@ -1,5 +1,9 @@
 -- U1: çevrim içi ders — "Derse katıl" (karar 2026-12-06, kurum sahibi).
 --
+-- ALLOW-DESTRUCTIVE: göç hiçbir şey silmez; tek `delete from`, kullanıcı bir dersin
+-- bağlantısını kaldırdığında çalışan set_online_lesson_link fonksiyonunun gövdesindedir
+-- ve yalnız o dersin bağlantı satırını siler.
+--
 --   * Bağlantı ders programının her satırına ayrıdır (ör. 12-A Pazartesi
 --     09:00 Matematik). Yönetici ya da o dersin öğretmeni girer; girildikten
 --     sonra hiçbir ekranda görünmez, yalnız "bağlantı var" bilgisi döner.
