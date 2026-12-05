@@ -205,6 +205,7 @@
 - U6 maskot: SSS'yi kurum yazar; birebir mesajlaşma kalkar, yerine günde 5 soruluk tek cevaplı soru formu
 - U7 ödeme hatırlatması: yalnız veliye, uygulama içi; 3 gün önce, vade günü, gecikmede bir kez; tutar yazar; kurum kapatabilir; her sabah 09.00
 - U8 QR yoklama: 10 sn'de değişen imzalı kod, okutan hep "geldi", okutmayanı öğretmen bitirince "Gelmedi"; okutup giriş yapana 2 dk; oturumsuz fonksiyon yok; konum yok; `qrcode-generator`
+- U1 çevrim içi ders: bağlantı her ders saatine, kilitli tabloda (gerçek şifreleme yok); "Derse katıl" yetki ve ders saatini denetler; yoklamada yalnız ipucu; Zoom + Meet + Teams
 
 ---
 
@@ -5447,6 +5448,30 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Yanında düzeltilen:** zil ve Gelişmeler penceresi bildirimden açılacak sekmeleri iki ayrı listede tutuyordu ve "Haftalık Rapor" yoktu; pazartesi bildirimine tıklayınca hiçbir yere gidilmiyordu. Liste tek dosyaya alındı (`notificationSections.ts`), göçlerdeki bölüm adlarını bir test denetler. Ayarlar → Bildirimler'deki "bildirim gelen durumlar" listesi U6'dan beri "Yeni mesaj" diyordu; güncellendi.
 
 **Alternatifler:** Yönetici günlük özeti — ekranda zaten var, ikinci kanal gürültü. Haftada bir gecikme hatırlatması (en çok 4) — veliyi rahatsız eder. Her kurum için zorunlu açık — istemeyen kurum kapatamazdı. Tutarsız bildirim — veli ne ödeyeceğini görmek için sekmeyi açmak zorunda kalırdı.
+
+---
+
+### Karar: U1 çevrim içi ders: "Derse katıl" sunucuda denetlenir, bağlantı kilitli tabloda, yoklamaya yalnız ipucu
+
+**Durum:** Kabul edildi, uygulandı · ROADMAP U1
+**Tarih:** 2026-12-06
+**Onaylayan:** Arda Bülent (dört soru soruldu; dördünde de önerilen seçildi)
+
+**Bağlam:** Pilot planı (2026-12-03): Zoom bağlantısı sayfada durmaz; "Derse katıl" sunucuda yetki ve ders saatini denetleyip yönlendirir; uygulama içine gömme (Meeting SDK) reddedildi. ROADMAP satırı "bağlantı şifreli saklanır" diyordu; bu karar onu değiştirir (aşağıda).
+
+**Karar:**
+
+1. **Bağlantı her ders saatine.** Ders programının her satırının kendi bağlantısı olur (ör. 12-A Pazartesi 09:00 Matematik). Yönetici ya da o dersin öğretmeni ders programı kartındaki "Bağlantı ekle"den girer. Kaydedilen adres bir daha hiçbir ekranda gösterilmez; değiştirmek için yenisi yapıştırılır. Sınıfa ya da öğretmene tek bağlantı seçenekleri seçilmedi.
+2. **Saklama: kilitli tablo.** Adres `online_lesson_links`'te durur; RLS açık, politika yok, yetki geri alındı (QR imza anahtarıyla aynı kalıp). Kullanıcıların hiçbiri okuyamaz; veritabanının tam kopyasını ele geçireni korumaz — yedekler zaten şifreli. Anahtarı panel sırrında duran gerçek şifreleme seçilmedi: ek sunucu fonksiyonu, panelde bir sır ve ders başında 30 öğrencinin aynı anda geçtiği bir ağ adımı getiriyordu; korunan şey bir toplantı bağlantısı.
+3. **"Derse katıl".** Bugünkü derslerim panelinde ve ders programı kartında (bugünün dersinde) görünür. Basınca sunucu bakar: o sınıfa kayıtlı etkin öğrenci, ya da dersin öğretmeni ya da bugün o öğretmenin vekili; ders saatinde mi (başlangıçtan 10 dk önce – bitiş; bitişi yazılmamış derste 1 saat, Türkiye saati — QR yoklamayla aynı pencere). Geçerse adres döner, kişinin o dersteki ilk girişi kaydedilir, yeni sekme Zoom/Meet/Teams'e gider. Veli göremez, giremez.
+4. **Yoklamaya yalnız ipucu.** Öğretmen yoklama ekranında öğrencinin altında "Çevrim içi derse girdi 19:02" görür; işareti yine kendisi koyar. Girip hemen çıkanı ayırmak mümkün olmadığından otomatik "geldi" seçilmedi.
+5. **Zoom + Meet + Teams.** Yalnız bu üç sitenin https bağlantısı kabul edilir (alt alan adları dahil: `us02web.zoom.us`). Başka adres, benzer alan adı (`zoom.us.kotu-site.com`), `@` ile gizlenmiş başka site ve port reddedilir — sahte bir giriş sayfası öğrencilere dağıtılamasın. Kural sunucuda (`internal_online_url_is_allowed`); istemcideki kopya yalnız formda erken uyarı.
+
+**Uygulama ayrıntısı:** Göç `20261221000000`. Zoom'un kendi API'si kullanılmaz; yalnız düz bağlantı (taşınabilirlik ve ücretsiz-önce). Ekranlara giden `online_lessons(satırlar)` adres döndürmez, yalnız "bağlantı var / girebilir / düzenleyebilir" bilgisini; çağırana açık olmayan satır listede hiç çıkmaz. Giriş izi `online_lesson_joins`'te kişi başına derste tek satırdır (tekrar basmak yeni satır yazmaz); tabloyu kimse doğrudan okuyamaz, yoklama ipucu `online_lesson_joins_for_session` ile yalnız yoklamayı alabilene döner. Bağlantı değişikliği denetim izine adres yazılmadan düşer (`online_lesson_link.updated` / `.removed`). Olağan durumlar (ders saati dışı, bağlantı yok, adres kurala uymuyor) `P0001` döner ve ekran hata kaydına yazılmaz. Yeni sekme tıklama anında açılır, adres gelince yüklenir; sonradan açılan pencereyi tarayıcının engelleyicisi durdurur.
+
+**Bilinen ve kabul edilen açık:** derse giren öğrenci Zoom'un içinde toplantı numarasını görür ve başkasına verebilir. Bunu ORBIT engelleyemez; kurumun Zoom hesabında bekleme odası ve toplantı şifresi açılır (bağlantı penceresi bunu hatırlatır; ROADMAP "Kurum sahibinden beklenen").
+
+**Alternatifler:** Meeting SDK ile gömme — 2026-12-03'te reddedildi (yük, bağlantıyı yine tam gizlemiyor). Zoom API ile her ders için toplantı açmak — kurum hesabı, OAuth ve ücretli plan gerektirir; pilottan sonra. Gerçek şifreleme — yukarıda 2. madde.
 
 ---
 

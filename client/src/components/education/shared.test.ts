@@ -5,6 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 
 // Vitest config runs in node without react plugin, so JSX compiled by esbuild expects React in global scope
 (globalThis as unknown as { React: typeof React }).React = React;
+// U1: çevrim içi ders sorgusu bu testin konusu değil; sağlayıcısız çizilir.
+vi.mock("@/components/education/online/useOnlineLessons", () => ({
+  useOnlineLessons: () => ({ data: undefined }),
+}));
+
 import { AuthContext } from "@/auth/AuthContext";
 import type { AuthContextValue } from "@/auth/types";
 import { CardSkeleton, ErrorState, TableSkeleton } from "./shared";

@@ -8,6 +8,9 @@ import {
 } from "@/education/weekDays";
 import { Badge, EmptyState } from "../shared";
 import type { ScheduleItem } from "../types";
+import type { OnlineLesson } from "@/education/onlineLessonService";
+import { OnlineLessonActions } from "../online/OnlineLessonActions";
+import { onlineLessonLabel as lessonLabel } from "../online/onlineLessonLabel";
 
 /**
  * Ders programının gün gün listesi — telefonda gösterilir (geniş ekranda
@@ -18,9 +21,12 @@ export function ScheduleDayList({
   today,
   onEdit,
   onRemove,
+  online,
 }: {
   items: ScheduleItem[];
   today: WeekDay;
+  /** U1: satırın çevrim içi bilgisi (yoksa satırın çevrim içi yanı yok). */
+  online?: Map<string, OnlineLesson>;
   onEdit?: (item: ScheduleItem) => void;
   onRemove?: (item: ScheduleItem) => void;
 }) {
@@ -98,6 +104,16 @@ export function ScheduleDayList({
                     <Badge tone="slate">{durationLabel}</Badge>
                   ) : null}
                 </div>
+
+                {item.id ? (
+                  <OnlineLessonActions
+                    entryId={item.id}
+                    lessonLabel={lessonLabel(item)}
+                    online={online?.get(item.id)}
+                    isToday={item.day === today}
+                    className="shrink-0"
+                  />
+                ) : null}
 
                 {/* Yönetici eylemleri — sayfa yalnız yönetici ve canlı modda verir */}
                 {onEdit && onRemove && item.id ? (

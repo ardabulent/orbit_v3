@@ -141,6 +141,7 @@ client/src/
 │   ├── classService.ts / scheduleService.ts / attendanceService.ts
 │   ├── qrAttendanceService.ts # QR yoklama (U8, 2026-12-06): turu aç/kapat, tahtadaki kod, kodla katılım; imza ve denetim sunucuda. Ekranı `components/education/qr/`
 │   ├── qrCheckIn.ts        # Okutulan `/?yoklama=` kodu adresten silinir, girişe kadar sekme belleğinde bekler (en çok 2 dk); sonuç penceresi açıkken Gelişmeler bekler (U8)
+│   ├── onlineLessonService.ts # Çevrim içi ders (U1, 2026-12-06): bağlantı gir/kaldır, "Derse katıl", yoklama ipucu; adres yalnız ders saatinde döner. Ekranı `components/education/online/`
 │   ├── classStaffNames.ts  # Öğretmen/vekil adları (`class_staff_names`); dört servisin ortak kaynağı (2026-10-12)
 │   ├── roomService.ts      # Derslikler: liste, ekleme, paylaşım, kapatma (v1.5-15, 2026-10-12); ekranı `pages/RoomsTab.tsx`, doluluk `pages/roomOccupancy.ts`
 │   ├── netImport.ts        # Deneme sonucu dosyadan: başlık/sütun tahmini, numarayla eşleşme (v1.5-16, 2026-10-12); ekranı `pages/NetImportDialog.tsx`

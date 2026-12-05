@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useOnlineLessons } from "../online/useOnlineLessons";
 import { isDemoMode } from "@/auth/runtime";
 import { getTodayWeekDay, type WeekDay } from "@/education/weekDays";
 import { schedule as defaultSchedule } from "../educationData";
@@ -100,6 +101,8 @@ export function SchedulePage({
 
   const roleFiltered = filterScheduleForRole(scheduleList, role, isDemoMode);
   const visible = filterSchedule(roleFiltered, filter);
+  // U1: görünen satırların çevrim içi bilgisi (bağlantı ekle / Derse katıl).
+  const onlineQuery = useOnlineLessons(visible.map(item => item.id));
 
   // Süzgeçte yalnız programda geçen sınıflar; ad sınıf listesinden, yoksa
   // program satırından okunur.
@@ -332,6 +335,7 @@ export function SchedulePage({
                     onRemove={canWrite ? setEntryToArchive : undefined}
                     onAddAt={canWrite ? openAdd : undefined}
                     covers={covers}
+                    online={onlineQuery.data}
                   />
                 </div>
                 <div className="md:hidden">
@@ -340,6 +344,7 @@ export function SchedulePage({
                     today={today}
                     onEdit={canWrite ? openEdit : undefined}
                     onRemove={canWrite ? setEntryToArchive : undefined}
+                    online={onlineQuery.data}
                   />
                 </div>
               </>

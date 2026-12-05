@@ -77,6 +77,11 @@ export const educationKeys = {
     ["education", "examsWithSheet", { studentId }] as const,
   mistakeEntries: (studentId: string) =>
     ["education", "mistakeEntries", { studentId }] as const,
+  /** U1: çevrim içi ders bilgisi; sıralı satır kimlikleri anahtarın parçası. */
+  onlineLessons: (entryIds: readonly string[]) =>
+    ["education", "onlineLessons", { entryIds }] as const,
+  onlineJoins: (sessionId: string) =>
+    ["education", "onlineJoins", { sessionId }] as const,
   mistakeSuggestions: (studentId: string) =>
     ["education", "mistakeSuggestions", { studentId }] as const,
   payments: (
