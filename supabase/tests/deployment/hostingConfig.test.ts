@@ -138,6 +138,13 @@ describe("wrangler.json", () => {
     expect(ayar.assets?.not_found_handling).toBe("none");
   });
 
+  it("ad paneldeki Worker'la aynı: orbit-v3", () => {
+    // Cloudflare derlemesi `wrangler.json`'daki adla yayınlar; paneldeki
+    // Worker adından farklıysa uyarır (2026-12-05 ilk derleme). Panel adı
+    // `PLATFORM_SETTINGS.md` §3.11'de.
+    expect(ayar.name).toBe("orbit-v3");
+  });
+
   it("PR önizlemeleri kapalı (kurum sahibi kararı, 2026-12-05)", () => {
     expect(ayar.preview_urls).toBe(false);
   });

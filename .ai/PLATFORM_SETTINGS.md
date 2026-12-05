@@ -509,6 +509,24 @@ Giriş ekranı ve Ayarlar → Güvenlik → "Şifremi değiştir" (mevcut şifre
 - **Geri almak:** aynı paneldeki captcha ayarı kapatılır; giriş hemen jetonsuz çalışır. İstemci jeton göndermeye devam eder, yok sayılır.
 - **Yerel deneme:** `supabase/config.toml`'da `[auth.captcha]` geçici olarak `enabled = true`, `provider = "turnstile"`, `secret` = Cloudflare'in test gizli anahtarı; `supabase stop && supabase start`. Bitince geri alınır, commit'lenmez.
 
+### 3.11 Cloudflare Workers — canlı site (C1b, 2026-12-05)
+
+Geçiş süresince Vercel'in yanında ikinci barındırma. Kimse bu adrese yönlendirilmez; Site URL, e-posta bağlantıları ve sağlık kontrolü hâlâ Vercel'dedir (geçiş planı: `DECISION_LOG.md` — "C1b: Cloudflare Workers").
+
+| Ayar                                                                                               | Değer                                                                                                                                                                                                       |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Worker                                                                                             | **`orbit-v3`** (`wrangler.json`'daki `name` ile aynı olmalı; test zorlar)                                                                                                                                   |
+| Depo                                                                                               | `ardabulent/orbit_v3`, üretim dalı `main`; GitHub izni yalnız bu depoya                                                                                                                                     |
+| Build command                                                                                      | `pnpm run build`                                                                                                                                                                                            |
+| Deploy command                                                                                     | `npx wrangler deploy`                                                                                                                                                                                       |
+| Root directory                                                                                     | `/`                                                                                                                                                                                                         |
+| **Build** variables (Settings → Builds → Variables and secrets; üstteki "Runtime variables" DEĞİL) | `VITE_SUPABASE_URL` = canlı proje adresi · `VITE_SUPABASE_ANON_KEY` = yayımlanabilir anahtar (herkese açık, düz metin) · `VITE_TURNSTILE_SITE_KEY` = §3.9'daki site anahtarı · `ORBIT_YAYIN` = `production` |
+| Önizlemeler                                                                                        | Kapalı: `wrangler.json` `preview_urls: false`                                                                                                                                                               |
+
+- **Değişkenler girilmeden derleme durur ve durmalıdır:** ilk derleme (2026-12-05) `vite.config.ts`'in "VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY tanımlı olmalıdır" kapısında kırıldı; hiçbir şey yayınlanmadı.
+- **`ORBIT_YAYIN` neden var:** Cloudflare'in derleme değişkenlerine güvenilmiyor (belgeleri tutarsız); bu değişken derlemeye "yayın derlemesi" der, CSP kapısını açar ve sürüm damgasını git'ten okutur.
+- **Geri almak:** Worker silinir (Settings → Danger zone). Vercel'e dokunulmaz.
+
 ## 4. ⛔ Bilinçli olarak KAPALI bırakılan ayarlar — açmadan önce oku
 
 Aşağıdaki ayarlar "eksik" görünür ama **kapalı olmaları kasıtlıdır.** Şartı sağlanmadan açılırsa **ekibin tamamı sistemden kilitlenir.**
