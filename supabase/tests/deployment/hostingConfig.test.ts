@@ -155,3 +155,22 @@ describe("wrangler.json", () => {
     );
   });
 });
+
+describe("wrangler.demo.json (demo Worker, C1b 4. adım)", () => {
+  // Demo sitesi aynı depodan ikinci bir Worker'dır; panelde deploy komutu
+  // `npx wrangler deploy --config wrangler.demo.json`. Canlıdan farkı yalnız
+  // ad olmalı: CSP'yi derleme değişkeni `ORBIT_DEMO_SITE=1` seçer, bu dosya
+  // değil. Biri öbürüne bir ayar eklenip unutulursa iki site ayrışır.
+  const canli = JSON.parse(oku("wrangler.json")) as Record<string, unknown>;
+  const demo = JSON.parse(oku("wrangler.demo.json")) as Record<string, unknown>;
+
+  it("ad paneldeki demo Worker'la aynı: orbit-demo", () => {
+    expect(demo.name).toBe("orbit-demo");
+  });
+
+  it("addan başka her ayar canlıyla birebir aynı", () => {
+    const { name: _canliAdi, ...canliGeri } = canli;
+    const { name: _demoAdi, ...demoGeri } = demo;
+    expect(demoGeri).toEqual(canliGeri);
+  });
+});

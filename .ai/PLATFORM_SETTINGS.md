@@ -541,6 +541,22 @@ Geçiş süresince Vercel'in yanında ikinci barındırma. Kimse bu adrese yönl
 
 - **Geri almak:** her satır tek ayar; eklenen adres silinir. `ALLOWED_ORIGINS` yalnız Vercel adresine döndürülür.
 
+**4. adım — demo Worker `orbit-demo` (2026-12-05).** Aynı depodan ikinci Worker; demo veritabanına bağlı, örnek verili demo sitesinin Cloudflare kopyası. Vercel'deki `orbit-demo-ten.vercel.app` yanında çalışır; gece sıfırlama değişmez (yalnız demo veritabanını sıfırlar, siteye bağlı değil).
+
+| Ayar                           | Değer                                                                                                                                                                                                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Worker                         | **`orbit-demo`** (`wrangler.demo.json`'daki `name`; test zorlar)                                                                                                                                                                                                                                 |
+| Depo, dal, kök                 | Canlıyla aynı: `ardabulent/orbit_v3`, `main`, `/`                                                                                                                                                                                                                                                |
+| Build command                  | `pnpm run build`                                                                                                                                                                                                                                                                                 |
+| Deploy command                 | **`npx wrangler deploy --config wrangler.demo.json`** (varsayılan `wrangler.json` canlı Worker'ındır)                                                                                                                                                                                            |
+| **Build** variables            | `VITE_SUPABASE_URL` = demo proje adresi (`https://rkvlfqqhmgoygslvtchn.supabase.co`) · `VITE_SUPABASE_ANON_KEY` = demo projenin yayımlanabilir anahtarı · `ORBIT_YAYIN` = `production` · `ORBIT_DEMO_SITE` = `1`. **`VITE_TURNSTILE_SITE_KEY` girilmez** (demoda robot doğrulaması kapalı, §3.9) |
+| Önizlemeler                    | Kapalı: `preview_urls: false` ve Previews Base → "Builds for Preview branches" kapalı                                                                                                                                                                                                            |
+| Demo veritabanı izin listeleri | Yeni adres demo Supabase'in Redirect URLs listesine ve demo `ALLOWED_ORIGINS`'e eklenir (§3.5b); UptimeRobot'a izleyici                                                                                                                                                                          |
+
+- **Derleme kendini korur:** `ORBIT_DEMO_SITE=1` iken canlı veritabanı adresi verilirse derleme durur (`resolveBuildFlavor`); CSP yalnız demo veritabanına izin verir (`_headers`, `hostingConfig.ts`).
+- **Yerel ölçüm (2026-12-05):** demo derlemesi `wrangler.demo.json` ile yerelde açıldı, Vercel demo sitesiyle `karsilastir.mjs` karşılaştırıldı: 12 yolun durum kodları ve CSP dışı bütün başlıklar aynı. Tek fark CSP'de: Vercel demo sitesi A4'ün Turnstile satırlarını taşımıyor, çünkü **Vercel `orbit-demo` projesi `main` derlemelerini yayına almıyor** (son derlemeler `target: null`, yani önizleme; demo adresi eski bir derlemede). Cloudflare kopyası depodaki `vercel.json` demo CSP'siyle aynı (test zorlar). Vercel demo projesine dokunulmadı; 6. adımda kapanacak.
+- **Geri almak:** `orbit-demo` Worker'ı silinir. Vercel demo sitesine dokunulmaz.
+
 ## 4. ⛔ Bilinçli olarak KAPALI bırakılan ayarlar — açmadan önce oku
 
 Aşağıdaki ayarlar "eksik" görünür ama **kapalı olmaları kasıtlıdır.** Şartı sağlanmadan açılırsa **ekibin tamamı sistemden kilitlenir.**
