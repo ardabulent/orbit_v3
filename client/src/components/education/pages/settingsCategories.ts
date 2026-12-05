@@ -11,6 +11,7 @@ import {
   UploadCloud,
   User,
   Users,
+  Video,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "../types";
@@ -20,6 +21,7 @@ export type SettingsCategoryId =
   | "kurum"
   | "uyeler"
   | "bildirimler"
+  | "cevrim-ici"
   | "roller"
   | "sistem"
   | "guvenlik"
@@ -40,6 +42,7 @@ export type SettingsCategoryMeta = {
 
 const ALL_ROLES: Role[] = ["admin", "teacher", "student", "parent"];
 const ADMIN_ONLY: Role[] = ["admin"];
+const STAFF: Role[] = ["admin", "teacher"];
 
 export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
   {
@@ -73,6 +76,15 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
     icon: Bell,
     eyebrow: "Bildirim tercihleri",
     roles: ALL_ROLES,
+  },
+  {
+    // U1b (2026-12-06): öğretmenin kalıcı Zoom/Meet/Teams odası.
+    id: "cevrim-ici",
+    title: "Çevrim İçi Ders",
+    subtitle: "Öğretmenlerin Zoom, Meet, Teams odası",
+    icon: Video,
+    eyebrow: "Çevrim içi ders",
+    roles: STAFF,
   },
   {
     id: "roller",

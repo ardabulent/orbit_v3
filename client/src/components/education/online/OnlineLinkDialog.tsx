@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Video } from "lucide-react";
 import { toast } from "sonner";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -10,28 +9,29 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  isAllowedOnlineUrl,
-  setOnlineLessonLink,
-} from "@/education/onlineLessonService";
+import { isAllowedOnlineUrl } from "@/education/onlineLessonService";
 
 /**
- * Bir dersin çevrim içi bağlantısını girer, değiştirir ya da kaldırır (U1).
+ * Çevrim içi bağlantı penceresi (U1): bir dersin bağlantısı ya da bir
+ * öğretmenin kalıcı odası (U1b) girilir, değiştirilir, kaldırılır.
  * Kaydedilen adres bir daha gösterilmez (kilitli tablo); değiştirmek için
  * yenisi yapıştırılır. Kim değiştirebilir, sunucu karar verir.
  */
 export function OnlineLinkDialog({
-  entryId,
-  lessonLabel,
+  title,
+  description,
   hasLink,
+  onSave,
   onClose,
 }: {
-  entryId: string;
-  lessonLabel: string;
+  title: string;
+  description: string;
+  /** Kayıtlı bir adres var: "Yeni bağlantı" ve "Bağlantıyı kaldır" çıkar. */
   hasLink: boolean;
+  /** `null`: kaldır. Hata fırlatırsa pencere açık kalır. */
+  onSave: (url: string | null) => Promise<void>;
   onClose: () => void;
 }) {
-  const queryClient = useQueryClient();
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const invalid = url.trim() !== "" && !isAllowedOnlineUrl(url);
@@ -39,10 +39,7 @@ export function OnlineLinkDialog({
   async function save(next: string | null) {
     setBusy(true);
     try {
-      await setOnlineLessonLink(entryId, next);
-      await queryClient.invalidateQueries({
-        queryKey: ["education", "onlineLessons"],
-      });
+      await onSave(next);
       toast.success(next ? "Bağlantı kaydedildi" : "Bağlantı kaldırıldı");
       onClose();
     } catch (err: unknown) {
@@ -60,14 +57,9 @@ export function OnlineLinkDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Video className="h-5 w-5 text-slate-500" aria-hidden />
-            Çevrim içi ders
+            {title}
           </DialogTitle>
-          <DialogDescription>
-            {lessonLabel}.{" "}
-            {hasLink
-              ? "Bu dersin bağlantısı kayıtlı. Güvenlik için gösterilmez; değiştirmek için yenisini yapıştırın."
-              : 'Zoom, Google Meet ya da Teams bağlantısını yapıştırın. Öğrenciler ders saatinde "Derse katıl" ile girer; bağlantı sayfada görünmez.'}
-          </DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
         <form

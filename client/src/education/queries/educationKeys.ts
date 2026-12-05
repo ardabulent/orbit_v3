@@ -80,6 +80,8 @@ export const educationKeys = {
   /** U1: çevrim içi ders bilgisi; sıralı satır kimlikleri anahtarın parçası. */
   onlineLessons: (entryIds: readonly string[]) =>
     ["education", "onlineLessons", { entryIds }] as const,
+  onlineTeacherRooms: (organizationId: string) =>
+    ["education", "onlineTeacherRooms", { organizationId }] as const,
   onlineJoins: (sessionId: string) =>
     ["education", "onlineJoins", { sessionId }] as const,
   mistakeSuggestions: (studentId: string) =>
