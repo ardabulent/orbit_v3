@@ -17,7 +17,11 @@
  */
 
 export type LoginFailureKind =
-  "invalid_credentials" | "rate_limited" | "network" | "unavailable";
+  | "invalid_credentials"
+  | "rate_limited"
+  | "network"
+  | "unavailable"
+  | "human_check";
 
 export type LoginFailureMessage = {
   title: string;
@@ -45,6 +49,12 @@ const MESSAGES: Record<LoginFailureKind, LoginFailureMessage> = {
   unavailable: {
     title: "Şu an giriş yapılamıyor.",
     detail: "Sorun sizde değil. Birkaç dakika sonra tekrar deneyin.",
+    suggestReset: false,
+  },
+  // A4b: şifre doğru olsa bile reddedilir; "şifre hatalı" demek yanıltırdı.
+  human_check: {
+    title: "Robot doğrulaması geçilemedi.",
+    detail: "Sayfayı yenileyip tekrar deneyin.",
     suggestReset: false,
   },
 };
@@ -83,6 +93,11 @@ export function loginFailureKind(
   if (status === 429 || code === "over_request_rate_limit") {
     return "rate_limited";
   }
+  // A4b: Supabase Auth'un robot doğrulaması (Bot Protection). Jeton yoksa ya
+  // da Cloudflare reddederse 400 + `captcha_failed`; Cloudflare'e
+  // ulaşılamazsa 500 döner ve aşağıda "kesinti" olur. Kaynak: supabase/auth
+  // `internal/api/middleware.go` verifyCaptcha (2026-12-05'te okundu).
+  if (code === "captcha_failed") return "human_check";
   if (status !== undefined && status >= 500) return "unavailable";
   if (name === "AuthRetryableFetchError" || status === 0) return "network";
   if (error instanceof TypeError) return "network"; // fetch'in kendi hatası

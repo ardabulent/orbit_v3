@@ -5,6 +5,10 @@ import { changeOwnPassword } from "@/auth/passwordChange";
 import { evaluatePassword } from "@/auth/passwordPolicy";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  HUMAN_CHECK_PENDING_TEXT,
+  useHumanCheck,
+} from "@/components/auth/useHumanCheck";
 
 /**
  * Ayarlar → Güvenlik → "Şifremi değiştir" (karar 2026-09-29). Mevcut şifre
@@ -23,6 +27,9 @@ export function ChangePasswordCard({
   const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A4b: mevcut şifre bir girişle doğrulanır; Supabase Bot Protection
+  // açıkken o giriş de jeton ister. Kutu form açılınca çizilir.
+  const humanCheck = useHumanCheck("sifre-degistirme");
 
   const reset = () => {
     setCurrent("");
@@ -33,13 +40,18 @@ export function ChangePasswordCard({
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    setBusy(true);
     setError(null);
+    if (humanCheck.enabled && !humanCheck.token) {
+      setError(humanCheck.problem ?? HUMAN_CHECK_PENDING_TEXT);
+      return;
+    }
+    setBusy(true);
     try {
       await changeOwnPassword({
         currentPassword: current,
         newPassword: next,
         confirmation,
+        captchaToken: humanCheck.token,
       });
       reset();
       setOpen(false);
@@ -52,6 +64,8 @@ export function ChangePasswordCard({
       );
     } finally {
       setBusy(false);
+      // Jeton tek kullanımlık: her denemeden sonra yenisi alınır.
+      humanCheck.reset();
     }
   };
 
@@ -129,6 +143,7 @@ export function ChangePasswordCard({
               required
             />
           </div>
+          {humanCheck.node}
           {error ? (
             <p role="alert" className="text-[12px] font-bold text-rose-600">
               {error}

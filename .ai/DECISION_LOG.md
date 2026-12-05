@@ -5345,3 +5345,10 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - **Yalnız hız sınırı:** bugünkü hâl; çok adresli botu durdurmuyor.
 
 **Kurulum:** `PLATFORM_SETTINGS.md` §3.9 (sıra: önce site anahtarı ve yeniden yayın, sonra gizli anahtar).
+
+**Sonradan ek (2026-12-05, A4b):** A4a canlıda kuruldu ve doğrulandı (§3.9). A4b'de ölçülen ve karara eklenenler:
+
+- **Hangi uç noktalar jeton ister**, Supabase Auth kaynağından okundu (`internal/api/api.go`, `middleware.go`): `/token` şifreyle giriş ister; `refresh_token`, `pkce`, `id_token` muaf; `/verify` hiç denetlemez; yönetici rolüyle gelen çağrı muaf. Sonuç: açık oturumlar, hesap değiştirme (`switch-account`) ve servis anahtarlı fonksiyonlar etkilenmez. Yerelde ölçüldü: jetonsuz giriş 400 `captcha_failed`, jetonlu giriş geçer, jetonsuz oturum yenileme 200.
+- **Hata dili:** `captcha_failed` önceden "giriş numarası ya da şifre hatalı" diye gösterilirdi (bilinmeyen 400). Artık kendi mesajı var: "Robot doğrulaması geçilemedi." Şifre değiştirmede de "mevcut şifre yanlış" denmez.
+- **Kutu boyu:** Cloudflare'in esnek kutusu en az 300 px ister. Ayarlar'daki kartlar telefonda 260 px (390 ekran) ve 230 px (360 ekran); kutu formu genişletip alanları kartın dışına taşırıyordu (şifre kartında ölçüldü). Yer darsa küçük kutu (`compact`) çizilir; bu A4a'nın kurtarma e-postası kartını da kapsar.
+- **Bedel, bilinerek:** giriş artık Cloudflare'e bağlı. Kutu yüklenemezse yeni giriş yapılamaz; geri alma tek ayar (§3.10). Bu, A4'ün "her girişte" seçiminin doğal sonucu; madde 5'teki kilitli taraf ilkesiyle aynı.

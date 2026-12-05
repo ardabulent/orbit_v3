@@ -337,7 +337,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [applyIdentity, clearIdentity, scheduleIdentityRetry, setRecovering]);
 
   const signIn = useCallback(
-    async ({ email, password }: LoginInput) => {
+    async ({ email, password, captchaToken }: LoginInput) => {
       // Demo derlemesinde form yok; giriş rol kartıyla `switchDemoRole`
       // üzerinden yapılır (A2, 2026-12-04, `DemoLoginScreen`).
       if (isDemoMode) {
@@ -353,6 +353,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
+        // A4b: Supabase Bot Protection açıkken jetonsuz giriş reddedilir.
+        ...(captchaToken ? { options: { captchaToken } } : {}),
       });
 
       if (error || !data.user || !data.session) {

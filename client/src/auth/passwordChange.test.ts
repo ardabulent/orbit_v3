@@ -111,6 +111,35 @@ describe("changeOwnPassword (2026-09-29)", () => {
     expect(rpc).toHaveBeenCalledWith("log_own_password_change");
   });
 
+  it("robot doğrulama jetonu mevcut şifre doğrulamasına eklenir (A4b)", async () => {
+    await changeOwnPassword({
+      currentPassword: "Eski1234",
+      newPassword: GECERLI,
+      confirmation: GECERLI,
+      captchaToken: "jeton",
+    });
+
+    expect(signInWithPassword).toHaveBeenCalledWith({
+      email: "12345678@orbit.invalid",
+      password: "Eski1234",
+      options: { captchaToken: "jeton" },
+    });
+  });
+
+  it("robot doğrulaması reddedilirse 'mevcut şifre yanlış' denmez (A4b)", async () => {
+    signInWithPassword.mockResolvedValue({
+      error: { status: 400, code: "captcha_failed" },
+    });
+    await expect(
+      changeOwnPassword({
+        currentPassword: "Eski1234",
+        newPassword: GECERLI,
+        confirmation: GECERLI,
+      })
+    ).rejects.toThrow("Robot doğrulaması");
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
   it("⛔ şifre değişmezse denetim izi yazılmaz", async () => {
     signInWithPassword.mockResolvedValue({ error: { status: 400 } });
     await expect(

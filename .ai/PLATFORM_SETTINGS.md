@@ -126,7 +126,7 @@ Olayın tamamı üç göçte saklı — `20260928000000` varsayım, `20260929000
 | Şifre karmaşıklığı        | Küçük + büyük harf + rakam                   | Panel                                                      |
 | Secure email change       | **Açık — açık kalacak** (bkz. aşağıdaki not) | Panel                                                      |
 | Email OTP ömrü / uzunluğu | 3600 sn / 8 hane                             | Panel                                                      |
-| Captcha koruması          | Kapalı                                       | Panel                                                      |
+| Captcha koruması          | Kapalı — A4b'de açılır (§3.10)               | Panel                                                      |
 | Sızmış şifre koruması     | Kapalı — **Pro plan gerektiriyor**           | Panel (bkz. bölüm 5)                                       |
 | Oturum zaman aşımı        | Yapılandırılamıyor — Pro plan gerektiriyor   | Panel; `auth.sessions.not_after` boş                       |
 
@@ -486,6 +486,27 @@ Karar: `DECISION_LOG.md` — "A3 izleme". GitHub'ın zamanlanmış işleri söz�
 - **Yerel deneme:** Cloudflare'in yayımladığı test anahtarları (her zaman geçen / her zaman kalan; değerleri `.env.example`'da). Gerçek anahtar yerelde kullanılmaz.
 - **Güvenlik başlıkları:** `vercel.json` CSP'sine `script-src` ve `frame-src` için `https://challenges.cloudflare.com` eklendi (canlı ve demo). C1b'de `_headers` dosyasına taşınır.
 - **Yurt dışına aktarım:** kutu açıldığında ziyaretçinin IP adresi ve tarayıcı bilgisi Cloudflare'e (ABD şirketi) gider. Pilot öncesi aydınlatma metnine yazılır (C3).
+- **Kurulum durumu (2026-12-05):** kurum sahibi beş adımı sırasıyla yaptı. Cloudflare'de `ORBIT` kutusu (yalnız `orbit-v3-kappa.vercel.app`); Vercel'de site anahtarı (Production) ve yeniden yayın: canlı paketin `useHumanCheck` parçasında site anahtarı ve Cloudflare adresi görüldü; Supabase canlıda `TURNSTILE_SECRET_KEY`. Doğrulama: jetonsuz istek 15:01 UTC'de 403 `human_check_failed`, kurum sahibinin gerçek sayfadan isteği 15:02 UTC'de 200 ve sıfırlama e-postası geldi (Supabase fonksiyon kayıtları).
+
+> **Sonradan düzeltme (2026-12-05):** 5. adımdaki `"identifier":"00000000"` örneği, gizli anahtar yanlış girilmişse doğrulamayı geçer ve canlıda kaynak sayacına bir satır yazar. Yazmayan sürüm: `-d '{"identifier":"abc"}'` (ayrıca `-H 'Authorization: Bearer <yayımlanabilir anahtar>'`). Biçimi geçersiz kimlik doğrulamadan **sonra**, hiçbir yazma yapılmadan 400 `invalid_input` ile döner; anahtar etkinse cevap 403 `human_check_failed`, değilse 400'dür. Kurulum bu sürümle doğrulandı.
+
+### 3.10 Robot doğrulaması — giriş ve şifre değiştirme (A4b, 2026-12-05)
+
+Giriş ekranı ve Ayarlar → Güvenlik → "Şifremi değiştir" (mevcut şifre bir girişle doğrulanır) aynı Turnstile kutusunu kullanır. Burada kararı **Supabase Auth** verir: kendi fonksiyonumuz yok. Aynı Cloudflare kutusu, aynı gizli anahtar.
+
+**Sıra önemlidir.** Ayar, A4b'nin istemcisi canlıya çıkmadan açılırsa yayındaki sürüm jeton göndermez ve **kimse giriş yapamaz** (400 `captcha_failed`).
+
+| Adım | Nerede                                                       | Ne                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ---- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | GitHub                                                       | A4b PR'ı birleşir; Vercel yayını **Ready** olur (site anahtarı §3.9'dan zaten tanımlı, ayrıca yeniden yayın gerekmez)                                                                                                                                                                                                                                                                                                           |
+| 2    | Canlı site → giriş                                           | Gizli pencerede giriş normal çalışmalı. Ayar henüz kapalıyken Supabase jetonu yok sayar                                                                                                                                                                                                                                                                                                                                         |
+| 3    | Supabase (canlı) → Authentication → Bot and Abuse Protection | **Enable CAPTCHA protection**: açık (panel adresi `/dashboard/project/<proje>/auth/protection`). Provider: **Cloudflare Turnstile**. Secret: §3.9'daki gizli anahtar. Kaydet                                                                                                                                                                                                                                                    |
+| 4    | Doğrulama                                                    | Jetonsuz giriş reddedilmeli: `curl -s -w ' %{http_code}' -X POST 'https://vlduktyygzfjpjdzuhxy.supabase.co/auth/v1/token?grant_type=password' -H 'apikey: <yayımlanabilir anahtar>' -H 'Content-Type: application/json' -d '{"email":"yok@orbit.invalid","password":"x"}'` → `captcha_failed` ve 400. Ayar kapalıysa aynı istek `invalid_credentials` döner; olmayan hesapla yazma olmaz. Ardından gizli pencerede gerçek giriş |
+
+- **Etkilenmeyenler** (Supabase Auth kaynağı `internal/api/api.go` ve `middleware.go`, 2026-12-05'te okundu; yerelde ölçüldü): açık oturumların yenilenmesi (`refresh_token` muaf; yerelde jetonsuz 200), hesap değiştirme (`switch-account` `/verify` kullanır, o uç noktada doğrulama yok), servis anahtarıyla yapılan yönetici çağrıları (`generateLink`, hesap açma; yönetici rolü muaf), demo sitesi (ayrı veritabanı, ayar orada açılmaz). Ayar `/signup`, `/recover`, `/otp`, `/magiclink` uç noktalarını da kapsar; istemci bunları kullanmıyor.
+- **Bedeli:** Cloudflare kutusu yüklenemezse (Cloudflare kesintisi, betiği engelleyen ağ ya da eklenti) giriş yapılamaz; ekranda "Robot doğrulaması yüklenemedi" ya da Supabase'in 500'ü üzerine "Şu an giriş yapılamıyor" yazar. Açık oturumlar sürer.
+- **Geri almak:** aynı paneldeki captcha ayarı kapatılır; giriş hemen jetonsuz çalışır. İstemci jeton göndermeye devam eder, yok sayılır.
+- **Yerel deneme:** `supabase/config.toml`'da `[auth.captcha]` geçici olarak `enabled = true`, `provider = "turnstile"`, `secret` = Cloudflare'in test gizli anahtarı; `supabase stop && supabase start`. Bitince geri alınır, commit'lenmez.
 
 ## 4. ⛔ Bilinçli olarak KAPALI bırakılan ayarlar — açmadan önce oku
 
