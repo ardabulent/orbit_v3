@@ -5385,6 +5385,8 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 **Sonradan ek (2026-12-05) — 2. ve 3. adım:** Worker panelde `orbit-v3` adıyla kuruldu (adı `wrangler.json`'la eşlemek için #580); Cloudflare paketi Vercel paketiyle birebir, `karsilastir.mjs` canlı iki adres arasında fark bulmadı. 3. adımda yeni adres dört izin listesine **eklendi** (Turnstile, Supabase yönlendirme, `ALLOWED_ORIGINS`, UptimeRobot); ayrıntı ve doğrulama `PLATFORM_SETTINGS.md` §3.11.
 
+**Sonradan ek (2026-12-05) — 4. adım:** demo sitesi aynı depodan ikinci Worker `orbit-demo`; ayrı ayar dosyası `wrangler.demo.json` (yalnız ad farklı, test zorlar), deploy komutu `--config wrangler.demo.json`. Demo/canlı seçimi dosyada değil derleme değişkeni `ORBIT_DEMO_SITE=1`'de kalır (A2). Bulgu: Vercel `orbit-demo` projesi `main` derlemelerini yayına almıyordu, demo adresi eski kalmıştı; Cloudflare kopyası güncel. Ayrıntı `PLATFORM_SETTINGS.md` §3.11.
+
 **Alternatifler:** Vercel Pro (sıfır iş, yılda 240 $; ilk ücretli kurumdan önce zorunlu olurdu). Cloudflare Pages (iş aynı, geleceği zayıf; tek artısı alan adını Cloudflare dışında yönetebilmek). Alan adını bekleyip tek geçiş (birkaç gün gecikme; kurum sahibi önce workers.dev'i seçti).
 
 **Kaynaklar:** Vercel Terms of Service · Vercel Pro Plan · Cloudflare Workers Best Practices · Migrate from Pages to Workers · Workers static assets Billing and Limitations · Workers Limits · Workers Builds limits · Workers SPA routing (developers.cloudflare.com, 2026-12-05'te okundu).
