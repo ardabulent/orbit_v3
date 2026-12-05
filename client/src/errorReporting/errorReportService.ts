@@ -49,14 +49,26 @@ export type ClientErrorReportPage = {
   nextCursor: string | null;
 };
 
-/** Platform operatörü için hata kayıtları, yeniden eskiye. */
+/** Bir hata grubunun kayıtlarını süzmek için (A3c-2). */
+export type ClientErrorGroupKey = {
+  fingerprint: string;
+  kind: ErrorReportKind;
+};
+
+/**
+ * Platform operatörü için hata kayıtları, yeniden eskiye. `group` verilirse
+ * yalnız o grubun kayıtları.
+ */
 export async function loadClientErrorReports(
   pageSize: number,
-  before: string | null
+  before: string | null,
+  group: ClientErrorGroupKey | null = null
 ): Promise<ClientErrorReportPage> {
   const { data, error } = await supabase.rpc("list_client_error_reports", {
     before_created_at: before,
     page_size: pageSize,
+    report_fingerprint: group?.fingerprint ?? null,
+    report_kind: group?.kind ?? null,
   });
   if (error) {
     throw new Error("Hata kayıtları yüklenemedi.", { cause: error });
@@ -79,4 +91,57 @@ export async function loadClientErrorReports(
         ? (rows[rows.length - 1]?.createdAt ?? null)
         : null,
   };
+}
+
+export type ErrorSeverity = "kritik" | "orta" | "dusuk";
+
+/** Aynı hatanın tekrarları tek satırda (A3c-2). Kişi kimliği yok, yalnız sayı. */
+export type ClientErrorGroup = ClientErrorGroupKey & {
+  sample: string;
+  occurrences: number;
+  people: number;
+  organizations: number;
+  paths: string[];
+  appVersion: string | null;
+  firstAt: string;
+  lastAt: string;
+  severity: ErrorSeverity;
+  isNew: boolean;
+};
+
+const SEVERITIES: readonly ErrorSeverity[] = ["kritik", "orta", "dusuk"];
+
+/**
+ * Seçili süredeki hata grupları; kritik önce, sonra en çok tekrarlanan.
+ * Gruplama ve seviye sunucuda, e-posta özetiyle aynı kuraldan
+ * (`list_client_error_groups`).
+ */
+export async function loadClientErrorGroups(
+  windowHours: number
+): Promise<ClientErrorGroup[]> {
+  const { data, error } = await supabase.rpc("list_client_error_groups", {
+    window_hours: windowHours,
+  });
+  if (error) {
+    throw new Error("Hata grupları yüklenemedi.", { cause: error });
+  }
+  return ((data ?? []) as Record<string, unknown>[]).map(row => {
+    const severity = String(row.severity) as ErrorSeverity;
+    return {
+      fingerprint: String(row.fingerprint ?? ""),
+      kind: row.kind as ErrorReportKind,
+      sample: String(row.sample ?? ""),
+      occurrences: Number(row.occurrences ?? 0),
+      people: Number(row.people ?? 0),
+      organizations: Number(row.organizations ?? 0),
+      paths: Array.isArray(row.paths) ? row.paths.map(String) : [],
+      appVersion: (row.app_version as string | null) ?? null,
+      firstAt: String(row.first_at),
+      lastAt: String(row.last_at),
+      // Bilinmeyen bir seviye gelirse en dikkat çekicisine düşer: sessizce
+      // "düşük" görünüp gözden kaçmasın.
+      severity: SEVERITIES.includes(severity) ? severity : "kritik",
+      isNew: row.is_new === true,
+    };
+  });
 }

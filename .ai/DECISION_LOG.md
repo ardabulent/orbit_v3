@@ -5186,3 +5186,5 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - Eşikler pilot ölçeğine (~100 kişi) göre önerildi, ölçülmüş değil. Pilotun ilk haftalarından sonra gerçek veriye göre yeniden bakılır.
 - Parola, adres ve alıcı kurum sahibinin kurulumuyla çalışır (`PLATFORM_SETTINGS.md` §3.8); kurulmadıkça iş her saat "ayarsiz" döner, e-posta gitmez.
 - E-posta Gmail SMTP günlük sınırını (`PLATFORM_SETTINGS.md` §3.3) paylaşır; saatte en çok bir özet, günde en çok 24.
+
+**Sonradan düzeltme (2026-12-05, A3c-2):** panelin gruplu görünümü için kurum sahibinin seçimleri: ekran açılınca **son 7 gün** (24 saat ve 30 gün bir tıkla); **"YENİ" = ilk görülmesi son 24 saatte** (e-postadaki "son 7 günde görülmemiş" tanımından farklı: panel uzun süreye bakar, orada "bu hafta ilk kez" çok kartı işaretlerdi). Seviye aynı fonksiyondan; "3+ kişi" kuralı e-postadaki gibi saatlik kalsın diye panelde seçili sürenin en kalabalık saatine bakılır, toplam kişi ayrıca yazılır (`list_client_error_groups`, göç `20261212000000`).

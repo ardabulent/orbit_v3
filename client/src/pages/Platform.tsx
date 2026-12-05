@@ -17,7 +17,6 @@ import { PlatformOrganizations } from "@/platform/PlatformOrganizations";
 import {
   platformKeys,
   usePlatformAuditEvents,
-  usePlatformErrorReports,
   usePlatformOperators,
   usePlatformOrganizations,
 } from "@/platform/platformQueries";
@@ -52,13 +51,6 @@ export default function Platform() {
   const organizationsQuery = usePlatformOrganizations();
   const operatorsQuery = usePlatformOperators();
   const auditEventsQuery = usePlatformAuditEvents();
-  const errorReportsQuery = usePlatformErrorReports({
-    enabled: tab === "errors",
-  });
-  const errorReports = useMemo(
-    () => errorReportsQuery.data?.pages.flatMap(page => page.rows) ?? [],
-    [errorReportsQuery.data]
-  );
 
   const auditEvents = useMemo(
     () => auditEventsQuery.data?.pages.flatMap(page => page.rows) ?? [],
@@ -208,33 +200,9 @@ export default function Platform() {
           />
         )
       ) : tab === "errors" ? (
-        errorReportsQuery.isLoading ? (
-          <PlatformNotice
-            title="Yükleniyor…"
-            description="Hata kayıtları getiriliyor."
-          />
-        ) : errorReportsQuery.error ? (
-          <PlatformNotice
-            title="Veriler yüklenemedi"
-            description={errorReportsQuery.error.message}
-            footer={
-              <button
-                type="button"
-                onClick={() => void errorReportsQuery.refetch()}
-                className="font-bold text-sky-300"
-              >
-                Tekrar dene
-              </button>
-            }
-          />
-        ) : (
-          <PlatformErrorReports
-            reports={errorReports}
-            hasNextPage={errorReportsQuery.hasNextPage}
-            isFetchingNextPage={errorReportsQuery.isFetchingNextPage}
-            onLoadMore={() => void errorReportsQuery.fetchNextPage()}
-          />
-        )
+        // Sekme kendi sorgularını yönetir (A3c-2): süre süzgeci ve açılır
+        // gruplar ekranın içinde.
+        <PlatformErrorReports />
       ) : auditEventsQuery.isLoading ? (
         <PlatformNotice
           title="Yükleniyor…"

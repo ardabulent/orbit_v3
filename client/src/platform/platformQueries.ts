@@ -1,5 +1,7 @@
 import {
+  loadClientErrorGroups,
   loadClientErrorReports,
+  type ClientErrorGroupKey,
   type ClientErrorReportPage,
 } from "@/errorReporting/errorReportService";
 import {
@@ -46,7 +48,10 @@ export const platformKeys = {
   operators: () => ["platform", "operators", { scope: "platform" }] as const,
   auditEvents: () =>
     ["platform", "auditEvents", { scope: "platform" }] as const,
-  errorReports: () => ["platform", "errorReports"] as const,
+  errorReports: (group: ClientErrorGroupKey) =>
+    ["platform", "errorReports", { scope: "platform", ...group }] as const,
+  errorGroups: (windowHours: number) =>
+    ["platform", "errorGroups", { scope: "platform", windowHours }] as const,
   organizationStats: (organizationId: string) =>
     ["platform", "organizationStats", { organizationId }] as const,
 };
@@ -167,10 +172,14 @@ export function useOrganizationStats(
 export const ERROR_REPORT_PAGE_SIZE = 50;
 
 /**
- * Ekran hata kayıtları. Yalnız operatörde ve sekme açıkken çalışır; asıl
- * yetki kontrolü sunucuda (`list_client_error_reports`).
+ * Bir hata grubunun tek tek kayıtları ("Kayıtları göster", A3c-2). Yalnız
+ * operatörde ve grup açıkken çalışır; asıl yetki kontrolü sunucuda
+ * (`list_client_error_reports`).
  */
-export function usePlatformErrorReports(options?: { enabled?: boolean }) {
+export function usePlatformErrorReports(
+  group: ClientErrorGroupKey,
+  options?: { enabled?: boolean }
+) {
   const { identity } = useAuth();
   const isOperator = Boolean(identity?.platformOperator);
 
@@ -178,14 +187,32 @@ export function usePlatformErrorReports(options?: { enabled?: boolean }) {
     ClientErrorReportPage,
     Error,
     InfiniteData<ClientErrorReportPage, string | null>,
-    readonly [string, string],
+    ReturnType<typeof platformKeys.errorReports>,
     string | null
   >({
-    queryKey: platformKeys.errorReports(),
+    queryKey: platformKeys.errorReports(group),
     queryFn: ({ pageParam }) =>
-      loadClientErrorReports(ERROR_REPORT_PAGE_SIZE, pageParam),
+      loadClientErrorReports(ERROR_REPORT_PAGE_SIZE, pageParam, group),
     initialPageParam: null,
     getNextPageParam: lastPage => lastPage.nextCursor,
+    enabled: (options?.enabled ?? true) && isOperator,
+  });
+}
+
+/**
+ * Hata grupları (A3c-2). Yalnız operatörde ve sekme açıkken çalışır; asıl
+ * yetki kontrolü sunucuda (`list_client_error_groups`).
+ */
+export function usePlatformErrorGroups(
+  windowHours: number,
+  options?: { enabled?: boolean }
+) {
+  const { identity } = useAuth();
+  const isOperator = Boolean(identity?.platformOperator);
+
+  return useQuery({
+    queryKey: platformKeys.errorGroups(windowHours),
+    queryFn: () => loadClientErrorGroups(windowHours),
     enabled: (options?.enabled ?? true) && isOperator,
   });
 }
