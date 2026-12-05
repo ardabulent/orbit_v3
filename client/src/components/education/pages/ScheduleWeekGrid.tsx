@@ -2,6 +2,9 @@ import { Plus, X } from "lucide-react";
 import { formatTrWeekLabel } from "@/education/trDate";
 import type { WeekDay } from "@/education/weekDays";
 import type { ScheduleItem } from "../types";
+import type { OnlineLesson } from "@/education/onlineLessonService";
+import { OnlineLessonActions } from "../online/OnlineLessonActions";
+import { onlineLessonLabel as lessonLabel } from "../online/onlineLessonLabel";
 import { buildWeekGrid, timeRange, type ScheduleCover } from "./scheduleGrid";
 
 /**
@@ -19,8 +22,11 @@ export function ScheduleWeekGrid({
   onRemove,
   onAddAt,
   covers,
+  online,
 }: {
   items: ScheduleItem[];
+  /** U1: satırın çevrim içi bilgisi (yoksa satırın çevrim içi yanı yok). */
+  online?: Map<string, OnlineLesson>;
   /** Bugün süren vekillikler (izinli öğretmen → vekil). */
   covers?: Map<string, ScheduleCover>;
   /** Sınıf süzgeci "Tümü" iken kartta sınıf adı yazılır. */
@@ -81,6 +87,8 @@ export function ScheduleWeekGrid({
                           }
                           onEdit={onEdit}
                           onRemove={onRemove}
+                          online={item.id ? online?.get(item.id) : undefined}
+                          isToday={day === today}
                         />
                       ))}
                       {lessons.length === 0 && onAddAt ? (
@@ -111,12 +119,16 @@ function LessonCard({
   cover,
   onEdit,
   onRemove,
+  online,
+  isToday,
 }: {
   item: ScheduleItem;
   showClass: boolean;
   cover?: ScheduleCover;
   onEdit?: (item: ScheduleItem) => void;
   onRemove?: (item: ScheduleItem) => void;
+  online?: OnlineLesson;
+  isToday: boolean;
 }) {
   const editable = Boolean(onEdit && item.id);
   const body = (
@@ -175,6 +187,15 @@ function LessonCard({
         >
           <X className="h-3 w-3" />
         </button>
+      ) : null}
+      {item.id ? (
+        <OnlineLessonActions
+          entryId={item.id}
+          lessonLabel={lessonLabel(item)}
+          online={online}
+          isToday={isToday}
+          className="mt-1"
+        />
       ) : null}
     </div>
   );

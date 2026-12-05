@@ -6,6 +6,8 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
+import { JoinLessonButton } from "../online/JoinLessonButton";
+import { useOnlineLessons } from "../online/useOnlineLessons";
 import type {
   TodayLesson,
   UpcomingHomework,
@@ -242,6 +244,9 @@ export function LessonsPanel({
   showAttendance?: boolean;
   onNavigate: Navigate;
 }) {
+  // U1: çevrim içi dersler. Girebilen (öğrenci, öğretmen, vekil) "Derse
+  // katıl"ı görür; veli için satır dönmez.
+  const onlineQuery = useOnlineLessons(lessons?.map(lesson => lesson.id) ?? []);
   return (
     <section className={`mt-6 ${PANEL}`}>
       <div className="flex items-end justify-between gap-3">
@@ -280,6 +285,10 @@ export function LessonsPanel({
             lesson={lesson}
             showTeacher={showTeacher}
             showAttendance={showAttendance}
+            canJoinOnline={
+              onlineQuery.data?.get(lesson.id)?.canJoin === true &&
+              onlineQuery.data?.get(lesson.id)?.hasLink === true
+            }
             onNavigate={onNavigate}
           />
         ))}
@@ -292,18 +301,20 @@ function LessonRow({
   lesson,
   showTeacher,
   showAttendance,
+  canJoinOnline,
   onNavigate,
 }: {
   lesson: TodayLesson;
   showTeacher: boolean;
   showAttendance: boolean;
+  canJoinOnline: boolean;
   onNavigate: Navigate;
 }) {
   const details = [showTeacher ? lesson.teacher : null, lesson.room]
     .filter(Boolean)
     .join(" · ");
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-slate-100 px-3.5 py-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-100 px-3.5 py-3">
       <span className="w-20 text-[11px] font-extrabold tabular-nums text-slate-500">
         {lesson.endTime ? `${lesson.time}–${lesson.endTime}` : lesson.time}
       </span>
@@ -330,6 +341,10 @@ function LessonRow({
             ? ` · bitiş ${formatTrWeekLabel(lesson.substituteUntil)}`
             : ""}
         </Badge>
+      ) : null}
+      {canJoinOnline ? (
+        // Telefonda satırın altına, tam genişlikte: yanına sığmıyor.
+        <JoinLessonButton entryId={lesson.id} className="w-full sm:w-auto" />
       ) : null}
       {showAttendance ? (
         <AttendanceStatus

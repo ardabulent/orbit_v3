@@ -6,6 +6,10 @@ import { describe, expect, it, vi } from "vitest";
 (globalThis as unknown as { React: typeof React }).React = React;
 
 vi.mock("@/auth/runtime", () => ({ isDemoMode: false }));
+// U1: çevrim içi ders sorgusu bu testin konusu değil; sağlayıcısız çizilir.
+vi.mock("@/components/education/online/useOnlineLessons", () => ({
+  useOnlineLessons: () => ({ data: undefined }),
+}));
 
 import type { ScheduleItem } from "../types";
 import { SchedulePage } from "./SchedulePage";

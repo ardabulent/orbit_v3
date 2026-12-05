@@ -30,6 +30,7 @@ import { getOrbitToday } from "@/education/trDate";
 import { QrAttendancePanel } from "../qr/QrAttendancePanel";
 import { markRemainingAbsent, mergeServerStatuses } from "../qr/qrAttendance";
 import { useQrAttendanceRound } from "../qr/useQrAttendanceRound";
+import { formatJoinTime, useOnlineJoins } from "../online/useOnlineJoins";
 
 /**
  * Bir dersin yoklama listesi (karar 2026-09-28).
@@ -131,6 +132,8 @@ export function AttendanceSheetView({
     sessionId: sheet?.session.id ?? null,
     onServerStatuses: applyServerStatuses,
   });
+  // U1: "Derse katıl" ile girenler — yalnız ipucu, yoklamaya yazılmaz.
+  const onlineJoins = useOnlineJoins(sheet?.session.id ?? null, canUseQr);
   const finishQr = () => {
     qr.stop();
     const result = markRemainingAbsent(studentIds, statuses);
@@ -317,6 +320,14 @@ export function AttendanceSheetView({
                     {student.studentCode ? (
                       <p className="text-[10px] text-slate-400">
                         {student.studentCode}
+                      </p>
+                    ) : null}
+                    {onlineJoins.data?.get(student.studentId) ? (
+                      <p className="text-[10px] font-bold text-blue-700">
+                        Çevrim içi derse girdi{" "}
+                        {formatJoinTime(
+                          onlineJoins.data.get(student.studentId) ?? ""
+                        )}
                       </p>
                     ) : null}
                   </div>
