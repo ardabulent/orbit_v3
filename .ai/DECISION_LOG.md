@@ -200,6 +200,7 @@
 - A3c-3 hatanın sebebi: sunucu hataları tek kapıdan kaydedilir (kullanıcı hataları hariç); kod izi saklanmaz, istendiğinde birebir yeniden derlemeyle çözülür; kod izi 1500 karaktere iner
 - A3d yanıt süresi: tarayıcı süreleri altı aralıkta sayar, sunucu saat ve işlem başına tek satır tutar (kişi ve kurum yok, 30 gün); p95 > 3 sn saatlik e-postaya, panelde Hız sekmesi
 - A3e yavaş sorgu özeti: pazartesi 09:07 e-posta, en çok süre harcayan 10 sorgu; pg_stat_statements sıfırlanmaz, haftalık fotoğrafla fark alınır; yalnız değerleri gizlenmiş sorgular
+- A4 robot doğrulaması: Cloudflare Turnstile, her istekte, görünmez kipte; sunucu doğrular, anahtar yoksa kapalı, Cloudflare'e ulaşılamazsa kilitli; iki PR (A4a kendi fonksiyonlarımız, A4b Supabase Auth)
 
 ---
 
@@ -5315,3 +5316,32 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - PostgREST'in kendi şema sorguları ("API katmanı") da listede görünebilir. Bunlar bizim kodumuz değil, ama API'nin yeniden başlamasının bedelini gösterir.
 - İlk e-posta "ilk özet" olarak gelir: sayaçların başından (2026-09-27) beri toplamı.
 - Taşıma rehberi: `ALTYAPI.md` §5.2.
+
+---
+
+### Karar: A4 robot doğrulaması: Cloudflare Turnstile, her istekte, görünmez kipte; sunucu doğrular, anahtar yoksa kapalı, Cloudflare'e ulaşılamazsa kilitli; iki PR (A4a kendi fonksiyonlarımız, A4b Supabase Auth)
+
+**Durum:** Kabul edildi · ROADMAP A4
+**Tarih:** 2026-12-05
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** Oturumsuz çağrılabilen iki kapı var: "Şifremi unuttum" (`request-password-reset`, `verify_jwt = false`) ve kurtarma kodu gönderimi (`recovery-email`). İkisi de e-posta gönderir; hız sınırları SQL'de ve ortak çağrı kapısında. Hız sınırı kişi başına sayar, çok sayıda adresten gelen bir botu durdurmaz; e-posta Gmail SMTP'den gittiği için kötüye kullanım gönderim kotasını ve hesabın itibarını yakar. Giriş ekranı da şifre denemelerine açık.
+
+**Karar** (kurum sahibinin seçimleri: her girişte, görünmez kip; iki PR):
+
+1. **Sağlayıcı Cloudflare Turnstile.** Ücretsiz, görünmez kipte çoğu kişiye hiçbir şey göstermez, Supabase Auth doğrudan destekler. C1b ile barındırma da Cloudflare'e geçeceği için tek hesap.
+2. **Her istekte, görünmez kipte** (`interaction-only`): Cloudflare kişiden emin olmazsa formda tek bir onay kutusu çıkar. "Yalnız şüpheli denemede" seçeneği reddedildi: şüpheyi bizim saymamız gerekirdi ve ilk deneme korumasız kalırdı.
+3. **Karar sunucuda.** Tarayıcıdaki kutu yalnız jeton üretir; jeton `_shared/humanCheck.ts`'te Cloudflare'e sorulur. İşlem adı (`sifre-sifirlama`, `kurtarma-eposta`) da eşleşmeli: bir formun jetonu ötekinde geçmez. Doğrulama, hesap aranmadan ve hız sınırı sayılmadan önce yapılır.
+4. **Gizli anahtar yoksa doğrulama kapalı** (yerel, demo, kurulumdan önceki canlı). Bu bilinçli: anahtarı insan girer ve girene kadar mevcut davranış sürer.
+5. **Cloudflare'e ulaşılamazsa kilitli tarafta kalınır:** 503 `human_check_unavailable` (`AGENTS.md` — fail-open olunmaz). Bedeli: Cloudflare kesintisinde "Şifremi unuttum" çalışmaz; kurum yöneticisinin şifre sıfırlaması etkilenmez.
+6. **İki PR.** A4a kendi fonksiyonlarımız ve iki ekran. A4b giriş ve şifre değiştirme: Supabase Auth'un "Bot Protection" ayarıyla; istemci `captchaToken` gönderir, ayar istemci yayına çıktıktan sonra açılır.
+
+**KVKK:** kutu açıldığında IP adresi ve tarayıcı bilgisi Cloudflare'e (ABD) gider. Pilot öncesi aydınlatma metnine yazılır (C3). Hangi verinin ne kadar tutulduğu metin yazılırken Cloudflare'in güncel gizlilik belgesinden okunur; burada varsayılmaz.
+
+**Alternatifler:**
+
+- **hCaptcha:** aynı biçimde doğrular. Taşınabilirlik için yedek seçenek olarak kalır (`humanCheck.ts` yalnız adresi değiştirir).
+- **Google reCAPTCHA:** Google'a daha fazla veri gider; reddedildi.
+- **Yalnız hız sınırı:** bugünkü hâl; çok adresli botu durdurmuyor.
+
+**Kurulum:** `PLATFORM_SETTINGS.md` §3.9 (sıra: önce site anahtarı ve yeniden yayın, sonra gizli anahtar).

@@ -11,18 +11,21 @@ import {
   authButtonClassName,
   authInputClassName,
 } from "./AuthShell";
+import { HUMAN_CHECK_PENDING_TEXT, useHumanCheck } from "./useHumanCheck";
 
 export function ForgotPasswordScreen({
   onRequest,
   demoMode,
 }: {
-  onRequest: (identifier: string) => Promise<void>;
+  onRequest: (identifier: string, captchaToken: string | null) => Promise<void>;
   demoMode: boolean;
 }) {
   const [identifier, setIdentifier] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A4a: robot doğrulaması; site anahtarı yoksa kapalı.
+  const humanCheck = useHumanCheck("sifre-sifirlama");
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -33,10 +36,15 @@ export function ForgotPasswordScreen({
       return;
     }
 
+    if (humanCheck.enabled && !humanCheck.token) {
+      setError(humanCheck.problem ?? HUMAN_CHECK_PENDING_TEXT);
+      return;
+    }
+
     setLoading(true);
 
     try {
-      await onRequest(identifier);
+      await onRequest(identifier, humanCheck.token);
       setSent(true);
     } catch (requestError) {
       setError(
@@ -46,6 +54,8 @@ export function ForgotPasswordScreen({
       );
     } finally {
       setLoading(false);
+      // Jeton tek kullanımlık: başarısız denemeden sonra yenisi gerekir.
+      humanCheck.reset();
     }
   };
 
@@ -119,6 +129,8 @@ export function ForgotPasswordScreen({
             className={authInputClassName}
           />
         </AuthField>
+
+        {humanCheck.node}
 
         {error ? <AuthAlert title={error} /> : null}
 
