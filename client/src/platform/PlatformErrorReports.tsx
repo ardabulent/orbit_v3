@@ -1,106 +1,130 @@
+import { useMemo, useState, type ReactNode } from "react";
 import { PlatformEmptyState, PlatformSection } from "./PlatformShell";
-import type { ClientErrorReport } from "@/errorReporting/errorReportService";
-
-const KIND_LABELS: Record<ClientErrorReport["kind"], string> = {
-  error: "Yakalanmamış hata",
-  unhandledrejection: "Yarım kalan işlem",
-  render: "Ekran çizilemedi",
-};
-
-function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString("tr-TR", {
-    day: "numeric",
-    month: "long",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+import { PlatformErrorGroupCard } from "./PlatformErrorGroupCard";
+import { usePlatformErrorGroups } from "./platformQueries";
+import {
+  countBySeverity,
+  DEFAULT_ERROR_WINDOW_HOURS,
+  ERROR_WINDOWS,
+  filterBySeverity,
+  SEVERITY_FILTERS,
+  SEVERITY_LABELS,
+  type SeverityFilter,
+} from "./errorGroupView";
 
 /**
- * Kullanıcı ekranlarında yakalanan hatalar (2026-10-05, v1.5-06).
+ * Kullanıcı ekranlarında yakalanan hatalar (2026-10-05, v1.5-06), gruplu
+ * (A3c-2, 2026-12-05).
  *
- * Kişisel veri sunucuda ve istemcide ayıklanmış olarak gelir; kimin
- * yaşadığı gösterilmez, yalnız kurum adı. 30 gün saklanır.
+ * Aynı hatanın tekrarları tek kartta; seviye ve gruplama sunucuda, saatlik
+ * e-posta özetiyle aynı kuraldan gelir. Kişi yalnız sayıdır; kimin yaşadığı
+ * gösterilmez. 30 gün saklanır.
  */
-export function PlatformErrorReports({
-  reports,
-  hasNextPage = false,
-  isFetchingNextPage = false,
-  onLoadMore,
-}: {
-  reports: ClientErrorReport[];
-  hasNextPage?: boolean;
-  isFetchingNextPage?: boolean;
-  onLoadMore?: () => void;
-}) {
+export function PlatformErrorReports() {
+  const [windowHours, setWindowHours] = useState<number>(
+    DEFAULT_ERROR_WINDOW_HOURS
+  );
+  const [severity, setSeverity] = useState<SeverityFilter>("tumu");
+  const query = usePlatformErrorGroups(windowHours);
+  const groups = useMemo(() => query.data ?? [], [query.data]);
+  const counts = useMemo(() => countBySeverity(groups), [groups]);
+  const visible = useMemo(
+    () => filterBySeverity(groups, severity),
+    [groups, severity]
+  );
+  const windowLabel =
+    ERROR_WINDOWS.find(w => w.hours === windowHours)?.label.toLowerCase() ??
+    "seçili sürede";
+
   return (
     <PlatformSection
       title="Hata Kayıtları"
-      description="Kullanıcıların ekranında yakalanan hatalar, son 30 gün. Kişisel veri ayıklanmıştır; kimin yaşadığı tutulmaz, yalnız kurumu."
+      description="Kullanıcıların ekranında yakalanan hatalar, aynı hata tek kartta. Kişisel veri ayıklanmıştır; kimin yaşadığı tutulmaz, yalnız kaç kişi ve hangi kurum."
     >
-      {reports.length === 0 ? (
-        <PlatformEmptyState
-          title="Hata kaydı yok"
-          description="Son 30 günde oturum açmış bir kullanıcının ekranında yakalanan hata olmadı."
-        />
-      ) : (
-        <>
+      <div className="flex flex-wrap gap-2">
+        {ERROR_WINDOWS.map(option => (
+          <FilterButton
+            key={option.hours}
+            active={windowHours === option.hours}
+            onClick={() => setWindowHours(option.hours)}
+          >
+            {option.label}
+          </FilterButton>
+        ))}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {SEVERITY_FILTERS.map(option => (
+          <FilterButton
+            key={option}
+            active={severity === option}
+            onClick={() => setSeverity(option)}
+          >
+            {option === "tumu" ? "Tümü" : SEVERITY_LABELS[option]}{" "}
+            <span className="text-slate-500">{counts[option]}</span>
+          </FilterButton>
+        ))}
+      </div>
+
+      <div className="mt-4">
+        {query.isLoading ? (
+          <p className="text-[12px] text-slate-400">Yükleniyor…</p>
+        ) : query.error ? (
+          <p className="text-[12px] text-rose-300">
+            Hata kayıtları yüklenemedi.{" "}
+            <button
+              type="button"
+              onClick={() => void query.refetch()}
+              className="font-bold text-sky-300"
+            >
+              <span className="text-[12px]">Tekrar dene</span>
+            </button>
+          </p>
+        ) : visible.length === 0 ? (
+          <PlatformEmptyState
+            title="Hata kaydı yok"
+            description={
+              groups.length === 0
+                ? `${windowLabel.charAt(0).toUpperCase()}${windowLabel.slice(1)} içinde oturum açmış bir kullanıcının ekranında yakalanan hata olmadı.`
+                : "Bu seviyede hata yok. Diğer seviyelere bakmak için yukarıdan seçin."
+            }
+          />
+        ) : (
           <ol className="space-y-2">
-            {reports.map(report => (
-              <li
-                key={report.id}
-                className="rounded-2xl border border-white/10 bg-white/[.03] px-4 py-3"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-[13px] font-bold break-words">
-                    {report.message}
-                  </p>
-                  <time className="text-[11px] text-slate-500">
-                    {formatDateTime(report.createdAt)}
-                  </time>
-                </div>
-                <p className="mt-1 text-[11px] leading-5 text-slate-400">
-                  {KIND_LABELS[report.kind] ?? report.kind}
-                  {report.organizationName
-                    ? ` · ${report.organizationName}`
-                    : " · kurumsuz hesap"}
-                  {report.path ? ` · ${report.path}` : ""}
-                  {report.appVersion ? ` · sürüm ${report.appVersion}` : ""}
-                </p>
-                {report.stack || report.userAgent ? (
-                  <details className="mt-2">
-                    <summary className="cursor-pointer text-[11px] font-bold text-sky-300">
-                      Teknik ayrıntı
-                    </summary>
-                    {report.userAgent ? (
-                      <p className="mt-2 text-[11px] text-slate-500">
-                        {report.userAgent}
-                      </p>
-                    ) : null}
-                    {report.stack ? (
-                      <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-xl bg-black/30 p-3 text-[11px] text-slate-400">
-                        {report.stack}
-                      </pre>
-                    ) : null}
-                  </details>
-                ) : null}
-              </li>
+            {visible.map(group => (
+              <PlatformErrorGroupCard
+                key={`${group.kind}:${group.fingerprint}`}
+                group={group}
+              />
             ))}
           </ol>
-          {hasNextPage ? (
-            <div className="mt-4 text-center">
-              <button
-                type="button"
-                onClick={onLoadMore}
-                disabled={isFetchingNextPage}
-                className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-[12px] font-bold text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
-              >
-                {isFetchingNextPage ? "Yükleniyor…" : "Daha eski kayıtlar"}
-              </button>
-            </div>
-          ) : null}
-        </>
-      )}
+        )}
+      </div>
     </PlatformSection>
+  );
+}
+
+function FilterButton({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`rounded-xl border px-3 py-1.5 font-bold transition ${
+        active
+          ? "border-sky-400/50 bg-sky-400/15 text-sky-200"
+          : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+      }`}
+    >
+      {/* `button { font: inherit }` (index.css) boyut sınıfını ezer. */}
+      <span className="text-[12px]">{children}</span>
+    </button>
   );
 }

@@ -219,7 +219,9 @@ client/src/
 │   ├── organizationContent.ts # İçerik tablolarının Türkçe adları; sayaç, boşaltma onayı ve denetim kaydı ayrıntısı
 │   ├── PlatformOperators.tsx / PlatformAuditLog.tsx
 │   ├── platformAuditLabels.ts # Platform denetim kodlarının Türkçe karşılığı; yazılan her kod için zorunlu (`platformAuditLabels.test.ts`, 2026-10-23)
-│   └── PlatformErrorReports.tsx # "Hata Kayıtları" sekmesi (#443)
+│   ├── PlatformErrorReports.tsx # "Hata Kayıtları" sekmesi (#443); 2026-12-05'ten beri gruplu, süre ve seviye süzgeçli, kendi sorgusunu yönetir (A3c-2)
+│   ├── PlatformErrorGroupCard.tsx / PlatformErrorGroupRecords.tsx # Bir hata grubu; açılınca grubun tek tek kayıtları (A3c-2)
+│   └── errorGroupView.ts   # Süre seçenekleri (varsayılan 7 gün), seviye etiketleri ve süzgeçleri (A3c-2)
 ├── errorReporting/         # Ekran hataları kendi veritabanımıza (v1.5-06, #443)
 │   ├── scrubErrorText.ts   # Kişisel veri ayıklama — sunucudaki `internal_scrub_error_text` ile aynı kurallar
 │   ├── errorReporter.ts    # Aynı mesaj 10 dk'da bir, açılış başına 20 kayıt
