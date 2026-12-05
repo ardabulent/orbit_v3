@@ -87,6 +87,19 @@ export const ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";
 const URETILDI =
   "# Üretildi: client/src/lib/hostingConfig.ts. Elle düzenlemeyin.";
 
+/**
+ * Yayındaki sürümü söyleyen dosya (C1b, 2026-12-05). Derleme her barındırmada
+ * üretir; sağlık kontrolü her sabah okur ve `main`'deki son commit'le
+ * karşılaştırır. Derleme kırılırsa site kapanmaz, eski sürümde kalır; bunu
+ * başka hiçbir bekçi görmez (Vercel demosu haftalarca eski kaldı).
+ * İçindeki commit kimliği zaten hata kayıtlarında ve pakette açık.
+ */
+export const VERSION_FILE = "surum.json";
+
+export function renderVersionFile(surum: string): string {
+  return `${JSON.stringify({ surum })}\n`;
+}
+
 /** Cloudflare `_headers` dosyası. */
 export function renderHeadersFile(variant: SiteVariant): string {
   const herYanit = [
