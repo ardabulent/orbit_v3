@@ -121,3 +121,6 @@ supabase/perf/k6/jetonlar.json
 # Yedek gizli anahtarı hiçbir koşulda repoya girmez (ops/yedek/README.md).
 # Dosya repo dışında, masaüstünde üretilir; bu satır yanlışlıkla kopyalanmasına karşı.
 *GIZLI-anahtar*.asc
+
+# Cloudflare'in yerel aracının (`wrangler dev`) durum klasörü (C1b).
+.wrangler/

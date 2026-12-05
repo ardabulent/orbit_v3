@@ -95,6 +95,8 @@ Her satır: parça düşerse kullanıcı ne görür · bugünkü koruma · açı
 4. Alan adı Cloudflare'e yönlendirilir; Supabase Auth'taki site ve yönlendirme adresleri yeni adrese çevrilir (`PLATFORM_SETTINGS.md`).
 5. Sağlık kontrolündeki `SITE_URL` ve belgelerdeki `orbit-v3-kappa.vercel.app` adresleri güncellenir; bir süre iki adres yan yana çalışır, sonra Vercel projesi kapatılır.
 
+> **Sonradan düzeltme (2026-12-05, kurum sahibi):** **Pages değil, Cloudflare Workers (static assets).** Cloudflare'in kendi belgesi yeni projeler için Workers'ı öneriyor; Pages çalışmaya devam ediyor ama yenilikler Workers'a gidiyor. Ücretsiz planda statik dosya istekleri sınırsız ve ücretsiz; derleme ayda 3.000 dakika, aynı anda bir. Ayrıca: önce `…workers.dev` adresine geçilir, alan adı (C1) sonra; PR önizlemeleri kapalı başlar. Altı adımlı yan yana geçiş planı ve kaynaklar: `DECISION_LOG.md` — "C1b: Cloudflare Workers". Yukarıdaki adımlar geçerli, 1. adımdaki "Pages projesi" yerine "Worker" okunur.
+
 **b) GitHub Actions: zamanlanmış işler güvenilmez, gizli depoda dakika kotası var.**
 
 - Sağlık Kontrolü `7,37 * * * *` (günde 48) yazılı ama son iki haftada günde **2–4** koştu; Gece Yedeği 00:17 yerine saatlerce geç, 3 Aralık'ta hiç koşmadı. GitHub zamanlanmış işleri yoğunlukta erteler ya da atlar; bu kendi belgesinde yazılıdır.

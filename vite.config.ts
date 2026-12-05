@@ -1,9 +1,10 @@
 import { jsxLocPlugin } from "@builder.io/vite-plugin-jsx-loc";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import {
   resolveBuildFlavor,
   resolveDeploymentEnvironment,
@@ -12,6 +13,76 @@ import {
   checkCspAllowsSupabase,
   extractCspFromVercelConfig,
 } from "./client/src/lib/cspConnectSrc.ts";
+import {
+  contentSecurityPolicy,
+  renderHeadersFile,
+  renderRedirectsFile,
+  type SiteVariant,
+} from "./client/src/lib/hostingConfig.ts";
+
+/**
+ * Yayın derlemesi mi, hangi ortam (C1b, 2026-12-05).
+ *
+ * Vercel bunu `VERCEL_ENV` ile söyler. Cloudflare'in karşılığına güvenilmez
+ * (belgeleri hangi değişkenin verildiği konusunda tutarsız, 2026-12-05):
+ * Cloudflare panelinde kendi değişkenimiz `ORBIT_YAYIN` girilir
+ * ("production" / "preview"). İkisi de yoksa paket servis edilmeyecek bir
+ * derlemedir (yerel, CI).
+ */
+function yayinOrtami(): string | undefined {
+  return process.env.VERCEL_ENV || process.env.ORBIT_YAYIN || undefined;
+}
+
+/**
+ * Hata kayıtlarındaki sürüm damgası (2026-10-05): commit kimliğinin ilk 7
+ * hanesi. Vercel kimliği verir; Cloudflare'de derleme sırasında git'ten
+ * okunur. Yayın derlemesi değilse "yerel".
+ */
+function surumDamgasi(): string {
+  const vercel = (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7);
+  if (vercel) return vercel;
+  if (!process.env.ORBIT_YAYIN) return "yerel";
+  try {
+    const kimlik = execFileSync("git", ["rev-parse", "--short=7", "HEAD"], {
+      cwd: import.meta.dirname,
+      encoding: "utf8",
+    }).trim();
+    return kimlik || "yerel";
+  } catch (error) {
+    // Sürüm damgası olmadan da paket çalışır; derleme durdurulmaz.
+    console.warn(
+      "[vite.config.ts] commit kimliği okunamadı, sürüm 'yerel' yazılıyor:",
+      error instanceof Error ? error.message : String(error)
+    );
+    return "yerel";
+  }
+}
+
+/**
+ * Cloudflare'in `_headers` ve `_redirects` dosyalarını `hostingConfig.ts`'ten
+ * üretir. Vercel derlemesinde (`VERCEL_ENV`) üretilmez: Vercel onları
+ * okumaz, düz dosya olarak herkese sunardı; Vercel'in çıktısı geçiş boyunca
+ * aynı kalır.
+ */
+function barindirmaDosyalari(variant: SiteVariant): Plugin {
+  return {
+    name: "orbit-barindirma-dosyalari",
+    apply: "build",
+    generateBundle() {
+      if (process.env.VERCEL_ENV) return;
+      this.emitFile({
+        type: "asset",
+        fileName: "_headers",
+        source: renderHeadersFile(variant),
+      });
+      this.emitFile({
+        type: "asset",
+        fileName: "_redirects",
+        source: renderRedirectsFile(),
+      });
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const localEnv = loadEnv(mode, import.meta.dirname, "VITE_");
@@ -39,7 +110,7 @@ export default defineConfig(({ mode }) => {
   // yazılmaması için `resolveDeploymentEnvironment` ortak modülden geliyor —
   // K-06.
   const deploymentEnvironment = resolveDeploymentEnvironment(
-    process.env.VERCEL_ENV ?? localEnv.VITE_DEPLOYMENT_ENV,
+    yayinOrtami() ?? localEnv.VITE_DEPLOYMENT_ENV,
     mode !== "production"
   );
 
@@ -118,17 +189,28 @@ export default defineConfig(({ mode }) => {
     if (sorun) {
       throw new Error(`[vite.config.ts] ${sorun}`);
     }
+  } else if (process.env.ORBIT_YAYIN && supabaseUrl) {
+    // Cloudflare derlemesi (C1b): CSP `_headers`'a `hostingConfig.ts`'ten
+    // yazılır; aynı kapı oraya bakar. `vercel.json` ile aynı olduğunu
+    // `hostingConfig.test.ts` zorlar.
+    const sorun = checkCspAllowsSupabase(
+      contentSecurityPolicy(flavor.demoSite ? "demo" : "live"),
+      supabaseUrl
+    );
+    if (sorun) {
+      throw new Error(`[vite.config.ts] ${sorun}`);
+    }
   }
 
   return {
-    plugins,
+    plugins: [
+      ...plugins,
+      barindirmaDosyalari(flavor.demoSite ? "demo" : "live"),
+    ],
     define: {
       __ORBIT_DEPLOYMENT_ENV__: JSON.stringify(deploymentEnvironment),
       // Hata kayıtlarında hangi yayının çalıştığını söyler (2026-10-05).
-      // Vercel derlemede commit kimliğini verir; yerelde "yerel".
-      __ORBIT_APP_VERSION__: JSON.stringify(
-        (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || "yerel"
-      ),
+      __ORBIT_APP_VERSION__: JSON.stringify(surumDamgasi()),
       __ORBIT_DEMO_MODE__: JSON.stringify(flavor.demoMode),
       __ORBIT_DEMO_SITE__: JSON.stringify(flavor.demoSite),
     },
