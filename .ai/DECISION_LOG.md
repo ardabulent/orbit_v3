@@ -203,6 +203,7 @@
 - A4 robot doğrulaması: Cloudflare Turnstile, her istekte, görünmez kipte; sunucu doğrular, anahtar yoksa kapalı, Cloudflare'e ulaşılamazsa kilitli; iki PR (A4a kendi fonksiyonlarımız, A4b Supabase Auth)
 - C1b: Cloudflare Workers (Pages değil); önce workers.dev, alan adı sonra; önizlemeler kapalı; yan yana kur, geç, en son kapat; başlıklar tek kaynaktan
 - U6 maskot: SSS'yi kurum yazar; birebir mesajlaşma kalkar, yerine günde 5 soruluk tek cevaplı soru formu
+- U7 ödeme hatırlatması: yalnız veliye, uygulama içi; 3 gün önce, vade günü, gecikmede bir kez; tutar yazar; kurum kapatabilir; her sabah 09.00
 
 ---
 
@@ -5422,3 +5423,26 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Uygulama ayrıntısı (3. PR, 2026-12-05):** Birebir mesajlaşma **kapandı, silinmedi**: beş fonksiyonun (`start_conversation`, `send_message`, `list_conversations`, `list_message_contacts`, `mark_conversation_read`) çağrı yetkisi ve `conversations`/`messages` okuma yetkisi kalktı (`20261218000000`); İletişim sekmesinde yalnız Duyurular var. Göç hiçbir satır silmez: canlıdaki mesaj ve mesaj bildirimleri gece temizliğiyle en geç 30 günde kendiliğinden gider; tablolar ve fonksiyonlar ondan sonra ayrı bir PR'da kaldırılır (#589; o zaman tablo boş olduğu için silme veri kaybı değildir). `internal_can_message` kalır: soru formunun "Öğretmenim" listesi ve `ask_question` kuralı ondan gelir. Örnek veride mesaj yerine veli kuruma soru sorar.
 
 **Alternatifler:** Ortak "kurum gelen kutusu" (bütün yöneticiler görür) — "iki kişilik konuşma" ve "yönetici başkasının yazışmasını görmez" ilkelerini değiştirir, iş iki katı. Mesajlaşmaya yalnız günlük sınır koymak (öğrenci ve veli 100, personel 500) — şişmeyi çözer ama sohbet ve çocuk güvenliği kaygısını çözmez. Öğrencilere mesajlaşmayı kapatan kurum ayarı — veli hesabında aynı açık kalır.
+
+---
+
+### Karar: U7 ödeme hatırlatması: yalnız veliye, uygulama içi; 3 gün önce, vade günü, gecikmede bir kez
+
+**Durum:** Kabul edildi, uygulandı · ROADMAP U7
+**Tarih:** 2026-12-06
+**Onaylayan:** Arda Bülent (zamanlanmış iş açılmadan önce anlatıldı, dört soru soruldu; hepsinde önerilen seçildi — K-20)
+
+**Bağlam:** Pilot planı (2026-12-03) ödeme bildirimini öne aldı (eski 4.1): yalnız uygulama içi, vadeden 3 gün önce, vade günü ve gecikme, günlük zamanlanmış iş.
+
+**Karar:**
+
+1. **Alıcı yalnız veli.** "Ödeme kurum ile aile arasındadır; öğretmen ve öğrenci görmez" kararıyla aynı sınır. Yönetici geciken taksitleri zaten Kayıt ve Ödemeler'de görüyor; ona günlük özet gönderilmez.
+2. **Gecikmede bir kez** (vadeden sonraki ilk çalışma). Israr eden bildirim veliyi rahatsız eder; takip kurumun işidir.
+3. **Kurum kapatabilir**, varsayılan açık (Ayarlar → Bildirimler, yalnız şubesiz yönetici). Bazı kurumlar ödemeyi yüz yüze konuşmayı tercih eder. Değişiklik denetim kaydı bırakır.
+4. **Bildirimde tutar yazar:** "Efe Karaca · 3. taksit 2.500 ₺, vade 09.12.2026". Bildirimi yalnız veli görür; e-posta/SMS gitmez. Tıklanınca Kayıt ve Ödemeler açılır.
+
+**Uygulama ayrıntısı:** `orbit-odeme-hatirlatmasi` her gün 06:00 UTC (09:00 TR) `internal_notify_payment_reminders()`'ı çağırır (göç `20261219000000`). Ödenmemiş, arşivlenmemiş taksit; arşivlenmemiş plan, öğrenci ve veli; etkin veli üyeliği; açık ve hatırlatması açık kurum. Her (taksit, aşama, veli) için tek bildirim: bildirim kimliği taksit ve aşamadan türetilir (`md5`), çünkü `notifications`'ın okunmamış tekillik dizini aynı kimlikle okunmamış "3 gün önce" bildirimi varken "vade günü"nü engellerdi; okunmuş bildirim de tekrar gönderilmez. Kaçan gün telafi edilir ama eski gecikmeler için yağmur olmaz: 3 gün önce → vadeye 1–3 gün kala, vade günü → yalnız o gün, gecikme → vadeden 1–7 gün sonra.
+
+**Yanında düzeltilen:** zil ve Gelişmeler penceresi bildirimden açılacak sekmeleri iki ayrı listede tutuyordu ve "Haftalık Rapor" yoktu; pazartesi bildirimine tıklayınca hiçbir yere gidilmiyordu. Liste tek dosyaya alındı (`notificationSections.ts`), göçlerdeki bölüm adlarını bir test denetler. Ayarlar → Bildirimler'deki "bildirim gelen durumlar" listesi U6'dan beri "Yeni mesaj" diyordu; güncellendi.
+
+**Alternatifler:** Yönetici günlük özeti — ekranda zaten var, ikinci kanal gürültü. Haftada bir gecikme hatırlatması (en çok 4) — veliyi rahatsız eder. Her kurum için zorunlu açık — istemeyen kurum kapatamazdı. Tutarsız bildirim — veli ne ödeyeceğini görmek için sekmeyi açmak zorunda kalırdı.

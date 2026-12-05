@@ -8,6 +8,7 @@ import {
   loadQuestionOptions,
   loadRecipientSettings,
 } from "./questionService";
+import { loadPaymentReminderSetting } from "./paymentReminderService";
 import {
   loadNotifications,
   loadUnreadNotifications,
@@ -36,6 +37,8 @@ export const communicationKeys = {
     ["communication", "questions", "mine", { userId }] as const,
   incomingQuestions: (userId: string) =>
     ["communication", "questions", "incoming", { userId }] as const,
+  paymentReminders: (organizationId: string) =>
+    ["communication", "payment-reminders", { organizationId }] as const,
   questionRecipient: (userId: string) =>
     ["communication", "questions", "recipient", { userId }] as const,
 };
@@ -124,5 +127,17 @@ export function useQuestionRecipient(options?: { enabled?: boolean }) {
     queryKey: communicationKeys.questionRecipient(userId ?? ""),
     queryFn: loadRecipientSettings,
     enabled: Boolean(userId) && (options?.enabled ?? true),
+  });
+}
+
+/** Velilere ödeme hatırlatması açık mı (U7) — yalnız şubesiz yönetici çağırır. */
+export function usePaymentReminderSetting(options?: { enabled?: boolean }) {
+  const { identity } = useAuth();
+  const organizationId = identity?.membership?.organizationId ?? "";
+  return useQuery({
+    queryKey: communicationKeys.paymentReminders(organizationId),
+    queryFn: loadPaymentReminderSetting,
+    enabled:
+      Boolean(organizationId) && !isDemoMode && (options?.enabled ?? true),
   });
 }

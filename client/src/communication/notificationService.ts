@@ -19,7 +19,9 @@ export type NotificationKind =
   | "weekly_report"
   // U6 (2026-12-05): maskottan soru ve cevabı; tıklanınca maskot açılır.
   | "question"
-  | "answer";
+  | "answer"
+  // U7 (2026-12-06): veliye taksit hatırlatması; Kayıt ve Ödemeler açılır.
+  | "payment";
 
 export type AppNotification = {
   id: string;

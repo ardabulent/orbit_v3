@@ -10,15 +10,22 @@ import {
 } from "@/communication/communicationQueries";
 import { saveUpdatesOnLogin } from "@/communication/notificationService";
 import { Switch } from "@/components/ui/switch";
+import { PaymentReminderSetting } from "./PaymentReminderSetting";
 
-/** Bugün bildirim üreten olaylar (veritabanı tetikleyicileri). */
+/**
+ * Bugün bildirim üreten olaylar (veritabanı tetikleyicileri ve zamanlanmış
+ * işler). 2026-12-06: "Yeni mesaj" çıkarıldı (birebir mesajlaşma U6'da
+ * kalktı); haftalık rapor, soru/cevap ve ödeme hatırlatması eklendi.
+ */
 const NOTIFICATION_SOURCES = [
   "Yeni sınav açıldığında (sınıfın öğrencileri, velileri ve öğretmenleri)",
   "Duyuru paylaşıldığında",
   "Yeni ödev verildiğinde",
   "Sınav sonucu girildiğinde",
   "Öğrenci derse gelmediğinde ya da geç kaldığında (veliye)",
-  "Yeni mesaj geldiğinde",
+  "Her pazartesi sabahı: haftalık raporunuz hazır",
+  "Size soru sorulduğunda ya da sorunuz cevaplandığında (yardım düğmesi)",
+  "Taksitin vadesine 3 gün kala, vade günü ve gecikmede (veliye; kurum kapatabilir)",
 ];
 
 /**
@@ -38,6 +45,11 @@ export function SettingsNotificationsSection() {
   const [saving, setSaving] = useState(false);
   const enabled = preference.data ?? true;
   const live = !isDemoMode && Boolean(identity?.membership);
+  // Kurum ayarı yalnız kurumun bütününün yöneticisinde (asıl yetki SQL'de).
+  const institutionAdmin =
+    live &&
+    identity?.membership?.role === "admin" &&
+    identity.membership.orgWide;
 
   const change = async (next: boolean) => {
     setSaving(true);
@@ -94,6 +106,8 @@ export function SettingsNotificationsSection() {
           onCheckedChange={next => void change(next)}
         />
       </div>
+
+      {institutionAdmin ? <PaymentReminderSetting /> : null}
 
       <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
         <p className="flex items-center gap-2 text-[12px] font-extrabold text-slate-700">
