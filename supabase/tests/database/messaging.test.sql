@@ -1,22 +1,24 @@
--- Uygulama içi mesajlaşma ve bildirimler (2026-10-12, göç 20261031000000).
+-- Bildirimler ve kapanan birebir mesajlaşma.
 --
---   1–3   Kim kime: veli kendi çocuğunun öğretmenine yazar; ⛔ okutmadığı
---         sınıfın velisine öğretmen yazamaz; ⛔ veli başka veliye yazamaz.
---   4     Öğrenci yöneticiye yazabilir.
---   5–6   Mesaj gider; alıcıya "size yazdı" bildirimi düşer.
---   7     ⛔ Yönetici başkalarının yazışmasını OKUYAMAZ.
---   8     ⛔ Tablolara doğrudan yazılamaz (yalnız fonksiyonlar).
---   9     Okununca konuşmanın okunmamış işareti ve mesaj bildirimi kalkar.
---   10    Ödev verilince sınıfın öğrencisine ve velisine bildirim düşer;
+-- 2026-10-12 (göç 20261031000000): mesajlaşma ve bildirimler.
+-- 2026-12-05 (U6, göç 20261218000000): birebir mesajlaşma KAPANDI; yerine
+-- maskottaki tek cevaplı soru formu (`faq_questions.test.sql`). Eski 1–9
+-- (kim kime yazar, mesaj bildirimi, okundu) kaldırıldı; yerine kapalılık:
+--
+--   1     ⛔ Beş mesajlaşma fonksiyonu kullanıcıya kapalı.
+--   2     ⛔ Veli öğretmenle sohbet başlatamaz (çağrı reddedilir).
+--   3     ⛔ Sohbet ve mesaj tabloları okunamaz, yazılamaz.
+--   4     `internal_can_message` durur (soru formu kullanır), kullanıcıya kapalı.
+--   5     Ödev verilince sınıfın öğrencisine ve velisine bildirim düşer;
 --         ⛔ başka sınıfın velisine düşmez.
---   11    Devamsızlık yalnız veliye bildirilir, öğrenciye değil.
---   12    "Yalnız öğretmenler" duyurusu veliye bildirim üretmez.
---   13    Herkes yalnız kendi bildirimini görür.
+--   6     Devamsızlık yalnız veliye bildirilir, öğrenciye değil.
+--   7     "Yalnız öğretmenler" duyurusu veliye bildirim üretmez.
+--   8     Herkes yalnız kendi bildirimini görür.
 
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(8);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at, updated_at)
 select ('a' || n || '000000-0000-0000-0000-00000000a' || n || '00')::uuid,
@@ -72,80 +74,38 @@ begin
   execute 'set local role authenticated';
 end $$;
 
--- Veli (5) öğretmene (2) yazar.
-select pg_temp.olarak('a5000000-0000-0000-0000-00000000a500');
-create temp table k on commit drop as
-  select public.start_conversation('a2100000-0000-0000-0000-00000000a210') as id;
-
 -- 1
-select ok((select id from k) is not null, 'a guardian can start a conversation with their child''s teacher');
-
--- 5
-select lives_ok(
-  $$select public.send_message((select id from k), 'Merhaba hocam, Can''ın ödevi hakkında soracaktım.')$$,
-  'the guardian sends a message');
-reset role;
+select ok(
+  not has_function_privilege('authenticated', 'public.start_conversation(uuid)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.send_message(uuid, text)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.list_conversations()', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.list_message_contacts()', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.mark_conversation_read(uuid)', 'EXECUTE'),
+  'one-to-one messaging functions are closed to users');
 
 -- 2
-select pg_temp.olarak('a2000000-0000-0000-0000-00000000a200');
+select pg_temp.olarak('a5000000-0000-0000-0000-00000000a500');
 select throws_ok(
-  $$select public.start_conversation('a6100000-0000-0000-0000-00000000a610')$$,
-  '42501', null, 'a teacher cannot message the guardian of a class they do not teach');
+  $$select public.start_conversation('a2100000-0000-0000-0000-00000000a210')$$,
+  '42501', null, 'a guardian can no longer start a conversation, even with their child''s teacher');
 reset role;
 
 -- 3
-select pg_temp.olarak('a5000000-0000-0000-0000-00000000a500');
-select throws_ok(
-  $$select public.start_conversation('a6100000-0000-0000-0000-00000000a610')$$,
-  '42501', null, 'a guardian cannot message another guardian');
-reset role;
-
--- 4
-select pg_temp.olarak('a7000000-0000-0000-0000-00000000a700');
-select lives_ok(
-  $$select public.start_conversation('a1100000-0000-0000-0000-00000000a110')$$,
-  'a student can message the administration');
-reset role;
-
--- 6
-select is(
-  (select title from public.notifications
-    where user_id = 'a2000000-0000-0000-0000-00000000a200' and kind = 'message'),
-  'Kişi 500 size yazdı', 'the teacher gets a message notification');
-
--- 6b
-select pg_temp.olarak('a5000000-0000-0000-0000-00000000a500');
-select public.send_message((select id from k), 'İkinci mesaj.');
-reset role;
-select is(
-  (select array_agg(body) from public.notifications
-    where user_id = 'a2000000-0000-0000-0000-00000000a200' and kind = 'message' and read_at is null),
-  array['İkinci mesaj.'],
-  'a second message refreshes the single unread message notification');
-
--- 7
-select pg_temp.olarak('a1000000-0000-0000-0000-00000000a100');
-select is((select count(*) from public.messages), 0::bigint,
-  'the administration cannot read other people''s conversations');
-reset role;
-
--- 8
 select ok(
-  not has_table_privilege('authenticated', 'public.messages', 'INSERT')
+  not has_table_privilege('authenticated', 'public.messages', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.conversations', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.messages', 'INSERT')
   and not has_table_privilege('authenticated', 'public.conversations', 'INSERT')
   and not has_table_privilege('authenticated', 'public.notifications', 'UPDATE'),
-  'the tables cannot be written directly');
+  'conversations and messages can be neither read nor written');
 
--- 9
-select pg_temp.olarak('a2000000-0000-0000-0000-00000000a200');
-select public.mark_conversation_read((select id from k));
+-- 4
 select ok(
-  (select not unread from public.list_conversations() where conversation_id = (select id from k))
-  and not exists (select 1 from public.notifications where kind = 'message' and read_at is null),
-  'reading a conversation clears its unread mark and its message notification');
-reset role;
+  to_regprocedure('public.internal_can_message(uuid, uuid)') is not null
+  and not has_function_privilege('authenticated', 'public.internal_can_message(uuid, uuid)', 'EXECUTE'),
+  'the who-may-ask-whom rule stays for the question form, closed to users');
 
--- 10
+-- 5
 insert into public.homework_assignments (organization_id, class_id, title, due_date)
 values ('a9000000-0000-0000-0000-00000000a900', 'a9200000-0000-0000-0000-00000000a920',
         'Kuvvet soruları', public.orbit_today() + 3);
@@ -154,7 +114,7 @@ select is(
   array['a4000000-0000-0000-0000-00000000a400', 'a5000000-0000-0000-0000-00000000a500']::uuid[],
   'homework notifies the class''s student and guardian only');
 
--- 11
+-- 6
 insert into public.attendance_sessions (id, organization_id, class_id, session_date)
 values ('a9800000-0000-0000-0000-00000000a980', 'a9000000-0000-0000-0000-00000000a900',
         'a9200000-0000-0000-0000-00000000a920', public.orbit_today());
@@ -166,7 +126,7 @@ select is(
   array['a5000000-0000-0000-0000-00000000a500']::uuid[],
   'an absence is told to the guardian, not the student');
 
--- 12
+-- 7
 insert into public.daily_feed_posts (organization_id, title, body, author_membership_id, audience)
 values ('a9000000-0000-0000-0000-00000000a900', 'Öğretmenler toplantısı', 'Cuma',
         'a1100000-0000-0000-0000-00000000a110', 'staff');
@@ -175,7 +135,7 @@ select is(
   array['a2000000-0000-0000-0000-00000000a200', 'a3000000-0000-0000-0000-00000000a300']::uuid[],
   'a staff-only announcement notifies teachers only, not its author or families');
 
--- 13
+-- 8
 select pg_temp.olarak('a5000000-0000-0000-0000-00000000a500');
 select is(
   (select count(*) from public.notifications where user_id <> 'a5000000-0000-0000-0000-00000000a500'),

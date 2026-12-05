@@ -164,44 +164,6 @@ export function ActionLine({
   );
 }
 
-export function MessageListItem({
-  name,
-  detail,
-  time,
-  selected = false,
-}: {
-  name: string;
-  detail: string;
-  time: string;
-  selected?: boolean;
-}) {
-  return (
-    <button
-      className={`flex w-full items-center gap-3 rounded-xl p-3 text-left transition ${selected ? "bg-blue-50" : "hover:bg-slate-50"}`}
-    >
-      <span
-        className={`grid h-9 w-9 place-items-center rounded-full text-[10px] font-extrabold ${selected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"}`}
-      >
-        {name
-          .split(" ")
-          .map(word => word[0])
-          .join("")}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex justify-between gap-2">
-          <strong className="truncate text-[11px] text-slate-800">
-            {name}
-          </strong>
-          <small className="text-[9px] text-slate-400">{time}</small>
-        </span>
-        <span className="mt-0.5 block truncate text-[10px] text-slate-500">
-          {detail}
-        </span>
-      </span>
-    </button>
-  );
-}
-
 /**
  * Haftalık / sınav bazlı çubuk grafik kartı. Varsayılan ölçek yüzdedir
  * (0–100); ortalama net için `unit="net"` ve `scaleMax` verilir.

@@ -622,7 +622,7 @@ describe("v1.4-12 Günlük Akış Duyuru Panosu UI ve K-23 Testleri", () => {
   });
 
   describe("12. CommunicationsPage entegrasyonu", () => {
-    it("CommunicationsPage varsayılan olarak Günlük Akış sekmesinde başlar ve DailyFeedSection render eder", () => {
+    it("CommunicationsPage yalnız duyuruları (DailyFeedSection) gösterir", () => {
       vi.mocked(useFeedPosts).mockReturnValue({
         data: { rows: [], truncated: false },
         isLoading: false,
@@ -633,11 +633,8 @@ describe("v1.4-12 Günlük Akış Duyuru Panosu UI ve K-23 Testleri", () => {
       const html = renderWithAuth(
         createElement(CommunicationsPage, {
           role: "admin",
-          message: "",
-          setMessage: vi.fn(),
           organizationId: "org-1",
           classes: sampleClasses,
-          isDemo: false,
         }),
         { role: "admin" }
       );
@@ -645,7 +642,9 @@ describe("v1.4-12 Günlük Akış Duyuru Panosu UI ve K-23 Testleri", () => {
       // 2026-09-29: birebir mesajlaşma yoktu, sekme gizliydi.
       // 2026-10-12: mesajlaşma geldi; sekme görünür, ama açılış sekmesi hâlâ
       // duyurular ve demonun gönderemeyen kutusu üretimde çizilmez.
-      expect(html).toContain("Birebir Mesajlar");
+      // 2026-12-05 (U6): birebir mesajlaşma kaldırıldı; sekme yok, sorular
+      // maskottan.
+      expect(html).not.toContain("Birebir Mesajlar");
       expect(html).not.toContain("Mesajı gönder");
       expect(html).toContain("Günlük Akış Duyuru Panosu");
     });

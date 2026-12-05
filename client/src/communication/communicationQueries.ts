@@ -1,11 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/auth/useAuth";
 import { isDemoMode } from "@/auth/runtime";
-import {
-  loadConversations,
-  loadMessageContacts,
-  loadMessages,
-} from "./messageService";
 import { loadFaqEntries } from "./faqService";
 import {
   loadIncomingQuestions,
@@ -31,12 +26,6 @@ export const communicationKeys = {
     ["communication", "notifications", "unread", { userId }] as const,
   updatesOnLogin: (userId: string) =>
     ["communication", "updatesOnLogin", { userId }] as const,
-  conversations: (userId: string) =>
-    ["communication", "conversations", { userId }] as const,
-  messages: (conversationId: string) =>
-    ["communication", "messages", { conversationId }] as const,
-  contacts: (userId: string) =>
-    ["communication", "contacts", { userId }] as const,
   // SSS kurumun ortak içeriği; anahtar kurumla (U6).
   faq: (organizationId: string) =>
     ["communication", "faq", { organizationId }] as const,
@@ -83,33 +72,6 @@ export function useUpdatesOnLogin() {
     queryKey: communicationKeys.updatesOnLogin(userId ?? ""),
     queryFn: () => loadUpdatesOnLogin(userId ?? ""),
     enabled: Boolean(userId),
-  });
-}
-
-export function useConversations(options?: { enabled?: boolean }) {
-  const userId = useLiveUserId();
-  return useQuery({
-    queryKey: communicationKeys.conversations(userId ?? ""),
-    queryFn: loadConversations,
-    enabled: Boolean(userId) && (options?.enabled ?? true),
-  });
-}
-
-export function useMessages(conversationId: string | null) {
-  return useQuery({
-    queryKey: communicationKeys.messages(conversationId ?? ""),
-    queryFn: () => loadMessages(conversationId as string),
-    enabled: Boolean(conversationId) && !isDemoMode,
-  });
-}
-
-export function useMessageContacts(options?: { enabled?: boolean }) {
-  const userId = useLiveUserId();
-  return useQuery({
-    queryKey: communicationKeys.contacts(userId ?? ""),
-    queryFn: loadMessageContacts,
-    enabled: Boolean(userId) && (options?.enabled ?? true),
-    staleTime: 60_000,
   });
 }
 

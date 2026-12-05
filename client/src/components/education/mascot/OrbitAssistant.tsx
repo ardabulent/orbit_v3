@@ -142,10 +142,13 @@ export function OrbitAssistant({ hasBottomNav }: { hasBottomNav: boolean }) {
                   type="button"
                   onClick={() => showTab(item)}
                   aria-current={item === tab ? "page" : undefined}
-                  className={`border-b-2 px-2.5 py-2.5 text-[12px] font-bold ${
+                  // Seçili çizgi kenarlık değil gölge: katmansız `*{border-color}`
+                  // kuralı (#570) kenarlık rengini eziyordu, seçili sekme
+                  // ayırt edilmiyordu.
+                  className={`border-0 px-2.5 py-2.5 text-[12px] font-bold ${
                     item === tab
-                      ? "border-slate-900 text-slate-900"
-                      : "border-transparent text-slate-500 hover:text-slate-700"
+                      ? "text-slate-900 shadow-[inset_0_-2px_0_currentColor]"
+                      : "text-slate-500 hover:text-slate-700"
                   }`}
                 >
                   {MASCOT_TAB_LABELS[item]}
