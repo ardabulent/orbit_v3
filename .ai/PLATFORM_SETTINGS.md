@@ -78,16 +78,16 @@ Son doğrulama: **2026-09-19**, hesap geçişi turu.
 
 Hesap geçişinin panel tarafı kapandı. Her satır `supabase config diff` ile ölçülerek doğrulandı.
 
-| Ayar                      | Üretimdeki değer                         |
-| ------------------------- | ---------------------------------------- |
-| `enable_signup`           | **Kapalı**                               |
-| Site URL                  | `https://orbit-v3-kappa.vercel.app`      |
-| Redirect allowlist        | Dört satır, hepsi `/**` ekli             |
-| `minimum_password_length` | **8**                                    |
-| `password_requirements`   | küçük + büyük harf + rakam               |
-| TOTP enroll / verify      | **Kapalı**                               |
-| Platform operatörü        | **1 `owner`**                            |
-| GitHub entegrasyonu       | **Açık ve uçtan uca doğrulandı** (aşağı) |
+| Ayar                      | Üretimdeki değer                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `enable_signup`           | **Kapalı**                                                                                                          |
+| Site URL                  | `https://orbit-v3.ardaabulent71.workers.dev` (C1b 5. adım, 2026-12-05; önceden `https://orbit-v3-kappa.vercel.app`) |
+| Redirect allowlist        | Dört satır, hepsi `/**` ekli                                                                                        |
+| `minimum_password_length` | **8**                                                                                                               |
+| `password_requirements`   | küçük + büyük harf + rakam                                                                                          |
+| TOTP enroll / verify      | **Kapalı**                                                                                                          |
+| Platform operatörü        | **1 `owner`**                                                                                                       |
+| GitHub entegrasyonu       | **Açık ve uçtan uca doğrulandı** (aşağı)                                                                            |
 
 #### `config diff`'te kalan altı fark — hiçbiri eksik değil
 
@@ -405,7 +405,7 @@ Bu liste bir plan değil, **bugün ölçülmüş bağımlılıklardır**. Taşı
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `ALLOWED_ORIGINS` secret              | `https://orbit-v3-kappa.vercel.app` (tek origin); 2026-12-05'ten beri yanında `https://orbit-v3.ardaabulent71.workers.dev` (C1b) | Güncellenmezse **üye ekleme, kurum kurma ve şifre sıfırlama Edge Function'ları CORS'ta durur**                                 |
 | `isAllowedOrigin` (`_shared/http.ts`) | Tam eşleşmeli `Set` — **joker yok**                                                                                              | Kurum başına alt alan adı seçilirse desen desteği gerekir. ⛔ Naif `endsWith` kontrolü `kotu-orbit.com.tr` adresini kabul eder |
-| Supabase Auth **Site URL**            | `https://orbit-v3-kappa.vercel.app`                                                                                              | Güncellenmezse **şifre sıfırlama ve davet e-postalarındaki bağlantılar eski adrese gider**                                     |
+| Supabase Auth **Site URL**            | `https://orbit-v3.ardaabulent71.workers.dev` (2026-12-05'ten beri; önceden Vercel)                                               | Güncellenmezse **şifre sıfırlama ve davet e-postalarındaki bağlantılar eski adrese gider**                                     |
 | Auth redirect allowlist               | `*.vercel.app` desenleri                                                                                                         | Yeniden yazılmalı                                                                                                              |
 | Güvenlik başlıkları                   | `vercel.json` — CSP + 4 başlık                                                                                                   | **Caddy yapılandırmasına taşınmalı**; HSTS'i bugün Vercel ekliyor, o da elle gelir                                             |
 | SPA rewrite                           | `vercel.json` — **yalnız dört yol** (`sifre-sifirla`, `sifre-belirle`, `platform`, `404`), catch-all **değil** (#146)            | Caddy'de birebir aynısı gerekir. ⛔ Alışıldık genel `try_files` yazmak #146'yı geri getirir: her yola `HTTP 200`               |
@@ -561,6 +561,21 @@ Geçiş süresince Vercel'in yanında ikinci barındırma. Kimse bu adrese yönl
 - **Doğrulama (2026-12-05):** `karsilastir.mjs` Vercel demosuna karşı: 12 yolun durum kodları aynı, CSP dışı başlıklar aynı (CSP farkı yukarıdaki eski Vercel derlemesinden). Yayındaki paket: demo veritabanı adresi var, canlı veritabanı adresi ve Turnstile anahtarı yok. Demo fonksiyonuna yazmayan ön kontrol isteği (`OPTIONS bootstrap-organization`): Vercel demosu 204, yeni adres 204, yabancı kaynak 403. Tarayıcıda rol kartıyla giriş: örnek kurum ve veriler yüklendi, konsolda hata yok. Aynı birleşmenin yeniden derlediği canlı Worker'da canlı Vercel'e karşı fark yok.
 - ⚠️ **Cloudflare `wrangler.json` adını değiştiren PR açabilir:** panel, `wrangler.json`'daki `orbit-v3` adını `orbit-demo` yapmayı öneriyor ve bunun için kendiliğinden PR açabileceğini yazıyor. Böyle bir PR **birleştirilmez, kapatılır**: canlı Worker'ı bozar. `hostingConfig.test.ts` o PR'da kırmızı yanar.
 - **Healthchecks.io değişmez:** oradaki tek iş gece yedeğinin sinyalidir (GitHub → Healthchecks); barındırmaya bağlı değil.
+
+**5. adım — ana adres Cloudflare (2026-12-05).** Vercel siteleri açık kalır; izin listelerindeki Vercel adresleri silinmez (6. adımda).
+
+| Nerede                                                               | Önce                                 | Sonra                                                                                            |
+| -------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Supabase (canlı) → Authentication → URL Configuration → **Site URL** | `https://orbit-v3-kappa.vercel.app`  | `https://orbit-v3.ardaabulent71.workers.dev` (panelden okundu; Redirect URLs 5 adres, değişmedi) |
+| GitHub → depo → About → Website                                      | `https://orbit-v3-kappa.vercel.app/` | `https://orbit-v3.ardaabulent71.workers.dev/` (`gh repo view` ile okundu)                        |
+| `saglik-kontrolu.yml` `SITE_URL`                                     | Vercel                               | Cloudflare canlı                                                                                 |
+| `demo-sifirla.yml` `ORBIT_TOHUM_ORIGIN`                              | Vercel demosu                        | Cloudflare demosu (demo `ALLOWED_ORIGINS`'te, 4. adım)                                           |
+| `scripts/hata-coz.mjs` varsayılan site                               | Vercel                               | Cloudflare canlı                                                                                 |
+| `_shared/http.ts` yedek origin listesi (yalnız sır yoksa)            | yerel + Vercel                       | yerel + Cloudflare canlı + Vercel                                                                |
+
+- **Şifre sıfırlama bağlantısı Site URL'e bağlı değil:** `request-password-reset` bağlantıyı isteğin geldiği sitenin adresiyle kurar (`redirectTo: <origin>/sifre-belirle`); Cloudflare'den isteyen Cloudflare bağlantısı, Vercel'den isteyen Vercel bağlantısı alır. İkisi de Redirect URLs listesinde. Site URL yalnız listede olmayan bir adres istendiğinde yedektir.
+- **Bulgu ve düzeltme — `hata-coz.mjs`:** betik A4'ten beri yeniden derlemeye robot doğrulamasının site anahtarını vermiyordu; anahtar pakete gömülü olduğu için dosya adları tutmuyor ve betik **hiçbir sürümü çözemiyordu** (Vercel ve Cloudflare paketinde aynı sonuç). Anahtar artık canlı paketten okunuyor (herkese açık değer). Doğrulama: `5ca73e9` yeniden derlendi, `index-Bix3SEdX.js` canlıdakiyle aynı çıktı. Dikkat: betik derlemeleri sürüm başına önbelleğe alır (`%TEMP%/orbit-hata-coz/<sha>`); düzeltmeden önce derlenmiş bir sürüm varsa klasörü silin.
+- **Geri almak:** Site URL ve depo adresi tek ayar; dosyalar tek PR.
 
 ## 4. ⛔ Bilinçli olarak KAPALI bırakılan ayarlar — açmadan önce oku
 

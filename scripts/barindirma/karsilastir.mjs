@@ -4,6 +4,7 @@
 // Kullanım:
 //   node scripts/barindirma/karsilastir.mjs <beklenen-adres> <denenen-adres>
 //   node scripts/barindirma/karsilastir.mjs https://orbit-v3-kappa.vercel.app http://127.0.0.1:8799
+//   node scripts/barindirma/karsilastir.mjs https://orbit-v3-kappa.vercel.app https://orbit-v3.ardaabulent71.workers.dev
 //
 // Yalnız GET isteği atar; hiçbir şey yazmaz. Fark varsa 1 ile çıkar.
 

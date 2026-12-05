@@ -38,7 +38,7 @@ import {
 } from "./hata-coz/kaynakHaritasi.mjs";
 
 const SITE = (
-  process.env.ORBIT_SITE || "https://orbit-v3-kappa.vercel.app"
+  process.env.ORBIT_SITE || "https://orbit-v3.ardaabulent71.workers.dev"
 ).replace(/\/+$/, "");
 // Vercel'in derleme ortamıyla aynı ana sürüm (2026-12-05'te bununla birebir).
 const NODE_IMAGE = process.env.ORBIT_NODE_IMAGE || "node:22";
@@ -73,7 +73,11 @@ async function acikDegerler() {
     dur(
       "Canlı paketten Supabase adresi ya da yayımlanabilir anahtar okunamadı."
     );
-  return { url, anahtar };
+  // Robot doğrulamasının site anahtarı (A4) da pakete gömülü ve herkese açık.
+  // Verilmezse paket farklı derlenir, dosya adları tutmaz (2026-12-05'te
+  // ölçüldü). Paket anahtarsızsa (demo, yerel) boş kalır.
+  const turnstile = kod.match(/0x4[A-Za-z0-9_-]{16,}/)?.[0] ?? "";
+  return { url, anahtar, turnstile };
 }
 
 function derle(sha, degerler, hedef) {
@@ -99,6 +103,8 @@ function derle(sha, degerler, hedef) {
         "-v",
         `${hedef}:/cikti`,
         "-e",
+        // Vercel değişkenleriyle derlenir: Cloudflare paketi aynı commit ve
+        // damgayla bayt bayt aynı çıkıyor (C1b, 2026-12-05), dosya adları tutar.
         "VERCEL_ENV=production",
         "-e",
         `VERCEL_GIT_COMMIT_SHA=${sha}`,
@@ -106,6 +112,8 @@ function derle(sha, degerler, hedef) {
         `VITE_SUPABASE_URL=${degerler.url}`,
         "-e",
         `VITE_SUPABASE_ANON_KEY=${degerler.anahtar}`,
+        "-e",
+        `VITE_TURNSTILE_SITE_KEY=${degerler.turnstile}`,
         NODE_IMAGE,
         "sh",
         "-c",

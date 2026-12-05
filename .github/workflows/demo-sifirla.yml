@@ -1,7 +1,8 @@
 # Demo veritabanını her gece sıfırlar ve sahte örnek veriyle yeniden kurar
 # (A2, kurum sahibi kararı 2026-12-04).
 #
-# NEDEN: herkese açık demo sitesinde (orbit-demo-ten.vercel.app) bütün
+# NEDEN: herkese açık demo sitesinde (orbit-demo.ardaabulent71.workers.dev;
+# Vercel kapanana kadar orbit-demo-ten.vercel.app da) bütün
 # ziyaretçiler aynı sahte veriyi görür. Biri mesaj atar, kayıt siler ya da
 # değiştirirse ertesi sabah her şey temiz başlar. Yan faydası: ücretsiz plan
 # bir hafta kullanılmayan projeyi uyutur; her gece kullanılan proje uyumaz.
@@ -104,7 +105,8 @@ jobs:
           ORBIT_DEMO_TOHUM: "1"
           # Demo sitesinin kart şifresi (`client/src/auth/demoSiteAccounts.ts`).
           ORBIT_YEREL_SIFRE: Orbit-Demo-2026
-          ORBIT_TOHUM_ORIGIN: https://orbit-demo-ten.vercel.app
+          # Demo fonksiyonlarının ALLOWED_ORIGINS listesinde olmalı (C1b 5. adım).
+          ORBIT_TOHUM_ORIGIN: https://orbit-demo.ardaabulent71.workers.dev
         run: node scripts/yerel-tohum-coklu.mjs
 
       - name: Kilitleri kur
