@@ -57,6 +57,7 @@ import { SCHEDULE_TOTAL_CAP } from "@/education/scheduleService";
 import { PAYMENT_TOTAL_CAP } from "@/education/paymentService";
 import { allNav } from "./navigation";
 import { BottomNav } from "./BottomNav";
+import { OrbitAssistant } from "./mascot/OrbitAssistant";
 import { bottomNavSections } from "./bottomNavSections";
 import { useApplyOrbitTheme } from "@/theme/orbitTheme";
 import { roleMeta } from "./roleMeta";
@@ -890,7 +891,7 @@ export function EducationPlatform({
               <ChildSwitcher variant="compact" />
             </div>
             <div
-              className={`mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 ${hasBottomNav ? "pb-24 lg:pb-8" : ""}`}
+              className={`mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 lg:pb-24 ${hasBottomNav ? "pb-40" : "pb-24"}`}
             >
               {/* Sekme değişince sınır sıfırlanır; çökme yalnız o sekmeyi kapatır. */}
               <ErrorBoundary key={active} variant="section">
@@ -910,6 +911,9 @@ export function EducationPlatform({
             </div>
           </main>
         </div>
+        {/* Maskot (U6): SSS; telefonda alt menünün üstünde. Sayfanın alt
+            boşluğu (pb-40 / pb-24) en alttaki içerik maskotun altında kalmasın diye. */}
+        <OrbitAssistant hasBottomNav={hasBottomNav} />
         {hasBottomNav ? (
           <BottomNav
             role={role}

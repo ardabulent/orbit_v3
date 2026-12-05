@@ -143,6 +143,7 @@ const ENTITY_LABELS: Record<string, string> = {
   tracking_threshold_default: "Takip Varsayılan Sınırı",
   student_target: "Hedef Net",
   followup_note: "Takip Notu",
+  faq_entry: "Sık Sorulan Soru",
 };
 
 /**
@@ -186,6 +187,8 @@ const TRIGGER_ACTIONS: Record<string, string[]> = {
   tracking_threshold_default: ["created", "updated"],
   student_target: ["created", "updated"],
   followup_note: ["created", "updated", "archived"],
+  // U6: silme yok, arşivlenir; geri alma ekranı yok.
+  faq_entry: ["created", "updated", "archived"],
 };
 
 const VERB_LABELS: Record<string, string> = {

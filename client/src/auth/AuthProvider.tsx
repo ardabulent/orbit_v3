@@ -59,6 +59,7 @@ function createDemoIdentity(role: EducationRole): AuthIdentity {
       organizationCode: null,
       branchId: "demo-branch",
       branchName: "Çorlu Şube",
+      orgWide: true,
     },
     // Demo kimliği hiçbir zaman platform operatörü değildir; demo modu satış
     // sunumu içindir ve kurum kurma yetkisi taşımaz.
