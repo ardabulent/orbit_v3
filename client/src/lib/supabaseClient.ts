@@ -3,6 +3,7 @@ import { FunctionsClient } from "@supabase/functions-js";
 import { createFileStorage } from "./fileStorage";
 import { PostgrestClient } from "@supabase/postgrest-js";
 import { createClockSkewRetryFetch } from "./clockSkewRetryFetch";
+import { createObservedFetch } from "./observedFetch";
 import { createTimeoutFetch } from "./requestTimeout";
 import {
   newTabId,
@@ -88,7 +89,8 @@ const auth = new AuthClient({
   persistSession: true,
   autoRefreshToken: true,
   detectSessionInUrl: true,
-  fetch: createTimeoutFetch(baseFetch, AUTH_TIMEOUT_MS),
+  // A3c-3: başarısız yanıtlar hata kaydına (`observedFetch.ts`).
+  fetch: createObservedFetch(createTimeoutFetch(baseFetch, AUTH_TIMEOUT_MS)),
 });
 
 /** Oturum varsa kullanıcının jetonu, yoksa null. */
@@ -103,7 +105,9 @@ export async function currentAccessToken(): Promise<string | null> {
  * `fetchWithAuth` davranışının aynısıdır (2.118.0).
  */
 function createFetchWithAuth(timeoutMs: number): typeof fetch {
-  const timed = createTimeoutFetch(baseFetch, timeoutMs);
+  // A3c-3: en dışta gözcü; başarısız yanıtı ve süre aşımını hata kaydına
+  // bildirir, sonucu değiştirmez (`observedFetch.ts`).
+  const timed = createObservedFetch(createTimeoutFetch(baseFetch, timeoutMs));
   return async (input, init) => {
     const token = await currentAccessToken();
     const headers = new Headers(init?.headers);

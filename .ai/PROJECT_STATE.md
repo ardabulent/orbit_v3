@@ -226,7 +226,8 @@ client/src/
 │   ├── scrubErrorText.ts   # Kişisel veri ayıklama — sunucudaki `internal_scrub_error_text` ile aynı kurallar
 │   ├── errorReporter.ts    # Aynı mesaj 10 dk'da bir, açılış başına 20 kayıt
 │   ├── errorReportService.ts # `report_client_error` / `list_client_error_reports`
-│   └── installErrorReporting.ts # `error` + `unhandledrejection` dinleyicileri; demo modunda kapalı
+│   ├── installErrorReporting.ts # `error` + `unhandledrejection` dinleyicileri ve sunucu gözcüsünün dinleyicisi; demo modunda kapalı
+│   └── serverFailure.ts    # Başarısız sunucu yanıtı → "Sunucu · işlem · HTTP · kod (anlamı)"; beklenen kullanıcı hataları ayıklanır (A3c-3)
 ├── contexts/ThemeContext.tsx # ThemeProvider — uygulanan temayı yalnız okur
 ├── theme/orbitTheme.ts     # Tema tercihi (açık/koyu/sistem, `localStorage`), `useApplyOrbitTheme` — 2026-10-16
 ├── koyu-tema.css           # Koyu palet: `html.dark` altında Tailwind renk değişkenleri
@@ -238,6 +239,7 @@ client/src/
 │   ├── fileStorage.ts      # Dosya deposunun küçük HTTP istemcisi (yükle, sil, süreli bağlantı); storage-js yok (ana plan 4.19)
 │   ├── clockSkewRetryFetch.ts # Girişte "JWT issued at future" (401 PGRST303) alan isteği 1 sn sonra yeniden gönderir (2026-10-16)
 │   ├── requestTimeout.ts   # İstek süre sınırı: veri 15 sn, oturum 20, fonksiyon 60, dosya 120; `RequestTimeoutError` (R1, 2026-12-04)
+│   ├── observedFetch.ts    # Sunucu kapısındaki gözcü: başarısız yanıtı hata kaydına bildirir, sonucu değiştirmez (A3c-3, 2026-12-05)
 │   ├── queryRetry.ts       # Sorgu tekrarının tek kuralı: ağ/5xx 2 kez, zaman aşımı 1, yetki/süre sınırı hiç, bilinmeyen 1 (R1)
 │   ├── jitter.ts           # Rastgele aralıklar: tekrar 1–2/3–6 sn, kesinti sonrası tazeleme 0–10 sn (R1)
 │   ├── serviceHealth.ts    # "Sistem yanıt vermiyor" durumu: geçici hatada açılır, ilk başarıda kalkar; arada hatalı ekranları dener (R1)
@@ -257,6 +259,8 @@ client/src/
 ```
 
 > **Sonradan düzeltme (2026-10-21) — dördüncü kez ve son kez elle:** ağaçta 14 dosya eksikti (dokuzu `education/`, ikisi `organization/`, `passwordChange`, `ThemeContext`, `usePersistFn`). Artık bir test yakalıyor: `supabase/tests/deployment/projectStateTree.test.ts`, veri katmanı klasörlerindeki her dosyanın adının bu belgede geçmesini ister (`pnpm test`, dolayısıyla `quality-gate`). Yeni bir servis dosyası eklenince bu ağaca satır eklenmezse kapı kırmızı olur.
+
+**Kod izi çözücü (2026-12-05, A3c-3):** `scripts/hata-coz.mjs` (`pnpm hata:coz <sürüm>`) ve `scripts/hata-coz/kaynakHaritasi.mjs`. Bir sürümü canlıyla aynı ayarlarla Linux kapsayıcısında yeniden derleyip kod izini asıl dosya ve satıra çevirir; hiçbir şey saklamaz. Neyin nerede olduğu: `ALTYAPI.md` §5.2.
 
 **Repo kökünde, istemci dışında (2026-12-05, A2 dolu demo):** `scripts/yerel/tohum-ozellikler.mjs` — çok kurumlu tohumun son adımı: görevler, takvim, ders programı şablonu, vekil, optik şablon, takip eşikleri, ödev eki (PDF), mesaj ve yanlış defteri örnekleri; `scripts/yerel/ornek-pdf.mjs` — ödev eki için küçük geçerli PDF. Tohum artık hafta sonu da ders kurar ve yaklaşan işleri (deneme, yazılı, ödev, duyuru) içinde bulunulan haftaya sabitler, haftalık plan her gün dolu görünsün diye; sınama `supabase/tests/deployment/demoSampleData.test.ts`. **Repo kökünde, istemci dışında (2026-12-04, A2):** `scripts/demo/kilitler.sql` — tohumdan sonra demo veritabanına kilit kurar: örnek kayıt silinmez, örnek hesap değişmez (2026-12-05); `scripts/demo/dosyalari-sil.mjs` — demo veritabanına yüklenen dosyaları siler; `scripts/demo/sifirla.sql` — demo veritabanını boşaltır (yalnız `orbit_demo_isareti` rolü olan veritabanında); `scripts/demo/kartlari-dogrula.mjs` — demo sitesinin dört kart hesabıyla girişi sınar; `scripts/yerel/hedef.mjs` — tohumun yazabileceği veritabanları (yerel; `ORBIT_DEMO_TOHUM=1` ile demo; canlı asla); görev `.github/workflows/demo-sifirla.yml` (her gece 03.30). İstemcide `client/src/auth/demoSiteAccounts.ts` — kart hesapları ve açık demo şifresi. **Repo kökünde, istemci dışında (2026-11-30, ana plan 5.6):** `scripts/yerel-tohum-coklu.mjs` (`pnpm yerel:tohum:coklu`) — 4 kurumlu örnek veri, sabit tohumlu; `scripts/yerel-dogrula.mjs` (`pnpm yerel:dogrula`) — dört rolle 92 kontrol; ortak parçalar `scripts/yerel/ortak.mjs` (anahtar okuma, yerel adres kapısı, giriş sınırında bekleme). **Repo kökünde, istemci dışında (2026-10-21):** `scripts/yerel-tohum.mjs` (`pnpm yerel:tohum`) — boş yerel veritabanına örnek kurumu arayüzün yolundan (Edge Function, RPC, RLS) kurar; yerel olmayan adreste durur. `supabase/functions/.env.example` — Edge Function'ların yerel ayarı (e-posta yerel Mailpit'e). Tarif: `README.md` — Yerel Kurulum. **Repo kökünde, istemci dışında (2026-10-17):** `scripts/check-demo-leak.mjs` — üretim paketinde demo verisi arayan CI kapısı (derlemeden sonra). **Repo kökünde, istemci dışında (2026-10-07):** `ops/yedek/` — gece yedeğinin anahtar üretme ve geri yükleme betikleri ile tarifi (`README.md`); görev `.github/workflows/gece-yedegi.yml`. Gizli anahtar repoda **değil** (`AGENTS.md` kısıt 4). **2026-10-12:** `.github/workflows/saglik-kontrolu.yml` — yarım saatte bir site, Supabase API, veritabanı boyutu ve hata kaydı sayısı (`v1.5-06`); aynı sırla salt okunur.
 

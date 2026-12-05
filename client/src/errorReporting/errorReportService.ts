@@ -1,6 +1,8 @@
 import { supabase } from "@/lib/supabaseClient";
 
-export type ErrorReportKind = "error" | "unhandledrejection" | "render";
+/** "server": sunucudan dönen başarısız yanıt (A3c-3, `serverFailure.ts`). */
+export type ErrorReportKind =
+  "error" | "unhandledrejection" | "render" | "server";
 
 export type ErrorReportInput = {
   kind: ErrorReportKind;

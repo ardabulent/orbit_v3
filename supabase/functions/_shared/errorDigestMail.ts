@@ -43,6 +43,7 @@ const TUR: Record<string, string> = {
   render: "sayfa çöktü",
   error: "hata",
   unhandledrejection: "yakalanmamış hata",
+  server: "sunucu hatası",
 };
 
 /** E-postada en fazla bu kadar grup; kalanı tek satırla söylenir. */

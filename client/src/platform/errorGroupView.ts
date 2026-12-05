@@ -71,6 +71,7 @@ export function groupCountsLine(group: ClientErrorGroup): string {
 export const KIND_LABELS: Record<ClientErrorGroup["kind"], string> = {
   error: "Yakalanmamış hata",
   unhandledrejection: "Yarım kalan işlem",
+  server: "Sunucu hatası",
   render: "Ekran çizilemedi",
 };
 

@@ -1,7 +1,9 @@
 import { isDemoMode } from "@/auth/runtime";
+import { setServerFailureListener } from "@/lib/observedFetch";
 import { supabaseConfigured } from "@/lib/supabaseClient";
 import { createErrorReporter } from "./errorReporter";
 import { sendErrorReport, type ErrorReportKind } from "./errorReportService";
+import { describeFailure, isExpectedFailure } from "./serverFailure";
 
 const appVersion =
   typeof __ORBIT_APP_VERSION__ === "string" ? __ORBIT_APP_VERSION__ : "yerel";
@@ -33,6 +35,11 @@ export function reportError(kind: ErrorReportKind, error: unknown): void {
  */
 export function installErrorReporting(): void {
   if (!report) return;
+  // A3c-3: sunucudan dönen başarısız yanıtlar. Kullanıcı hataları (yanlış
+  // şifre, çift kayıt, kural mesajı) yazılmaz; kurum sahibi kararı.
+  setServerFailureListener(failure => {
+    if (!isExpectedFailure(failure)) report("server", describeFailure(failure));
+  });
   window.addEventListener("error", event => {
     report("error", event.error ?? event.message);
   });
