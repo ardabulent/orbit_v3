@@ -19,6 +19,18 @@ export const HUMAN_CHECK_PENDING_TEXT =
 const PROBLEM_TEXT =
   "Robot doğrulaması yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.";
 
+/**
+ * Cloudflare'in esnek kutusu en az 300 px ister. Ayarlar'daki kartlar telefonda
+ * daha dar (390 px ekranda 260, 360'ta 230; 2026-12-05'te ölçüldü) ve kutu
+ * formun sütununu genişletip alanları kartın dışına taşırıyordu. Yer darsa
+ * küçük kutu (150 px) çizilir.
+ */
+export const FLEXIBLE_MIN_WIDTH = 300;
+
+export function widgetSize(availableWidth: number): "flexible" | "compact" {
+  return availableWidth < FLEXIBLE_MIN_WIDTH ? "compact" : "flexible";
+}
+
 export type HumanCheck = {
   /** Site anahtarı tanımlı mı. */
   enabled: boolean;
@@ -52,7 +64,7 @@ export function useHumanCheck(action: string): HumanCheck {
           action,
           language: "tr",
           appearance: "interaction-only",
-          size: "flexible",
+          size: widgetSize(container.getBoundingClientRect().width),
           "refresh-expired": "auto",
           callback: value => {
             setToken(value);

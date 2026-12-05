@@ -40,6 +40,25 @@ describe("loginFailureKind (giriş ekranı, Y5)", () => {
     expect(loginFailureKind({ status: 500 })).toBe("unavailable");
   });
 
+  it("robot doğrulaması: 400 captcha_failed yanlış şifre gibi görünmez (A4b)", () => {
+    // Supabase Auth kaynağı, `internal/api/middleware.go` verifyCaptcha
+    // (2026-12-05'te okundu): jeton yoksa ya da Cloudflare reddederse
+    // 400 + `captcha_failed`; Cloudflare'e ulaşılamazsa 500.
+    expect(
+      loginFailureKind({
+        name: "AuthApiError",
+        status: 400,
+        code: "captcha_failed",
+      })
+    ).toBe("human_check");
+    expect(loginFailureKind({ status: 500, code: "unexpected_failure" })).toBe(
+      "unavailable"
+    );
+    const mesaj = loginFailureMessage("human_check");
+    expect(mesaj.title).toContain("Robot doğrulaması");
+    expect(mesaj.suggestReset).toBe(false);
+  });
+
   it("bilinmeyen her şey yanlış bilgi sayılır — kayıtlı olmayan numara ayrı mesaj almaz", () => {
     expect(loginFailureKind(null)).toBe("invalid_credentials");
     expect(loginFailureKind({ status: 400, code: "user_not_found" })).toBe(

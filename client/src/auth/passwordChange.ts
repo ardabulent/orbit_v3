@@ -20,6 +20,8 @@ export async function changeOwnPassword(input: {
   currentPassword: string;
   newPassword: string;
   confirmation: string;
+  /** Robot doğrulama jetonu (A4b): mevcut şifre bir girişle doğrulanır. */
+  captchaToken?: string | null;
 }): Promise<void> {
   const problem = findPasswordProblem(input.newPassword, input.confirmation);
   if (problem) throw new Error(problem);
@@ -36,12 +38,17 @@ export async function changeOwnPassword(input: {
   const { error: signInError } = await supabase.auth.signInWithPassword({
     email,
     password: input.currentPassword,
+    ...(input.captchaToken
+      ? { options: { captchaToken: input.captchaToken } }
+      : {}),
   });
   if (signInError) {
     throw new Error(
       signInError.status === 429
         ? "Çok fazla deneme yapıldı; birkaç dakika sonra yeniden deneyin."
-        : "Mevcut şifre yanlış.",
+        : signInError.code === "captcha_failed"
+          ? "Robot doğrulaması geçilemedi. Sayfayı yenileyip tekrar deneyin."
+          : "Mevcut şifre yanlış.",
       { cause: signInError }
     );
   }

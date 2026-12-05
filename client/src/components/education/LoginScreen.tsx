@@ -20,6 +20,10 @@ import {
   authInputClassName,
 } from "@/components/auth/AuthShell";
 import {
+  HUMAN_CHECK_PENDING_TEXT,
+  useHumanCheck,
+} from "@/components/auth/useHumanCheck";
+import {
   LoginFirstTimeNote,
   LoginMobileHero,
   LoginShowcasePanel,
@@ -47,6 +51,9 @@ export function EducationLoginScreen({
     suggestReset: boolean;
   } | null>(null);
   const [capsLock, setCapsLock] = useState(false);
+  // A4b: robot doğrulaması; site anahtarı yoksa kapalı. Karar sunucuda
+  // (Supabase Bot Protection), bu yalnız jetonu alır.
+  const humanCheck = useHumanCheck("giris");
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -56,6 +63,14 @@ export function EducationLoginScreen({
     const errors = validateLoginForm(identifier, password);
     setFieldErrors(errors);
     if (hasFieldErrors(errors)) return;
+
+    if (humanCheck.enabled && !humanCheck.token) {
+      setFailure({
+        title: humanCheck.problem ?? HUMAN_CHECK_PENDING_TEXT,
+        suggestReset: false,
+      });
+      return;
+    }
 
     setLoading(true);
 
@@ -69,6 +84,7 @@ export function EducationLoginScreen({
       await onLogin({
         email: resolved ? resolved.email : identifier.trim(),
         password,
+        captchaToken: humanCheck.token,
       });
       toast.success("Hoş geldiniz");
     } catch (error) {
@@ -89,6 +105,8 @@ export function EducationLoginScreen({
       }
     } finally {
       setLoading(false);
+      // Jeton tek kullanımlık: başarısız denemeden sonra yenisi gerekir.
+      humanCheck.reset();
     }
   };
   const trackCapsLock = (event: KeyboardEvent<HTMLInputElement>) =>
@@ -258,6 +276,7 @@ export function EducationLoginScreen({
                   </span>
                 ) : null}
               </div>
+              {humanCheck.node}
               {failure ? (
                 <AuthAlert title={failure.title}>{failure.detail}</AuthAlert>
               ) : null}

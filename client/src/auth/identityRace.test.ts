@@ -840,6 +840,7 @@ describe("v1.3-07: Kimlik çözümü sürerken yapılan çıkış (#213)", () =>
       signInPromise = seen.context!.signIn({
         email: "pilot@dershane.com",
         password: "password123",
+        captchaToken: "jeton",
         // Üretim yolunda okunmayan alan: `signIn` bunu yalnız demo modunda
         // kullanıyor ve bu dosyada demo kapalı. Tip zorunlu kıldığı için
         // yazılıyor — demoya özgü bir alanın her girişte zorunlu olması ayrı
@@ -871,6 +872,13 @@ describe("v1.3-07: Kimlik çözümü sürerken yapılan çıkış (#213)", () =>
 
     // ⛔ Ölçüm: iki değil bir.
     expect(membershipCalls).toBe(1);
+
+    // A4b: robot doğrulama jetonu Supabase'e girişle birlikte gider.
+    expect(signInWithPasswordMock).toHaveBeenCalledWith({
+      email: "pilot@dershane.com",
+      password: "password123",
+      options: { captchaToken: "jeton" },
+    });
 
     // Ve dedup kimliği kaybettirmedi — atlanan olay yerine geçmedi, sadece
     // aynı işi tekrarlamadı.

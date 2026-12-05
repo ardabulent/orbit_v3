@@ -81,6 +81,11 @@ export type AuthIdentity = {
 export type LoginInput = {
   email: string;
   password: string;
+  /**
+   * Robot doğrulama jetonu (A4b). Site anahtarı yoksa (yerel, demo) `null`;
+   * Supabase'de Bot Protection kapalıyken gönderilse de yok sayılır.
+   */
+  captchaToken?: string | null;
 };
 
 export type AuthContextValue = {
