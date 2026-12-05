@@ -102,9 +102,6 @@ describe("educationData ortam dallanması", () => {
       expect(data.assessmentHeaderInfo).toBeNull();
       expect(data.assessmentSubjects).toEqual([]);
       expect(data.assessmentFollowUp).toBeNull();
-
-      expect(data.communicationsList).toEqual([]);
-      expect(data.activeConversation).toBeNull();
     });
 
     it("kart alt satırları sayısız geçmiş zaman kullanmaz", async () => {
@@ -197,8 +194,6 @@ describe("educationData ortam dallanması", () => {
       expect(data.assessmentSubjects.length).toBeGreaterThan(0);
       expect(data.assessmentFollowUp).not.toBeNull();
 
-      expect(data.communicationsList.length).toBeGreaterThan(0);
-      expect(data.activeConversation).not.toBeNull();
       expect(data.schedule.every(item => Boolean(item.day))).toBe(true);
     });
   });

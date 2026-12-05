@@ -22,6 +22,8 @@ export const UPDATE_GROUPS: { kind: NotificationKind; label: string }[] = [
   { kind: "attendance", label: "Devam" },
   { kind: "question", label: "Gelen sorular" },
   { kind: "answer", label: "Sorularınızın cevapları" },
+  // Birebir mesajlaşma 2026-12-05'te kapandı (U6); eski mesaj bildirimleri
+  // gece temizliğiyle en geç 30 günde gider, o zamana kadar burada görünür.
   { kind: "message", label: "Mesajlar" },
 ];
 

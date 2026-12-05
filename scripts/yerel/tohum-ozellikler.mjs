@@ -353,20 +353,6 @@ export async function ozellikleriKur({
     }
   }
 
-  // Öğretmen mesajları: yönetici kart öğretmenine yazar, öğretmen cevaplar.
-  const konusma = await rpc("yönetici mesajı", ADM, "start_conversation", {
-    target_membership_id: kartOgretmen.uyelik,
-  });
-  await rpc("yönetici mesajı", ADM, "send_message", {
-    target_conversation_id: konusma,
-    message_body:
-      "Hocam merhaba, cumartesi denemesinde gözetmenlik yapabilir misiniz?",
-  });
-  await rpc("öğretmen cevabı", T, "send_message", {
-    target_conversation_id: konusma,
-    message_body: "Olur, 09.00'da okulda olurum.",
-  });
-
   // Yanlış soru defteri: iki kardeş de son denemede yanlış yaptıkları
   // sorulardan bazılarını ve elle ekledikleri birkaçını biriktirmiş. İkisi
   // birden: veli hangi çocuğu seçerse seçsin defter dolu görünsün

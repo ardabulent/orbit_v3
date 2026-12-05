@@ -12,7 +12,7 @@ ORBIT; devamsızlık takibi, ders programı, deneme sınavı analizleri, veli il
 
 - 👑 **Kurum Yöneticisi (Admin):** Kurum genel özeti, öğrenci ve sınıf organizasyonu, yoklama takibi, sınav sonuçları ve sınıf karşılaştırması, kayıt ve ödeme takibi, raporlar ve ayarlar.
 - 🧑‍🏫 **Öğretmen (Teacher):** Ders programı, hızlı yoklama alma, sınıf listeleri, sınav sonuçları, takip gereken öğrencilerin dikkat listesi ve duyurularla veli iletişimi.
-- 🎒 **Öğrenci (Student):** Kişisel ders programı, ödev takibi, deneme sonuçları (ders ders doğru/yanlış/net ve sınıf ortalaması), kurum duyuruları ve öğretmenleriyle mesajlaşma.
+- 🎒 **Öğrenci (Student):** Kişisel ders programı, ödev takibi, deneme sonuçları (ders ders doğru/yanlış/net ve sınıf ortalaması), kurum duyuruları ve maskottan kuruma ya da öğretmenine soru (günde 5, tek cevap).
 - 👨‍👩‍👧 **Veli (Parent):** Öğrencinin devam durumu, son sınav karnesi, ödeme planı/taksit takibi ve kurum duyuruları.
 
 ---
@@ -80,11 +80,11 @@ cp supabase/functions/.env.example supabase/functions/.env
 npx supabase start
 
 # 4. Örnek kurumu kur: operatör, yönetici, iki öğretmen, öğrenci, veli,
-#    8 öğrenci, sınıflar, program, yoklama, sınav, ödeme, duyuru, mesaj.
+#    8 öğrenci, sınıflar, program, yoklama, sınav, ödeme, duyuru, veli sorusu.
 pnpm yerel:tohum
 ```
 
-**Çok kurumlu örnek veri** (ana plan 5.6): 4 kurum (2 YKS, 1 LGS, 1 iki şubeli karma), her birinde 1 yönetici, 10 öğretmen, 30 öğrenci, 30 veli; 8 haftalık yoklama, denemeler, yazılılar, ödevler, ödemeler, duyurular, mesajlar, takip notları ve hedefler. Öğrencilerin bir kısmı bilerek riskli. Yaklaşık bir dakika sürer; ardından doğrulama dört rolle giriş yapıp kim neyi görüyor, kurumlar birbirini görüyor mu diye 92 kontrol koşar:
+**Çok kurumlu örnek veri** (ana plan 5.6): 4 kurum (2 YKS, 1 LGS, 1 iki şubeli karma), her birinde 1 yönetici, 10 öğretmen, 30 öğrenci, 30 veli; 8 haftalık yoklama, denemeler, yazılılar, ödevler, ödemeler, duyurular, maskot soruları, takip notları ve hedefler. Öğrencilerin bir kısmı bilerek riskli. Yaklaşık bir dakika sürer; ardından doğrulama dört rolle giriş yapıp kim neyi görüyor, kurumlar birbirini görüyor mu diye 92 kontrol koşar:
 
 ```bash
 npx supabase db reset && pnpm yerel:tohum:coklu && pnpm yerel:dogrula

@@ -52,7 +52,7 @@ async function ornekHesaplar(kisaAd) {
     `classes?organization_id=eq.${org.id}&select=id,mentor_membership_id&order=created_at&limit=1`
   );
   const ogretmen = uyelikler.find(u => u.id === sinif.mentor_membership_id);
-  // Tohumun mesajlaştırdığı iki çocuklu veli: 1001 numaralı öğrencinin
+  // Tohumun kuruma soru sorduran iki çocuklu veli: 1001 numaralı öğrencinin
   // velisi (ilk kardeş çifti).
   const [ilkOgrenci] = await yonet(
     `students?organization_id=eq.${org.id}&student_number=eq.1001&select=student_guardians(guardian_id)`
@@ -241,8 +241,9 @@ async function dogrula() {
       "daily_feed_posts?event_date=not.is.null&select=id"
     );
     k("Veli tarihli duyuruları görür (takvim)", takvim >= 2, `${takvim}`);
-    const mesaj = await say(V, "conversations?select=id");
-    k("Velinin mesaj konuşması var", mesaj >= 1, `${mesaj}`);
+    // Birebir mesajlaşma kalktı (U6, 2026-12-05); veli kuruma soru sormuş.
+    const soru = (await rpc("sorularım", V, "my_questions", {})).length;
+    k("Velinin kuruma sorusu var", soru >= 1, `${soru}`);
   }
 
   const kalan = sonuclar.filter(s => !s.gecti);

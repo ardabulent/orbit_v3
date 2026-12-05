@@ -169,7 +169,6 @@ export function EducationPlatform({
   const [homework, setHomework] = useState<Homework[]>(() =>
     readDemoData("homework", initialHomework)
   );
-  const [message, setMessage] = useState("");
   const currentDisplayName = displayName ?? "";
   const navItems = allNav.filter(item =>
     availableEducationSections(role).includes(item.label)
@@ -741,8 +740,6 @@ export function EducationPlatform({
       return (
         <CommunicationsPage
           role={role}
-          message={message}
-          setMessage={setMessage}
           organizationId={organizationId}
           classes={activeClasses}
         />

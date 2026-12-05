@@ -128,7 +128,11 @@ select is((select count(*)::int from public.mistake_entries), 1, 'the guardian r
 -- 7
 update public.mistake_entries set status = 'learned';
 reset role;
-select is((select status from public.mistake_entries where question_number = 3),
+-- Yetkisiz (postgres) okuma bütün kurumları görür: yerelde örnek veri
+-- kuruluyken başka kurumun 3 numaralı sorusu da gelir. Kendi kurumuyla sınırlı.
+select is((select status from public.mistake_entries
+            where organization_id = 'ef200000-0000-0000-0000-0000000ef201'
+              and question_number = 3),
   'review', 'the guardian cannot change it');
 
 select pg_temp.olarak('ef100000-0000-0000-0000-0000000ef101');

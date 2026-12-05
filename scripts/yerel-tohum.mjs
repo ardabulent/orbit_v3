@@ -394,15 +394,12 @@ async function tohumla() {
       kind: "general",
     },
   ]);
-  const konusma = await rpc(
-    "mesaj başlatma",
-    veliHesap.jeton,
-    "start_conversation",
-    { target_membership_id: murat.uyelik }
-  );
-  await rpc("mesaj", veliHesap.jeton, "send_message", {
-    target_conversation_id: konusma,
-    message_body: "Merhaba, Deniz bu hafta ödevi teslim edecek.",
+  // Birebir mesajlaşma kalktı (U6, 2026-12-05): veli maskottan kuruma sorar.
+  await rpc("veli sorusu", veliHesap.jeton, "ask_question", {
+    question_target: "institution",
+    teacher_membership_id: null,
+    question_body:
+      "Merhaba, Deniz bu hafta ödevini teslim edecek; ek süre gerekir mi?",
   });
 
   console.log("\n[tohum] Örnek Dershane kuruldu. Giriş bilgileri:\n");

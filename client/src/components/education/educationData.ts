@@ -21,12 +21,10 @@ import {
   classes as demoClasses,
   dayPlanEventsByRole as demoDayPlanEventsByRole,
   dayPlanTasksByRole as demoDayPlanTasksByRole,
-  demoActiveConversation,
   demoAdminOverviewStatValues,
   demoAssessmentFollowUp,
   demoAssessmentHeaderInfo,
   demoAssessmentSubjects,
-  demoCommunicationsList,
   demoParentOverviewStatValues,
   demoPaymentOverviewStatValues,
   demoStudentOverviewStatValues,
@@ -49,15 +47,12 @@ import type {
   OverviewStatValue,
 } from "./demoData";
 export type {
-  ActiveConversation,
   AdminFollowUpNote,
   AdminOverviewHeader,
   AssessmentFollowUp,
   AssessmentHeaderInfo,
   AssessmentSubject,
   AttendanceLessonInfo,
-  CommunicationItem,
-  ConversationMessage,
   OverviewStat,
   OverviewStatTemplate,
   OverviewStatValue,
@@ -383,6 +378,3 @@ export const assessmentHeaderInfo = isDemoMode
   : null;
 export const assessmentSubjects = isDemoMode ? demoAssessmentSubjects : [];
 export const assessmentFollowUp = isDemoMode ? demoAssessmentFollowUp : null;
-
-export const communicationsList = isDemoMode ? demoCommunicationsList : [];
-export const activeConversation = isDemoMode ? demoActiveConversation : null;

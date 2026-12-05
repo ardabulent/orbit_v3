@@ -4,7 +4,7 @@
 // Dört kurum: iki YKS dershanesi, bir LGS kurumu, iki şubeli bir karma kurum.
 // Her birinde 1 yönetici, 10 öğretmen, 30 öğrenci, 30 veli. Sınıflar, ders
 // programı, 8 haftalık yoklama, denemeler ve netleri, yazılılar, ödevler ve
-// teslimleri, ödeme planları, duyurular, mesajlar, takip notları ve hedefler.
+// teslimleri, ödeme planları, duyurular, maskot soruları, takip notları ve hedefler.
 //
 // Her öğrencinin bir profili var (iyi / orta / riskli); devam, ödev, net ve
 // ödeme o profilden türer, böylece Takip ve dikkat listesi anlamlı görünür.
@@ -1011,7 +1011,7 @@ async function kurumKur(OP, kurum, kurumSira) {
   }
   await tablo("hedefler", ADM, "POST", "student_targets", hedefler);
 
-  // 15. Öğretmen ve veli oturumu: takip notları ve mesajlaşma.
+  // 15. Öğretmen ve veli oturumu: takip notları ve veli sorusu.
   const ogretmen = ilkSinif.rehber;
   const T = await girisYap(`${kurum.ad} öğretmen`, girisEpostasi(ogretmen.no));
   const notlar = sinifOgrencileri(ilkSinif)
@@ -1052,20 +1052,13 @@ async function kurumKur(OP, kurum, kurumSira) {
     `${kurum.ad} veli`,
     girisEpostasi(veliHesap.login_number)
   );
-  const konusma = await rpc("mesaj başlatma", V, "start_conversation", {
-    target_membership_id: kardesA.sinif.rehber.uyelik,
+  // Birebir mesajlaşma kalktı (U6, 2026-12-05): veli maskottan kuruma sorar.
+  await rpc("veli sorusu", V, "ask_question", {
+    question_target: "institution",
+    teacher_membership_id: null,
+    question_body:
+      "Merhaba, çocuğumun son denemesi hakkında rehber öğretmenle görüşebilir miyiz?",
   });
-  await rpc("mesaj", V, "send_message", {
-    target_conversation_id: konusma,
-    message_body:
-      "Merhaba hocam, çocuğumun son denemesi hakkında görüşebilir miyiz?",
-  });
-  if (kardesA.sinif.rehber === ogretmen) {
-    await rpc("cevap", T, "send_message", {
-      target_conversation_id: konusma,
-      message_body: "Tabii, perşembe 17.00 uygun mu?",
-    });
-  }
 
   const ogrenciHesap = acilan.find(
     i => i.kind === "student" && i.fullName === kardesA.ad
@@ -1073,7 +1066,7 @@ async function kurumKur(OP, kurum, kurumSira) {
 
   // 16. Demoda boş kalan özellikler (2026-12-05): Gün Planı görevleri ve
   // takvim, ders programı şablonu, vekil öğretmen, optik şablon, yanlış soru
-  // defteri, ödev eki, takip eşikleri, öğretmen mesajları.
+  // defteri, ödev eki, takip eşikleri, SSS ve maskot soruları.
   await ozellikleriKur({
     org,
     ADM,

@@ -751,26 +751,6 @@ export type ReportActionItem = {
   tone: "blue" | "amber" | "violet" | "green" | "rose";
 };
 
-export type CommunicationItem = {
-  id: string;
-  name: string;
-  detail: string;
-  time: string;
-  selected?: boolean;
-};
-
-export type ConversationMessage = {
-  id: string;
-  sender: "self" | "other";
-  text: string;
-};
-
-export type ActiveConversation = {
-  audienceByRole: Record<Role, string>;
-  contextTitle: string;
-  messages: ConversationMessage[];
-};
-
 export const adminOverviewHeader: AdminOverviewHeader = {
   subtitle:
     "Çorlu Şube’de aday kayıtları, dersler, yoklamalar ve veli takipleri tek çalışma alanında güncel.",
@@ -944,44 +924,6 @@ export const demoReportActions: ReportActionItem[] = [
     tone: "blue",
   },
 ];
-
-export const demoCommunicationsList: CommunicationItem[] = [
-  {
-    id: "comm-1",
-    name: "Merve Karaca",
-    detail: "Deneme analiz dosyası paylaşıldı",
-    time: "10:24",
-    selected: true,
-  },
-  {
-    id: "comm-2",
-    name: "Çorlu Şube",
-    detail: "20 Ağustos veli görüşmesi",
-    time: "Dün",
-  },
-];
-
-export const demoActiveConversation: ActiveConversation = {
-  audienceByRole: {
-    teacher: "YKS 12-A velileri",
-    parent: "Merve Karaca",
-    student: "Merve Karaca",
-    admin: "Çorlu Şube velileri",
-  },
-  contextTitle: "Bağlam: Zeynep Kaya · TYT Deneme 06",
-  messages: [
-    {
-      id: "msg-1",
-      sender: "other",
-      text: "Merhaba, Zeynep’in son deneme sonucunu ve gelecek haftaki çalışma önerisini paylaştım.",
-    },
-    {
-      id: "msg-2",
-      sender: "self",
-      text: "Teşekkür ederim. Geometri çalışması için ek kaynak önerir misiniz?",
-    },
-  ],
-};
 
 /**
  * Takip sekmesinin demo satırları (2026-11-24). Demo öğrencilerinin devam ve
