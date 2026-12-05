@@ -453,6 +453,11 @@ verify_jwt = false
 [functions.saglik]
 verify_jwt = false
 
+# Saatlik hata özeti (A3c, 2026-12-05): yalnız veritabanının zamanlanmış işi
+# pg_net ile çağırır; kimlik jetonla değil, Vault'taki ortak parolayla.
+[functions.hata-ozeti]
+verify_jwt = false
+
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
