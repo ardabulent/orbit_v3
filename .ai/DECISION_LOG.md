@@ -197,6 +197,7 @@
 - A2 demo koruması: örnek kayıtlar silinemez, örnek hesaplar değiştirilemez; ziyaretçi ekler ve düzenler; kilitler yalnız demo veritabanında
 - A3 izleme: dışarıdan bekçi UptimeRobot, yedek alarmı Healthchecks.io, durum sayfası yok, hata uyarısı saatlik e-posta; gecikme ve yavaş sorgu da izlenir; uyarılar yalnız kurum sahibine
 - A3c hata özeti: veritabanı saatte bir bakar, yeni hata varsa pg_net ile sunucu fonksiyonu e-posta atar; parmak izine göre gruplama, üç seviye; pg_net açıldı
+- A3c-3 hatanın sebebi: sunucu hataları tek kapıdan kaydedilir (kullanıcı hataları hariç); kod izi saklanmaz, istendiğinde birebir yeniden derlemeyle çözülür; kod izi 1500 karaktere iner
 
 ---
 
@@ -5188,3 +5189,45 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - E-posta Gmail SMTP günlük sınırını (`PLATFORM_SETTINGS.md` §3.3) paylaşır; saatte en çok bir özet, günde en çok 24.
 
 **Sonradan düzeltme (2026-12-05, A3c-2):** panelin gruplu görünümü için kurum sahibinin seçimleri: ekran açılınca **son 7 gün** (24 saat ve 30 gün bir tıkla); **"YENİ" = ilk görülmesi son 24 saatte** (e-postadaki "son 7 günde görülmemiş" tanımından farklı: panel uzun süreye bakar, orada "bu hafta ilk kez" çok kartı işaretlerdi). Seviye aynı fonksiyondan; "3+ kişi" kuralı e-postadaki gibi saatlik kalsın diye panelde seçili sürenin en kalabalık saatine bakılır, toplam kişi ayrıca yazılır (`list_client_error_groups`, göç `20261212000000`).
+
+---
+
+### Karar: A3c-3 hatanın sebebi: sunucu hataları tek kapıdan kaydedilir (kullanıcı hataları hariç); kod izi saklanmaz, istendiğinde birebir yeniden derlemeyle çözülür; kod izi 1500 karaktere iner
+
+**Durum:** Kabul edildi · ROADMAP A3c-3
+**Tarih:** 2026-12-05
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** Kurum sahibi, sorunu kaydetmenin yanında neyden kaynaklandığının da anlaşılmasını istedi; veritabanını şişirmeden ve ileride taşınabilir biçimde. O gün üç eksik vardı:
+
+- kod izi, sıkıştırılmış paketteki konumu gösteriyordu ("index-….js:1:52341");
+- sunucudan dönen hatalar hiç kaydedilmiyordu;
+- kullanıcının ne yaptığı bilinmiyordu (sayfa yolu dışında).
+
+**Karar:**
+
+1. **Sunucu hataları tek noktadan:** istek zincirinin en dışındaki gözcü (`observedFetch.ts`) her başarısız yanıtı tek satıra çevirir: "Sunucu · rpc/save_homework · HTTP 403 · 42501 (yetki yok)". Yeni tür `server`. İşlemin adı adresin yolundan çıkar; içerik, sorgu dizgesi ve kimlik yazılmaz.
+2. **Kullanıcı hataları yazılmaz** (kurum sahibinin seçimi): oturum uçlarının 4xx yanıtları (yanlış şifre), 23505 (çift kayıt), P0001 (uygulamanın kural mesajı), iptal edilen istek, çevrimdışılık.
+3. **Kod izi saklanmaz, istendiğinde çözülür:** `pnpm hata:coz <sürüm>` o sürümü Linux kapsayıcısında canlıyla aynı ayarlarla yeniden derler ve çözüm anahtarını o an üretir.
+4. **Kod izi 1500 karaktere iner:** tarayıcıda ilk 10 satır, sunucuda da 1500 karakter. Önceden 4000'di.
+5. **Yeni tablo ya da sütun yok.** Mevcut sınırlar aynen geçerli: 10 dakikalık tekrar süzgeci, açılış başına 20 kayıt, kişi başına saatte 30, 30 gün saklama.
+
+**Gerekçe:**
+
+- Tek nokta: 230'dan fazla çağrı yerine tek sarmalayıcı. Yeni eklenen her ekran kendiliğinden kapsanır.
+- Çözüm anahtarı canlıya konsaydı kaynak kod herkese açılırdı; bir depoda saklansaydı her yayında megabaytlarca dosya birikirdi. Yeniden derleme ikisini de önler. **Ölçüldü (2026-12-05):** Linux'ta (`node:22`) derleme canlıyla birebir aynı dosya adlarını verdi; Windows'ta vermedi (CRLF satır sonları). Uçtan uca deneme: canlı paketteki bir konum `errorReporter.ts:60:7`'ye, yani o sürümdeki doğru satıra çözüldü.
+- Taşınabilirlik: gözcü yalnız standart `fetch`'e bağlı. Çözücü Docker ve git ister; yeni bağımlılık yok, kaynak haritası okuyucusu elle yazıldı (`scripts/hata-coz/kaynakHaritasi.mjs`).
+
+**Alternatifler:**
+
+- **Çözüm anahtarını Vercel'de üretip gizli bir depoya yüklemek:** derlemeye sır gerekir, depolama büyür, sağlayıcıya bağ artar. Reddedildi.
+- **Sentry gibi hazır bir servis:** yurt dışına yeni bir veri aktarımı demek; 2026-10-05 kararının tetikleyicileri henüz oluşmadı.
+- **Her servis çağrısına elle kayıt:** 230'dan fazla yere dokunmak gerekir ve unutulan her yeni çağrı kör kalır.
+- **Kullanıcının son tıklamalarını (iz) kaydetmek:** en çok bilgiyi verir ama her kayda kişisel davranış verisi ekler ve tabloyu büyütür. Şimdilik yapılmadı; sayfa yolu ve işlem adı çoğu durumda yeter.
+
+**Bilinen sınırlar:**
+
+- Çözücü, sürümün yerelde bulunmasını (`git fetch`) ve Docker'ı ister. İlk çözüm birkaç dakika sürer, sonrakiler geçici klasördeki önbellekten gelir.
+- Derleme ortamının Node sürümü değişirse birebirlik bozulabilir. Betik bunu dosya adlarından anlar ve çözmez; `ORBIT_NODE_IMAGE` ile düzeltilir.
+- Beklenen hata listesi kodun içinde (`serverFailure.ts`, `isExpectedFailure`). Pilotta gürültü çıkarsa genişletilir.
+- Taşıma rehberi: `ALTYAPI.md` §5.2.

@@ -3,6 +3,8 @@ import {
   createErrorReporter,
   REPEAT_WINDOW_MS,
   SESSION_REPORT_CAP,
+  STACK_MAX_CHARS,
+  trimStack,
 } from "./errorReporter";
 
 function setup(start = 0) {
@@ -62,5 +64,18 @@ describe("createErrorReporter", () => {
       "zaman aşımı",
       "Tanımsız hata",
     ]);
+  });
+});
+
+describe("trimStack (A3c-3)", () => {
+  it("ilk 10 satırı ve en çok 1500 karakteri tutar", () => {
+    const iz = Array.from(
+      { length: 40 },
+      (_, i) => `    at f${i} (app.js:1:${i})`
+    ).join("\n");
+    const kisa = trimStack(iz);
+    expect(kisa.split("\n")).toHaveLength(10);
+    expect(kisa.endsWith("app.js:1:9)")).toBe(true);
+    expect(trimStack("x".repeat(5000))).toHaveLength(STACK_MAX_CHARS);
   });
 });

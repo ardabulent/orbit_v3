@@ -4,6 +4,22 @@ import type { ErrorReportInput, ErrorReportKind } from "./errorReportService";
 /** Bir sayfa açılışında en fazla bu kadar kayıt gönderilir. */
 export const SESSION_REPORT_CAP = 20;
 
+/**
+ * Kod izinin saklanan kısmı (A3c-3, 2026-12-05). Sebebi bulmak için ilk
+ * satırlar yeter; geri kalanı React ve tarayıcının iç çağrılarıdır. Önceden
+ * 4000 karaktere kadar saklanıyordu: büyük kayıtlar yarıdan fazla küçülür.
+ */
+export const STACK_MAX_LINES = 10;
+export const STACK_MAX_CHARS = 1500;
+
+export function trimStack(stack: string): string {
+  return stack
+    .split("\n")
+    .slice(0, STACK_MAX_LINES)
+    .join("\n")
+    .slice(0, STACK_MAX_CHARS);
+}
+
 /** Aynı mesaj bu süre içinde ikinci kez gönderilmez. */
 export const REPEAT_WINDOW_MS = 10 * 60 * 1000;
 
@@ -55,7 +71,9 @@ export function createErrorReporter(deps: ReporterDeps) {
     void deps.send({
       kind,
       message,
-      stack: raw.stack ? scrubErrorText(raw.stack, 4000) : null,
+      stack: raw.stack
+        ? scrubErrorText(trimStack(raw.stack), STACK_MAX_CHARS)
+        : null,
       path: scrubPath(deps.path()),
       appVersion: deps.appVersion,
       userAgent: deps.userAgent.slice(0, 200),
