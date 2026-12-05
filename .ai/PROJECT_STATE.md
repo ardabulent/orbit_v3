@@ -253,6 +253,7 @@ client/src/
 │   ├── serviceHealth.ts    # "Sistem yanıt vermiyor" durumu: geçici hatada açılır, ilk başarıda kalkar; arada hatalı ekranları dener (R1)
 │   ├── postgrestLimits.ts  # POSTGREST_MAX_ROWS — platform geneli tavan, tek kaynak (v1.5-09)
 │   ├── cspConnectSrc.ts    # CSP connect-src ↔ VITE_SUPABASE_URL denetleyicisi; `vite.config.ts` çağırır (v1.5-09)
+│   ├── hostingConfig.ts    # barındırma ayarının tek kaynağı: güvenlik başlıkları, CSP, bilinen yollar; derleme Cloudflare `_headers`/`_redirects` üretir (C1b)
 │   ├── pagedRead.ts        # Sayfa sayfa okuma: READ_PAGE_SIZE 500, `*_TOTAL_CAP` tavanları (#435)
 │   ├── turkishCsv.ts       # Türkçe Excel'de açılan CSV: `;`, BOM, ondalık virgül, formül enjeksiyonu koruması (2026-10-24)
 │   ├── xlsxWriter.ts       # Bağımlılıksız .xlsx yazıcı (sıkıştırmasız zip + satır içi metin); `read-excel-file` ile geri okunarak sınanır (2026-10-24)

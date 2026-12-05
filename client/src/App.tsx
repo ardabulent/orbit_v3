@@ -29,6 +29,11 @@ const NotFound = lazy(() => import("@/pages/NotFound"));
  * düşer. Bedeli bu ikizlik — ama sessiz bir yalan yerine, unutulduğunda hemen
  * görülen bir hata.
  *
+ * **Sonradan ek (2026-12-05, C1b):** liste artık `hostingConfig.ts`'teki
+ * `SPA_ROUTES`'ta da yazılı; Cloudflare'in `_redirects` dosyası ondan
+ * üretilir. Üçü (`App.tsx`, `SPA_ROUTES`, `vercel.json`) testle bağlı:
+ * `compilerBlindTwins.test.ts`, `hostingConfig.test.ts`.
+ *
  * Aşağıdaki `<Route component={NotFound} />` yine de gerekli: uygulama içi
  * gezinmede sunucuya istek gitmez, o durumda bu dal devreye girer.
  */

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { SPA_ROUTES } from "../../../client/src/lib/hostingConfig";
 
 /**
  * Derleyicinin göremediği iki ikiz (v1.5-09 · §4.15 B6, **K-19**).
@@ -105,6 +106,15 @@ describe("derleyicinin göremediği ikizler (v1.5-09 · B6)", () => {
     const fazlalar = rewriteYollari().filter(yol => !rotalar.includes(yol));
 
     expect(fazlalar).toEqual([]);
+  });
+
+  it("🔴 App.tsx rotaları ↔ Cloudflare'in bilinen yolları (C1b)", () => {
+    // Cloudflare `_redirects` dosyası `SPA_ROUTES`'tan üretilir
+    // (`hostingConfig.ts`); `vercel.json` ile aynı olduğunu
+    // `hostingConfig.test.ts` zorlar. Burada iki yön birden: eksik yol adres
+    // çubuğunda 404 alır, fazla yol 200 ile "bulunamadı" çizer (#146).
+    const rotalar = appRotalari().filter(yol => yol !== "");
+    expect([...rotalar].sort()).toEqual([...SPA_ROUTES].sort());
   });
 
   it("🔴 sentetik e-posta alanı istemci ve Edge Function tarafında aynı", () => {

@@ -201,6 +201,7 @@
 - A3d yanıt süresi: tarayıcı süreleri altı aralıkta sayar, sunucu saat ve işlem başına tek satır tutar (kişi ve kurum yok, 30 gün); p95 > 3 sn saatlik e-postaya, panelde Hız sekmesi
 - A3e yavaş sorgu özeti: pazartesi 09:07 e-posta, en çok süre harcayan 10 sorgu; pg_stat_statements sıfırlanmaz, haftalık fotoğrafla fark alınır; yalnız değerleri gizlenmiş sorgular
 - A4 robot doğrulaması: Cloudflare Turnstile, her istekte, görünmez kipte; sunucu doğrular, anahtar yoksa kapalı, Cloudflare'e ulaşılamazsa kilitli; iki PR (A4a kendi fonksiyonlarımız, A4b Supabase Auth)
+- C1b: Cloudflare Workers (Pages değil); önce workers.dev, alan adı sonra; önizlemeler kapalı; yan yana kur, geç, en son kapat; başlıklar tek kaynaktan
 
 ---
 
@@ -4991,7 +4992,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - **Ayrı API sunucusu yine yok.** Yüzey 2026-09'dan bu yana büyüdü (46 → 168 tablo çağrısı, 9 → 63 RPC, 5 → 11 Edge Function) ama büyüme ağır işi zaten SQL fonksiyonlarına ve Edge'e itiyor; güvenlik sınırı RLS'te tek yerde kalıyor. Yeniden açılma şartları `ALTYAPI.md` §3'te.
 - **İzleme GitHub'ın zamanlanmış işlerine emanet edilmez.** "Yarım saatte bir" yazan sağlık kontrolü günde 2–4 kez koşuyordu ve 2–4 Aralık'ta bir sayı biçimi yüzünden sessizce kırmızıydı (#549). A3'te dışarıdan bakan bekçi şart; gece yedeğine "dün yedek yok" alarmı.
 - **Dosyalar yedeğe girer** (T4 alt işi). Gece yedeği `storage` almıyordu; görev "kullanılmaya başlanırsa güncellenir" diyordu ve 4.19/4.21 güncellemedi (K-11). Depolar bugün boş.
-- **Statik barındırma Cloudflare Pages'e taşınır** (kurum sahibi, 2026-12-04): Vercel Hobby ticari kullanım için değil; Pro yerine ücretsiz ve ticari kullanıma açık Cloudflare Pages seçildi. C1 ile birlikte, ilk ücretli kurumdan önce (ROADMAP C1b). Uygulama statik olduğu için taşınabilirlik kuralına (kısıt 6) uygun. Depo gizliye alındığından beri GitHub Actions kotası: Pro'nun 3.000 dakikasına karşı ayda ~6.000 dakika gidişatı (Aralık'ın ilk 4 günü 755 dk, panelden); yarısı CodeQL ve gizli depoda sonuç yüklemiyor → CodeQL'in birleştirme sonrası tekrarı ve belge PR'ları kalktı, haftalık tam tarama eklendi (#551); Actions için 5 $ durduran bütçe önerildi.
+- **Statik barındırma Cloudflare Pages'e taşınır** (kurum sahibi, 2026-12-04): Vercel Hobby ticari kullanım için değil; Pro yerine ücretsiz ve ticari kullanıma açık Cloudflare Pages seçildi. C1 ile birlikte, ilk ücretli kurumdan önce (ROADMAP C1b). **Sonradan düzeltme (2026-12-05):** Pages değil Workers; alan adı beklenmez, önce `…workers.dev` — karar "C1b: Cloudflare Workers". Uygulama statik olduğu için taşınabilirlik kuralına (kısıt 6) uygun. Depo gizliye alındığından beri GitHub Actions kotası: Pro'nun 3.000 dakikasına karşı ayda ~6.000 dakika gidişatı (Aralık'ın ilk 4 günü 755 dk, panelden); yarısı CodeQL ve gizli depoda sonuç yüklemiyor → CodeQL'in birleştirme sonrası tekrarı ve belge PR'ları kalktı, haftalık tam tarama eklendi (#551); Actions için 5 $ durduran bütçe önerildi.
 
 **Gerekçe:** Tek hata noktalarının hiçbiri "araya sunucu olmamasından" doğmuyor; hepsi önbellek, özet tablo, yedek ve izleme işi — zaten R1/R1b/A3/T4'te. API katmanı eklemek yetkiyi iki yerde yazmak ya da RLS'i atlamak demekti.
 
@@ -5352,3 +5353,36 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - **Hata dili:** `captcha_failed` önceden "giriş numarası ya da şifre hatalı" diye gösterilirdi (bilinmeyen 400). Artık kendi mesajı var: "Robot doğrulaması geçilemedi." Şifre değiştirmede de "mevcut şifre yanlış" denmez.
 - **Kutu boyu:** Cloudflare'in esnek kutusu en az 300 px ister. Ayarlar'daki kartlar telefonda 260 px (390 ekran) ve 230 px (360 ekran); kutu formu genişletip alanları kartın dışına taşırıyordu (şifre kartında ölçüldü). Yer darsa küçük kutu (`compact`) çizilir; bu A4a'nın kurtarma e-postası kartını da kapsar.
 - **Bedel, bilinerek:** giriş artık Cloudflare'e bağlı. Kutu yüklenemezse yeni giriş yapılamaz; geri alma tek ayar (§3.10). Bu, A4'ün "her girişte" seçiminin doğal sonucu; madde 5'teki kilitli taraf ilkesiyle aynı.
+
+---
+
+### Karar: C1b: Cloudflare Workers (Pages değil); önce workers.dev, alan adı sonra; önizlemeler kapalı; yan yana kur, geç, en son kapat; başlıklar tek kaynaktan
+
+**Durum:** Kabul edildi · ROADMAP C1b
+**Tarih:** 2026-12-05
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** 2026-12-04'te Vercel Hobby'nin ticari kullanıma kapalı olması yüzünden Cloudflare Pages'e geçiş kararlaştırılmıştı (bkz. yukarıdaki altyapı kararı ve `ALTYAPI.md` §4-a). A4'ten sonra, başlamadan önce kurum sahibi kapsamlı bir analiz istedi: geçiş mantıklı mı, sınırlar, ileride hangisi uygun, nasıl kontrollü yapılır.
+
+**Ölçülenler ve okunanlar (2026-12-05):**
+
+- Vercel koşulları Hobby'yi "kişisel ya da ticari olmayan" kullanıma açıyor; Pro aylık 20 $ (bir kullanıcı ve 20 $ kullanım hakkı).
+- Cloudflare: yeni projeler için Workers static assets öneriliyor, Pages'e yenilik gelmiyor. Workers'ta statik dosya istekleri ücretsiz ve sınırsız; sürüm başına 20.000 dosya, dosya başına 25 MiB; derleme ayda 3.000 dakika, aynı anda bir; `_headers` (100 kural, satır başına 2.000 karakter) ve `_redirects` destekleniyor.
+- Cloudflare'in ücretsiz planında ticari kullanımı yasaklayan madde bulunmadı; bu resmî bir açıklamadan değil, kullanıcıların sözleşmeyi (Self-Serve Subscription Agreement §2.2.1) okumasından. SLA ve doğrudan destek yok (Vercel Hobby'de de yok).
+- Cloudflare'in derlemede verdiği değişkenler (dal, commit) belgelerinde tutarsız listeleniyor.
+- Yerel deneme (`wrangler dev`): başlıklar, bilinen yollarda 200, olmayan yolda 404 bugünkü Vercel ile birebir. Bir tuzak bulundu: `_redirects` hedefi `/index.html` olunca Cloudflare onu `/`'a yönlendiriyor ve `/sifre-belirle` (şifre sıfırlama bağlantısı) ana sayfaya düşüyordu; hedef `/` yapıldı, testle sabitlendi.
+
+**Karar** (kurum sahibinin seçimleri):
+
+1. **Cloudflare Workers static assets**, Pages değil: ileride ikinci bir taşıma olmasın. Vercel Pro reddedildi.
+2. **Önce `…workers.dev` adresine geçilir**, alan adı (C1) sonra. Workers'ta alan adının Cloudflare'de yönetilmesi gerekir; alan adı alındığında ikinci, küçük bir adres değişikliği olur (henüz kullanıcı yok).
+3. **PR önizlemeleri kapalı başlar** (Vercel'de şifreliydi; Cloudflare'de varsayılan herkese açık). CI her PR'ı zaten sınıyor.
+4. **Yan yana kur, geç, en son kapat.** Altı adım: 0 yerel deneme · 1 barındırmadan bağımsız hazırlık (PR) · 2 Worker `orbit` (kurum sahibi) · 3 yeni adres izin listelerine **eklenir**, tam tur deneme · 4 demo Worker `orbit-demo` · 5 Site URL geçişi, Vercel açık kalır · 6 bir–iki hafta sonra Vercel kapatılır. Her adımın geri alması tek ayar ya da tek PR.
+5. **Başlıklar tek kaynaktan:** `client/src/lib/hostingConfig.ts`. Derleme Cloudflare'in `_headers`/`_redirects` dosyalarını hangi site derleniyorsa (canlı/demo, farklı CSP) ona göre üretir; Vercel derlemesinde üretmez. Geçiş boyunca `vercel.json` kalır, aynı olduğunu test zorlar. Kendi sunucuya geçişte (Hetzner) nginx ayarı da buradan üretilir (kısıt 6).
+6. **Cloudflare'in derleme değişkenlerine güvenilmez:** yayın ortamı kendi değişkenimiz `ORBIT_YAYIN`'dan, sürüm damgası derleme sırasında git'ten okunur.
+
+**1. PR'ın doğrulaması:** aynı değişkenlerle `main` ve dal Vercel gibi derlendi, 47 dosyanın 47'si bayt bayt aynı (Vercel değişmez). Cloudflare gibi derlenen paket, aynı sürüm damgasıyla Vercel paketiyle birebir aynı; fazlası yalnız `_headers` ve `_redirects`. `scripts/barindirma/karsilastir.mjs` canlı Vercel ile yerel Cloudflare'i 12 yol ve 6 başlıkta karşılaştırdı: fark yok; demo sitesine karşı çalıştırıldığında CSP farkını yakaladı.
+
+**Alternatifler:** Vercel Pro (sıfır iş, yılda 240 $; ilk ücretli kurumdan önce zorunlu olurdu). Cloudflare Pages (iş aynı, geleceği zayıf; tek artısı alan adını Cloudflare dışında yönetebilmek). Alan adını bekleyip tek geçiş (birkaç gün gecikme; kurum sahibi önce workers.dev'i seçti).
+
+**Kaynaklar:** Vercel Terms of Service · Vercel Pro Plan · Cloudflare Workers Best Practices · Migrate from Pages to Workers · Workers static assets Billing and Limitations · Workers Limits · Workers Builds limits · Workers SPA routing (developers.cloudflare.com, 2026-12-05'te okundu).
