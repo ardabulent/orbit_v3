@@ -5400,7 +5400,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: U6 maskot: SSS'yi kurum yazar; birebir mesajlaşma kalkar, yerine günde 5 soruluk tek cevaplı soru formu
 
-**Durum:** Kabul edildi · 1. PR (SSS ve maskot) uygulandı, 2. ve 3. PR sırada · ROADMAP U6
+**Durum:** Kabul edildi · 1. PR (SSS ve maskot, #587) ve 2. PR (soru formu) uygulandı, 3. PR sırada · ROADMAP U6
 **Tarih:** 2026-12-05
 **Onaylayan:** Arda Bülent (tasarım bu oturumda adım adım soruldu ve cevaplandı)
 
@@ -5416,5 +5416,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 6. Üç PR: (1) SSS ve maskot, (2) soru formu, bildirimler, sınır ve 30 gün, (3) birebir mesajlaşmanın kaldırılması.
 
 **Etki:** Şişme fiilen kapanır: bir kişi günde en fazla 5 × 500 karakter yazabilir. SSS tablosu kurum başına birkaç düzine satırdır. Gece yedeği iki tabloyu da kendiliğinden kapsar (90 gün, şifreli). Yedekte yüklenen dosyaların olmaması ayrı bir açık: #586.
+
+**Uygulama ayrıntısı (2. PR, 2026-12-05):** Tablo `faq_questions`; yazma yalnız fonksiyonlardan (`ask_question`, `answer_question`, `set_question_recipient`), tabloya doğrudan yazma yetkisi yok. Günlük sınır kişi başınadır (aynı kişinin bütün üyelikleri, Türkiye günü) ve aynı anda gelen iki istek danışma kilidiyle sıraya girer. Sınırı yalnız öğrenci ve veli sorabilir; öğretmen ve yönetici soru sormaz. Soru alıcısı değişince **cevaplanmamış** kurum soruları yeni yöneticiye geçer, cevaplanmışlar cevaplayanda kalır. Bildirim türleri `question` ve `answer`; metin taşıdıkları için gece temizliği onları da 30 günde siler (mesaj bildirimleriyle aynı). Bildirime tıklanınca sekmeye değil maskota gidilir. Kurumun tek şubesiz yöneticisi varsa alıcı seçimi gösterilmez.
 
 **Alternatifler:** Ortak "kurum gelen kutusu" (bütün yöneticiler görür) — "iki kişilik konuşma" ve "yönetici başkasının yazışmasını görmez" ilkelerini değiştirir, iş iki katı. Mesajlaşmaya yalnız günlük sınır koymak (öğrenci ve veli 100, personel 500) — şişmeyi çözer ama sohbet ve çocuk güvenliği kaygısını çözmez. Öğrencilere mesajlaşmayı kapatan kurum ayarı — veli hesabında aynı açık kalır.

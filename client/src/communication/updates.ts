@@ -20,6 +20,8 @@ export const UPDATE_GROUPS: { kind: NotificationKind; label: string }[] = [
   { kind: "homework", label: "Ödevler" },
   { kind: "exam_result", label: "Sınav sonuçları" },
   { kind: "attendance", label: "Devam" },
+  { kind: "question", label: "Gelen sorular" },
+  { kind: "answer", label: "Sorularınızın cevapları" },
   { kind: "message", label: "Mesajlar" },
 ];
 

@@ -487,6 +487,29 @@ export async function ozellikleriKur({
     sss("other", "Servis güzergâhları nereden öğrenilir?", "", "öv", 20),
   ]);
 
+  // Maskottan sorular (U6, 2. PR): bir öğrenci kuruma iki soru sorar;
+  // yönetici birini cevaplar, öbürü "Gelen sorular"da cevap bekler.
+  const soran = defterler.find(d => d.no);
+  if (soran) {
+    const S = await girisYap("soru soran öğrenci", girisEpostasi(soran.no));
+    const cevaplanan = await rpc("öğrenci sorusu", S, "ask_question", {
+      question_target: "institution",
+      teacher_membership_id: null,
+      question_body:
+        "Cumartesi telafi dersine kardeşimle birlikte katılabilir miyiz?",
+    });
+    await rpc("öğrenci sorusu", S, "ask_question", {
+      question_target: "institution",
+      teacher_membership_id: null,
+      question_body: "Kış tatilinde etüt salonu açık olacak mı?",
+    });
+    await rpc("yönetici cevabı", ADM, "answer_question", {
+      target_question_id: cevaplanan,
+      answer_body: "Evet, ikiniz de gelebilirsiniz. Saat 10.00'da 2. katta.",
+      add_to_faq: false,
+    });
+  }
+
   log("özellik örnekleri kuruldu");
 }
 
