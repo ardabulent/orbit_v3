@@ -1,3 +1,8 @@
+-- ALLOW-DESTRUCTIVE: Tek `delete from`, `report_client_error` fonksiyonunun
+-- gövdesindedir ve 2026-10-05'ten beri aynıdır (30 günü dolan hata kaydı);
+-- göç uygulanırken hiçbir satır silinmez. Fonksiyon yalnız 'server' türü
+-- ve 1500 karakterlik kod izi için yeniden tanımlandı.
+--
 -- Hata kaydı hatanın sebebini de söyler (A3c-3, 2026-12-05).
 --
 -- Karar: DECISION_LOG "A3c-3: hatanın sebebi".
