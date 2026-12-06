@@ -34,7 +34,7 @@ export function IncomingQuestions({ isOrgAdmin }: { isOrgAdmin: boolean }) {
         <LoadingText />
       ) : query.isError ? (
         <ErrorBox
-          message={`Gelen sorular alınamadı: ${query.error.message}`}
+          message={query.error.message}
           onRetry={() => void query.refetch()}
         />
       ) : query.data.length === 0 ? (
