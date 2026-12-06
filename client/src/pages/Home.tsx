@@ -31,7 +31,7 @@ function demoSiteNames(): Record<EducationRole, string> {
     ])
   ) as Record<EducationRole, string>;
 }
-import { lazy } from "react";
+import { lazy, useEffect } from "react";
 import { ForcePasswordChangeScreen } from "@/components/auth/ForcePasswordChangeScreen";
 import { ProfileUnavailableScreen } from "@/components/auth/ProfileUnavailableScreen";
 import { useAuth } from "@/auth/useAuth";
@@ -39,8 +39,10 @@ import { Redirect } from "wouter";
 import { toast } from "sonner";
 
 // Dershane paneli ayrı parça (2026-10-11): giriş ekranı onu beklemeden açılır.
+const loadEducationPlatform = () =>
+  import("@/components/education/EducationPlatform");
 const EducationPlatform = lazy(() =>
-  import("@/components/education/EducationPlatform").then(m => ({
+  loadEducationPlatform().then(m => ({
     default: m.EducationPlatform,
   }))
 );
@@ -58,6 +60,16 @@ export default function Home() {
     refreshIdentity,
     serviceUnavailable,
   } = useAuth();
+
+  // Panelin parçası açılışta önden indirilir (2026-12-06 ölçümü: kimlik
+  // bitince başlayan indirme demoda ~0,75 sn boşluk bırakıyordu). Oturum
+  // yokken de iner: giriş ekranı onu beklemeden açılır, kullanıcı şifresini
+  // yazarken arka planda iner ve girişten sonra beklenmez. Bedeli, hiç giriş
+  // yapmayan ziyaretçi için ~144 KB (sıkıştırılmış).
+  const preloadPanel = loading || Boolean(identity);
+  useEffect(() => {
+    if (preloadPanel) void loadEducationPlatform();
+  }, [preloadPanel]);
 
   const handleLogout = async () => {
     try {
