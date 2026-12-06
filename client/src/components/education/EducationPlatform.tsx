@@ -1,3 +1,4 @@
+import { SetupAccessBanner } from "./SetupAccessBanner";
 import { SetupProgressCard } from "./dashboards/SetupProgressCard";
 import type { SettingsCategoryId } from "./pages/settingsCategories";
 import {
@@ -920,6 +921,10 @@ export function EducationPlatform({
                     </div>
                   }
                 >
+                  {/* K2b: açık ORBIT kurulum erişimi yöneticilere her sayfada görünür. */}
+                  {!isDemoMode && role === "admin" ? (
+                    <SetupAccessBanner />
+                  ) : null}
                   {renderPage()}
                 </Suspense>
               </ErrorBoundary>

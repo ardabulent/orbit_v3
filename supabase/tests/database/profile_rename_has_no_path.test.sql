@@ -154,8 +154,10 @@ select is(
   -- 2026-12-06 (G1b-1): üçüncüsü `internal_finish_guardian_account` — yeni
   -- veli hesabının adını yazar; yalnız service_role, `authenticated`'a kapalı.
   -- İddia değişmedi: kimse başkasının adını uygulamadan değiştiremez.
-  '3/0',
-  'exactly three functions write display_name and none is callable by authenticated'
+  -- 2026-12-07 (K2b): dördüncüsü `internal_start_setup_access` — kurulum
+  -- hesabına "ORBIT Kurulum (operatör)" adını verir; yalnız service_role.
+  '4/0',
+  'exactly four functions write display_name and none is callable by authenticated'
 );
 
 select * from finish();
