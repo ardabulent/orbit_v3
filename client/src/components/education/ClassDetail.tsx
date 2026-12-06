@@ -4,6 +4,8 @@ import {
 } from "@/education/educationQueries";
 import { getTodayWeekDay } from "@/education/weekDays";
 import { DetailModal } from "./DetailModal";
+import { isDemoMode } from "@/auth/runtime";
+import { ClassResourcesPanel } from "./resources/ClassResourcesPanel";
 import { Badge, CardSkeleton, ErrorState } from "./shared";
 import { ScheduleWeekGrid } from "./pages/ScheduleWeekGrid";
 import type { ClassGroup, Role, ScheduleItem } from "./types";
@@ -159,6 +161,13 @@ export function ClassDetail({
             </ul>
           )}
         </Section>
+
+        {/* U4a: sınıf kaynakları (YouTube / Drive); bağlantı listede yok. */}
+        {!isDemoMode ? (
+          <Section title="Kaynaklar">
+            <ClassResourcesPanel classId={cls.id} />
+          </Section>
+        ) : null}
 
         {isAdmin ? (
           <Section title="Öğretmen atamaları">

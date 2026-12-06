@@ -212,6 +212,7 @@
 - K1a öğretmenin branşı: kurumun ders listesinden, birden çok; öneri, kural değil; yalnız öğretmen rolü (yönetici hesap geçişiyle ders verir); listede olmayan ders seçiciden eklenir; kurulu kurumlar atamalardan doldurulur
 - Plan 2026-12-06: tam sıra korunur, kapsam dondurulur; yeni maddeler S0 (sınırlar), K2 (kurulum), Y (yetki), YZ0 (YZ demo arayüzü), C6 (kademeli yayın); G1'de veli kendi telefonuyla girer
 - Kurum kurulum erişimi: operatöre süreli, denetlenen, kurumun gördüğü "ORBIT Kurulum" yönetici üyeliği; onay sözleşmede
+- Kaynaklar: kuruma özel erişim — bağlantılar kilitli kasada (yalnız yetkiliye, gizlilik kipi), hassas belgeler ORBIT'e yüklenir; veli görmez
 - Dağıtım modeli: tek kod, tek veritabanı (SaaS); kademeli yayın; büyüyünce "hücre"
 - G1 giriş ve hesap açma — kesin: herkese numara, kurumun sabit 6 karakterlik ilk giriş kodu (numara + kod → şifre belirleme), "İlk girişe döndür" oturumları da kapatır, telefon doğrulaması/kilit yok, tek veli hesabı
 
@@ -5631,6 +5632,27 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Yanında düzeltilen kayıtlar:** A3 ve 5.7 bitmiş ama satırları güncellenmemişti (A3'ün beş alt işi ✅; 5.7'yi A3c-2 #569 yapmıştı) — ikisi de ✅.
 
 **Alternatifler:** İnce pilot — gerçek geri bildirim daha erken gelirdi; kurum sahibi sağlamlık testlerini pilottan önce istedi. Yeni istekleri hemen sıraya almak — her gün sıra değişiyordu, bağlam ve takvim bozuluyordu.
+
+---
+
+### Karar: Kaynaklar: kuruma özel erişim — bağlantılar kilitli kasada, hassas belgeler ORBIT'e yüklenir
+
+**Durum:** Kabul edildi · ROADMAP U4 (U4a bağlantılar, U4b yükleme)
+**Tarih:** 2026-12-07
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** Kurum sahibi 2026-12-06'da istedi: "drive dosyalarına erişimi sadece kuruma özel şekilde kurgulayacağız". Drive ve YouTube'u uygulamanın içinde oynatmak "bağlantıya sahip herkes" paylaşımı ister (ya da izleyenin dosyaya izni olan Google hesabıyla oturum açmış olması); dershane öğrencilerinin kurum Google hesabı genelde yok. Video yüklemek depolama ve aktarımla ücretli plana iter (ücretsiz önce kararı).
+
+**Karar:**
+
+1. **Bağlantılar (A):** YouTube ("liste dışı") ve Drive / Dokümanlar / Slaytlar / E-Tablolar bağlantıları kilitli tabloda (`class_resources`) durur; ham bağlantı saklanmaz, yalnız video ya da dosya kimliği. Listeler bağlantı taşımaz; yalnız yetkili kişi "Aç" deyince sunucu oynatma adresini o an kurar (YouTube'un gizlilik kipi `youtube-nocookie.com`, Drive/Google önizlemesi). Ekleyene açık uyarı: bağlantıyı alan dışarı verebilir, hassas içerik bağlantı olarak eklenmez.
+2. **Yükleme (C, U4b):** hassas belgeler (PDF, görsel) ORBIT'in kapalı deposuna yüklenir, yetkiliye kısa süreli imzalı bağlantı verilir; dosya başına 10 MB, sınıf başına 100 dosya.
+3. **Kim:** sınıfın öğrencileri, sınıfın öğretmenleri (atama, rehberlik, bugün geçerli vekillik) ve yöneticiler görür; öğretmenler ve yöneticiler ekler/kaldırır. **Veli görmez.**
+4. **Yer:** sınıf detayında "Kaynaklar" (personel); öğrencinin Sınıflar bölümü olmadığı için menüsünde yeni "Kaynaklar" bölümü (bütün sınıflarının kaynakları).
+
+**Alternatifler:** Google Workspace alan adıyla kısıtlı paylaşım — gerçekten kuruma özel ama her öğrencinin kurum Google hesabıyla oturum açmasını ister. Her şeyi yükleme (videolar dahil) — tamamen kuruma özel ama ücretli plana iter.
+
+**Uygulama ayrıntısı (U4a, 2026-12-07):** göç `20270107000000`. CSP `frame-src`'e yalnız üç adres eklendi (`www.youtube-nocookie.com`, `drive.google.com`, `docs.google.com`). Sınıf başına en çok 200 bağlantı. Ekleme ve kaldırma denetim kaydında.
 
 ---
 

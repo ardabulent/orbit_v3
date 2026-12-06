@@ -53,7 +53,10 @@ export function contentSecurityPolicy(variant: SiteVariant): string {
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     `connect-src 'self' https://${host} wss://${host}`,
-    "frame-src https://challenges.cloudflare.com",
+    // A4: Turnstile. U4a (2026-12-07): sınıf kaynakları — YouTube yalnız
+    // gizlilik kipiyle, Drive ve Google dokümanlarının önizlemesi. Oynatma
+    // adresini sunucu kurar (`internal_resource_embed_url`).
+    "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://drive.google.com https://docs.google.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
