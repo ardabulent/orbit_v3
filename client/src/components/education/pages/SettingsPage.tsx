@@ -14,6 +14,7 @@ import { SettingsOnlineSection } from "./SettingsOnlineSection";
 import { SettingsTimetableSection } from "./SettingsTimetableSection";
 import { SettingsOpticalSection } from "./SettingsOpticalSection";
 import { SettingsProfileSection } from "./SettingsProfileSection";
+import { TeacherImportSection } from "./TeacherImportSection";
 import { SettingsSecuritySection } from "./SettingsSecuritySection";
 import { SettingsSystemSection } from "./SettingsSystemSection";
 import { SettingsThemeSection } from "./SettingsThemeSection";
@@ -77,7 +78,12 @@ export function SettingsPage({
           <SettingsDataManagementSection onResetDemoData={onResetDemoData} />
         );
       case "veri-ice-aktarma":
-        return <SettingsDataImportSection />;
+        return (
+          <>
+            <SettingsDataImportSection />
+            <TeacherImportSection />
+          </>
+        );
       case "optik-okuyucu":
         return <SettingsOpticalSection />;
     }
