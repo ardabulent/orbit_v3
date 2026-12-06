@@ -21,7 +21,9 @@ import { recordOwnPasswordChange } from "./passwordChange";
 import { requestPasswordResetLink } from "./recoveryService";
 import { LoginFailedError, loginFailureKind } from "./loginErrors";
 import {
+  guardianLoginEmail,
   looksLikeFirstLoginCode,
+  looksLikePhone,
   signInWithFirstLoginCode,
 } from "./firstLoginService";
 import { classifyQueryError } from "@/lib/queryRetry";
@@ -342,7 +344,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [applyIdentity, clearIdentity, scheduleIdentityRetry, setRecovering]);
 
   const signIn = useCallback(
-    async ({ email, password, captchaToken, loginNumber }: LoginInput) => {
+    async ({
+      email,
+      password,
+      captchaToken,
+      loginNumber,
+      asGuardian,
+    }: LoginInput) => {
       // Demo derlemesinde form yok; giriş rol kartıyla `switchDemoRole`
       // üzerinden yapılır (A2, 2026-12-04, `DemoLoginScreen`).
       if (isDemoMode) {
@@ -359,11 +367,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // kişi. Kod 6 karakter, şifre en az 8 — ikisi karışmaz. Oturum açılınca
       // profil "şifre belirlenmeli" kilidinde olduğu için kişi zorunlu şifre
       // belirleme ekranına düşer.
-      if (loginNumber && looksLikeFirstLoginCode(password)) {
+      //
+      // G1b: veli öğrencinin numarasıyla girer. Şifre alanında telefon varsa
+      // ilk giriş yolu; yoksa velinin giriş adresi sorulur ve şifreyle
+      // aşağıdaki normal girişe devam edilir.
+      const guardian = asGuardian === true && Boolean(loginNumber);
+      if (
+        loginNumber &&
+        (guardian
+          ? looksLikePhone(password)
+          : looksLikeFirstLoginCode(password))
+      ) {
         const session = await signInWithFirstLoginCode({
           loginNumber,
           code: password,
           captchaToken,
+          asGuardian: guardian,
         });
         try {
           await applyIdentity(session);
@@ -374,8 +393,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
         return;
       }
 
+      const loginEmail =
+        guardian && loginNumber
+          ? await guardianLoginEmail(loginNumber)
+          : email.trim();
+
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: loginEmail,
         password,
         // A4b: Supabase Bot Protection açıkken jetonsuz giriş reddedilir.
         ...(captchaToken ? { options: { captchaToken } } : {}),
@@ -384,11 +408,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (error || !data.user || !data.session) {
         // Sebep ayrılır (deneme sınırı, bağlantı, kesinti); kayıtlı olmayan
         // numara ile yanlış şifre bilerek aynı mesajdır — `loginErrors.ts`.
+        const kind = loginFailureKind(
+          error,
+          typeof navigator === "undefined" ? true : navigator.onLine
+        );
         throw new LoginFailedError(
-          loginFailureKind(
-            error,
-            typeof navigator === "undefined" ? true : navigator.onLine
-          )
+          guardian && kind === "invalid_credentials"
+            ? "guardian_no_match"
+            : kind
         );
       }
 
