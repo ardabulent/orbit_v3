@@ -39,6 +39,17 @@ const STATUS_TEXT: Record<string, string> = {
   skipped: "parti sınırı",
 };
 
+// G1b-2: atlanan velinin sebebi.
+const SKIP_TEXT: Record<string, string> = {
+  no_phone: "velinin telefonu kayıtlı değil (ilk girişi telefonla yapar)",
+  student_without_account: "öğrencinin hesabı yok",
+};
+
+const problemText = (item: { status: string; error?: string }) =>
+  (item.status === "skipped" && item.error && SKIP_TEXT[item.error]) ||
+  STATUS_TEXT[item.status] ||
+  item.status;
+
 export function BulkAccountsDialog({
   students,
   onClose,
@@ -46,8 +57,15 @@ export function BulkAccountsDialog({
   students: readonly BulkCandidate[];
   onClose: () => void;
 }) {
-  const [candidates] = useState(() =>
-    students.filter(student => !student.hasAccount)
+  // G1b-2: velileri de hazırlarken hesabı olan öğrenciler de seçilebilir
+  // (öğrenci kısmı "zaten vardı" diye geçer, velisi hazırlanır).
+  const [includeGuardians, setIncludeGuardians] = useState(false);
+  const candidates = useMemo(
+    () =>
+      includeGuardians
+        ? [...students]
+        : students.filter(student => !student.hasAccount),
+    [students, includeGuardians]
   );
   const groups = useMemo(
     () =>
@@ -61,7 +79,7 @@ export function BulkAccountsDialog({
     c => group === "__all__" || (c.group ?? "") === group
   );
   const [selected, setSelected] = useState<Set<string>>(
-    () => new Set(candidates.map(c => c.id))
+    () => new Set(students.map(c => c.id))
   );
   const [phase, setPhase] = useState<Phase>("select");
   const [progress, setProgress] = useState(0);
@@ -84,7 +102,7 @@ export function BulkAccountsDialog({
     setProgress(0);
     const outcome = await openAccountsInBulk(
       chosen.map(c => c.id),
-      false,
+      includeGuardians,
       setProgress
     );
     setResult(outcome);
@@ -92,6 +110,8 @@ export function BulkAccountsDialog({
   };
 
   const created = result?.items.filter(i => i.status === "created") ?? [];
+  const createdStudents = created.filter(i => i.kind === "student");
+  const createdGuardians = created.filter(i => i.kind === "guardian");
   const problems =
     result?.items.filter(
       i => i.status !== "created" && i.status !== "already_has_account"
@@ -124,7 +144,7 @@ export function BulkAccountsDialog({
           </DialogTitle>
           <DialogDescription>
             {phase === "select"
-              ? "Hesabı olmayan öğrencilere giriş numarası açılır; şifre üretilmez. Öğrenci numarasını ve kurumun ilk giriş kodunu yazıp kendi şifresini belirler."
+              ? "Hesabı olmayan öğrencilere giriş numarası açılır; şifre üretilmez. Öğrenci numarasını ve kurumun ilk giriş kodunu yazıp kendi şifresini belirler. Veli, öğrencinin numarası ve kayıtlı telefonuyla girer."
               : phase === "working"
                 ? "Hesaplar hazırlanıyor; pencereyi kapatmayın."
                 : "Dağıtılacak listeyi Ayarlar → Hesaplar'dan indirin: numaralar ve kurumun ilk giriş kodu orada."}
@@ -132,67 +152,91 @@ export function BulkAccountsDialog({
         </DialogHeader>
 
         {phase === "select" ? (
-          candidates.length === 0 ? (
-            <p className="text-sm text-slate-600">
-              Hesabı olmayan öğrenci yok.
-            </p>
-          ) : (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="text-[12px] font-semibold text-slate-600">
-                  Sınıf{" "}
-                  <select
-                    value={group}
-                    onChange={e => setGroup(e.target.value)}
-                    className="ml-1 h-8 rounded-md border border-input bg-background px-2 text-[12px]"
-                  >
-                    <option value="__all__">Tümü ({candidates.length})</option>
-                    {groups.map(g => (
-                      <option key={g} value={g}>
-                        {g || "Sınıfsız"} (
-                        {candidates.filter(c => (c.group ?? "") === g).length})
+          <div className="space-y-3">
+            <label className="flex items-start gap-2 rounded-lg border border-slate-200 p-3 text-[12px] text-slate-700">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={includeGuardians}
+                onChange={event => setIncludeGuardians(event.target.checked)}
+              />
+              <span className="min-w-0">
+                <span className="font-semibold">Velileri de hazırla</span>
+                <span className="block text-[11px] leading-4 text-slate-500">
+                  Öğrenci başına bir veli: telefonu kayıtlı ilk veli. Hesabı
+                  olan öğrencilerin velileri de hazırlanabilir.
+                </span>
+              </span>
+            </label>
+            {candidates.length === 0 ? (
+              <p className="text-sm text-slate-600">
+                Hesabı olmayan öğrenci yok.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="text-[12px] font-semibold text-slate-600">
+                    Sınıf{" "}
+                    <select
+                      value={group}
+                      onChange={e => setGroup(e.target.value)}
+                      className="ml-1 h-8 rounded-md border border-input bg-background px-2 text-[12px]"
+                    >
+                      <option value="__all__">
+                        Tümü ({candidates.length})
                       </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="flex items-center gap-2 text-[12px] font-semibold text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={allVisibleChosen}
-                    onChange={() =>
-                      setSelected(prev => {
-                        const next = new Set(prev);
-                        visible.forEach(c =>
-                          allVisibleChosen ? next.delete(c.id) : next.add(c.id)
-                        );
-                        return next;
-                      })
-                    }
-                  />
-                  Görünenlerin hepsi
-                </label>
+                      {groups.map(g => (
+                        <option key={g} value={g}>
+                          {g || "Sınıfsız"} (
+                          {candidates.filter(c => (c.group ?? "") === g).length}
+                          )
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex items-center gap-2 text-[12px] font-semibold text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={allVisibleChosen}
+                      onChange={() =>
+                        setSelected(prev => {
+                          const next = new Set(prev);
+                          visible.forEach(c =>
+                            allVisibleChosen
+                              ? next.delete(c.id)
+                              : next.add(c.id)
+                          );
+                          return next;
+                        })
+                      }
+                    />
+                    Görünenlerin hepsi
+                  </label>
+                </div>
+                <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200">
+                  {visible.map(c => (
+                    <li key={c.id}>
+                      <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[13px]">
+                        <input
+                          type="checkbox"
+                          checked={selected.has(c.id)}
+                          onChange={() => toggle(c.id)}
+                        />
+                        <span className="font-semibold text-slate-800">
+                          {c.name}
+                        </span>
+                        <span className="text-[11px] text-slate-500">
+                          {[c.code, c.group, c.hasAccount ? "hesabı var" : null]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200">
-                {visible.map(c => (
-                  <li key={c.id}>
-                    <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[13px]">
-                      <input
-                        type="checkbox"
-                        checked={selected.has(c.id)}
-                        onChange={() => toggle(c.id)}
-                      />
-                      <span className="font-semibold text-slate-800">
-                        {c.name}
-                      </span>
-                      <span className="text-[11px] text-slate-500">
-                        {[c.code, c.group].filter(Boolean).join(" · ")}
-                      </span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
+            )}
+          </div>
         ) : null}
 
         {phase === "working" ? (
@@ -214,7 +258,11 @@ export function BulkAccountsDialog({
         {phase === "done" && result ? (
           <div className="space-y-3">
             <p className="text-[13px] text-slate-800">
-              <strong>{created.length}</strong> öğrencinin hesabı hazırlandı
+              <strong>{createdStudents.length}</strong> öğrencinin
+              {createdGuardians.length
+                ? ` ve ${createdGuardians.length} velinin`
+                : ""}{" "}
+              hesabı hazırlandı
               {already.length
                 ? `, ${already.length} kaydın zaten hesabı vardı`
                 : ""}
@@ -244,8 +292,10 @@ export function BulkAccountsDialog({
               <ul className="text-[12px] text-slate-600">
                 {problems.map(p => (
                   <li key={`${p.kind}-${p.recordId}`}>
-                    {p.fullName || "Bilinmeyen kayıt"} —{" "}
-                    {STATUS_TEXT[p.status] ?? p.status}
+                    {p.kind === "guardian" ? "Veli " : ""}
+                    {p.fullName || "Bilinmeyen kayıt"}
+                    {p.forStudent ? ` (${p.forStudent})` : ""} —{" "}
+                    {problemText(p)}
                   </li>
                 ))}
               </ul>
@@ -255,16 +305,25 @@ export function BulkAccountsDialog({
                 <table className="w-full text-[12px]">
                   <thead className="bg-slate-50 text-left text-[10px] uppercase tracking-wider text-slate-500">
                     <tr>
-                      <th className="px-3 py-2">Öğrenci</th>
+                      <th className="px-3 py-2">Kişi</th>
                       <th className="px-3 py-2">Giriş no</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {created.map(i => (
                       <tr key={`${i.kind}-${i.recordId}`}>
-                        <td className="px-3 py-1.5">{i.fullName}</td>
+                        <td className="px-3 py-1.5">
+                          {i.fullName}
+                          {i.kind === "guardian" ? (
+                            <span className="block text-[11px] text-slate-500">
+                              Veli · {i.forStudent}
+                            </span>
+                          ) : null}
+                        </td>
                         <td className="px-3 py-1.5 font-mono">
-                          {i.loginNumber ?? "—"}
+                          {i.kind === "guardian"
+                            ? `${i.forStudentLoginNumber ?? "—"} + telefon`
+                            : (i.loginNumber ?? "—")}
                         </td>
                       </tr>
                     ))}
@@ -291,7 +350,9 @@ export function BulkAccountsDialog({
                 disabled={chosen.length === 0}
                 className="inline-flex h-9 items-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
               >
-                {chosen.length} öğrencinin hesabını hazırla
+                {includeGuardians
+                  ? `${chosen.length} öğrenci ve velileri için hazırla`
+                  : `${chosen.length} öğrencinin hesabını hazırla`}
               </button>
             </>
           ) : null}

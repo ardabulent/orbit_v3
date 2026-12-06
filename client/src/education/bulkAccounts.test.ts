@@ -113,3 +113,36 @@ describe("mapBulkItem", () => {
     ).toBeNull();
   });
 });
+
+describe("G1b-2: velileri de hazırla", () => {
+  it("velinin girişte yazacağı öğrenci numarasını taşır", () => {
+    expect(
+      mapBulkItem({
+        kind: "guardian",
+        recordId: "v1",
+        fullName: "Ayşe Veli",
+        forStudent: "Ada Bir",
+        forStudentLoginNumber: "79171002",
+        status: "created",
+        linked: true,
+        login_number: "79171006",
+      })
+    ).toMatchObject({
+      kind: "guardian",
+      forStudentLoginNumber: "79171002",
+      loginNumber: "79171006",
+    });
+  });
+
+  it("telefonu olmayan velinin atlanma sebebini korur", () => {
+    expect(
+      mapBulkItem({
+        kind: "guardian",
+        recordId: "v2",
+        fullName: "Mehmet Veli",
+        status: "skipped",
+        error: "no_phone",
+      })
+    ).toMatchObject({ status: "skipped", error: "no_phone" });
+  });
+});

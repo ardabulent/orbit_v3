@@ -54,9 +54,8 @@ export function SettingsAccountsSection() {
   const count = (kind: AccountRow["kind"], state?: AccountRow["state"]) =>
     rows.filter(row => row.kind === kind && (!state || row.state === state))
       .length;
-  const withoutAccount = rows.filter(
-    row => row.kind === "student" && row.state === "no_account"
-  );
+  const studentRows = rows.filter(row => row.kind === "student");
+  const withoutAccount = studentRows.filter(row => row.state === "no_account");
   const shown = rows.filter(row =>
     filter === "waiting" ? row.state !== "active" : row.kind === filter
   );
@@ -156,7 +155,9 @@ export function SettingsAccountsSection() {
                   <Download className="h-3.5 w-3.5" aria-hidden />
                   Öğrenci listesini indir
                 </button>
-                {withoutAccount.length > 0 ? (
+                {/* G1b-2: hesapsız öğrenci kalmasa da açılır — velileri
+                    sonradan hazırlamak için. */}
+                {studentRows.length > 0 ? (
                   <button
                     type="button"
                     onClick={() => setPreparing(true)}
@@ -167,7 +168,8 @@ export function SettingsAccountsSection() {
                     className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-[11px] font-bold text-white transition hover:bg-blue-700 disabled:opacity-40"
                   >
                     <UserPlus className="h-3.5 w-3.5" aria-hidden />
-                    Hesapları hazırla ({withoutAccount.length})
+                    Hesapları hazırla
+                    {withoutAccount.length ? ` (${withoutAccount.length})` : ""}
                   </button>
                 ) : null}
               </div>
@@ -249,11 +251,11 @@ export function SettingsAccountsSection() {
 
       {preparing ? (
         <BulkAccountsDialog
-          students={withoutAccount.map(row => ({
+          students={studentRows.map(row => ({
             id: row.recordId,
             name: row.displayName,
             group: row.detail,
-            hasAccount: false,
+            hasAccount: row.state !== "no_account",
           }))}
           onClose={() => {
             setPreparing(false);

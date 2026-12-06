@@ -46,8 +46,12 @@ const requestSchema = z.object({
   /**
    * G1a-2 (2026-12-06): `prepare` "Hesapları hazırla" — şifre üretilip
    * gösterilmez, hesap süresiz ilk giriş kilidiyle açılır; kişi numara +
-   * kurumun ilk giriş koduyla girer. Velinin ilk girişi henüz yok (G1b),
-   * bu yüzden bu kipte veliler hazırlanmaz.
+   * kurumun ilk giriş koduyla girer.
+   *
+   * G1b-2 (2026-12-06): bu kipte `includeGuardians` öğrenci başına EN ÇOK
+   * BİR veli hazırlar — telefonu kayıtlı ilk veli (veli ilk girişte öğrenci
+   * numarası + telefonla girer). Öğrencinin hesaplı bir velisi varsa ya da
+   * öğrencinin hesabı yoksa veli atlanır.
    */
   mode: z.enum(["temporary", "prepare"]).default("temporary"),
 });
@@ -58,6 +62,8 @@ type ItemResult = {
   fullName: string;
   /** Velinin hangi öğrenci için açıldığı (fişte gösterilir). */
   forStudent?: string;
+  /** G1b-2: velinin girişte kullanacağı öğrenci numarası. */
+  forStudentLoginNumber?: string;
   status:
     "created" | "already_has_account" | "not_found" | "failed" | "skipped";
   linked?: boolean;
@@ -181,6 +187,7 @@ Deno.serve(async request => {
     branchId: string | null;
     hasAccount: boolean;
     forStudent?: string;
+    forStudentId?: string;
   };
   const work: Work[] = [];
   const results: ItemResult[] = [];
@@ -207,10 +214,12 @@ Deno.serve(async request => {
 
   const prepare = input.mode === "prepare";
 
-  if (input.includeGuardians && !prepare && studentById.size > 0) {
+  if (input.includeGuardians && studentById.size > 0) {
     const { data: links, error: linksError } = await userClient
       .from("student_guardians")
-      .select("student_id, guardians(id, full_name, auth_user_id, archived_at)")
+      .select(
+        "student_id, guardians(id, full_name, phone, auth_user_id, archived_at)"
+      )
       .in("student_id", [...studentById.keys()])
       .is("archived_at", null);
     if (linksError) {
@@ -220,6 +229,7 @@ Deno.serve(async request => {
       type GuardianRow = {
         id: string;
         full_name: string;
+        phone: string | null;
         auth_user_id: string | null;
         archived_at: string | null;
       };
@@ -248,8 +258,49 @@ Deno.serve(async request => {
           ) ||
           (guardianOf(a)?.id ?? "").localeCompare(guardianOf(b)?.id ?? "")
       );
+      // G1b-2: hazırla kipinde öğrenci başına tek veli (telefonlu ilk veli);
+      // hesaplı velisi olan öğrenciye veli hazırlanmaz.
+      const hasGuardianAccount = new Set(
+        orderedLinks
+          .filter(link => {
+            const guardian = guardianOf(link);
+            return guardian && !guardian.archived_at && guardian.auth_user_id;
+          })
+          .map(link => link.student_id)
+      );
+      const guardianChosen = new Set<string>();
+      const noPhone = new Map<string, LinkRow>();
       for (const link of orderedLinks) {
         const guardian = guardianOf(link);
+        if (prepare) {
+          if (!guardian || guardian.archived_at) continue;
+          if (
+            hasGuardianAccount.has(link.student_id) ||
+            guardianChosen.has(link.student_id)
+          ) {
+            continue;
+          }
+          if (!guardian.phone?.trim()) {
+            if (!noPhone.has(link.student_id))
+              noPhone.set(link.student_id, link);
+            continue;
+          }
+          guardianChosen.add(link.student_id);
+          noPhone.delete(link.student_id);
+          if (seen.has(guardian.id)) continue;
+          seen.add(guardian.id);
+          const student = studentById.get(link.student_id);
+          work.push({
+            kind: "guardian",
+            recordId: guardian.id,
+            fullName: guardian.full_name,
+            branchId: student?.branch_id ?? null,
+            hasAccount: false,
+            forStudent: student?.full_name,
+            forStudentId: link.student_id,
+          });
+          continue;
+        }
         if (!guardian || guardian.archived_at || seen.has(guardian.id))
           continue;
         seen.add(guardian.id);
@@ -265,6 +316,69 @@ Deno.serve(async request => {
           forStudent: student?.full_name,
         });
       }
+      for (const [studentId, link] of noPhone) {
+        if (guardianChosen.has(studentId)) continue;
+        const guardian = guardianOf(link);
+        results.push({
+          kind: "guardian",
+          recordId: guardian?.id ?? "",
+          fullName: guardian?.full_name ?? "",
+          forStudent: studentById.get(studentId)?.full_name,
+          status: "skipped",
+          error: "no_phone",
+        });
+      }
+    }
+  }
+
+  // G1b-2: velinin girişi öğrencinin numarasıyla; öğrencinin hesabı yoksa
+  // veli hazırlanmaz. Var olan öğrenci hesaplarının numarası burada okunur.
+  const studentLogin = new Map<string, string>();
+  if (prepare && work.some(item => item.kind === "guardian")) {
+    const withAccount = [...studentById.values()].filter(
+      row => row.auth_user_id
+    );
+    if (withAccount.length > 0) {
+      // İki düz sorgu: üyelikle kurum arasında birden çok ilişki var,
+      // gömülü okuma (`organizations(code)`) belirsiz kalıyor.
+      const { data: numbers, error: numbersError } = await adminClient
+        .from("organization_memberships")
+        .select("user_id, person_code, organization_id")
+        .in(
+          "user_id",
+          withAccount.map(row => row.auth_user_id as string)
+        )
+        .eq("role", "student")
+        .eq("status", "active");
+      type NumberRow = {
+        user_id: string;
+        person_code: number | null;
+        organization_id: string;
+      };
+      const rowsRead = (numbers ?? []) as NumberRow[];
+      const { data: orgs, error: orgsError } = rowsRead.length
+        ? await adminClient
+            .from("organizations")
+            .select("id, code")
+            .in("id", [...new Set(rowsRead.map(row => row.organization_id))])
+        : { data: [], error: null };
+      if (numbersError || orgsError) {
+        console.error("[create-members-bulk] student numbers read failed");
+      } else {
+        const codeOf = new Map(
+          ((orgs ?? []) as { id: string; code: number }[]).map(org => [
+            org.id,
+            org.code,
+          ])
+        );
+        for (const row of rowsRead) {
+          const code = codeOf.get(row.organization_id);
+          const student = withAccount.find(s => s.auth_user_id === row.user_id);
+          if (student && code !== undefined && row.person_code !== null) {
+            studentLogin.set(student.id, `${code}${row.person_code}`);
+          }
+        }
+      }
     }
   }
 
@@ -278,6 +392,18 @@ Deno.serve(async request => {
     };
     if (item.hasAccount) {
       results.push({ ...base, status: "already_has_account" });
+      continue;
+    }
+    const forStudentLoginNumber =
+      item.kind === "guardian" && item.forStudentId
+        ? studentLogin.get(item.forStudentId)
+        : undefined;
+    if (prepare && item.kind === "guardian" && !forStudentLoginNumber) {
+      results.push({
+        ...base,
+        status: "skipped",
+        error: "student_without_account",
+      });
       continue;
     }
     if (opened >= MAX_ACCOUNTS) {
@@ -317,8 +443,12 @@ Deno.serve(async request => {
           }
     );
     if (linkError) console.error("[create-members-bulk] link failed");
+    if (item.kind === "student" && !linkError && account.loginNumber) {
+      studentLogin.set(item.recordId, account.loginNumber);
+    }
     results.push({
       ...base,
+      ...(forStudentLoginNumber ? { forStudentLoginNumber } : {}),
       status: "created",
       linked: !linkError,
       login_number: account.loginNumber,
