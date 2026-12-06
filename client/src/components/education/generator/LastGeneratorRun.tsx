@@ -53,7 +53,17 @@ export function LastGeneratorRun({
     );
   }
   const run = last.data;
-  if (!run) return null;
+  // Pencere karttan bağımsız açık kalır: başka bir sekme bu arada geri alır
+  // ya da yeni bir uygulama yaparsa kart değişir, ama pencere sessizce
+  // kaybolmaz; basılınca sunucunun yanıtı ("zaten geri alındı") görünür.
+  const dialog = confirming ? (
+    <UndoDialog
+      organizationId={organizationId}
+      run={confirming}
+      onClose={() => setConfirming(null)}
+    />
+  ) : null;
+  if (!run) return dialog;
   const title =
     SCENARIOS.find(item => item.kind === run.scenario)?.title ?? "Öneri";
 
@@ -71,13 +81,7 @@ export function LastGeneratorRun({
       >
         Geri al
       </button>
-      {confirming ? (
-        <UndoDialog
-          organizationId={organizationId}
-          run={confirming}
-          onClose={() => setConfirming(null)}
-        />
-      ) : null}
+      {dialog}
     </div>
   );
 }

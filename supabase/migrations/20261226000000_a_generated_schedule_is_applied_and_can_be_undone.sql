@@ -90,7 +90,10 @@ begin
     raise exception 'Bir uygulamada en çok 3000 ders yazılabilir.' using errcode = 'P0001';
   end if;
 
-  drop table if exists pg_temp.yeni_dersler;
+  -- Aynı işlemde ikinci çağrı için (on commit drop yalnız işlem sonunda siler).
+  if to_regclass('pg_temp.yeni_dersler') is not null then
+    drop table pg_temp.yeni_dersler;
+  end if;
   create temporary table yeni_dersler on commit drop as
     select *
     from jsonb_to_recordset(target_entries) as e(
@@ -116,6 +119,17 @@ begin
                and r.archived_at is null))
   ) then
     raise exception 'Önerideki bir ders ya da derslik artık yok; önerileri yeniden hazırlayın.' using errcode = 'P0001';
+  end if;
+  -- Kurumdan çıkarılan öğretmenin üyeliği silinmez, askıya alınır; rolü
+  -- öğretmen kaldığı için program tetikleyicisi onu durdurmaz.
+  if exists (
+    select 1 from pg_temp.yeni_dersler as e
+    where e.membership_id is not null
+      and not exists (select 1 from public.organization_memberships as m
+                      where m.id = e.membership_id and m.organization_id = target_organization_id
+                        and m.status = 'active' and m.role in ('admin', 'teacher'))
+  ) then
+    raise exception 'Önerideki bir öğretmen artık kurumda değil; önerileri yeniden hazırlayın.' using errcode = 'P0001';
   end if;
 
   -- Aynı kurumda iki uygulama aynı anda çalışmasın.
@@ -244,6 +258,7 @@ set search_path = ''
 as $$
 declare
   kayit public.schedule_generator_runs;
+  engel text;
 begin
   select * into kayit from public.schedule_generator_runs as k where k.id = target_run_id;
   if kayit.id is null or not public.internal_is_org_admin(kayit.organization_id) then
@@ -263,6 +278,42 @@ begin
       and (sonraki.created_at, sonraki.id) > (kayit.created_at, kayit.id)
   ) then
     raise exception 'Yalnız son uygulama geri alınabilir.' using errcode = 'P0001';
+  end if;
+
+  -- Uygulamadan sonra eski dersler arşivde olduğu için sınıf, ders ya da
+  -- derslik kapatılmış, öğretmen kurumdan ayrılmış olabilir. Kapalı bir şeye
+  -- bağlı ders programa geri getirilmez; ne olduğu adıyla söylenir.
+  select format('«%s» sınıfı arşivlendi', c.name) into engel
+  from public.classes as c
+  where c.id = any(kayit.class_ids) and c.archived_at is not null
+  limit 1;
+  if engel is null then
+    select format('eski programdaki «%s» dersi kapatıldı', d.name) into engel
+    from public.schedule_entries as e
+    join public.subjects as d on d.id = e.subject_id
+    where e.id = any(kayit.archived_entry_ids) and d.archived_at is not null
+    limit 1;
+  end if;
+  if engel is null then
+    select format('eski programdaki «%s» dersliği kapatıldı', r.name) into engel
+    from public.schedule_entries as e
+    join public.rooms as r on r.id = e.room_id
+    where e.id = any(kayit.archived_entry_ids) and r.archived_at is not null
+    limit 1;
+  end if;
+  if engel is null then
+    select format('eski programdaki öğretmen %s artık ders veremiyor',
+                  coalesce(p.display_name, 'bir öğretmen')) into engel
+    from public.schedule_entries as e
+    left join public.organization_memberships as m on m.id = e.membership_id
+    left join public.profiles as p on p.id = m.user_id
+    where e.id = any(kayit.archived_entry_ids) and e.membership_id is not null
+      and (m.status is distinct from 'active' or not public.membership_may_teach(e.membership_id))
+    limit 1;
+  end if;
+  if engel is not null then
+    raise exception 'Geri alınamıyor: %. Programı elle düzenleyin.', engel
+      using errcode = 'P0001';
   end if;
 
   update public.schedule_entries

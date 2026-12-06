@@ -101,7 +101,8 @@ export function GeneratorApplyDialog({
           {result.outsideCount > 0 ? (
             <li>
               {result.outsideCount} ders öğretmenin uygun olmadığı saate
-              düşüyor; programda "Uygunluk dışı" olarak görünecek.
+              düşüyor. Program sekmesinde öğretmene göre süzünce "Uygunluk dışı"
+              olarak görünür.
             </li>
           ) : null}
           {linkedCount > 0 ? (

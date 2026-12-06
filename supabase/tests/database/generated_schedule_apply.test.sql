@@ -8,7 +8,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(32);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at, updated_at)
 select ('f9100' || n::text || '00-0000-0000-0000-000000000000')::uuid,
@@ -35,7 +35,8 @@ insert into public.classes (id, organization_id, name) values
   ('f9500003-0000-0000-0000-000000000000', 'f9200002-0000-0000-0000-000000000000', 'Komşu 9-A');
 insert into public.subjects (id, organization_id, name) values
   ('f9600001-0000-0000-0000-000000000000', 'f9200000-0000-0000-0000-000000000000', 'U Matematik'),
-  ('f9600002-0000-0000-0000-000000000000', 'f9200000-0000-0000-0000-000000000000', 'U Fizik');
+  ('f9600002-0000-0000-0000-000000000000', 'f9200000-0000-0000-0000-000000000000', 'U Fizik'),
+  ('f9600003-0000-0000-0000-000000000000', 'f9200000-0000-0000-0000-000000000000', 'U Kimya');
 insert into public.rooms (id, organization_id, name) values
   ('f9700001-0000-0000-0000-000000000000', 'f9200000-0000-0000-0000-000000000000', 'U Derslik 1');
 insert into public.class_weekly_hours (organization_id, class_id, subject_id, hours) values
@@ -211,6 +212,92 @@ select throws_ok(format($$select public.undo_generated_schedule(%L)$$,
     (select run_id from public.last_generated_schedule('f9200000-0000-0000-0000-000000000000'))),
   'ORB07', null, 'undo stops when a lesson added meanwhile clashes with a restored one');
 reset role;
+update public.schedule_entries set archived_at = now()
+where class_id = 'f9500001-0000-0000-0000-000000000000' and title is null and subject_id = 'f9600002-0000-0000-0000-000000000000'
+  and day_of_week = 2 and archived_at is null;
+
+-- Öğretmensiz ders, derslik ve kapanan kaynaklar --------------------------------
+
+select pg_temp.olarak('f9100100-0000-0000-0000-000000000000');
+-- 23
+select lives_ok($$select public.apply_generated_schedule('f9200000-0000-0000-0000-000000000000', 'balanced',
+    '{f9500001-0000-0000-0000-000000000000}',
+    jsonb_build_array(pg_temp.ders(1, '11:00', 'f9600002-0000-0000-0000-000000000000', null, 'f9700001-0000-0000-0000-000000000000')))$$,
+  'a lesson without a teacher is written with its room');
+-- 24
+select is(pg_temp.c1_etkin(), '1 11:00', 'only the new lesson is active');
+reset role;
+
+update public.subjects set archived_at = now() where id = 'f9600003-0000-0000-0000-000000000000';
+select pg_temp.olarak('f9100100-0000-0000-0000-000000000000');
+-- 25 ⛔
+select throws_ok($$select public.apply_generated_schedule('f9200000-0000-0000-0000-000000000000', 'balanced',
+    '{f9500001-0000-0000-0000-000000000000}',
+    jsonb_build_array(pg_temp.ders(1, '12:00', 'f9600003-0000-0000-0000-000000000000', null)))$$,
+  'P0001', 'Önerideki bir ders ya da derslik artık yok; önerileri yeniden hazırlayın.',
+  'a subject closed after the suggestion was prepared is refused');
+-- 26
+select lives_ok($$select public.apply_generated_schedule('f9200000-0000-0000-0000-000000000000', 'teacher',
+    '{f9500001-0000-0000-0000-000000000000}',
+    jsonb_build_array(pg_temp.ders(2, '13:00', 'f9600001-0000-0000-0000-000000000000', 'f9400002-0000-0000-0000-000000000000')))$$,
+  'another application archives the lesson that used the room');
+reset role;
+
+-- Eski programın dersliği kapatılır: geri al onu geri getirmez.
+update public.schedule_entries set archived_at = now() where id = 'f9800002-0000-0000-0000-000000000000';
+update public.rooms set archived_at = now() where id = 'f9700001-0000-0000-0000-000000000000';
+select pg_temp.olarak('f9100100-0000-0000-0000-000000000000');
+-- 27 ⛔
+select throws_ok(format($$select public.undo_generated_schedule(%L)$$,
+    (select run_id from public.last_generated_schedule('f9200000-0000-0000-0000-000000000000'))),
+  'P0001', 'Geri alınamıyor: eski programdaki «U Derslik 1» dersliği kapatıldı. Programı elle düzenleyin.',
+  'undo refuses to bring back a lesson in a closed room');
+reset role;
+
+update public.rooms set archived_at = null where id = 'f9700001-0000-0000-0000-000000000000';
+update public.classes set archived_at = now() where id = 'f9500001-0000-0000-0000-000000000000';
+select pg_temp.olarak('f9100100-0000-0000-0000-000000000000');
+-- 28 ⛔
+select throws_ok(format($$select public.undo_generated_schedule(%L)$$,
+    (select run_id from public.last_generated_schedule('f9200000-0000-0000-0000-000000000000'))),
+  'P0001', 'Geri alınamıyor: «U 12-A» sınıfı arşivlendi. Programı elle düzenleyin.',
+  'undo refuses to bring back lessons of an archived class');
+reset role;
+
+update public.classes set archived_at = null where id = 'f9500001-0000-0000-0000-000000000000';
+select pg_temp.olarak('f9100100-0000-0000-0000-000000000000');
+select public.undo_generated_schedule(
+  (select run_id from public.last_generated_schedule('f9200000-0000-0000-0000-000000000000')));
+reset role;
+-- 29
+select is(pg_temp.c1_etkin(), '1 11:00', 'once the room and the class are back, undo restores the teacherless lesson');
+
+-- Kurumdan çıkarılan öğretmen (üyelik askıda, rol öğretmen) -----------------------
+
+select pg_temp.olarak('f9100100-0000-0000-0000-000000000000');
+select public.apply_generated_schedule('f9200000-0000-0000-0000-000000000000', 'balanced',
+    '{f9500001-0000-0000-0000-000000000000}',
+    jsonb_build_array(pg_temp.ders(3, '11:00', 'f9600001-0000-0000-0000-000000000000', 'f9400003-0000-0000-0000-000000000000')));
+select public.apply_generated_schedule('f9200000-0000-0000-0000-000000000000', 'teacher',
+    '{f9500001-0000-0000-0000-000000000000}', '[]'::jsonb);
+reset role;
+update public.organization_memberships set status = 'suspended' where id = 'f9400003-0000-0000-0000-000000000000';
+select pg_temp.olarak('f9100100-0000-0000-0000-000000000000');
+-- 30 ⛔
+select throws_ok($$select public.apply_generated_schedule('f9200000-0000-0000-0000-000000000000', 'balanced',
+    '{f9500001-0000-0000-0000-000000000000}',
+    jsonb_build_array(pg_temp.ders(4, '11:00', 'f9600001-0000-0000-0000-000000000000', 'f9400003-0000-0000-0000-000000000000')))$$,
+  'P0001', 'Önerideki bir öğretmen artık kurumda değil; önerileri yeniden hazırlayın.',
+  'a suggestion with a removed teacher is refused');
+-- 31 ⛔
+select throws_ok(format($$select public.undo_generated_schedule(%L)$$,
+    (select run_id from public.last_generated_schedule('f9200000-0000-0000-0000-000000000000'))),
+  'P0001', null, 'undo refuses to bring back a lesson of a removed teacher');
+reset role;
+-- 32
+select ok((select count(*) = 0 from public.schedule_entries
+           where class_id = 'f9500001-0000-0000-0000-000000000000' and archived_at is null),
+  'after the refused undo the class is still empty');
 
 select * from finish();
 rollback;
