@@ -9,6 +9,7 @@ import {
   ListTodo,
   MessageSquare,
   NotebookTabs,
+  PlayCircle,
   NotebookPen,
   School,
   Settings,
@@ -70,6 +71,11 @@ export const allNav: {
   {
     label: "Yanlış Defteri",
     icon: NotebookTabs,
+    group: "Ana çalışma alanı",
+  },
+  {
+    label: "Kaynaklar",
+    icon: PlayCircle,
     group: "Ana çalışma alanı",
   },
   {

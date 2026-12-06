@@ -166,6 +166,7 @@ client/src/
 │   ├── subjectService.ts / classTeacherService.ts  # Ders ve öğretmen ataması (v1.4-11)
 │   ├── branchSuggestions.ts # Ders atamada branş önerisi (K1c): dersin branşındaki öğretmenler, tek adayın ön seçimi, "Branştan ata" planı; ekranı `pages/ClassTeachersDialog.tsx` + `pages/BranchAssignPanel.tsx`
 │   ├── setupWizard.ts / useSetupStatus.ts # Kurulum sihirbazı (K2a): `organization_setup_status` sayımlarından 10 adım (tamam / eksik var / yapılacak) ve gideceği sayfa; ekranı `pages/SetupWizardSection.tsx` (Ayarlar → Kurulum), Genel Bakış kartı `dashboards/SetupProgressCard.tsx`
+│   ├── classResourceService.ts # Sınıf kaynakları (U4a): YouTube / Drive bağlantıları; liste bağlantı taşımaz, "Aç" oynatma adresini sunucudan ister; ekranlar `components/education/resources/`
 │   ├── teacherImport.ts    # Toplu öğretmen aktarma (K1b): dosyadan ad + branş, yazım hatası önerisi, `preview_teacher_import`, hesap `create-member` hazırla kipiyle; ekranı `pages/TeacherImportSection.tsx`
 │   ├── teacherSubjectService.ts # Öğretmenin branşı (2026-12-06): kurumun branş haritası, branşları değiştirme (yalnız yönetici, yalnız öğretmen rolü). Seçici `TeacherSubjectPicker` listede olmayan dersi de ekler
 │   ├── myGuardiansService.ts # Öğrencinin kendi velilerinin adları (`my_guardian_names` RPC) — profil kartı

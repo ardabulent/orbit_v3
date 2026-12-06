@@ -41,9 +41,12 @@ describe("education role access", () => {
       "Sınavlar",
       "Ödevler",
       "Yanlış Defteri",
+      "Kaynaklar",
       "İletişim",
       "Ayarlar",
     ]);
+    // U4a: sınıf kaynakları yalnız öğrencide; veli görmez (kurum sahibi).
+    expect(canAccessEducationSection("parent", "Kaynaklar")).toBe(false);
     expect(canAccessEducationSection("parent", "Kayıt ve Ödemeler")).toBe(true);
     // Yanlış defteri (4.21): öğrenci yazar, veli okur; personel öğrenci
     // detayından okur, menüde yok.

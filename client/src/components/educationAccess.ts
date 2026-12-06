@@ -11,6 +11,7 @@ export type EducationSection =
   | "Sınavlar"
   | "Ödevler"
   | "Yanlış Defteri"
+  | "Kaynaklar"
   | "İletişim"
   | "Kayıt ve Ödemeler"
   | "Raporlar"
@@ -55,6 +56,8 @@ const access: Record<EducationRole, EducationSection[]> = {
     "Sınavlar",
     "Ödevler",
     "Yanlış Defteri",
+    // U4a (2026-12-07): sınıf kaynakları; veli görmez (kurum sahibi).
+    "Kaynaklar",
     "İletişim",
     "Ayarlar",
   ],
