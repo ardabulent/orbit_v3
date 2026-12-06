@@ -25,9 +25,13 @@ import {
   updateHomework,
   translateHomeworkError,
 } from "@/education/homeworkService";
-import { useSubjects } from "@/education/educationQueries";
+import {
+  useHomeworkAttachments,
+  useSubjects,
+} from "@/education/educationQueries";
 import {
   ATTACHMENT_ACCEPT,
+  MAX_ATTACHMENTS_PER_HOMEWORK,
   formatFileSize,
   uploadHomeworkAttachment,
   validateAttachment,
@@ -90,6 +94,18 @@ export function HomeworkCreateDialog({
   const [error, setError] = useState<string | null>(null);
   /** Kayıttan sonra yüklenecek ekler (4.19). */
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  // Düzenlemede ödevin var olan ekleri de sınıra sayılır (S0, en çok 10).
+  const attachmentsQuery = useHomeworkAttachments({
+    enabled: open && !isDemoMode,
+  });
+  const existingAttachmentCount = homework
+    ? (attachmentsQuery.data ?? []).filter(a => a.homeworkId === homework.id)
+        .length
+    : 0;
+  const attachmentRoom = Math.max(
+    0,
+    MAX_ATTACHMENTS_PER_HOMEWORK - existingAttachmentCount - pendingFiles.length
+  );
 
   const subjectsQuery = useSubjects({
     organizationId,
@@ -295,7 +311,7 @@ export function HomeworkCreateDialog({
       }}
     >
       <DialogContent className="bg-slate-50 sm:max-w-[600px]">
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
           <DialogHeader>
             <DialogTitle>
               {isEditMode ? "Ödevi düzenle" : "Yeni ödev oluştur"}
@@ -395,6 +411,7 @@ export function HomeworkCreateDialog({
             <FormField label="Açıklama">
               <Textarea
                 id="hw-description"
+                maxLength={5000}
                 value={description}
                 onChange={event => setDescription(event.target.value)}
                 placeholder="Ödevin kapsamı ve öğrencilerden beklenenler"
@@ -420,17 +437,20 @@ export function HomeworkCreateDialog({
             <FormStep
               step={3}
               title="Ekler"
-              description="İsteğe bağlı. PDF, JPG, PNG ya da DOCX; dosya başına en çok 10 MB. Ödevi gören öğrenci ve veliler indirebilir."
+              description="İsteğe bağlı. PDF, JPG, PNG ya da DOCX; dosya başına en çok 10 MB, ödev başına en çok 10 dosya. Ödevi gören öğrenci ve veliler indirebilir."
             >
               {isEditMode && homework ? (
                 <HomeworkAttachmentChips homeworkId={homework.id} canRemove />
               ) : null}
               {pendingFiles.length > 0 ? (
-                <ul className="space-y-1.5" aria-label="Eklenecek dosyalar">
+                <ul
+                  className="min-w-0 space-y-1.5"
+                  aria-label="Eklenecek dosyalar"
+                >
                   {pendingFiles.map((file, index) => (
                     <li
                       key={`${file.name}-${index}`}
-                      className="flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-3 py-2 text-[12px]"
+                      className="flex min-w-0 items-center gap-2 rounded-xl border border-dashed border-slate-300 px-3 py-2 text-[12px]"
                     >
                       <Paperclip
                         className="h-3.5 w-3.5 text-slate-400"
@@ -439,8 +459,12 @@ export function HomeworkCreateDialog({
                       <span className="min-w-0 flex-1 truncate font-semibold text-slate-700">
                         {file.name}
                       </span>
-                      <span className="text-slate-400">
-                        {formatFileSize(file.size)} · kaydedince yüklenecek
+                      <span className="shrink-0 text-slate-400">
+                        {formatFileSize(file.size)}
+                        <span className="hidden sm:inline">
+                          {" "}
+                          · kaydedince yüklenecek
+                        </span>
                       </span>
                       <button
                         type="button"
@@ -450,7 +474,7 @@ export function HomeworkCreateDialog({
                           )
                         }
                         aria-label={`${file.name} dosyasını çıkar`}
-                        className="text-slate-400 transition hover:text-rose-600"
+                        className="shrink-0 text-slate-400 transition hover:text-rose-600"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -458,14 +482,26 @@ export function HomeworkCreateDialog({
                   ))}
                 </ul>
               ) : null}
-              <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-[13px] font-bold text-slate-700 transition hover:bg-slate-50">
+              <label
+                className={
+                  "inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-[13px] font-bold text-slate-700 transition " +
+                  (attachmentRoom === 0
+                    ? "cursor-not-allowed opacity-50"
+                    : "cursor-pointer hover:bg-slate-50")
+                }
+                title={
+                  attachmentRoom === 0
+                    ? `Bir ödeve en çok ${MAX_ATTACHMENTS_PER_HOMEWORK} dosya eklenebilir`
+                    : undefined
+                }
+              >
                 <Paperclip className="h-4 w-4" aria-hidden />
                 Dosya ekle
                 <input
                   type="file"
                   multiple
                   accept={ATTACHMENT_ACCEPT}
-                  disabled={submitting}
+                  disabled={submitting || attachmentRoom === 0}
                   className="sr-only"
                   onChange={event => {
                     const chosen = Array.from(event.target.files ?? []);
@@ -473,14 +509,19 @@ export function HomeworkCreateDialog({
                     const problems = chosen
                       .map(file => validateAttachment(file))
                       .filter((problem): problem is string => Boolean(problem));
+                    const valid = chosen.filter(
+                      file => !validateAttachment(file)
+                    );
+                    const accepted = valid.slice(0, attachmentRoom);
+                    if (valid.length > accepted.length)
+                      problems.push(
+                        `Bir ödeve en çok ${MAX_ATTACHMENTS_PER_HOMEWORK} dosya eklenebilir; ${valid.length - accepted.length} dosya alınmadı.`
+                      );
                     if (problems.length > 0)
                       toast.error("Bazı dosyalar eklenemedi", {
                         description: problems.join(" "),
                       });
-                    setPendingFiles(files => [
-                      ...files,
-                      ...chosen.filter(file => !validateAttachment(file)),
-                    ]);
+                    setPendingFiles(files => [...files, ...accepted]);
                   }}
                 />
               </label>

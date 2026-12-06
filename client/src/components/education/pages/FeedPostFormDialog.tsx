@@ -285,6 +285,7 @@ export function FeedPostFormDialog({
             <FormField label="Duyuru metni" hint="İsteğe bağlı.">
               <textarea
                 id="feed-body"
+                maxLength={5000}
                 value={body}
                 onChange={e => setBody(e.target.value)}
                 rows={4}

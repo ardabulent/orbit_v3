@@ -12,6 +12,8 @@ import { userFacingErrorText } from "@/lib/userFacingError";
 
 export const HOMEWORK_BUCKET = "homework-files";
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+/** Bir ödeve en çok bu kadar dosya; asıl sınır sunucuda (`20261229000000`). */
+export const MAX_ATTACHMENTS_PER_HOMEWORK = 10;
 export const ALLOWED_ATTACHMENT_TYPES: Record<string, string> = {
   "application/pdf": "PDF",
   "image/jpeg": "JPG",

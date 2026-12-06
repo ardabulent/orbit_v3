@@ -285,6 +285,7 @@ export function TaskFormDialog({
             <FormField label="Detay notları" hint="İsteğe bağlı.">
               <textarea
                 id="task-detail"
+                maxLength={2000}
                 value={detail}
                 onChange={e => setDetail(e.target.value)}
                 rows={3}

@@ -189,6 +189,7 @@ export function CalendarEventFormDialog({
             <FormField label="Açıklama veya yer" hint="İsteğe bağlı.">
               <Input
                 id="event-subtitle"
+                maxLength={200}
                 value={subtitle}
                 onChange={e => setSubtitle(e.target.value)}
                 placeholder="Örn: Ahmet Bey ile telefon görüşmesi / Odada"
