@@ -10,6 +10,7 @@ import { SettingsInstitutionSection } from "./SettingsInstitutionSection";
 import { SettingsMembersSection } from "./SettingsMembersSection";
 import { SettingsNotificationsSection } from "./SettingsNotificationsSection";
 import { SettingsOnlineSection } from "./SettingsOnlineSection";
+import { SettingsTimetableSection } from "./SettingsTimetableSection";
 import { SettingsOpticalSection } from "./SettingsOpticalSection";
 import { SettingsProfileSection } from "./SettingsProfileSection";
 import { SettingsSecuritySection } from "./SettingsSecuritySection";
@@ -56,6 +57,8 @@ export function SettingsPage({
         return <SettingsNotificationsSection />;
       case "cevrim-ici":
         return <SettingsOnlineSection role={role} />;
+      case "ders-saatleri":
+        return <SettingsTimetableSection />;
       case "roller":
         return <SettingsAccessMatrix />;
       case "sistem":
