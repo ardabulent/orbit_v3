@@ -21,6 +21,9 @@ import type { ClassGroup, ScheduleItem } from "../types";
 vi.mock("@/education/educationQueries", () => ({
   useSubjects: vi.fn(),
   useClassTeachers: vi.fn(),
+  // K1c: branş önerisi ve "Branştan ata" — bu testlerde boş.
+  useTeacherSubjects: () => ({ data: new Map() }),
+  useSchedule: () => ({ data: { rows: [], truncated: false } }),
   educationKeys: {
     subjects: (orgId: string) => ["education", "subjects", orgId],
     classTeachers: (orgId: string, classId?: string) => [

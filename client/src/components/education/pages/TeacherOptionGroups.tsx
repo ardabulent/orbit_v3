@@ -9,13 +9,25 @@ import type { OrganizationMember } from "@/organization/memberService";
  *
  * Karar (2026-09-28): yönetici ders verebildiği için seçilebilir kalır, ama
  * ayrı grupta — öğretmenler üstte, yöneticiler altta.
+ *
+ * K1c (2026-12-07): `preferredIds` verilirse (seçilen dersin branşındaki
+ * öğretmenler) onlar "Bu dersin branşındakiler" grubunda en üstte; branş
+ * öneridir, diğer öğretmenler seçilebilir kalır.
  */
 export function TeacherOptionGroups({
   members,
+  preferredIds,
 }: {
   members: OrganizationMember[];
+  preferredIds?: readonly string[];
 }) {
-  const teachers = members.filter(m => m.role === "teacher");
+  const preferred = new Set(preferredIds ?? []);
+  const branch = members.filter(
+    m => m.role === "teacher" && preferred.has(m.membershipId)
+  );
+  const teachers = members.filter(
+    m => m.role === "teacher" && !preferred.has(m.membershipId)
+  );
   const admins = members.filter(m => m.role === "admin");
   const option = (m: OrganizationMember) => (
     <option key={m.membershipId} value={m.membershipId}>
@@ -25,8 +37,17 @@ export function TeacherOptionGroups({
 
   return (
     <>
+      {branch.length > 0 ? (
+        <optgroup label="Bu dersin branşındakiler">
+          {branch.map(option)}
+        </optgroup>
+      ) : null}
       {teachers.length > 0 ? (
-        <optgroup label="Öğretmenler">{teachers.map(option)}</optgroup>
+        <optgroup
+          label={branch.length > 0 ? "Diğer öğretmenler" : "Öğretmenler"}
+        >
+          {teachers.map(option)}
+        </optgroup>
       ) : null}
       {admins.length > 0 ? (
         <optgroup label="Yöneticiler">{admins.map(option)}</optgroup>
