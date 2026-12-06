@@ -27,6 +27,7 @@ Her dosyanın tek bir sorusu var. Hepsini birden okuma; sorunun hangisi olduğun
 | **Supabase/Vercel/GitHub panelinde ne ayarlı?**   | `.ai/PLATFORM_SETTINGS.md`                             |
 | **Hangi parça düşerse ne olur, açık nerede?**     | `.ai/ALTYAPI.md` — bileşen grafiği, tek hata noktaları |
 | **Bu bir hata mı, yoksa bilinçli bir açık mı?**   | `.ai/PLATFORM_SETTINGS.md` **§5**                      |
+| **Rakipte (K12Net) ne var, bizde ne yok?**        | `.ai/RAKIP_KARSILASTIRMA.md`                           |
 | **İki ajanlı çalışma düzeni nasıl işliyor?**      | `.ai/AGENT_WORKFLOW.md`                                |
 | **Branch, commit, PR kuralları?**                 | `CONTRIBUTING.md`                                      |
 | **Projeyi nasıl çalıştırırım?**                   | `README.md`                                            |
