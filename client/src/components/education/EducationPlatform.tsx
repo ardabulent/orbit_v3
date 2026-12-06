@@ -1,3 +1,5 @@
+import { SetupProgressCard } from "./dashboards/SetupProgressCard";
+import type { SettingsCategoryId } from "./pages/settingsCategories";
 import {
   AssessmentsPage,
   AttendancePage,
@@ -147,7 +149,7 @@ export function EducationPlatform({
   // `n` her açılışta artar ki aynı bölüme ikinci kez de dönülsün.
   const [profileOpen, setProfileOpen] = useState(false);
   const [settingsStart, setSettingsStart] = useState<{
-    category: "profil" | "guvenlik";
+    category: SettingsCategoryId;
     n: number;
   }>({ category: "profil", n: 0 });
   const [query, setQuery] = useState("");
@@ -443,6 +445,18 @@ export function EducationPlatform({
       return (
         <>
           {/* Haftanın raporu (4.18): Genel Bakış'ta kısa kart. */}
+          {/* K2a: kurulum bitene kadar yöneticiye "Kurulumu tamamla" kartı. */}
+          {!isDemoMode && role === "admin" ? (
+            <SetupProgressCard
+              onOpen={() => {
+                setSettingsStart(prev => ({
+                  category: "kurulum",
+                  n: prev.n + 1,
+                }));
+                navigate("Ayarlar");
+              }}
+            />
+          ) : null}
           {!isDemoMode ? <WeeklyReportTeaser onNavigate={navigate} /> : null}
           {renderDashboard()}
         </>
@@ -844,6 +858,7 @@ export function EducationPlatform({
         role={role}
         onResetDemoData={resetDemoData}
         initialCategory={settingsStart.category}
+        onSetupGo={target => navigate(target.section)}
       />
     );
   };

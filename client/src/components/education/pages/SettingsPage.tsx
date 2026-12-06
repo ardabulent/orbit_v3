@@ -15,6 +15,8 @@ import { SettingsTimetableSection } from "./SettingsTimetableSection";
 import { SettingsOpticalSection } from "./SettingsOpticalSection";
 import { SettingsProfileSection } from "./SettingsProfileSection";
 import { TeacherImportSection } from "./TeacherImportSection";
+import { SetupWizardSection } from "./SetupWizardSection";
+import type { SetupTarget } from "@/education/setupWizard";
 import { SettingsSecuritySection } from "./SettingsSecuritySection";
 import { SettingsSystemSection } from "./SettingsSystemSection";
 import { SettingsThemeSection } from "./SettingsThemeSection";
@@ -27,9 +29,12 @@ export function SettingsPage({
   role,
   onResetDemoData,
   initialCategory = "profil",
+  onSetupGo,
 }: {
   role: Role;
   onResetDemoData: () => void;
+  /** K2a: sihirbaz adımının götürdüğü sayfa ya da kategori. */
+  onSetupGo?: (target: SetupTarget) => void;
   /** Profil kartındaki "Şifre değiştir" Güvenlik'i açar (Y2, 2026-12-04). */
   initialCategory?: SettingsCategoryId;
 }) {
@@ -51,6 +56,15 @@ export function SettingsPage({
     switch (category.id) {
       case "profil":
         return <SettingsProfileSection role={role} />;
+      case "kurulum":
+        return (
+          <SetupWizardSection
+            onGo={target => {
+              if (target.section === "Ayarlar") setSelected(target.category);
+              else onSetupGo?.(target);
+            }}
+          />
+        );
       case "kurum":
         return <SettingsInstitutionSection />;
       case "uyeler":
