@@ -34,6 +34,11 @@ const KAPIDAN_MUAF: Record<string, string> = {
   // A3c (2026-12-05): yalnız veritabanı zamanlayıcısı, Vault'taki ortak
   // parolayla çağırır; parolasız çağrı tek karşılaştırmada reddedilir.
   "hata-ozeti": "oturumsuz; zamanlayıcının parolalı çağrısı, saatte en çok bir",
+  // G1a (2026-12-06): giriş ekranından numara + kurum koduyla çağrılır; sınır
+  // SQL'de (`internal_claim_first_login`): kaynak başına saatte 300, numara
+  // başına saatte 10. Robot doğrulaması kapıdan önce.
+  "first-login":
+    "oturumsuz; sınır internal_claim_first_login'de (kaynak 300/saat, numara 10/saat)",
 };
 
 function fonksiyonDizinleri(): string[] {

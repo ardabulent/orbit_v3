@@ -123,6 +123,7 @@ client/src/
 │   ├── turnstile.ts        # Robot doğrulaması: Turnstile betiğini yükler; site anahtarı yoksa kapalı (A4a, 2026-12-05)
 │   ├── types.ts            # AuthIdentity — üyelik ve platform operatörlüğü iki bağımsız eksen
 │   ├── loginIdentifier.ts  # Giriş numarası ↔ sentetik adres; giriş ekranına bağlı (E3)
+│   ├── firstLoginService.ts # İlk giriş (G1a, 2026-12-06): şifre alanında 6 karakterlik kurum kodu → `first-login` → tek kullanımlık oturum → zorunlu şifre belirleme
 │   ├── loginErrors.ts      # Giriş hatasının sebebi ve Türkçe mesajı, biçim denetimi; kayıtlı olmayan numara ayrı mesaj almaz (Y5)
 │   ├── passwordPolicy.ts   # Şifre kuralları, Türkçe harflerle uyumlu
 │   ├── passwordChange.ts   # Kişinin kendi isteğiyle şifre değiştirmesi ve denetim kaydı (2026-09-29)
@@ -222,7 +223,8 @@ client/src/
 │   ├── linkableMembers.ts  # "Giriş hesabı ata" listesi: yalnız hiçbir kayda bağlı olmayan hesaplar (#405)
 │   ├── branchService.ts    # Şubeler: listeleme, ekleme, varsayılan şube, arşiv
 │   ├── memberMailService.ts # Üyelerin kurtarma e-postası durumu ve son gönderim sonucu (adresin kendisi değil; 2026-10-14)
-│   └── memberService.ts    # Kurum üyeleri: listeleme, şifre sıfırlama, üye oluşturma, şubeler.
+│   ├── firstLoginCodeService.ts # Kurumun ilk giriş kodu (G1a): yönetici okur ve değiştirir
+│   └── memberService.ts    # Kurum üyeleri: listeleme, şifre sıfırlama ve "İlk girişe döndür" (G1a), üye oluşturma, şubeler.
 │                           #   Giriş numarası kurulumu ve sıralama saf fonksiyonlarda
 ├── platform/               # Platform operatörü paneli — dershane ağacından ayrı
 │   ├── PlatformShell.tsx   # Kabuk, sekmeler, boş durum

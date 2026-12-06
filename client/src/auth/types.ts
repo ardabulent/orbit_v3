@@ -88,6 +88,11 @@ export type LoginInput = {
   email: string;
   password: string;
   /**
+   * Giriş numarasıyla girildiyse numaranın kendisi (G1a). Şifre alanında
+   * kurumun ilk giriş kodu varsa ilk giriş yolu bunu kullanır.
+   */
+  loginNumber?: string | null;
+  /**
    * Robot doğrulama jetonu (A4b). Site anahtarı yoksa (yerel, demo) `null`;
    * Supabase'de Bot Protection kapalıyken gönderilse de yok sayılır.
    */

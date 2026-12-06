@@ -448,6 +448,11 @@ verify_jwt = true
 [functions.request-password-reset]
 verify_jwt = false
 
+# İlk giriş (G1a, 2026-12-06): numara + kurum koduyla oturumsuz çağrılır;
+# robot doğrulaması ve hız sınırı fonksiyonun içinde.
+[functions.first-login]
+verify_jwt = false
+
 # Sağlık adresi (A3, 2026-12-05): dışarıdaki bekçi jetonsuz çağırır; veri
 # döndürmez, yazmaz, yalnız veritabanının cevap verip vermediğini söyler.
 [functions.saglik]

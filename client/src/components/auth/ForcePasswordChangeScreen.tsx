@@ -110,7 +110,7 @@ export function ForcePasswordChangeScreen({
   return (
     <AuthShell
       title="Yeni şifrenizi belirleyin"
-      description="Geçici şifrenizi değiştirmeniz gerekiyor. Bu işlemi bir kez tamamladıktan sonra yeni şifrenizle devam edebilirsiniz."
+      description="Hesabınız için kendi şifrenizi belirlemeniz gerekiyor. Bu işlemi bir kez tamamladıktan sonra giriş numaranız ve yeni şifrenizle girersiniz."
       footer={footer}
     >
       <p className="mb-5 text-[13px] font-bold text-slate-700">

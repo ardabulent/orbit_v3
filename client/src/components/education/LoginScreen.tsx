@@ -84,6 +84,8 @@ export function EducationLoginScreen({
       await onLogin({
         email: resolved ? resolved.email : identifier.trim(),
         password,
+        loginNumber:
+          resolved && resolved.kind === "number" ? resolved.loginNumber : null,
         captchaToken: humanCheck.token,
       });
       toast.success("Hoş geldiniz");

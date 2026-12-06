@@ -30,6 +30,7 @@ import {
 } from "@/education/educationQueries";
 import {
   resetMemberPassword,
+  returnMemberToFirstLogin,
   changeMemberRole,
   removeMember,
   translateMembershipActionError,
@@ -154,6 +155,10 @@ export function SettingsMembersSection() {
   );
 
   const handleOpenReset = (member: OrganizationMember) => {
+    // Yeni hedef yeni istektir: önceki hedefin anahtarı taşınırsa sunucu bunu
+    // eski isteğin tekrarı sayardı.
+    firstLoginKeyRef.current = null;
+    resetIdempotencyKeyRef.current = null;
     setResetTarget(member);
     setResetView("confirm");
     setResetError(null);
@@ -168,6 +173,46 @@ export function SettingsMembersSection() {
     setResetView("confirm");
     setResetError(null);
     setCredentials(null);
+  };
+
+  // G1a: "İlk girişe döndür" — şifre gösterilmez; kişi kurum koduyla girer.
+  const firstLoginKeyRef = useRef<string | null>(null);
+  const canReturnToFirstLogin =
+    resetTarget?.role === "teacher" || resetTarget?.role === "student";
+
+  const handleReturnToFirstLogin = async () => {
+    if (!resetTarget || resetSubmitting || !canReturnToFirstLogin) return;
+    if (isDemoMode && demoMode) {
+      toast.success("Demo: hesap ilk girişe döndürüldü");
+      handleCloseReset();
+      return;
+    }
+    setResetSubmitting(true);
+    setResetError(null);
+    if (firstLoginKeyRef.current === null) {
+      firstLoginKeyRef.current = crypto.randomUUID();
+    }
+    try {
+      const result = await returnMemberToFirstLogin(
+        resetTarget.membershipId,
+        firstLoginKeyRef.current ?? undefined
+      );
+      firstLoginKeyRef.current = null;
+      toast.success("Hesap ilk girişe döndürüldü", {
+        description: result.passwordLockSet
+          ? `${getResetTargetSubjectName(resetTarget)} giriş numarası ve kurumun ilk giriş koduyla yeniden şifre belirleyecek. Açık oturumları kapatıldı.`
+          : "Kilit yazılamadı; işlemi yeniden deneyin.",
+      });
+      setResetSubmitting(false);
+      setResetTarget(null);
+    } catch (error) {
+      setResetError(
+        error instanceof Error
+          ? error.message
+          : "Hesap ilk girişe döndürülemedi. Lütfen tekrar deneyin."
+      );
+      setResetSubmitting(false);
+    }
   };
 
   const handleConfirmReset = async () => {
@@ -427,17 +472,19 @@ export function SettingsMembersSection() {
             ) : (
               <>
                 <DialogHeader>
-                  <DialogTitle>Yeni geçici şifre üret</DialogTitle>
+                  <DialogTitle>Şifre sıfırla</DialogTitle>
                   <DialogDescription>
-                    {getResetTargetLabel(resetTarget)} yeni bir geçici şifre
-                    üretilecek. Kişinin mevcut şifresi geçersiz olacak.
+                    {canReturnToFirstLogin
+                      ? `${getResetTargetSubjectName(resetTarget)} için iki yol var: hesabı ilk girişe döndürmek (kişi giriş numarası ve kurumun ilk giriş koduyla yeniden şifre belirler) ya da yazdırılacak bir geçici şifre üretmek.`
+                      : `${getResetTargetLabel(resetTarget)} yeni bir geçici şifre üretilecek. Kişinin mevcut şifresi geçersiz olacak.`}
                   </DialogDescription>
                 </DialogHeader>
 
                 <div className="space-y-3 py-2 text-[12px] leading-5 text-muted-foreground">
                   <p>
-                    Üyenin mevcut şifresi <strong>geçersiz olacak</strong>.
-                    Halihazırda giriş yapabiliyorsa bu işlemi yapmayın.
+                    Üyenin mevcut şifresi <strong>geçersiz olacak</strong> ve
+                    açık oturumları kapanacak. Halihazırda giriş yapabiliyorsa
+                    bu işlemi yapmayın.
                   </p>
                   <p>
                     İşlem kurum denetim kaydına yazılır ve kimin yaptığı
@@ -467,10 +514,24 @@ export function SettingsMembersSection() {
                     type="button"
                     onClick={() => void handleConfirmReset()}
                     disabled={resetSubmitting}
-                    className="rounded-xl bg-blue-600 px-4 py-2.5 text-[12px] font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-40"
+                    className={
+                      canReturnToFirstLogin
+                        ? "rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[12px] font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
+                        : "rounded-xl bg-blue-600 px-4 py-2.5 text-[12px] font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-40"
+                    }
                   >
-                    {resetSubmitting ? "Üretiliyor…" : "Yeni şifre üret"}
+                    {resetSubmitting ? "İşleniyor…" : "Geçici şifre üret"}
                   </button>
+                  {canReturnToFirstLogin ? (
+                    <button
+                      type="button"
+                      onClick={() => void handleReturnToFirstLogin()}
+                      disabled={resetSubmitting}
+                      className="rounded-xl bg-blue-600 px-4 py-2.5 text-[12px] font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-40"
+                    >
+                      {resetSubmitting ? "İşleniyor…" : "İlk girişe döndür"}
+                    </button>
+                  ) : null}
                 </DialogFooter>
               </>
             )}

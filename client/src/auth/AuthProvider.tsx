@@ -20,6 +20,10 @@ import type { AuthIdentity, AuthProviderProps, LoginInput } from "./types";
 import { recordOwnPasswordChange } from "./passwordChange";
 import { requestPasswordResetLink } from "./recoveryService";
 import { LoginFailedError, loginFailureKind } from "./loginErrors";
+import {
+  looksLikeFirstLoginCode,
+  signInWithFirstLoginCode,
+} from "./firstLoginService";
 import { classifyQueryError } from "@/lib/queryRetry";
 
 /**
@@ -338,7 +342,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [applyIdentity, clearIdentity, scheduleIdentityRetry, setRecovering]);
 
   const signIn = useCallback(
-    async ({ email, password, captchaToken }: LoginInput) => {
+    async ({ email, password, captchaToken, loginNumber }: LoginInput) => {
       // Demo derlemesinde form yok; giriş rol kartıyla `switchDemoRole`
       // üzerinden yapılır (A2, 2026-12-04, `DemoLoginScreen`).
       if (isDemoMode) {
@@ -349,6 +353,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw new Error(
           "Giriş servisi yapılandırılmamış. Sistem yöneticisine başvurun."
         );
+      }
+
+      // G1a: numarayla girip şifre yerine kurumun ilk giriş kodunu yazan
+      // kişi. Kod 6 karakter, şifre en az 8 — ikisi karışmaz. Oturum açılınca
+      // profil "şifre belirlenmeli" kilidinde olduğu için kişi zorunlu şifre
+      // belirleme ekranına düşer.
+      if (loginNumber && looksLikeFirstLoginCode(password)) {
+        const session = await signInWithFirstLoginCode({
+          loginNumber,
+          code: password,
+          captchaToken,
+        });
+        try {
+          await applyIdentity(session);
+        } catch (identityError) {
+          await supabase.auth.signOut();
+          throw identityError;
+        }
+        return;
       }
 
       const { data, error } = await supabase.auth.signInWithPassword({

@@ -85,7 +85,7 @@ describe("validateLoginForm", () => {
   it("boş alanlar gönderilmeden yakalanır", () => {
     expect(validateLoginForm("", "")).toEqual({
       identifier: "Giriş numaranızı yazın.",
-      password: "Şifrenizi yazın.",
+      password: "Şifrenizi ya da ilk giriş kodunu yazın.",
     });
   });
 

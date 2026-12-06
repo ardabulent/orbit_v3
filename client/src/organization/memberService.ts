@@ -704,6 +704,49 @@ export async function resetMemberPassword(
   };
 }
 
+/**
+ * "İlk girişe döndür" (G1a, 2026-12-06): hesabı yeniden ilk giriş durumuna
+ * alır. Şifre kimsenin bilmediği bir değer olur ve dönmez; kişi giriş
+ * numarası + kurumun ilk giriş koduyla yeniden şifre belirler. Kişinin açık
+ * oturumları kapanır. Kurum yöneticisi bu yolla açılmaz (sunucu reddeder).
+ */
+export async function returnMemberToFirstLogin(
+  membershipId: string,
+  idempotencyKey?: string
+): Promise<{ loginNumber: string | null; passwordLockSet: boolean }> {
+  const { data, error } = await supabase.functions.invoke(
+    "reset-member-password",
+    {
+      body: { membershipId, mode: "first_login" },
+      ...(idempotencyKey
+        ? { headers: { "Idempotency-Key": idempotencyKey } }
+        : {}),
+    }
+  );
+
+  if (error) {
+    const code = await readFunctionErrorCode(error);
+    throw new Error(
+      code === "first_login_not_for_admin"
+        ? "Kurum yöneticisi ilk girişe döndürülemez; geçici şifre üretin."
+        : memberErrorMessage(
+            code,
+            "Hesap ilk girişe döndürülemedi. Lütfen tekrar deneyin."
+          ),
+      { cause: error }
+    );
+  }
+
+  const payload = (data as { data?: Record<string, unknown> } | null)?.data;
+  return {
+    loginNumber:
+      typeof payload?.login_number === "string" ? payload.login_number : null,
+    // Tekrarlanan istekte (aynı anahtar) iş yapılmıştır; kilit de yazılmıştır.
+    passwordLockSet:
+      payload?.replayed === true || payload?.password_lock_set !== false,
+  };
+}
+
 export type ChangeMemberRoleResult = {
   roleChanged: boolean;
   role: MemberRole;
