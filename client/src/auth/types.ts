@@ -93,6 +93,11 @@ export type LoginInput = {
    */
   loginNumber?: string | null;
   /**
+   * G1b: "Veli olarak" seçildi; `loginNumber` öğrencinin numarasıdır. Şifre
+   * alanında yalnız rakam varsa telefonla ilk giriş, yoksa velinin şifresi.
+   */
+  asGuardian?: boolean;
+  /**
    * Robot doğrulama jetonu (A4b). Site anahtarı yoksa (yerel, demo) `null`;
    * Supabase'de Bot Protection kapalıyken gönderilse de yok sayılır.
    */

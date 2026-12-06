@@ -10,6 +10,7 @@ import { isDemoMode, isDemoSite } from "@/auth/runtime";
 import type { Role } from "../types";
 import { SettingsFormField } from "./SettingsFormField";
 import { RecoveryEmailCard } from "./RecoveryEmailCard";
+import { GuardianAccountCard } from "../GuardianAccountCard";
 
 /**
  * Derleme anında belli olan demo bayrağı (2026-10-17, Hız 2). Ayrıntı ve
@@ -112,6 +113,11 @@ export function SettingsProfileSection({ role }: { role: Role }) {
             disabled={isDemoSite || loading || Boolean(loadError)}
           />
         )}
+        {/* G1b: öğrenci kendi velisinin hesabını açar. Demo sitesinde hesap
+            açılmaz (A2); kart gösterilir, düğme kapalıdır. */}
+        {role === "student" && !demoMode ? (
+          <GuardianAccountCard audience="student" disabled={isDemoSite} />
+        ) : null}
       </div>
       {/* `loading` koşulu, veri gelmeden uyarı gösterilmesini engelliyor:
           aksi halde kurtarma adresi OLAN biri de bir an "yöntemin yok"

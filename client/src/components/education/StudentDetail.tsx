@@ -5,7 +5,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { isDemoMode } from "@/auth/runtime";
+import { isDemoMode, isDemoSite } from "@/auth/runtime";
+import { GuardianAccountCard } from "./GuardianAccountCard";
 import { formatTrDate } from "@/education/trDate";
 import { DetailModal } from "./DetailModal";
 import { Badge, StatCard } from "./shared";
@@ -338,6 +339,16 @@ export function StudentDetail({
                 Kayıtlı veli bağı bulunmuyor.
               </p>
             )}
+            {/* G1b: yönetici öğrencinin veli hesabını buradan açar. */}
+            {role === "admin" && !isDemoMode ? (
+              <div className="mt-3">
+                <GuardianAccountCard
+                  studentId={student.id}
+                  audience="admin"
+                  disabled={isDemoSite}
+                />
+              </div>
+            ) : null}
           </section>
         )}
       </div>

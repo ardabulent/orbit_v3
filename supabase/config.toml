@@ -428,6 +428,10 @@ verify_jwt = true
 [functions.create-members-bulk]
 verify_jwt = true
 
+# Veli hesabı oluştur (G1b-1, 2026-12-06): öğrenci ya da yönetici oturumuyla.
+[functions.create-guardian-account]
+verify_jwt = true
+
 [functions.delete-organization]
 verify_jwt = true
 

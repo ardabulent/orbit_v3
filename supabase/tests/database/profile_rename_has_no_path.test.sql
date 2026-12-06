@@ -151,8 +151,11 @@ select is(
       and p.prokind = 'f'
       and p.prosrc ~* '(insert into public\.profiles|update public\.profiles)'
       and p.prosrc ~* 'display_name'),
-  '2/0',
-  'exactly two functions write display_name and neither is callable by authenticated'
+  -- 2026-12-06 (G1b-1): üçüncüsü `internal_finish_guardian_account` — yeni
+  -- veli hesabının adını yazar; yalnız service_role, `authenticated`'a kapalı.
+  -- İddia değişmedi: kimse başkasının adını uygulamadan değiştiremez.
+  '3/0',
+  'exactly three functions write display_name and none is callable by authenticated'
 );
 
 select * from finish();

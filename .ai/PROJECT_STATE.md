@@ -64,7 +64,7 @@
 - **Sunucu State:** `@tanstack/react-query` v5
 - **Veri Saklama:** Supabase Postgres (eu-central-1, Frankfurt — karar: `DECISION_LOG.md` "Veri şimdilik Supabase'de (Frankfurt) kalır"), yetki RLS'te; demo kipi yerel örnek veriyle çalışır
 - **Test:** Vitest 5.1 — 158 dosya, **1540 test** + pgTAP **116 dosya, 1623 iddia** (2026-12-04'te koşuldu; önceki ölçüm 2026-10-25: 134/1399 + 100/1451) + HTTP zincir testleri (`create_member_chain.sh`, `bulk_accounts_chain.mjs`)
-- **Edge Functions:** ~~12~~ 13 (Deno) — kimlik ve hesap işleri, bir de oturumsuz sağlık adresi `saglik` (A3, 2026-12-05: dışarıdaki bekçi veritabanının cevap verip vermediğine bakar); liste `supabase/functions/` · **2026-12-05 (A3c):** zamanlayıcının parolayla çağırdığı `hata-ozeti` (saatlik hata özeti e-postası; metni `_shared/errorDigestMail.ts`)
+- **Edge Functions:** ~~12~~ ~~13~~ 15 (Deno; **sonradan düzeltme 2026-12-06:** G1a-1 `first-login` sayılmamıştı, G1b-1 `create-guardian-account` eklendi) — kimlik ve hesap işleri, bir de oturumsuz sağlık adresi `saglik` (A3, 2026-12-05: dışarıdaki bekçi veritabanının cevap verip vermediğine bakar); liste `supabase/functions/` · **2026-12-05 (A3c):** zamanlayıcının parolayla çağırdığı `hata-ozeti` (saatlik hata özeti e-postası; metni `_shared/errorDigestMail.ts`)
 - **Göçler:** 143 (2026-12-04; 2026-10-25'te 128; birleşince canlıyla eşit, sayıyı `migrationOrderIsMonotonic.test.ts` tutar)
 - **Kod Kalitesi:** ESLint 10 (flat config) + typescript-eslint + eslint-plugin-react-hooks **v7** (üç yeni kural `error` seviyesinde etkin, 2026-09-09'da açıldı) + eslint-plugin-react-refresh
 - **CI/CD & Dağıtım:** GitHub Actions + Vercel (`https://orbit-v3-kappa.vercel.app`)
@@ -225,6 +225,7 @@ client/src/
 │   ├── memberMailService.ts # Üyelerin kurtarma e-postası durumu ve son gönderim sonucu (adresin kendisi değil; 2026-10-14)
 │   ├── accountListService.ts # Hesap durumu (G1a-2): hesabı yok / ilk giriş bekliyor / girdi; dağıtılacak öğretmen ve öğrenci listeleri (Türkçe Excel CSV, başında kurum kodu). Ekranı Ayarlar → Hesaplar
 │   ├── firstLoginCodeService.ts # Kurumun ilk giriş kodu (G1a): yönetici okur ve değiştirir
+│   ├── guardianAccountService.ts # Veli hesabı (G1b-1): öğrenci ya da yönetici açar (`create-guardian-account`), durum okuma; kartı `components/education/GuardianAccountCard.tsx`
 │   └── memberService.ts    # Kurum üyeleri: listeleme, şifre sıfırlama ve "İlk girişe döndür" (G1a), üye oluşturma, şubeler.
 │                           #   Giriş numarası kurulumu ve sıralama saf fonksiyonlarda
 ├── platform/               # Platform operatörü paneli — dershane ağacından ayrı

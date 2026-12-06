@@ -24,7 +24,9 @@ export type LoginFailureKind =
   | "human_check"
   // G1a: numara + kurum koduyla ilk giriş.
   | "first_login_no_match"
-  | "first_login_already_set";
+  | "first_login_already_set"
+  | "guardian_no_match"
+  | "guardian_already_set";
 
 export type LoginFailureMessage = {
   title: string;
@@ -71,6 +73,20 @@ const MESSAGES: Record<LoginFailureKind, LoginFailureMessage> = {
     detail:
       "Kendi şifrenizle girin. Unuttuysanız “Şifremi unuttum”u ya da kurum yöneticinizi deneyin.",
     suggestReset: true,
+  },
+  // G1b: veli öğrencinin numarasıyla girer. Numara, telefon ve şifre
+  // hataları ayrılmaz (hangi öğrencinin veli hesabı olduğu öğrenilmesin).
+  guardian_no_match: {
+    title: "Öğrenci numarası, telefon ya da şifre hatalı.",
+    detail:
+      "Velisi olduğunuz öğrencinin numarasını yazın. İlk girişte şifre yerine kuruma kayıtlı telefonunuzu, sonra kendi şifrenizi kullanın.",
+    suggestReset: false,
+  },
+  guardian_already_set: {
+    title: "Bu veli hesabının şifresi zaten belirlenmiş.",
+    detail:
+      "Telefon yerine kendi şifrenizle girin. Unuttuysanız öğrenciden ya da kurum yöneticisinden yardım isteyin.",
+    suggestReset: false,
   },
 };
 
@@ -142,12 +158,18 @@ export type LoginFieldErrors = {
  */
 export function validateLoginForm(
   identifier: string,
-  password: string
+  password: string,
+  asGuardian = false
 ): LoginFieldErrors {
   const errors: LoginFieldErrors = {};
   const trimmed = identifier.trim();
 
-  if (trimmed.length === 0) {
+  if (asGuardian) {
+    // Veli öğrencinin 8 haneli numarasıyla girer; e-posta yok.
+    if (!/^\d{8}$/.test(trimmed.replace(/\s/g, ""))) {
+      errors.identifier = "Öğrencinin 8 haneli giriş numarasını yazın.";
+    }
+  } else if (trimmed.length === 0) {
     errors.identifier = "Giriş numaranızı yazın.";
   } else if (!trimmed.includes("@")) {
     if (/^\d+$/.test(trimmed)) {

@@ -40,6 +40,8 @@ export function EducationLoginScreen({
   onLogin: (input: LoginInput) => Promise<void>;
 }) {
   const [identifier, setIdentifier] = useState("");
+  // G1b: veli, velisi olduğu öğrencinin numarasıyla girer.
+  const [asGuardian, setAsGuardian] = useState(false);
   const [password, setPassword] = useState("");
 
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -60,7 +62,7 @@ export function EducationLoginScreen({
     setFailure(null);
 
     // Yalnız biçim (boş alan, 8 hane); hiçbir şey sunucuya sorulmaz.
-    const errors = validateLoginForm(identifier, password);
+    const errors = validateLoginForm(identifier, password, asGuardian);
     setFieldErrors(errors);
     if (hasFieldErrors(errors)) return;
 
@@ -79,7 +81,9 @@ export function EducationLoginScreen({
       // `@` içeren her şey e-posta kabul edilir. Çözümlenemezse Supabase'e
       // olduğu gibi gönderiliyor — kendi hata mesajımızı üretmek, hangi
       // numaraların var olduğunu sızdırırdı.
-      const resolved = resolveLoginIdentifier(identifier);
+      const resolved = resolveLoginIdentifier(
+        asGuardian ? identifier.replace(/\s/g, "") : identifier
+      );
 
       await onLogin({
         email: resolved ? resolved.email : identifier.trim(),
@@ -87,6 +91,7 @@ export function EducationLoginScreen({
         loginNumber:
           resolved && resolved.kind === "number" ? resolved.loginNumber : null,
         captchaToken: humanCheck.token,
+        asGuardian,
       });
       toast.success("Hoş geldiniz");
     } catch (error) {
@@ -161,9 +166,42 @@ export function EducationLoginScreen({
               </p>
             </div>
             <form onSubmit={submit} noValidate className="mt-7 space-y-4">
+              <div
+                role="radiogroup"
+                aria-label="Giriş türü"
+                className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1"
+              >
+                {(
+                  [
+                    [false, "Kendi hesabım"],
+                    [true, "Veli olarak"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    role="radio"
+                    aria-checked={asGuardian === value}
+                    onClick={() => {
+                      setAsGuardian(value);
+                      setFieldErrors({});
+                      setFailure(null);
+                    }}
+                    className={`min-h-10 rounded-lg text-[13px] font-bold transition-colors ${
+                      asGuardian === value
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "text-slate-500 hover:text-slate-700"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
               <label className="block">
                 <span className="mb-1.5 block text-[13px] font-bold text-slate-600 sm:text-[12px]">
-                  Giriş numarası veya e-posta
+                  {asGuardian
+                    ? "Öğrencinin giriş numarası"
+                    : "Giriş numarası veya e-posta"}
                 </span>
                 {/*
                   `type="email"` DEĞİL. Tarayıcı doğrulaması `10011000` girdisini
@@ -182,7 +220,7 @@ export function EducationLoginScreen({
                     }));
                   }}
                   type="text"
-                  inputMode="text"
+                  inputMode={asGuardian ? "numeric" : "text"}
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
@@ -205,8 +243,9 @@ export function EducationLoginScreen({
                     id="giris-numara-ipucu"
                     className="mt-1.5 block text-[12px] leading-4 text-slate-500 sm:text-[11px]"
                   >
-                    Size verilen 8 haneli numarayı yazın. E-posta adresi
-                    tanımlıysa onunla da giriş yapabilirsiniz.
+                    {asGuardian
+                      ? "Velisi olduğunuz öğrencinin 8 haneli numarası. İlk girişte şifre yerine kuruma kayıtlı telefonunuzu yazın."
+                      : "Size verilen 8 haneli numarayı yazın. E-posta adresi tanımlıysa onunla da giriş yapabilirsiniz."}
                   </span>
                 )}
               </label>
@@ -216,7 +255,7 @@ export function EducationLoginScreen({
                     htmlFor="giris-sifre"
                     className="text-[13px] font-bold text-slate-600 sm:text-[12px]"
                   >
-                    Şifre
+                    {asGuardian ? "Şifre ya da telefon" : "Şifre"}
                   </label>
                   <Link
                     href="/sifre-sifirla"
@@ -287,7 +326,7 @@ export function EducationLoginScreen({
                 <ChevronRight className="h-4 w-4" />
               </button>
             </form>
-            <LoginFirstTimeNote />
+            {asGuardian ? null : <LoginFirstTimeNote />}
           </div>
           <LoginShowcasePanel />
         </section>
