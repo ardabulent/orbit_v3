@@ -215,6 +215,15 @@ async function tohumla() {
       subject_id: fiz,
     },
   ]);
+  // Branşlar (2026-12-06).
+  await rpc("branş Murat", ADM, "set_teacher_subjects", {
+    target_membership_id: murat.uyelik,
+    target_subject_ids: [mat],
+  });
+  await rpc("branş Elif", ADM, "set_teacher_subjects", {
+    target_membership_id: elif.uyelik,
+    target_subject_ids: [fiz],
+  });
   await tablo("rehber öğretmen", ADM, "PATCH", `classes?id=eq.${sinifA.id}`, {
     mentor_membership_id: murat.uyelik,
   });

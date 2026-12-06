@@ -209,6 +209,7 @@
 - U2 öğretmen uygunluğu: gün + saat "uygun değilim" aralıkları; uygunluk dışı ders yalnız uyarı; öğretmenin değişikliği dersine denk gelirse yöneticiye bildirim; ders formu kaydetmeden önce uyarır
 - U1b öğretmenin çevrim içi odası: Ayarlar'da öğretmen başına kalıcı oda; ders bağlantısı → vekilin odası → öğretmenin odası; Zoom API yok
 - U1 çevrim içi ders: bağlantı her ders saatine, kilitli tabloda (gerçek şifreleme yok); "Derse katıl" yetki ve ders saatini denetler; yoklamada yalnız ipucu; Zoom + Meet + Teams
+- K1a öğretmenin branşı: kurumun ders listesinden, birden çok; öneri, kural değil; yalnız öğretmen rolü (yönetici hesap geçişiyle ders verir); listede olmayan ders seçiciden eklenir; kurulu kurumlar atamalardan doldurulur
 
 ---
 
@@ -5571,3 +5572,27 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Bilinen ve kabul edilen açık:** sınıftaki öğrenci kodu 20 saniye içinde arkadaşına iletebilir; arkadaş, kodu gördükten sonra giriş yaparak 2 dakika içinde kendi hesabıyla katılabilir. Konum kullanılmadığı için (KVKK: ek kişisel veri; iç mekânda yanılgı) bu kapatılamaz; öğretmen canlı sayıyı ("12 / 20 öğrenci katıldı") sınıftaki kişi sayısıyla karşılaştırır ve son sözü söyler.
 
 **Alternatifler:** Uygulama içi kamera tarayıcısı — ikinci bağımlılık ve kamera izni; telefonun kendi kamerası yeterli. Öğretmenin telefonunu öğrencinin okutması (tersi) — sırada bekleme. Konum — reddedildi (yukarıda). Ders bitince otomatik "Gelmedi" — zamanlanmış iş ve öğretmenin son sözünü elinden alır.
+
+---
+
+### Karar: K1a öğretmenin branşı: kurumun ders listesinden, birden çok, öneri olarak; yalnız öğretmen rolü
+
+**Durum:** Kabul edildi, uygulandı · ROADMAP K1 (K1a)
+**Tarih:** 2026-12-06
+**Onaylayan:** Arda Bülent (tasarım "uygun"; listede olmayan dersin oradan eklenmesi "evet ekle"; yöneticiye branş verilmemesi kurum sahibinin kendi önerisi)
+
+**Bağlam:** 2026-12-06 analizinde kurum sahibi "kurum sıfırdan kurulurken öğretmen oluştururken ders seçilsin, toplu aktarmada da buna uygun düzen olsun" dedi. Öğretmen eklerken yalnız ad, rol ve şube soruluyordu; sınıfa ders atarken öğretmen listesi ile ders listesi birbirinden habersizdi (Fizik için bütün öğretmenler çıkıyordu). Toplu aktarma yalnız öğrenci ve veli içindi. İş üç PR'a bölündü (K1a branş, K1b toplu öğretmen aktarma, K1c atamada öneri); K1b ve K1c hesap açmaya dokunduğu için yeni giriş düzeninden (G1) sonra yapılacak.
+
+**Karar:**
+
+1. **Branş, kurumun ders kataloğundan seçilir; bir öğretmenin birden çok branşı olabilir** (Matematik + Geometri). Ayrı bir "branş listesi" tutulmaz: ders programı, sınavlar ve atamalar zaten `subjects`'e bakıyor.
+2. **Branş öneridir, kural değil.** Öğretmen branşı dışındaki bir derse de atanabilir; `class_teachers` ve `schedule_entries` üzerinde tetikleyici yok. K1c'de branştaki öğretmen önce gösterilir, o kadar.
+3. **Yalnız öğretmen rolü.** Ders veren yönetici hesaplar arası geçişle öğretmen hesabından girer (kurum sahibi); yönetici hesabına branş verilmez, sunucu reddeder.
+4. **Branşı yalnız yönetici değiştirir.** Yönetici herkesinkini, öğretmen yalnız kendisininkini okur (profil kartında "Branşları"); öğrenci ve veli okumaz.
+5. **Listede olmayan ders seçicinin içinden eklenir.** Yazılan ad etkin bir dersle Türkçe harf farkı gözetmeden aynıysa yenisi açılmaz, o seçilir; tekilliği asıl veritabanı korur (`subjects_organization_name_key_idx`).
+6. **Kurulu kurumlar boş başlamaz:** göç, etkin `class_teachers` atamalarından branşları doldurur (yerelde 42/42, kurum dışı eşleşme 0).
+7. **Telefon bu PR'da yok.** Profildeki telefon kişinin kendi kurtarma telefonu; yöneticinin gireceği "kayıtlı telefon" G1'in doğrulama bilgisi olacak. İkisi karışmasın diye G1'e bırakıldı (tasarımdaki "isteğe bağlı Telefon" alanı oraya taşındı).
+
+**Uygulama ayrıntısı:** Göç `20261228000000`. `teacher_subjects` kilitli tablo (RLS açık, politika yok, anon ve authenticated'a yetki yok); yalnız `teacher_subjects_of_organization` ve `set_teacher_subjects` ile okunur ve yazılır. Bileşik yabancı anahtarlar üyeliği ve dersi aynı kuruma bağlar; üyelik silinirse branş satırları da gider (kurum silme yolu). Arşivlenen ders listeden düşer ama satırı durur; ders geri açılırsa branş geri gelir. Askıdaki (kurumdan çıkarılmış) öğretmenin branşı görünmez ve ona branş verilemez. En çok 20 branş. Her değişiklik `teacher_subjects.changed` diye denetim kaydına yazılır; değişmeyen kayıt iz bırakmaz. Öğretmen eklerken branş, hesap açıldıktan hemen sonra ayrı bir çağrıyla kaydedilir; başarısız olursa hesap geri alınmaz (giriş bilgisi bir kez gösterilir), uyarı çıkar ve branş Üyeler'den verilir.
+
+**Alternatifler:** Branşı serbest metin olarak tutmak — ders programı ve atamayla bağı kopardı, "Matematik"/"matematik" ayrı branş olurdu. Branşı kural yapmak (yalnız branşındaki derse atanabilir) — küçük kurumda bir öğretmenin iki-üç ders vermesi olağan; kural kurulumda engel olurdu. Branşı üye açma isteğine gömmek (`create-member`'a alan eklemek) — tek işlem olurdu ama hesap açan sunucu fonksiyonunun sözleşmesini değiştirirdi; K1b'de toplu aktarma zaten aynı iki adımı kullanacak.

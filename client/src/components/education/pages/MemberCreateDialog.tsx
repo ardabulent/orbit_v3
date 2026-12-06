@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { isDemoMode } from "@/auth/runtime";
 import {
   Dialog,
@@ -31,6 +32,9 @@ import {
   type CreatableMemberRole,
 } from "@/organization/memberService";
 import { roleMeta } from "../roleMeta";
+import { educationKeys, useSubjects } from "@/education/educationQueries";
+import { setTeacherSubjects } from "@/education/teacherSubjectService";
+import { TeacherSubjectPicker } from "./TeacherSubjectPicker";
 
 /**
  * Buradan yalnız öğretmen hesabı açılır (karar 2026-09-28).
@@ -54,7 +58,19 @@ export function MemberCreateDialog({
   organizationId: string;
 }) {
   const { demoMode } = useAuth();
+  const queryClient = useQueryClient();
   const [fullName, setFullName] = useState("");
+  // Branşlar (2026-12-06): hesap açıldıktan hemen sonra kaydedilir.
+  const [subjectIds, setSubjectIds] = useState<string[]>([]);
+  const [subjectSaveError, setSubjectSaveError] = useState<string | null>(null);
+  const subjectsQuery = useSubjects({
+    organizationId,
+    enabled: open && !demoMode,
+  });
+  const activeSubjects = useMemo(
+    () => (subjectsQuery.data?.rows ?? []).filter(s => !s.archivedAt),
+    [subjectsQuery.data]
+  );
   const [role, setRole] = useState<CreatableMemberRole>("teacher");
   const [selectedBranchKey, setSelectedBranchKey] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
@@ -120,6 +136,8 @@ export function MemberCreateDialog({
 
   const reset = () => {
     setFullName("");
+    setSubjectIds([]);
+    setSubjectSaveError(null);
     setRole("teacher");
     setSelectedBranchKey("");
     setError(null);
@@ -204,6 +222,26 @@ export function MemberCreateDialog({
 
       // İş bitti; sıradaki üye gerçekten yeni bir istektir.
       idempotencyKeyRef.current = null;
+
+      // Hesap açıldı; branş kaydı ayrı bir adımdır. Başarısız olursa hesap
+      // geri alınmaz (giriş bilgisi bir kez gösterilir), yalnız söylenir.
+      if (role === "teacher" && subjectIds.length > 0 && !demoMode) {
+        try {
+          if (!result.membershipId) {
+            throw new Error("Yeni üyenin kimliği okunamadı.");
+          }
+          await setTeacherSubjects(result.membershipId, subjectIds);
+          void queryClient.invalidateQueries({
+            queryKey: educationKeys.teacherSubjects(organizationId),
+          });
+        } catch (subjectError) {
+          setSubjectSaveError(
+            (subjectError instanceof Error ? subjectError.message + " " : "") +
+              "Hesap açıldı ama branşlar kaydedilemedi; Üyeler listesinden " +
+              '"Branş ekle" ile verebilirsiniz.'
+          );
+        }
+      }
       setCredentials(result);
     } catch (submitError) {
       setError(
@@ -226,6 +264,14 @@ export function MemberCreateDialog({
               Üyenin giriş bilgileri aşağıda. Bu ekran bir kez gösterilir.
             </DialogDescription>
           </DialogHeader>
+          {subjectSaveError ? (
+            <p
+              role="alert"
+              className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] leading-5 text-amber-900"
+            >
+              {subjectSaveError}
+            </p>
+          ) : null}
           <CredentialsPanel
             subjectLabel="Üye"
             subjectName={fullName.trim()}
@@ -348,6 +394,35 @@ export function MemberCreateDialog({
             </p>
           ) : null}
         </FormStep>
+
+        {role === "teacher" && !demoMode ? (
+          <FormStep
+            step={3}
+            title="Branşlar"
+            description="Hangi dersleri veriyor? İsteğe bağlı; sonra Üyeler listesinden de verilir."
+          >
+            {subjectsQuery.isLoading ? (
+              <div role="status" aria-busy="true" className="flex gap-1.5">
+                <Skeleton className="h-7 w-24 bg-slate-100" />
+                <Skeleton className="h-7 w-20 bg-slate-100" />
+                <span className="sr-only">Dersler yükleniyor…</span>
+              </div>
+            ) : subjectsQuery.error ? (
+              <p className="text-[11px] font-bold text-rose-600">
+                Dersler alınamadı; branşı sonra Üyeler listesinden
+                verebilirsiniz.
+              </p>
+            ) : (
+              <TeacherSubjectPicker
+                organizationId={organizationId}
+                subjects={activeSubjects}
+                selected={subjectIds}
+                onChange={setSubjectIds}
+                disabled={submitting}
+              />
+            )}
+          </FormStep>
+        ) : null}
 
         {error ? (
           <div

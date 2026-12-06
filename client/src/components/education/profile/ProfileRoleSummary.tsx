@@ -7,6 +7,7 @@ import {
   useMyGuardians,
   useMyTeaching,
   useStudents,
+  useTeacherSubjects,
 } from "@/education/queries/rosterQueries";
 import { useGuardianChild } from "../guardianChild/guardianChildState";
 import type { Role } from "../types";
@@ -14,7 +15,7 @@ import type { Role } from "../types";
 /**
  * Profil kartının role göre değişen bölümü (pilot planı Y2, 2026-12-04;
  * kurum sahibinin seçimi "Role özel özet"):
- * öğretmen — sınıfları, dersleri, bugünkü ders sayısı;
+ * öğretmen — branşları (2026-12-06), sınıfları, dersleri, bugünkü ders sayısı;
  * öğrenci — sınıfı, velisi ve bugünkü ders sayısı; veli — çocukları ve sınıfları;
  * yönetici — kurum kodu.
  *
@@ -86,8 +87,26 @@ function Chips({ items }: { items: string[] }) {
 function TeacherSummary({ enabled }: { enabled: boolean }) {
   const teaching = useMyTeaching({ enabled });
   const today = useMyLessonsToday({ enabled });
+  // Öğretmen yalnız kendi branşlarını alır (sunucu süzer).
+  const subjects = useTeacherSubjects({ enabled });
+  const mySubjects = subjects.data
+    ? [...subjects.data.values()].flat().map(s => s.subjectName)
+    : null;
   return (
     <>
+      <Section title="Branşları">
+        {mySubjects ? (
+          mySubjects.length > 0 ? (
+            <Chips items={mySubjects} />
+          ) : (
+            <p className="text-[12px] text-slate-500">
+              Branşınız henüz girilmedi; kurum yöneticiniz ekler.
+            </p>
+          )
+        ) : (
+          <Pending error={subjects.isError} />
+        )}
+      </Section>
       <Section title="Sınıfları">
         {teaching.data ? (
           teaching.data.length > 0 ? (

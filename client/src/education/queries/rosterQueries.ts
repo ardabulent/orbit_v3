@@ -31,6 +31,10 @@ import {
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { loadArchive, type ArchiveListing } from "../archiveService";
 import { loadRooms, type Room } from "../roomService";
+import {
+  loadTeacherSubjects,
+  type TeacherSubjectMap,
+} from "../teacherSubjectService";
 import { educationKeys } from "./educationKeys";
 
 export type UseStudentsOptions = {
@@ -335,5 +339,23 @@ export function useMyGuardians(options?: { enabled?: boolean }) {
     queryKey: educationKeys.myGuardians(organizationId, userId),
     queryFn: loadMyGuardians,
     enabled: isEnabled,
+  });
+}
+
+/**
+ * Öğretmenlerin branşları (2026-12-06). Yönetici herkesinkini, öğretmen
+ * yalnız kendisininkini alır; öğrenci ve veli boş harita alır (sunucu süzer).
+ */
+export function useTeacherSubjects(options?: {
+  organizationId?: string;
+  enabled?: boolean;
+}) {
+  const { identity } = useAuth();
+  const organizationId =
+    options?.organizationId ?? identity?.membership?.organizationId;
+  return useQuery<TeacherSubjectMap, Error>({
+    queryKey: educationKeys.teacherSubjects(organizationId ?? ""),
+    queryFn: () => loadTeacherSubjects(organizationId ?? ""),
+    enabled: (options?.enabled ?? true) && Boolean(organizationId),
   });
 }

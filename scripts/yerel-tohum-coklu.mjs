@@ -462,6 +462,19 @@ async function kurumKur(OP, kurum, kurumSira) {
   }
   log(`${ogretmenler.length} öğretmen açıldı`);
 
+  // 3b. Branşlar (2026-12-06): her öğretmen kendi dersi; matematikçiler
+  // geometriyi de verir (bir öğretmenin birden çok branşı olabilir).
+  for (const ogretmen of ogretmenler) {
+    const branslar = [dersId[ogretmen.ders]];
+    if (ogretmen.ders === "Matematik" && dersId.Geometri) {
+      branslar.push(dersId.Geometri);
+    }
+    await rpc(`branş ${ogretmen.ad}`, ADM, "set_teacher_subjects", {
+      target_membership_id: ogretmen.uyelik,
+      target_subject_ids: branslar.filter(Boolean),
+    });
+  }
+
   // 4. Sınıflar, sınıf öğretmenleri, rehber.
   const siniflar = [];
   for (const sube of subeler) {
