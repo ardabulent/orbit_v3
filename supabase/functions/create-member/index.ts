@@ -27,6 +27,15 @@ const requestSchema = z.object({
   fullName: z.string().trim().min(1).max(120),
   role: z.enum(["teacher", "student", "parent"]),
   branchId: z.string().uuid().nullable().optional(),
+  /**
+   * K1b (2026-12-07): `prepare` — şifre üretilip gösterilmez; hesap süresiz
+   * ilk giriş kilidiyle açılır, kişi numara + kurumun ilk giriş koduyla girer
+   * (G1a). Toplu öğretmen aktarma bu yolu kullanır: öğretmenin önceden bir
+   * kaydı olmadığı için `create-members-bulk` (yalnız kayıt kimliği alır)
+   * uygun değil; bu fonksiyonun yönetici başına 60/saat sınırı keyfi hesap
+   * üretimine karşı korumayı sürdürür.
+   */
+  mode: z.enum(["temporary", "prepare"]).default("temporary"),
 });
 
 Deno.serve(async request => {
@@ -129,6 +138,7 @@ Deno.serve(async request => {
       fullName: input.fullName,
       role: input.role,
       branchId: input.branchId ?? null,
+      firstLogin: input.mode === "prepare",
     },
     "[create-member]"
   );
@@ -181,7 +191,8 @@ Deno.serve(async request => {
     {
       data: {
         login_number: loginNumber,
-        temporary_password: temporaryPassword,
+        // Hazırla kipinde şifre kimseye gösterilmez.
+        temporary_password: input.mode === "prepare" ? null : temporaryPassword,
         password_expires_at: passwordExpiresAt,
         password_lock_set: membershipCreated,
         audit_written: membershipCreated,
