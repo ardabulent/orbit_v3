@@ -223,6 +223,7 @@ client/src/
 │   ├── linkableMembers.ts  # "Giriş hesabı ata" listesi: yalnız hiçbir kayda bağlı olmayan hesaplar (#405)
 │   ├── branchService.ts    # Şubeler: listeleme, ekleme, varsayılan şube, arşiv
 │   ├── memberMailService.ts # Üyelerin kurtarma e-postası durumu ve son gönderim sonucu (adresin kendisi değil; 2026-10-14)
+│   ├── accountListService.ts # Hesap durumu (G1a-2): hesabı yok / ilk giriş bekliyor / girdi; dağıtılacak öğretmen ve öğrenci listeleri (Türkçe Excel CSV, başında kurum kodu). Ekranı Ayarlar → Hesaplar
 │   ├── firstLoginCodeService.ts # Kurumun ilk giriş kodu (G1a): yönetici okur ve değiştirir
 │   └── memberService.ts    # Kurum üyeleri: listeleme, şifre sıfırlama ve "İlk girişe döndür" (G1a), üye oluşturma, şubeler.
 │                           #   Giriş numarası kurulumu ve sıralama saf fonksiyonlarda

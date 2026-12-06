@@ -151,7 +151,7 @@ export function StudentsPage({
               onClick={() => setBulkOpen(true)}
               className="ml-auto mb-1.5 self-center rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-50"
             >
-              Toplu hesap aç ({withoutAccount})
+              Hesapları hazırla ({withoutAccount})
             </button>
           ) : null}
         </div>

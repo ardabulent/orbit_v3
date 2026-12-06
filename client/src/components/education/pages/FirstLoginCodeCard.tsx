@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isDemoSite } from "@/auth/runtime";
 import {
   firstLoginCodeKey,
   loadFirstLoginCode,
@@ -108,7 +109,9 @@ export function FirstLoginCodeCard({
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            disabled={!query.isSuccess}
+            // Demo sitesinde kod değişmesin: ziyaretçiler aynı demoyu paylaşır.
+            disabled={!query.isSuccess || isDemoSite}
+            title={isDemoSite ? "Demo sitesinde kapalı" : undefined}
             className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
           >
             Kodu değiştir (sızdıysa)

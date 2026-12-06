@@ -7,11 +7,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { PrintPortal } from "@/components/credentials/PrintPortal";
-import {
-  PrintableSlipSheet,
-  type SlipEntry,
-} from "@/components/credentials/PrintableSlipSheet";
 import {
   openAccountsInBulk,
   type BulkAccountsResult,
@@ -20,15 +15,22 @@ import { useOpenAccountForRecord } from "@/education/useOpenAccountForRecord";
 import type { Student } from "../types";
 
 /**
- * Hesabı olmayan öğrencilere (ve isteğe bağlı velilerine) toplu giriş hesabı
- * (ana plan 1.8). Seç → aç (10'arlı partiler, ilerleme) → sonuç ve
- * yazdırılabilir fişler. Şifreler yalnız bir kez gösterilir: sonuç ekranı
- * "fişleri aldım" denmeden kapanmaz; listeler ancak o zaman tazelenir.
+ * "Hesapları hazırla" (G1a-2, 2026-12-06; önce ana plan 1.8'in toplu hesap
+ * açması): hesabı olmayan öğrencilere giriş numarası açılır, şifre üretilmez.
+ * Seç → hazırla (10'arlı partiler, ilerleme) → sonuç. Kişi numarasıyla ve
+ * kurumun ilk giriş koduyla ilk girişini yapar; dağıtılacak liste Ayarlar →
+ * Hesaplar'dan indirilir. Fiş ve "not aldım" adımı yok: gösterilecek şifre yok.
  *
  * Aday liste pencere açıldığında KOPYALANIR: işlem sürerken canlı güncelleme
  * öğrencileri "hesap var" yapar ve liste değişirdi.
  */
 type Phase = "select" | "working" | "done";
+
+/** Pencerenin öğrenciden okuduğu alanlar (Öğrenciler ve Ayarlar → Hesaplar). */
+export type BulkCandidate = Pick<
+  Student,
+  "id" | "name" | "code" | "group" | "hasAccount"
+>;
 
 const STATUS_TEXT: Record<string, string> = {
   already_has_account: "zaten hesabı vardı",
@@ -41,7 +43,7 @@ export function BulkAccountsDialog({
   students,
   onClose,
 }: {
-  students: Student[];
+  students: readonly BulkCandidate[];
   onClose: () => void;
 }) {
   const [candidates] = useState(() =>
@@ -61,11 +63,9 @@ export function BulkAccountsDialog({
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(candidates.map(c => c.id))
   );
-  const [includeGuardians, setIncludeGuardians] = useState(true);
   const [phase, setPhase] = useState<Phase>("select");
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<BulkAccountsResult | null>(null);
-  const [acknowledged, setAcknowledged] = useState(false);
   const { refresh } = useOpenAccountForRecord();
 
   const chosen = visible.filter(c => selected.has(c.id));
@@ -84,7 +84,7 @@ export function BulkAccountsDialog({
     setProgress(0);
     const outcome = await openAccountsInBulk(
       chosen.map(c => c.id),
-      includeGuardians,
+      false,
       setProgress
     );
     setResult(outcome);
@@ -99,25 +99,14 @@ export function BulkAccountsDialog({
   const already =
     result?.items.filter(i => i.status === "already_has_account") ?? [];
   const unlinked = created.filter(i => !i.linked);
-  const classOf = new Map(candidates.map(c => [c.id, c.group]));
-  const slips: SlipEntry[] = created
-    .filter(i => i.credentials)
-    .map(i => ({
-      subjectLabel: i.kind === "student" ? "Öğrenci" : "Veli",
-      subjectName: i.fullName,
-      note:
-        i.kind === "guardian"
-          ? i.forStudent
-            ? `Velisi olduğu öğrenci: ${i.forStudent}`
-            : undefined
-          : (classOf.get(i.recordId) ?? undefined) || undefined,
-      credentials: i.credentials!,
-    }));
 
   const handleOpenChange = (next: boolean) => {
     if (next) return;
     if (phase === "working") return;
-    if (phase === "done" && created.length > 0) return; // yalnız "Kapat" ile
+    if (phase === "done") {
+      finish();
+      return;
+    }
     onClose();
   };
 
@@ -131,16 +120,14 @@ export function BulkAccountsDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {phase === "done"
-              ? "Toplu hesap açma sonucu"
-              : "Toplu giriş hesabı aç"}
+            {phase === "done" ? "Hesaplar hazırlandı" : "Hesapları hazırla"}
           </DialogTitle>
           <DialogDescription>
             {phase === "select"
-              ? "Hesabı olmayan öğrenciler listelenir. Her birine giriş numarası ve geçici şifre üretilir; ilk girişte şifrelerini değiştirmeleri istenir."
+              ? "Hesabı olmayan öğrencilere giriş numarası açılır; şifre üretilmez. Öğrenci numarasını ve kurumun ilk giriş kodunu yazıp kendi şifresini belirler."
               : phase === "working"
-                ? "Hesaplar açılıyor; pencereyi kapatmayın."
-                : "Şifreler bir daha gösterilmeyecek. Fişleri yazdırın ya da not alın."}
+                ? "Hesaplar hazırlanıyor; pencereyi kapatmayın."
+                : "Dağıtılacak listeyi Ayarlar → Hesaplar'dan indirin: numaralar ve kurumun ilk giriş kodu orada."}
           </DialogDescription>
         </DialogHeader>
 
@@ -204,15 +191,6 @@ export function BulkAccountsDialog({
                   </li>
                 ))}
               </ul>
-              <label className="flex items-center gap-2 text-[13px] text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={includeGuardians}
-                  onChange={e => setIncludeGuardians(e.target.checked)}
-                />
-                Hesabı olmayan velilerine de hesap aç (kardeşlerin velisine tek
-                hesap)
-              </label>
             </div>
           )
         ) : null}
@@ -236,7 +214,7 @@ export function BulkAccountsDialog({
         {phase === "done" && result ? (
           <div className="space-y-3">
             <p className="text-[13px] text-slate-800">
-              <strong>{created.length}</strong> hesap açıldı
+              <strong>{created.length}</strong> öğrencinin hesabı hazırlandı
               {already.length
                 ? `, ${already.length} kaydın zaten hesabı vardı`
                 : ""}
@@ -273,51 +251,26 @@ export function BulkAccountsDialog({
               </ul>
             ) : null}
             {created.length ? (
-              <>
-                <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-200">
-                  <table className="w-full text-[12px]">
-                    <thead className="bg-slate-50 text-left text-[10px] uppercase tracking-wider text-slate-500">
-                      <tr>
-                        <th className="px-3 py-2">Kişi</th>
-                        <th className="px-3 py-2">Giriş no</th>
-                        <th className="px-3 py-2">Geçici şifre</th>
+              <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-200">
+                <table className="w-full text-[12px]">
+                  <thead className="bg-slate-50 text-left text-[10px] uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th className="px-3 py-2">Öğrenci</th>
+                      <th className="px-3 py-2">Giriş no</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {created.map(i => (
+                      <tr key={`${i.kind}-${i.recordId}`}>
+                        <td className="px-3 py-1.5">{i.fullName}</td>
+                        <td className="px-3 py-1.5 font-mono">
+                          {i.loginNumber ?? "—"}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {created.map(i => (
-                        <tr key={`${i.kind}-${i.recordId}`}>
-                          <td className="px-3 py-1.5">
-                            {i.fullName}
-                            <span className="ml-1 text-[10px] text-slate-500">
-                              {i.kind === "guardian"
-                                ? `veli${i.forStudent ? ` · ${i.forStudent}` : ""}`
-                                : "öğrenci"}
-                            </span>
-                          </td>
-                          <td className="px-3 py-1.5 font-mono">
-                            {i.credentials?.loginNumber}
-                          </td>
-                          <td className="px-3 py-1.5 font-mono">
-                            {i.credentials?.temporaryPassword}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <PrintPortal>
-                  <PrintableSlipSheet entries={slips} />
-                </PrintPortal>
-                <label className="flex cursor-pointer items-start gap-2.5 text-[12px]">
-                  <input
-                    type="checkbox"
-                    checked={acknowledged}
-                    onChange={e => setAcknowledged(e.target.checked)}
-                    className="mt-0.5 h-4 w-4"
-                  />
-                  <span>Giriş fişlerini yazdırdım ya da not aldım.</span>
-                </label>
-              </>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ) : null}
           </div>
         ) : null}
@@ -338,25 +291,15 @@ export function BulkAccountsDialog({
                 disabled={chosen.length === 0}
                 className="inline-flex h-9 items-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
               >
-                {chosen.length} öğrenciye hesap aç
+                {chosen.length} öğrencinin hesabını hazırla
               </button>
             </>
           ) : null}
           {phase === "done" ? (
             <>
-              {slips.length ? (
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex h-9 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted"
-                >
-                  Fişleri yazdır ({slips.length})
-                </button>
-              ) : null}
               <button
                 type="button"
                 onClick={finish}
-                disabled={created.length > 0 && !acknowledged}
                 className="inline-flex h-9 items-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
               >
                 Kapat

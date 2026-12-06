@@ -8,6 +8,11 @@ import {
 /**
  * Toplu giriş hesabı açma (2026-10-23, ana plan 1.8) — `create-members-bulk`.
  *
+ * **G1a-2 (2026-12-06): "Hesapları hazırla".** Şifre üretilmez ve gösterilmez;
+ * hesap süresiz ilk giriş kilidiyle açılır, kişi giriş numarası + kurumun ilk
+ * giriş koduyla ilk girişini yapar. Velilerin ilk girişi G1b ile gelir; o zamana
+ * kadar velilere hesap bu yoldan açılmaz (sunucu da açmaz).
+ *
  * Öğrenciler 10'arlı partilerle, SIRAYLA gönderilir: sunucu bir çağrıda en çok
  * 10 öğrenci kabul eder ve sıralı gitmek, kardeşlerin ortak velisinin ikinci
  * partide "zaten hesabı var" olarak görülmesini sağlar (ikinci hesap açılmaz).
@@ -27,6 +32,8 @@ export type BulkAccountItem = {
   status:
     "created" | "already_has_account" | "not_found" | "failed" | "skipped";
   linked?: boolean;
+  /** G1a-2: hazırlanan hesabın giriş numarası (şifre yok). */
+  loginNumber?: string;
   credentials?: IssuedCredentials;
   error?: string;
 };
@@ -82,6 +89,8 @@ export function mapBulkItem(raw: RawItem): BulkAccountItem | null {
   if (typeof raw.error === "string") item.error = raw.error;
   if (item.status === "created") {
     item.linked = raw.linked === true;
+    if (typeof raw.login_number === "string")
+      item.loginNumber = raw.login_number;
     if (
       typeof raw.login_number === "string" &&
       typeof raw.temporary_password === "string"
@@ -99,7 +108,8 @@ const invokeBulk: InvokeBulk = async (studentIds, includeGuardians, key) => {
   const { data, error } = await supabase.functions.invoke(
     "create-members-bulk",
     {
-      body: { studentIds, includeGuardians },
+      // G1a-2: şifre üretilmez; kişi numara + kurumun ilk giriş koduyla girer.
+      body: { studentIds, includeGuardians, mode: "prepare" },
       headers: { "Idempotency-Key": key },
     }
   );
@@ -116,7 +126,7 @@ const invokeBulk: InvokeBulk = async (studentIds, includeGuardians, key) => {
   if (payload?.replayed === true)
     // Aynı parti daha önce işlenmiş: şifreler yeniden gösterilemez.
     throw new Error(
-      "Bu parti zaten işlenmişti; açılan hesapların şifresi yeniden gösterilemez. Gerekirse öğrenci satırından şifreyi sıfırlayın."
+      "Bu parti zaten işlenmişti; hesaplar hazırlandı. Listeyi Ayarlar → Hesaplar'dan indirebilirsiniz."
     );
   return (Array.isArray(payload?.items) ? payload.items : [])
     .map(item => mapBulkItem(item as RawItem))

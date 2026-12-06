@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { isDemoMode } from "@/auth/runtime";
+import { isDemoMode, isDemoSite } from "@/auth/runtime";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/auth/useAuth";
@@ -408,11 +408,16 @@ export function SettingsMembersSection() {
                       <button
                         type="button"
                         onClick={() => handleOpenReset(member)}
-                        disabled={!member.loginNumber}
+                        // Demo sitesinde örnek hesapların şifresi sunucuda
+                        // kilitli (`scripts/demo/kilitler.sql`); düğme açık
+                        // görünüp hata vermesin.
+                        disabled={!member.loginNumber || isDemoSite}
                         title={
-                          member.loginNumber
-                            ? undefined
-                            : "Giriş numarası olmayan üyenin şifresi sıfırlanamaz"
+                          isDemoSite
+                            ? "Demo sitesinde şifre sıfırlanmaz"
+                            : member.loginNumber
+                              ? undefined
+                              : "Giriş numarası olmayan üyenin şifresi sıfırlanamaz"
                         }
                         className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-700"
                       >
