@@ -1,6 +1,11 @@
 -- G1a-2: "Hesapları hazırla" ve Hesap durumu (2026-12-06; DECISION_LOG
 -- "G1 giriş ve hesap açma — kesin").
 --
+-- ALLOW-DESTRUCTIVE: göç hiçbir şey silmez. Tek `delete from`,
+-- internal_begin_function_call gövdesindeki eski çağrı kaydı temizliğidir;
+-- fonksiyon bugünkü tanımıyla yeniden yazıldı, yalnız create-members-bulk
+-- sınırı 30'dan 100'e çıktı.
+--
 --   * Toplu hesap açma artık şifre üretmeden de çalışır ("hazırla" kipi,
 --     sunucu fonksiyonunda): hesap süresiz "şifre belirlenmeli" kilidiyle
 --     açılır, kişi giriş numarası + kurumun ilk giriş koduyla ilk girişini
