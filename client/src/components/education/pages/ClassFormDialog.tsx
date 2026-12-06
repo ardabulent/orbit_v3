@@ -296,6 +296,7 @@ export function ClassFormDialog({
             <FormField label="Program" hint="İsteğe bağlı.">
               <Input
                 id="class-program"
+                maxLength={60}
                 value={program}
                 onChange={event => setProgram(event.target.value)}
                 placeholder="Örn. YKS, LGS, 11. Sınıf"
