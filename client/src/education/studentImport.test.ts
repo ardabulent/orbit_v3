@@ -79,8 +79,15 @@ describe("importStudents", () => {
       p_organization_id: "org-1",
       p_rows: rows,
       p_dry_run: true,
+      // G1a-3: varsayılan olarak eksik sınıf açılmaz.
+      p_create_missing_classes: false,
     });
-    expect(result).toMatchObject({ saved: false, rowCount: 1, errors: [] });
+    expect(result).toMatchObject({
+      saved: false,
+      rowCount: 1,
+      errors: [],
+      missingClasses: [],
+    });
   });
 
   it("yetki hatası Türkçe söylenir", async () => {

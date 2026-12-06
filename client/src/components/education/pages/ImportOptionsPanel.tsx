@@ -1,5 +1,9 @@
 import { AlertTriangle } from "lucide-react";
-import { turkishNameKey, type ClassMap } from "@/education/importNormalize";
+import {
+  NEW_CLASS,
+  turkishNameKey,
+  type ClassMap,
+} from "@/education/importNormalize";
 
 const SELECT =
   "h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500";
@@ -106,8 +110,8 @@ export function ImportOptionsPanel({
           </p>
           {classNames.length === 0 ? (
             <p className="mt-2 text-[11px] font-bold text-amber-700">
-              Kurumda henüz sınıf yok. Önce Sınıflar sekmesinden açın ya da
-              öğrencileri sınıfsız aktarın.
+              Kurumda henüz sınıf yok. Her sınıf için “Yeni sınıf olarak aç”ı
+              seçin; kaydederken açılır. Ya da öğrencileri sınıfsız aktarın.
             </p>
           ) : null}
           <div className="mt-3 overflow-hidden rounded-lg border border-slate-100">
@@ -155,6 +159,10 @@ export function ImportOptionsPanel({
                               {name}
                             </option>
                           ))}
+                          {/* G1a-3: kurumda yoksa kaydederken açılır. */}
+                          <option value={NEW_CLASS}>
+                            + Yeni sınıf olarak aç: {value}
+                          </option>
                           <option value={NO_CLASS}>— Sınıfsız aktar —</option>
                         </select>
                       </td>

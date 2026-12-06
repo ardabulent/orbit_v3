@@ -27,6 +27,9 @@ export type ImportResult = {
   enrollments?: number;
   guardiansCreated?: number;
   guardiansReused?: number;
+  /** G1a-3: kurumda olmayan sınıflar (önizlemede) ve açılanların sayısı. */
+  missingClasses?: string[];
+  classesCreated?: number;
 };
 
 /** Excel CSV dosyalarının başındaki görünmez UTF-8 işareti. */
@@ -129,12 +132,15 @@ export function importTemplateCsv(): string {
 export async function importStudents(
   organizationId: string,
   rows: ImportRow[],
-  dryRun: boolean
+  dryRun: boolean,
+  /** G1a-3: kurumda olmayan sınıflar kayıtla aynı işlemde açılsın. */
+  createMissingClasses = false
 ): Promise<ImportResult> {
   const { data, error } = await supabase.rpc("import_students", {
     p_organization_id: organizationId,
     p_rows: rows,
     p_dry_run: dryRun,
+    p_create_missing_classes: createMissingClasses,
   });
 
   if (error) {
@@ -154,6 +160,8 @@ export async function importStudents(
     enrollments?: number;
     guardians_created?: number;
     guardians_reused?: number;
+    missing_classes?: unknown;
+    classes_created?: number;
   };
   return {
     saved: result.saved === true,
@@ -163,6 +171,12 @@ export async function importStudents(
     enrollments: result.enrollments,
     guardiansCreated: result.guardians_created,
     guardiansReused: result.guardians_reused,
+    missingClasses: Array.isArray(result.missing_classes)
+      ? result.missing_classes.filter(
+          (name): name is string => typeof name === "string"
+        )
+      : [],
+    classesCreated: result.classes_created,
   };
 }
 

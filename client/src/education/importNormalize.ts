@@ -67,8 +67,12 @@ export function distinctClassValues(rows: ImportRow[]): string[] {
   return [...seen.values()];
 }
 
-/** Sınıf seçimi: dosya değeri → ORBIT sınıf adı, "" = sınıfsız bırak. */
+/** Sınıf seçimi: dosya değeri → ORBIT sınıf adı, "" = sınıfsız bırak,
+ * `NEW_CLASS` = kurumda yok, kaydederken dosyadaki adla aç (G1a-3). */
 export type ClassMap = Record<string, string>;
+
+/** "Yeni sınıf olarak aç" seçimi; sınıf adı olamaz (çift alt çizgi). */
+export const NEW_CLASS = "__yeni_sinif__";
 
 /** İlk öneriler: eşleşen sınıf ya da seçim bekleyen (undefined). */
 export function initialClassMap(
@@ -96,7 +100,10 @@ export function applyClassMap(rows: ImportRow[], map: ClassMap): ImportRow[] {
     const value = row.class_name.trim();
     if (!value) return row;
     const chosen = map[turkishNameKey(value)];
-    return chosen === undefined ? row : { ...row, class_name: chosen };
+    // Yeni sınıf: dosyadaki ad gider, sunucu açar (`p_create_missing_classes`).
+    return chosen === undefined || chosen === NEW_CLASS
+      ? row
+      : { ...row, class_name: chosen };
   });
 }
 

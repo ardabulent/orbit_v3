@@ -4,6 +4,7 @@ import {
   applyClassMap,
   fixAllCaps,
   mostlyAllCaps,
+  NEW_CLASS,
   suggestClass,
   turkishNameKey,
 } from "./importNormalize";
@@ -56,6 +57,47 @@ describe("sınıf adı önerisi (2026-10-02)", () => {
       [turkishNameKey("Hazırlık")]: "",
     });
     expect(mapped.map(r => r.class_name)).toEqual(["12-A Sayısal", ""]);
+  });
+});
+
+describe("yeni sınıf olarak aç (G1a-3)", () => {
+  it("seçilen sınıf dosyadaki adla gider, bekleyen sayılmaz", () => {
+    const rows = [
+      {
+        full_name: "A",
+        student_number: "",
+        class_name: "12-C",
+        guardian_name: "",
+        guardian_phone: "",
+      },
+    ];
+    expect(
+      applyClassMap(rows, { [turkishNameKey("12-C")]: NEW_CLASS }).map(
+        r => r.class_name
+      )
+    ).toEqual(["12-C"]);
+  });
+
+  it("taslak açılacak sınıfları ayrıca söyler", () => {
+    const draft = startDraft("liste.csv", [
+      {
+        name: "liste.csv",
+        table: [
+          ["Ad Soyad", "Sınıf"],
+          ["A", "12-C"],
+          ["B", "12-A Sayısal"],
+        ],
+      },
+    ]);
+    const prepared = prepareImport(
+      {
+        ...draft,
+        classChoices: { [turkishNameKey("12-C")]: NEW_CLASS },
+      },
+      ORBIT_CLASSES
+    );
+    expect(prepared.newClasses).toEqual(["12-C"]);
+    expect(prepared.unresolvedClasses).toEqual([]);
   });
 });
 
