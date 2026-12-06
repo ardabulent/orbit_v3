@@ -13,3 +13,8 @@
 # RLS'te. Gizli anahtar (`sb_secret_…`) GitHub sırrında, burada değil.
 fce2fa01c27e94e82cb2ff4dcc9905f83adafbe7:.github/workflows/demo-sifirla.yml:generic-api-key:84
 fce2fa01c27e94e82cb2ff4dcc9905f83adafbe7:.github/workflows/demo-sifirla.yml:generic-api-key:95
+
+# 2026-12-06: demo Frankfurt'taki yeni projeye (xwsisbftwytzmwbetbzi) taşındı;
+# iş akışındaki ANON_KEY yine HERKESE AÇIK publishable anahtardır, gerekçe aynı.
+ec2646169d7448ceaa744ea972bdacdf1a9a6332:.github/workflows/demo-sifirla.yml:generic-api-key:105
+ec2646169d7448ceaa744ea972bdacdf1a9a6332:.github/workflows/demo-sifirla.yml:generic-api-key:122
