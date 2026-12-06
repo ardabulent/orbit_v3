@@ -208,7 +208,8 @@ describe("SettingsMembersSection (v1.4-07 · #280)", () => {
       role: "admin",
     });
 
-    expect(html).toContain("Atandığı Kayıt");
+    // 2026-12-06: sütun öğretmenin branşını da taşır.
+    expect(html).toContain("Kayıt / Branş");
     expect(html.match(/Kayda atanmadı/g)?.length).toBe(1);
     expect(html.match(/>Kayda ata</g)?.length).toBe(1);
   });

@@ -24,7 +24,10 @@ import {
   describeLastMail,
   type MemberMailStatus,
 } from "@/organization/memberMailService";
-import { educationKeys } from "@/education/educationQueries";
+import {
+  educationKeys,
+  useTeacherSubjects,
+} from "@/education/educationQueries";
 import {
   resetMemberPassword,
   changeMemberRole,
@@ -39,6 +42,7 @@ import { roleMeta } from "../roleMeta";
 import { organizationMembers as demoMembers } from "../educationData";
 import { Badge, ErrorState, TableSkeleton } from "../shared";
 import { AssignRecordPopover } from "./AssignRecordPopover";
+import { TeacherSubjectsCell } from "./TeacherSubjectsCell";
 
 const ASSIGNABLE_ROLES: { value: MemberRole; label: string }[] = [
   { value: "admin", label: "Yönetici" },
@@ -123,6 +127,8 @@ export function SettingsMembersSection() {
   const showMail = isAdmin && !demoMode;
   const { data: mailStatus } = useMemberMailStatus({ enabled: showMail });
   const loading = !demoMode && isLoading;
+  // Branşlar (2026-12-06): yönetici herkesinkini, öğretmen kendisininkini okur.
+  const teacherSubjects = useTeacherSubjects({ enabled: !demoMode });
   const loadError = queryError ? queryError.message : null;
 
   const [resetTarget, setResetTarget] = useState<OrganizationMember | null>(
@@ -256,7 +262,7 @@ export function SettingsMembersSection() {
                 <th className="px-4 py-3">Ad Soyad</th>
                 <th className="px-4 py-3">Giriş Numarası</th>
                 <th className="px-4 py-3">Rol</th>
-                <th className="px-4 py-3">Atandığı Kayıt</th>
+                <th className="px-4 py-3">Kayıt / Branş</th>
                 <th className="px-4 py-3">Şube</th>
                 <th className="px-4 py-3">Durum</th>
                 {showMail ? (
@@ -309,6 +315,26 @@ export function SettingsMembersSection() {
                           ) : null}
                         </div>
                       )
+                    ) : member.role === "teacher" &&
+                      !demoMode &&
+                      organizationId &&
+                      member.status === "active" ? (
+                      <TeacherSubjectsCell
+                        organizationId={organizationId}
+                        membershipId={member.membershipId}
+                        teacherName={member.displayName ?? "Öğretmen"}
+                        subjects={
+                          teacherSubjects.data?.get(member.membershipId) ?? []
+                        }
+                        state={
+                          teacherSubjects.data
+                            ? "ready"
+                            : teacherSubjects.isError
+                              ? "error"
+                              : "loading"
+                        }
+                        canEdit={isAdmin}
+                      />
                     ) : (
                       <span className="text-slate-400">—</span>
                     )}

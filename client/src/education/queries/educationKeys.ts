@@ -89,6 +89,9 @@ export const educationKeys = {
     ["education", "availability", "teachers", { organizationId }] as const,
   teacherUnavailability: (membershipId: string) =>
     ["education", "availability", "ranges", { membershipId }] as const,
+  // Öğretmenin branşı (2026-12-06).
+  teacherSubjects: (organizationId: string) =>
+    ["education", "teacherSubjects", { organizationId }] as const,
   // U3a (2026-12-06): ders programı oluşturucunun girdileri.
   lessonTimetable: (organizationId: string) =>
     ["education", "generator", "timetable", { organizationId }] as const,
