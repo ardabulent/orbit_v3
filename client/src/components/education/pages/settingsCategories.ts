@@ -2,6 +2,7 @@ import {
   Archive,
   Bell,
   Clock,
+  KeyRound,
   Lock,
   Palette,
   RotateCcw,
@@ -21,6 +22,7 @@ export type SettingsCategoryId =
   | "profil"
   | "kurum"
   | "uyeler"
+  | "hesaplar"
   | "bildirimler"
   | "cevrim-ici"
   | "ders-saatleri"
@@ -69,6 +71,15 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
     subtitle: "Kurum içi kullanıcı listesi",
     icon: Users,
     eyebrow: "Kullanıcılar ve roller",
+    roles: ADMIN_ONLY,
+  },
+  {
+    // G1a-2 (2026-12-06): ilk giriş kodu, hesap durumu, dağıtılacak listeler.
+    id: "hesaplar",
+    title: "Hesaplar",
+    subtitle: "İlk giriş kodu, hesap durumu, listeler",
+    icon: KeyRound,
+    eyebrow: "Giriş ve hesap açma",
     roles: ADMIN_ONLY,
   },
   {

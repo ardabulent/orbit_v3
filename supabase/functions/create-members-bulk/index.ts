@@ -43,6 +43,13 @@ const MAX_ACCOUNTS = 30;
 const requestSchema = z.object({
   studentIds: z.array(z.string().uuid()).min(1).max(MAX_STUDENTS),
   includeGuardians: z.boolean().default(false),
+  /**
+   * G1a-2 (2026-12-06): `prepare` "Hesapları hazırla" — şifre üretilip
+   * gösterilmez, hesap süresiz ilk giriş kilidiyle açılır; kişi numara +
+   * kurumun ilk giriş koduyla girer. Velinin ilk girişi henüz yok (G1b),
+   * bu yüzden bu kipte veliler hazırlanmaz.
+   */
+  mode: z.enum(["temporary", "prepare"]).default("temporary"),
 });
 
 type ItemResult = {
@@ -198,7 +205,9 @@ Deno.serve(async request => {
     });
   }
 
-  if (input.includeGuardians && studentById.size > 0) {
+  const prepare = input.mode === "prepare";
+
+  if (input.includeGuardians && !prepare && studentById.size > 0) {
     const { data: links, error: linksError } = await userClient
       .from("student_guardians")
       .select("student_id, guardians(id, full_name, auth_user_id, archived_at)")
@@ -282,6 +291,7 @@ Deno.serve(async request => {
         fullName: item.fullName,
         role: item.kind === "student" ? "student" : "parent",
         branchId: item.branchId,
+        firstLogin: prepare,
       },
       "[create-members-bulk]"
     );
@@ -312,7 +322,8 @@ Deno.serve(async request => {
       status: "created",
       linked: !linkError,
       login_number: account.loginNumber,
-      temporary_password: account.temporaryPassword,
+      // Hazırla kipinde şifre kimseye gösterilmez.
+      ...(prepare ? {} : { temporary_password: account.temporaryPassword }),
     });
   }
 

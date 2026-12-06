@@ -8,6 +8,7 @@ import { SettingsDataImportSection } from "./SettingsDataImportSection";
 import { SettingsDataManagementSection } from "./SettingsDataManagementSection";
 import { SettingsInstitutionSection } from "./SettingsInstitutionSection";
 import { SettingsMembersSection } from "./SettingsMembersSection";
+import { SettingsAccountsSection } from "./SettingsAccountsSection";
 import { SettingsNotificationsSection } from "./SettingsNotificationsSection";
 import { SettingsOnlineSection } from "./SettingsOnlineSection";
 import { SettingsTimetableSection } from "./SettingsTimetableSection";
@@ -53,6 +54,8 @@ export function SettingsPage({
         return <SettingsInstitutionSection />;
       case "uyeler":
         return <SettingsMembersSection />;
+      case "hesaplar":
+        return <SettingsAccountsSection />;
       case "bildirimler":
         return <SettingsNotificationsSection />;
       case "cevrim-ici":

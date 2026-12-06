@@ -24,6 +24,12 @@ export type MemberAccountInput = {
   fullName: string;
   role: "teacher" | "student" | "parent";
   branchId: string | null;
+  /**
+   * G1a-2 "Hesapları hazırla": kilit süresizdir ve üretilen şifre kimseye
+   * gösterilmez; kişi giriş numarası + kurumun ilk giriş koduyla ilk
+   * girişini yapar. Yoksa bugünkü gibi 7 günlük geçici şifre.
+   */
+  firstLogin?: boolean;
 };
 
 export type MemberAccountResult =
@@ -31,7 +37,7 @@ export type MemberAccountResult =
       ok: true;
       loginNumber: string;
       temporaryPassword: string;
-      passwordExpiresAt: string;
+      passwordExpiresAt: string | null;
       membershipId: string;
     }
   | {
@@ -81,7 +87,9 @@ export async function createMemberAccount(
 
     const loginNumber = `${slot.organization_code}${slot.person_code}`;
     const temporaryPassword = generateTemporaryPassword();
-    const passwordExpiresAt = temporaryPasswordExpiresAt();
+    const passwordExpiresAt = input.firstLogin
+      ? null
+      : temporaryPasswordExpiresAt();
     const { data: created, error: createError } =
       await adminClient.auth.admin.createUser({
         email: syntheticEmailFor(loginNumber),

@@ -82,12 +82,26 @@ describe("mapBulkItem", () => {
       forStudent: "Ece",
       status: "created",
       linked: false,
+      loginNumber: "10001009",
       credentials: {
         loginNumber: "10001009",
         temporaryPassword: "gecici",
         passwordLockSet: true,
       },
     });
+  });
+
+  it("hazırla kipinde (G1a-2) yalnız giriş numarası gelir, şifre yok", () => {
+    const item = mapBulkItem({
+      kind: "student",
+      recordId: "s1",
+      fullName: "Ece",
+      status: "created",
+      linked: true,
+      login_number: "10001010",
+    });
+    expect(item?.loginNumber).toBe("10001010");
+    expect(item?.credentials).toBeUndefined();
   });
 
   it("tanınmayan kalemi atar", () => {
