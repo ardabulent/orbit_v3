@@ -205,6 +205,7 @@
 - U6 maskot: SSS'yi kurum yazar; birebir mesajlaşma kalkar, yerine günde 5 soruluk tek cevaplı soru formu
 - U7 ödeme hatırlatması: yalnız veliye, uygulama içi; 3 gün önce, vade günü, gecikmede bir kez; tutar yazar; kurum kapatabilir; her sabah 09.00
 - U8 QR yoklama: 10 sn'de değişen imzalı kod, okutan hep "geldi", okutmayanı öğretmen bitirince "Gelmedi"; okutup giriş yapana 2 dk; oturumsuz fonksiyon yok; konum yok; `qrcode-generator`
+- U2 öğretmen uygunluğu: gün + saat "uygun değilim" aralıkları; uygunluk dışı ders yalnız uyarı; öğretmenin değişikliği dersine denk gelirse yöneticiye bildirim; ders formu kaydetmeden önce uyarır
 - U1b öğretmenin çevrim içi odası: Ayarlar'da öğretmen başına kalıcı oda; ders bağlantısı → vekilin odası → öğretmenin odası; Zoom API yok
 - U1 çevrim içi ders: bağlantı her ders saatine, kilitli tabloda (gerçek şifreleme yok); "Derse katıl" yetki ve ders saatini denetler; yoklamada yalnız ipucu; Zoom + Meet + Teams
 
@@ -5449,6 +5450,29 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Yanında düzeltilen:** zil ve Gelişmeler penceresi bildirimden açılacak sekmeleri iki ayrı listede tutuyordu ve "Haftalık Rapor" yoktu; pazartesi bildirimine tıklayınca hiçbir yere gidilmiyordu. Liste tek dosyaya alındı (`notificationSections.ts`), göçlerdeki bölüm adlarını bir test denetler. Ayarlar → Bildirimler'deki "bildirim gelen durumlar" listesi U6'dan beri "Yeni mesaj" diyordu; güncellendi.
 
 **Alternatifler:** Yönetici günlük özeti — ekranda zaten var, ikinci kanal gürültü. Haftada bir gecikme hatırlatması (en çok 4) — veliyi rahatsız eder. Her kurum için zorunlu açık — istemeyen kurum kapatamazdı. Tutarsız bildirim — veli ne ödeyeceğini görmek için sekmeyi açmak zorunda kalırdı.
+
+---
+
+### Karar: U2 öğretmen uygunluğu: "uygun değilim" aralıkları, uygunluk dışı ders yalnız uyarı, ders formu kaydetmeden önce uyarır
+
+**Durum:** Kabul edildi, uygulandı · ROADMAP U2
+**Tarih:** 2026-12-06
+**Onaylayan:** Arda Bülent (dört soru soruldu; dördünde de önerilen seçildi)
+
+**Bağlam:** Ders programında görünüm, düzenleme, şablon, vekil ve derslik zaten vardı; sınıf, öğretmen ve derslik çakışmasını veritabanı reddediyordu (20261029000000, 20261030000000) ama yönetici bunu ancak "Kaydet"e basınca görüyordu. Öğretmenin hangi saatlerde ders veremeyeceği hiç tutulmuyordu; pilot planı (2026-12-03) "öğretmen kendisi girer, yönetici düzeltir" dedi. U3 program oluşturucu bu bilgiye dayanacak.
+
+**Karar:**
+
+1. **Biçim: "uygun değilim" aralıkları.** Gün + saat aralığı, isteğe bağlı kısa not ("okulda dersim var"). Aralık girmeyen öğretmen her saatte uygun sayılır (tersi — yalnız uygun saatleri girmek — girmeyen öğretmeni her saate kapatırdı).
+2. **Kim girer:** öğretmen kendisininkini (Ders Programı → Uygunluğum), yönetici herkesinkini (Ders Programı → Uygunluk).
+3. **Uygunluk dışı ders yalnız uyarı.** Ders formunda turuncu uyarı çıkar, yönetici yine kaydedebilir; tetikleyici eklenmedi. Kesin engel programı kilitleyebilirdi.
+4. **Öğretmenin değişikliği dersine denk gelirse yöneticiye bildirim** (uygulama içi, tür `schedule`, tıklanınca Ders Programı). Program kendiliğinden değişmez. Yöneticinin kendi girdiği aralık bildirim üretmez; uyarıyı ekranda görür.
+5. **Kaydetmeden önce uyarı.** `schedule_entry_warnings` sınıf/öğretmen çakışmasını, dersliği ve uygunluğu tetikleyicilerin kullandığı cümlelerle önceden söyler; kural yine tetikleyicidedir.
+6. **Görünüm:** yönetici programı bir öğretmene süzdüğünde ya da öğretmen kendi programına baktığında uygun olmadığı saatler üstte yazılır, tabloda taralı görünür, denk gelen derste "Uygunluk dışı" yazar.
+
+**Uygulama ayrıntısı:** Göç `20261223000000`. `teacher_unavailability` kilitli tablo (RLS açık, politika yok); okuma ve yazma yalnız RPC ile. Denetim izi gün ve saati yazar, notu yazmaz. Zamanlanmış iş ve yeni bağımlılık yok.
+
+**Alternatifler:** Yalnız tam gün — yarım günü anlatamaz. Kesin engel — öğretmenin eksik ya da eski girişi yöneticiyi kilitlerdi. Değişikliği öğretmene yasaklamak — öğretmen her değişiklikte yöneticiye sormak zorunda kalırdı.
 
 ---
 

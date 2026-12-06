@@ -21,7 +21,10 @@ export type NotificationKind =
   | "question"
   | "answer"
   // U7 (2026-12-06): veliye taksit hatırlatması; Kayıt ve Ödemeler açılır.
-  | "payment";
+  | "payment"
+  // U2 (2026-12-06): öğretmen uygunluğunu dersleriyle çakışacak biçimde
+  // değiştirdi; yöneticiye gider, Ders Programı açılır.
+  | "schedule";
 
 export type AppNotification = {
   id: string;

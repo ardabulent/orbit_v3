@@ -30,6 +30,14 @@ import { SubjectsTab } from "./SubjectsTab";
 import type { SubjectUsage } from "./subjectUsage";
 import { RoomsTab } from "./RoomsTab";
 import { ScheduleWeekGrid } from "./ScheduleWeekGrid";
+import { useAuth } from "@/auth/useAuth";
+import {
+  lessonsOutsideAvailability,
+  rangeCoversLesson,
+  rangeLabel,
+} from "@/education/availability";
+import { AvailabilityTab } from "../availability/AvailabilityTab";
+import { useTeacherUnavailability } from "../availability/useTeacherUnavailability";
 
 /**
  * Ders programı (karar 2026-09-28): geniş ekranda haftalık tablo, telefonda
@@ -74,8 +82,17 @@ export function SchedulePage({
   const today = getTodayWeekDay();
   const canWrite = role === "admin" && !isDemoMode;
   const [tab, setTab] = useState<
-    "program" | "subjects" | "templates" | "substitutes" | "rooms"
+    | "program"
+    | "subjects"
+    | "templates"
+    | "substitutes"
+    | "rooms"
+    | "availability"
   >("program");
+  // U2: öğretmen kendi uygunluğunu girer (yalnız canlı modda).
+  const canSetOwnAvailability = role === "teacher" && !isDemoMode;
+  const onAvailability =
+    (canWrite || canSetOwnAvailability) && tab === "availability";
   const [subjectAddOpen, setSubjectAddOpen] = useState(false);
   const [substituteAddOpen, setSubstituteAddOpen] = useState(false);
   const [templateAddOpen, setTemplateAddOpen] = useState(false);
@@ -103,6 +120,24 @@ export function SchedulePage({
   const visible = filterSchedule(roleFiltered, filter);
   // U1: görünen satırların çevrim içi bilgisi (bağlantı ekle / Derse katıl).
   const onlineQuery = useOnlineLessons(visible.map(item => item.id));
+
+  // U2: tek bir öğretmenin programına bakılıyorsa (yönetici süzgeci ya da
+  // öğretmenin kendisi) uygun olmadığı saatler gösterilir.
+  const { identity } = useAuth();
+  const availabilityOf =
+    role === "admin" && filter.teacher !== ALL && filter.teacher !== NO_TEACHER
+      ? filter.teacher
+      : role === "teacher"
+        ? (identity?.membership?.membershipId ?? null)
+        : null;
+  const unavailability = useTeacherUnavailability(availabilityOf);
+  const ranges = unavailability.data ?? [];
+  const outside = lessonsOutsideAvailability(
+    ranges,
+    visible.filter(item => item.membershipId === availabilityOf)
+  );
+  const unavailableAt = (day: WeekDay, time: string) =>
+    ranges.some(range => rangeCoversLesson(range, { day, time }));
 
   // Süzgeçte yalnız programda geçen sınıflar; ad sınıf listesinden, yoksa
   // program satırından okunur.
@@ -143,33 +178,41 @@ export function SchedulePage({
       <PageHeader
         eyebrow="Haftalık plan"
         title={
-          onSubjects
-            ? "Dersler"
-            : onSubstitutes
-              ? "Vekiller"
-              : onRooms
-                ? "Derslikler"
-                : onTemplates
-                  ? "Program şablonları"
-                  : role === "student"
-                    ? "Ders programım"
-                    : role === "parent"
-                      ? "Öğrenci ders programı"
-                      : "Ders programı"
+          onAvailability
+            ? role === "admin"
+              ? "Öğretmen uygunluğu"
+              : "Uygunluğum"
+            : onSubjects
+              ? "Dersler"
+              : onSubstitutes
+                ? "Vekiller"
+                : onRooms
+                  ? "Derslikler"
+                  : onTemplates
+                    ? "Program şablonları"
+                    : role === "student"
+                      ? "Ders programım"
+                      : role === "parent"
+                        ? "Öğrenci ders programı"
+                        : "Ders programı"
         }
         description={
-          onSubjects
-            ? "Kurumda okutulan dersler ve ders programındaki yerleri."
-            : onSubstitutes
-              ? "İzinli öğretmenin yerine bakacak vekili tarih aralığıyla atayın."
-              : onRooms
-                ? "Dersliklerin hangi gün hangi saatte dolu olduğunu görün; aynı saatte iki derse verilemez."
-                : onTemplates
-                  ? "Haftalık programı bir kez çizin, birden çok sınıfa atayın."
-                  : "Haftanın derslerini, öğretmenlerini ve saatlerini tek tabloda izleyin."
+          onAvailability
+            ? role === "admin"
+              ? "Öğretmenlerin ders veremeyeceği saatler; ders programı hazırlanırken uyarı olarak çıkar."
+              : "Haftanın hangi saatlerinde ders veremeyeceğinizi girin; yönetici programı hazırlarken bu saatlerde uyarı görür."
+            : onSubjects
+              ? "Kurumda okutulan dersler ve ders programındaki yerleri."
+              : onSubstitutes
+                ? "İzinli öğretmenin yerine bakacak vekili tarih aralığıyla atayın."
+                : onRooms
+                  ? "Dersliklerin hangi gün hangi saatte dolu olduğunu görün; aynı saatte iki derse verilemez."
+                  : onTemplates
+                    ? "Haftalık programı bir kez çizin, birden çok sınıfa atayın."
+                    : "Haftanın derslerini, öğretmenlerini ve saatlerini tek tabloda izleyin."
         }
         action={
-          canWrite && !onRooms
+          canWrite && !onRooms && !onAvailability
             ? onSubjects
               ? "Yeni ders"
               : onSubstitutes
@@ -180,7 +223,7 @@ export function SchedulePage({
             : undefined
         }
         onAction={
-          canWrite && !onRooms
+          canWrite && !onRooms && !onAvailability
             ? onSubjects
               ? () => setSubjectAddOpen(true)
               : onSubstitutes
@@ -219,9 +262,29 @@ export function SchedulePage({
           <SubTab active={tab === "rooms"} onClick={() => setTab("rooms")}>
             Derslikler
           </SubTab>
+          <SubTab
+            active={tab === "availability"}
+            onClick={() => setTab("availability")}
+          >
+            Uygunluk
+          </SubTab>
+        </div>
+      ) : canSetOwnAvailability ? (
+        <div className="mt-4 flex overflow-x-auto border-b border-slate-200">
+          <SubTab active={tab === "program"} onClick={() => setTab("program")}>
+            Program
+          </SubTab>
+          <SubTab
+            active={tab === "availability"}
+            onClick={() => setTab("availability")}
+          >
+            Uygunluğum
+          </SubTab>
         </div>
       ) : null}
-      {onSubjects ? (
+      {onAvailability ? (
+        <AvailabilityTab role={role} />
+      ) : onSubjects ? (
         <SubjectsTab
           addOpen={subjectAddOpen}
           onAddOpenChange={setSubjectAddOpen}
@@ -297,6 +360,17 @@ export function SchedulePage({
               </div>
             ) : null}
 
+            {ranges.length > 0 ? (
+              <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] font-semibold leading-5 text-amber-800">
+                {role === "teacher"
+                  ? "Uygun olmadığınız saatler"
+                  : "Bu öğretmenin uygun olmadığı saatler"}
+                : {ranges.map(rangeLabel).join(" · ")}
+                {outside.size > 0
+                  ? ` — ${outside.size} ders bu saatlere denk geliyor.`
+                  : ""}
+              </p>
+            ) : null}
             {isLoading ? (
               <TableSkeleton
                 rows={4}
@@ -336,6 +410,10 @@ export function SchedulePage({
                     onAddAt={canWrite ? openAdd : undefined}
                     covers={covers}
                     online={onlineQuery.data}
+                    outside={outside}
+                    unavailableAt={
+                      ranges.length > 0 ? unavailableAt : undefined
+                    }
                   />
                 </div>
                 <div className="md:hidden">
@@ -345,6 +423,7 @@ export function SchedulePage({
                     onEdit={canWrite ? openEdit : undefined}
                     onRemove={canWrite ? setEntryToArchive : undefined}
                     online={onlineQuery.data}
+                    outside={outside}
                   />
                 </div>
               </>

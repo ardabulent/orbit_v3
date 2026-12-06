@@ -31,6 +31,8 @@ import { WEEK_DAYS, weekDayToIso, type WeekDay } from "@/education/weekDays";
 import type { ScheduleItem } from "../types";
 import { eligibleTeachers } from "./teacherEligibility";
 import { TeacherOptionGroups } from "./TeacherOptionGroups";
+import { ScheduleFormWarnings } from "../availability/ScheduleFormWarnings";
+import { useScheduleFormWarnings } from "../availability/useScheduleFormWarnings";
 
 export type ScheduleEntryFormDialogProps = {
   open: boolean;
@@ -74,6 +76,16 @@ export function ScheduleEntryFormDialog({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // U2: kaydetmeden önce çakışma ve uygunluk uyarısı.
+  const formWarnings = useScheduleFormWarnings({
+    classId,
+    membershipId,
+    roomId,
+    day,
+    startsAt,
+    endsAt,
+    exceptEntryId: entry?.id ?? null,
+  });
 
   // Kurum dersleri
   const subjectsQuery = useSubjects({
@@ -423,6 +435,10 @@ export function ScheduleEntryFormDialog({
             </div>
           </FormStep>
 
+          <ScheduleFormWarnings
+            warnings={formWarnings.warnings}
+            failed={formWarnings.failed}
+          />
           {error ? (
             <div
               role="alert"
@@ -451,6 +467,8 @@ export function ScheduleEntryFormDialog({
           ) : null}
 
           <FormFooter
+            summary={formWarnings.summary}
+            summaryTone="warn"
             onCancel={() => onOpenChange(false)}
             cancelDisabled={loading}
           >

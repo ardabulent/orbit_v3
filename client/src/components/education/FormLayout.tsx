@@ -104,7 +104,7 @@ export function FormFooter({
       >
         {summary}
       </div>
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 sm:shrink-0 sm:whitespace-nowrap">
         {onCancel ? (
           <button
             type="button"

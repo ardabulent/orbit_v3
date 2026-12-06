@@ -9,6 +9,11 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/components/education/online/useOnlineLessons", () => ({
   useOnlineLessons: () => ({ data: undefined }),
 }));
+// U2: uygunluk sorgusu ve oturum bu testin konusu değil; sağlayıcısız çizilir.
+vi.mock("@/components/education/availability/useTeacherUnavailability", () => ({
+  useTeacherUnavailability: () => ({ data: undefined }),
+}));
+vi.mock("@/auth/useAuth", () => ({ useAuth: () => ({ identity: null }) }));
 
 import { AuthContext } from "@/auth/AuthContext";
 import type { AuthContextValue } from "@/auth/types";

@@ -22,9 +22,12 @@ export function ScheduleDayList({
   onEdit,
   onRemove,
   online,
+  outside,
 }: {
   items: ScheduleItem[];
   today: WeekDay;
+  /** U2: öğretmenin uygun olmadığı saate düşen derslerin kimlikleri. */
+  outside?: Set<string>;
   /** U1: satırın çevrim içi bilgisi (yoksa satırın çevrim içi yanı yok). */
   online?: Map<string, OnlineLesson>;
   onEdit?: (item: ScheduleItem) => void;
@@ -100,6 +103,11 @@ export function ScheduleDayList({
                       </p>
                     ) : null}
                   </div>
+                  {item.id && outside?.has(item.id) ? (
+                    <span className="self-start sm:self-auto">
+                      <Badge tone="amber">Uygunluk dışı</Badge>
+                    </span>
+                  ) : null}
                   {durationLabel ? (
                     <Badge tone="slate">{durationLabel}</Badge>
                   ) : null}
