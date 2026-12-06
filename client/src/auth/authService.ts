@@ -202,10 +202,15 @@ async function fetchProfileWithRetry(userId: string) {
 export async function loadAuthenticatedIdentity(
   user: User
 ): Promise<AuthIdentity> {
-  const [resolvedMembership, platformOperator] = await Promise.all([
-    loadMembershipIdentity(user.id),
-    loadPlatformOperatorIdentity(user.id),
-  ]);
+  // Profil yalnız kullanıcı kimliğine bağlıdır; üyeliği beklemesi bir tam
+  // gidiş-dönüş kaybettiriyordu (2026-12-06 ölçümü: demoda ~0,4 sn, canlıda
+  // ~0,15 sn). Sonuç yine üyelik/operatör denetiminden sonra kullanılır.
+  const [resolvedMembership, platformOperator, profileResult] =
+    await Promise.all([
+      loadMembershipIdentity(user.id),
+      loadPlatformOperatorIdentity(user.id),
+      fetchProfileWithRetry(user.id),
+    ]);
 
   // Operatör kapalı kurum yüzünden kilitlenmez (sunucu da öyle); yalnız o
   // kurumun paneli ona gösterilmez.
@@ -221,8 +226,6 @@ export async function loadAuthenticatedIdentity(
       "Bu hesap için aktif bir ORBIT kurum üyeliği veya platform yetkisi bulunamadı."
     );
   }
-
-  const profileResult = await fetchProfileWithRetry(user.id);
 
   // Profil okunamazsa (ağ hatası veya eksik satır) fail-closed kalınarak
   // "unresolved" durumuna geçilir. Bu durum panele girişi engeller (K-04),
