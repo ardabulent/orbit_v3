@@ -36,6 +36,7 @@ import {
   rangeCoversLesson,
   rangeLabel,
 } from "@/education/availability";
+import { GeneratorSetupTab } from "../generator/GeneratorSetupTab";
 import { AvailabilityTab } from "../availability/AvailabilityTab";
 import { useTeacherUnavailability } from "../availability/useTeacherUnavailability";
 
@@ -88,6 +89,7 @@ export function SchedulePage({
     | "substitutes"
     | "rooms"
     | "availability"
+    | "generator"
   >("program");
   // U2: öğretmen kendi uygunluğunu girer (yalnız canlı modda).
   const canSetOwnAvailability = role === "teacher" && !isDemoMode;
@@ -100,6 +102,8 @@ export function SchedulePage({
   const onSubstitutes = canWrite && tab === "substitutes";
   const onTemplates = canWrite && tab === "templates";
   const onRooms = canWrite && tab === "rooms";
+  // U3 (2026-12-06): ders programı oluşturucu; şimdilik hazırlık adımı.
+  const onGenerator = canWrite && tab === "generator";
   // Dersler 2026-12-01'de Sınıflar sayfasından buraya taşındı (4.15).
   const onSubjects = canWrite && tab === "subjects";
 
@@ -178,41 +182,45 @@ export function SchedulePage({
       <PageHeader
         eyebrow="Haftalık plan"
         title={
-          onAvailability
-            ? role === "admin"
-              ? "Öğretmen uygunluğu"
-              : "Uygunluğum"
-            : onSubjects
-              ? "Dersler"
-              : onSubstitutes
-                ? "Vekiller"
-                : onRooms
-                  ? "Derslikler"
-                  : onTemplates
-                    ? "Program şablonları"
-                    : role === "student"
-                      ? "Ders programım"
-                      : role === "parent"
-                        ? "Öğrenci ders programı"
-                        : "Ders programı"
+          onGenerator
+            ? "Program oluşturucu"
+            : onAvailability
+              ? role === "admin"
+                ? "Öğretmen uygunluğu"
+                : "Uygunluğum"
+              : onSubjects
+                ? "Dersler"
+                : onSubstitutes
+                  ? "Vekiller"
+                  : onRooms
+                    ? "Derslikler"
+                    : onTemplates
+                      ? "Program şablonları"
+                      : role === "student"
+                        ? "Ders programım"
+                        : role === "parent"
+                          ? "Öğrenci ders programı"
+                          : "Ders programı"
         }
         description={
-          onAvailability
-            ? role === "admin"
-              ? "Öğretmenlerin ders veremeyeceği saatler; ders programı hazırlanırken uyarı olarak çıkar."
-              : "Haftanın hangi saatlerinde ders veremeyeceğinizi girin; yönetici programı hazırlarken bu saatlerde uyarı görür."
-            : onSubjects
-              ? "Kurumda okutulan dersler ve ders programındaki yerleri."
-              : onSubstitutes
-                ? "İzinli öğretmenin yerine bakacak vekili tarih aralığıyla atayın."
-                : onRooms
-                  ? "Dersliklerin hangi gün hangi saatte dolu olduğunu görün; aynı saatte iki derse verilemez."
-                  : onTemplates
-                    ? "Haftalık programı bir kez çizin, birden çok sınıfa atayın."
-                    : "Haftanın derslerini, öğretmenlerini ve saatlerini tek tabloda izleyin."
+          onGenerator
+            ? "Ders saatlerini ve sınıfların haftalık ders saatlerini girin; program önerileri buradan hazırlanır."
+            : onAvailability
+              ? role === "admin"
+                ? "Öğretmenlerin ders veremeyeceği saatler; ders programı hazırlanırken uyarı olarak çıkar."
+                : "Haftanın hangi saatlerinde ders veremeyeceğinizi girin; yönetici programı hazırlarken bu saatlerde uyarı görür."
+              : onSubjects
+                ? "Kurumda okutulan dersler ve ders programındaki yerleri."
+                : onSubstitutes
+                  ? "İzinli öğretmenin yerine bakacak vekili tarih aralığıyla atayın."
+                  : onRooms
+                    ? "Dersliklerin hangi gün hangi saatte dolu olduğunu görün; aynı saatte iki derse verilemez."
+                    : onTemplates
+                      ? "Haftalık programı bir kez çizin, birden çok sınıfa atayın."
+                      : "Haftanın derslerini, öğretmenlerini ve saatlerini tek tabloda izleyin."
         }
         action={
-          canWrite && !onRooms && !onAvailability
+          canWrite && !onRooms && !onAvailability && !onGenerator
             ? onSubjects
               ? "Yeni ders"
               : onSubstitutes
@@ -223,7 +231,7 @@ export function SchedulePage({
             : undefined
         }
         onAction={
-          canWrite && !onRooms && !onAvailability
+          canWrite && !onRooms && !onAvailability && !onGenerator
             ? onSubjects
               ? () => setSubjectAddOpen(true)
               : onSubstitutes
@@ -268,6 +276,12 @@ export function SchedulePage({
           >
             Uygunluk
           </SubTab>
+          <SubTab
+            active={tab === "generator"}
+            onClick={() => setTab("generator")}
+          >
+            Oluşturucu
+          </SubTab>
         </div>
       ) : canSetOwnAvailability ? (
         <div className="mt-4 flex overflow-x-auto border-b border-slate-200">
@@ -284,6 +298,8 @@ export function SchedulePage({
       ) : null}
       {onAvailability ? (
         <AvailabilityTab role={role} />
+      ) : onGenerator ? (
+        <GeneratorSetupTab />
       ) : onSubjects ? (
         <SubjectsTab
           addOpen={subjectAddOpen}

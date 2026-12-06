@@ -205,6 +205,7 @@
 - U6 maskot: SSS'yi kurum yazar; birebir mesajlaşma kalkar, yerine günde 5 soruluk tek cevaplı soru formu
 - U7 ödeme hatırlatması: yalnız veliye, uygulama içi; 3 gün önce, vade günü, gecikmede bir kez; tutar yazar; kurum kapatabilir; her sabah 09.00
 - U8 QR yoklama: 10 sn'de değişen imzalı kod, okutan hep "geldi", okutmayanı öğretmen bitirince "Gelmedi"; okutup giriş yapana 2 dk; oturumsuz fonksiyon yok; konum yok; `qrcode-generator`
+- U3 ders programı oluşturucu: hesap tarayıcıda, üç senaryo, uygunluk yumuşak tercih, uygula = eskisi arşive + geri al, ders saatleri Ayarlar'da, sınıfın sabit dersliği; üç PR
 - U2 öğretmen uygunluğu: gün + saat "uygun değilim" aralıkları; uygunluk dışı ders yalnız uyarı; öğretmenin değişikliği dersine denk gelirse yöneticiye bildirim; ders formu kaydetmeden önce uyarır
 - U1b öğretmenin çevrim içi odası: Ayarlar'da öğretmen başına kalıcı oda; ders bağlantısı → vekilin odası → öğretmenin odası; Zoom API yok
 - U1 çevrim içi ders: bağlantı her ders saatine, kilitli tabloda (gerçek şifreleme yok); "Derse katıl" yetki ve ders saatini denetler; yoklamada yalnız ipucu; Zoom + Meet + Teams
@@ -4924,6 +4925,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - **Sunucu:** ilk aşamada Supabase Cloud'da kalınır. _"Sistem hiç çökmesin, ufak gecikmeler olabilir"_ ilkesi daha büyük bir sunucuyla değil, tasarımla sağlanır (R1, R1b): sayfa veritabanından bağımsız açılır; son veri tarayıcıda tutulur ve önce o gösterilir; ağır sayılar özet tablolarda önceden hesaplanır; aynı anda gelen istekler birleştirilir, tekrar denemeler rastgele aralıkla yayılır; canlı bildirim sınırı dolarsa uygulama periyodik kontrole düşer; yazmalar tekrar edilebilir; sorgu süre ve hız sınırı; kesintide açık uyarı.
 - **Dağıtım Docker değildir.** Arayüz Vercel'de statik, arka uç Supabase'de; Docker yalnız yerel geliştirme ve CI'da.
 - **Araya ayrı bir API sunucusu konmaz.** Güvenlik sınırı RLS'tir ve pgTAP ile sınanır; yetkiyi ikinci bir katmanda yeniden yazmak iki kuralın birbirinden kaymasını getirir. Çok adımlı işler Edge Function'da toplanır (Zoom yönlendirmesi, herkese açık formlar, ders programı oluşturucu). Tam bir API katmanı taşınma (6.5) gününde yeniden değerlendirilir.
+  **Sonradan düzeltme (2026-12-06):** ders programı oluşturucu Edge Function'a gitmedi; hesap tarayıcıda, yazma tek bir veritabanı fonksiyonunda (DECISION_LOG — "U3 ders programı oluşturucu"). Hesap yalnız yöneticinin zaten okuyabildiği veriyle çalışır; güvenlik sınırı yine sunucudaki yazma adımıdır.
 - **300–500 eş zamanlı kullanıcıda ilk darboğaz canlı bildirim bağlantısıdır** (ücretsiz 200, Pro 500), veritabanı değil. Karar yük testinde (T2) ölçümle verilir.
 - **Zoom:** bağlantı sayfaya hiç gelmez; "Derse katıl" sunucuda yetki ve ders saatini denetleyip yönlendirir. Gömme (Meeting SDK) reddedildi. Derse giren öğrencinin Zoom içinde toplantı numarasını görebileceği kurum sahibine söylendi; bekleme odası ve şifre önerildi.
 - **Video:** Drive / YouTube (liste dışı) bağlantısı, uygulama içinde oynatma; ücretli video servisi sonra.
@@ -5450,6 +5452,30 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Yanında düzeltilen:** zil ve Gelişmeler penceresi bildirimden açılacak sekmeleri iki ayrı listede tutuyordu ve "Haftalık Rapor" yoktu; pazartesi bildirimine tıklayınca hiçbir yere gidilmiyordu. Liste tek dosyaya alındı (`notificationSections.ts`), göçlerdeki bölüm adlarını bir test denetler. Ayarlar → Bildirimler'deki "bildirim gelen durumlar" listesi U6'dan beri "Yeni mesaj" diyordu; güncellendi.
 
 **Alternatifler:** Yönetici günlük özeti — ekranda zaten var, ikinci kanal gürültü. Haftada bir gecikme hatırlatması (en çok 4) — veliyi rahatsız eder. Her kurum için zorunlu açık — istemeyen kurum kapatamazdı. Tutarsız bildirim — veli ne ödeyeceğini görmek için sekmeyi açmak zorunda kalırdı.
+
+---
+
+### Karar: U3 ders programı oluşturucu: tarayıcıda hesap, üç senaryo, yönetici seçer
+
+**Durum:** Kabul edildi · ilk parça uygulandı (U3a); U3b ve U3c sırada · ROADMAP U3
+**Tarih:** 2026-12-06
+**Onaylayan:** Arda Bülent (tasarım sunuldu, dört soru soruldu; uygunlukta önerilen "kesin sınır" yerine **yumuşak tercih** seçildi, diğer üçünde önerilen)
+
+**Bağlam:** ROADMAP U3 "birkaç senaryo, çakışana soru, yönetici seçer". Program elle ya da şablonla giriliyordu; sınıf, öğretmen ve derslik çakışmasını veritabanı reddediyor, öğretmenin uygunluğu U2'den beri tutuluyordu. Eksik olan iki girdi vardı: her sınıfın her dersten haftada kaç saat alacağı ve kurumun ders saatleri çizelgesi.
+
+**Karar:**
+
+1. **Girdiler.** Ders saatleri çizelgesi kurum için bir kez girilir (Ayarlar → Ders Saatleri: günler, ilk ders, ders süresi, teneffüs, günde kaç ders, isteğe bağlı öğle arası). Sınıfın haftalık ders saatleri ve varsayılan dersliği Ders Programı → Oluşturucu'da girilir. Dersi kimin verdiği sınıf–öğretmen atamasından gelir; bir derse birden çok öğretmen atanmışsa en eski atama alınır.
+2. **Üç senaryo:** dengeli (aynı ders güne yayılır), öğretmen dostu (öğretmenin geldiği gün azalır), sabah ağırlıklı (çok saatli dersler sabaha). Her birinde önizleme ve yerleşemeyen ders sayısı.
+3. **Öğretmen uygunluğu yumuşak tercih.** Oluşturucu kaçınır; sıkışırsa sormadan koyar ve sonuçta "uygunluk dışı" işaretler. Elle girişteki "uyarı ama izin" kuralıyla aynı yön.
+4. **Çakışana soru** yalnız hiç yerleşemeyen ders için (sınıf, öğretmen ya da derslik dolu, boş saat yok): boş bırak / saati azalt.
+5. **Uygula = değiştir.** Seçilen sınıfların mevcut dersleri arşivlenir, yeni program yazılır; son uygulama "Geri al" ile döner. Hiçbir şey kendiliğinden programa yazılmaz.
+6. **Derslik:** sınıfın varsayılan dersliği; aynı saatte iki sınıf aynı dersliğe düşmez. Laboratuvar gibi özel derslik sonra.
+7. **Hesap tarayıcıda yapılır,** güvenlik sınırı tek "uygula" RPC'sidir (yetki ve çakışmayı baştan denetler, bir satır tutmazsa hiçbir şey yazılmaz). Hesap yalnız yöneticinin zaten okuyabildiği veriyle çalışır; sunucuya yük ve ücret getirmez, düz Postgres + tarayıcı olduğu için taşınabilir.
+
+**Uygulama ayrıntısı (U3a):** Göç `20261224000000`. `lesson_timetables` (kurum başına tek satır) ve `class_weekly_hours` kilitli tablolar (RLS açık, politika yok); `classes.default_room_id` aynı kurumun dersliğine bağlı. Okuma ve yazma yalnız RPC ile ve yalnız yönetici: `lesson_timetable`, `set_lesson_timetable`, `schedule_generator_lessons`, `set_class_weekly_hours`, `set_class_default_room`. Zamanlanmış iş ve yeni bağımlılık yok.
+
+**Alternatifler:** Kesin sınır (uygunluk dışına hiç koymamak) — önerilen buydu; kurum sahibi eksik ya da eski uygunluk girişinin programı kilitlememesini seçti. Yalnız boşlukları doldurmak — kötü bir programı düzeltemez. Çizelgeyi şablondan almak — şablonu olmayan kurumda oluşturucu çalışmazdı. Hesabı Edge Function'da yapmak — aşağıdaki düzeltmeye bakın.
 
 ---
 

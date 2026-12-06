@@ -1,6 +1,7 @@
 import {
   Archive,
   Bell,
+  Clock,
   Lock,
   Palette,
   RotateCcw,
@@ -22,6 +23,7 @@ export type SettingsCategoryId =
   | "uyeler"
   | "bildirimler"
   | "cevrim-ici"
+  | "ders-saatleri"
   | "roller"
   | "sistem"
   | "guvenlik"
@@ -85,6 +87,15 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
     icon: Video,
     eyebrow: "Çevrim içi ders",
     roles: STAFF,
+  },
+  {
+    // U3a (2026-12-06): ders programı oluşturucunun saatleri.
+    id: "ders-saatleri",
+    title: "Ders Saatleri",
+    subtitle: "Günler, ders ve teneffüs süreleri",
+    icon: Clock,
+    eyebrow: "Ders saatleri çizelgesi",
+    roles: ADMIN_ONLY,
   },
   {
     id: "roller",
