@@ -10,8 +10,12 @@ import {
  *
  * **G1a-2 (2026-12-06): "Hesapları hazırla".** Şifre üretilmez ve gösterilmez;
  * hesap süresiz ilk giriş kilidiyle açılır, kişi giriş numarası + kurumun ilk
- * giriş koduyla ilk girişini yapar. Velilerin ilk girişi G1b ile gelir; o zamana
- * kadar velilere hesap bu yoldan açılmaz (sunucu da açmaz).
+ * giriş koduyla ilk girişini yapar.
+ *
+ * **G1b-2 (2026-12-06): "Velileri de hazırla".** Öğrenci başına en çok bir
+ * veli (telefonu kayıtlı ilk veli) hazırlanır; veli ilk girişte öğrencinin
+ * numarası + "Veli olarak" + telefonuyla girer. Hesaplı velisi olan ya da
+ * hesabı olmayan öğrencinin velisi atlanır (sunucu kuralı).
  *
  * Öğrenciler 10'arlı partilerle, SIRAYLA gönderilir: sunucu bir çağrıda en çok
  * 10 öğrenci kabul eder ve sıralı gitmek, kardeşlerin ortak velisinin ikinci
@@ -29,6 +33,8 @@ export type BulkAccountItem = {
   recordId: string;
   fullName: string;
   forStudent?: string;
+  /** G1b-2: velinin girişte yazacağı öğrenci numarası. */
+  forStudentLoginNumber?: string;
   status:
     "created" | "already_has_account" | "not_found" | "failed" | "skipped";
   linked?: boolean;
@@ -56,6 +62,7 @@ type RawItem = {
   recordId?: unknown;
   fullName?: unknown;
   forStudent?: unknown;
+  forStudentLoginNumber?: unknown;
   status?: unknown;
   linked?: unknown;
   login_number?: unknown;
@@ -86,6 +93,8 @@ export function mapBulkItem(raw: RawItem): BulkAccountItem | null {
     status: raw.status as BulkAccountItem["status"],
   };
   if (typeof raw.forStudent === "string") item.forStudent = raw.forStudent;
+  if (typeof raw.forStudentLoginNumber === "string")
+    item.forStudentLoginNumber = raw.forStudentLoginNumber;
   if (typeof raw.error === "string") item.error = raw.error;
   if (item.status === "created") {
     item.linked = raw.linked === true;

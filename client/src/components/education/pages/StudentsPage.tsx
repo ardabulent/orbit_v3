@@ -145,13 +145,16 @@ export function StudentsPage({
           >
             Veliler
           </button>
-          {activeTab === "students" && onLinkAccount && withoutAccount > 0 ? (
+          {/* G1b-2: hesapsız öğrenci kalmasa da açılır (velileri hazırlamak). */}
+          {activeTab === "students" &&
+          onLinkAccount &&
+          visibleStudents.length > 0 ? (
             <button
               type="button"
               onClick={() => setBulkOpen(true)}
               className="ml-auto mb-1.5 self-center rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-50"
             >
-              Hesapları hazırla ({withoutAccount})
+              Hesapları hazırla{withoutAccount ? ` (${withoutAccount})` : ""}
             </button>
           ) : null}
         </div>
