@@ -5650,6 +5650,12 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 4. **Kurulum sihirbazı** yönetici ekranındadır; hem operatör hem kurum yöneticisi kullanır, her adım gerçek durumu okur.
 5. Süre, onay kaydının biçimi ve sihirbazın adımları K2'nin tasarımında kurum sahibine sunulur.
 
+**Tasarım (2026-12-07, kurum sahibi onayladı):**
+
+- **Sıra:** önce K2a sihirbaz, sonra K2b erişim; ayrı PR'lar.
+- **Sihirbaz (K2a):** Ayarlar → Kurulum, 10 adım: kurum ve şubeler · ders saatleri · dersler · öğretmenler ve branşları · sınıflar · öğrenciler ve veliler · ders atamaları · haftalık saatler ve ders programı · ödeme planları · hesaplar ve ilk giriş. Sayımlar tek SQL fonksiyonundan (`organization_setup_status`, yalnız yönetici, yalnız sayı döner); elle "tamamlandı" yok. Velisi ya da ödeme planı olmayan öğrenci kurumun tercihi olabileceği için o iki adım ilk kayıtla tamamlanır, eksikler ayrıntıda yazar; branş, sınıf ataması, ders programı ve hesaplar eksiksiz olunca tamamdır. Genel Bakış'ta "Kurulumu tamamla (n/10)" kartı on adım bitince kaybolur. Kurum kodu afişi pilot sonrasına.
+- **Erişim (K2b):** ayrı sentetik "ORBIT Kurulum" yönetici hesabı (operatörün kendi hesabı değil: denetim kaydında ayrılır, kapanınca silinir), "Kuruma geç" tek kullanımlık bağlantıyla. Varsayılan süre **7 gün, uzatılabilir** (uzatma denetlenir). Kapanış: operatör "Teslim et", kurum yöneticisi "Erişimi kapat" (sayfa üstü şerit ve Üyeler) ya da süre dolunca saatlik zamanlanmış iş; kapanınca açık oturumlar da kapanır. Başlatırken sözleşme bilgisi zorunlu, platform ve kurum denetim kayıtlarına düşer. Kurulum hesabının **yalnız iki yasağı** var: kurumu silme/kapatma ve başka yöneticiyi değiştirme (sunucuda); gerisi normal yönetici.
+
 **Alternatifler:** Operatöre kalıcı "her şeyi okur" yetkisi — 2026-08-23 kararının gerekçesini (KVKK, "yazılımcılar öğrenci verisini göremez" satış cümlesi) yıkardı. Kurum yöneticisinin hesabıyla giriş yapmak (kimliğe bürünme) — kimin ne yaptığı denetim kaydında ayrılamazdı.
 
 ---

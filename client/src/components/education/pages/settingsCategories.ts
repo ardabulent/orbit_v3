@@ -5,6 +5,7 @@ import {
   KeyRound,
   Lock,
   Palette,
+  Rocket,
   RotateCcw,
   ScanLine,
   School,
@@ -20,6 +21,7 @@ import type { Role } from "../types";
 
 export type SettingsCategoryId =
   | "profil"
+  | "kurulum"
   | "kurum"
   | "uyeler"
   | "hesaplar"
@@ -56,6 +58,15 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
     icon: User,
     eyebrow: "Kişisel bilgiler",
     roles: ALL_ROLES,
+  },
+  {
+    // K2a (2026-12-07): kurumu sırayla kurma; her adım gerçek durumu okur.
+    id: "kurulum",
+    title: "Kurulum",
+    subtitle: "Kurumu adım adım kurun",
+    icon: Rocket,
+    eyebrow: "Kurulum sihirbazı",
+    roles: ADMIN_ONLY,
   },
   {
     id: "kurum",
