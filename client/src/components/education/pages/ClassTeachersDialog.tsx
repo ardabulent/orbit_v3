@@ -19,8 +19,14 @@ import { Badge, TableSkeleton } from "../shared";
 import {
   educationKeys,
   useClassTeachers,
+  useSchedule,
   useSubjects,
+  useTeacherSubjects,
 } from "@/education/educationQueries";
+import {
+  branchTeacherIds,
+  preselectedTeacher,
+} from "@/education/branchSuggestions";
 import { useSettingsMembers } from "@/settings/settingsQueries";
 import {
   assignTeacher,
@@ -31,6 +37,7 @@ import {
 import type { ClassGroup } from "../types";
 import { eligibleTeachers } from "./teacherEligibility";
 import { TeacherOptionGroups } from "./TeacherOptionGroups";
+import { BranchAssignPanel } from "./BranchAssignPanel";
 
 export type ClassTeachersDialogProps = {
   open: boolean;
@@ -80,6 +87,29 @@ export function ClassTeachersDialog({
   });
   const subjects = subjectsQuery.data?.rows ?? [];
 
+  // K1c: branş önerisi. Branş öneridir; liste sıralanır, hiçbir seçenek kalkmaz.
+  const teacherSubjectsQuery = useTeacherSubjects({
+    organizationId,
+    enabled: open,
+  });
+  const teacherSubjects = teacherSubjectsQuery.data ?? new Map();
+  const scheduleQuery = useSchedule({ organizationId, enabled: open });
+  const scheduleSubjectIds = (scheduleQuery.data?.rows ?? [])
+    .filter(row => row.classId === classData.id)
+    .map(row => row.subjectId ?? null);
+  const branchIds = branchTeacherIds(
+    eligibleMembers,
+    teacherSubjects,
+    selectedSubjectId
+  );
+  const chooseSubject = (subjectId: string) => {
+    setSelectedSubjectId(subjectId);
+    // Branşta tek öğretmen varsa önceden seçilir; yönetici değiştirebilir.
+    setSelectedMembershipId(
+      preselectedTeacher(eligibleMembers, teacherSubjects, subjectId)
+    );
+  };
+
   const invalidateQueries = async () => {
     if (!organizationId) return;
     await Promise.all([
@@ -99,12 +129,12 @@ export function ClassTeachersDialog({
     e.preventDefault();
     if (!organizationId || !classData.id) return;
 
-    if (!selectedMembershipId) {
-      setAssignError("Lütfen bir öğretmen seçin.");
-      return;
-    }
     if (!selectedSubjectId) {
       setAssignError("Lütfen bir ders seçin.");
+      return;
+    }
+    if (!selectedMembershipId) {
+      setAssignError("Lütfen bir öğretmen seçin.");
       return;
     }
 
@@ -188,6 +218,21 @@ export function ClassTeachersDialog({
               </div>
             ) : null}
 
+            {organizationId ? (
+              <BranchAssignPanel
+                organizationId={organizationId}
+                classId={classData.id}
+                scheduleSubjectIds={scheduleSubjectIds}
+                assignedSubjectIds={teachers.map(t => t.subjectId)}
+                members={eligibleMembers}
+                teacherSubjects={teacherSubjects}
+                subjectName={id =>
+                  subjects.find(subject => subject.id === id)?.name ?? "Ders"
+                }
+                onAssigned={invalidateQueries}
+              />
+            ) : null}
+
             {/* Yeni Atama Formu */}
             <form
               onSubmit={handleAssign}
@@ -199,6 +244,28 @@ export function ClassTeachersDialog({
               </h4>
 
               <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label
+                    htmlFor="assign-subject"
+                    className="text-[11px] font-semibold text-slate-600"
+                  >
+                    Ders
+                  </label>
+                  <select
+                    id="assign-subject"
+                    value={selectedSubjectId}
+                    onChange={e => chooseSubject(e.target.value)}
+                    disabled={assigning || subjectsQuery.isLoading}
+                    className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">Ders seçin…</option>
+                    {subjects.map(s => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div className="space-y-1">
                   <label
                     htmlFor="assign-teacher"
@@ -214,31 +281,16 @@ export function ClassTeachersDialog({
                     className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">Öğretmen seçin…</option>
-                    <TeacherOptionGroups members={eligibleMembers} />
+                    <TeacherOptionGroups
+                      members={eligibleMembers}
+                      preferredIds={branchIds}
+                    />
                   </select>
-                </div>
-
-                <div className="space-y-1">
-                  <label
-                    htmlFor="assign-subject"
-                    className="text-[11px] font-semibold text-slate-600"
-                  >
-                    Ders
-                  </label>
-                  <select
-                    id="assign-subject"
-                    value={selectedSubjectId}
-                    onChange={e => setSelectedSubjectId(e.target.value)}
-                    disabled={assigning || subjectsQuery.isLoading}
-                    className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">Ders seçin…</option>
-                    {subjects.map(s => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
+                  {selectedSubjectId && branchIds.length === 0 ? (
+                    <p className="text-[11px] text-slate-500">
+                      Bu dersin branşında öğretmen yok; listeden seçebilirsiniz.
+                    </p>
+                  ) : null}
                 </div>
               </div>
 
