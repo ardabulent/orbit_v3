@@ -134,7 +134,12 @@ export function SettingsDataImportSection() {
         );
         return;
       }
-      const result = await importStudents(organizationId, rows, true);
+      const result = await importStudents(
+        organizationId,
+        rows,
+        true,
+        prepared.newClasses.length > 0
+      );
       setStep({
         kind: "preview",
         saving: false,
@@ -155,7 +160,13 @@ export function SettingsDataImportSection() {
     if (step.kind !== "preview" || !organizationId) return;
     setStep({ ...step, saving: true });
     try {
-      const result = await importStudents(organizationId, step.rows, false);
+      const newClasses = prepareImport(step.draft, classNames).newClasses;
+      const result = await importStudents(
+        organizationId,
+        step.rows,
+        false,
+        newClasses.length > 0
+      );
       if (!result.saved) {
         // Ön izlemeden sonra biri aynı numarayı eklemiş olabilir; yeni
         // hatalar gösterilir, hiçbir şey yazılmamıştır.
@@ -247,6 +258,9 @@ export function SettingsDataImportSection() {
             {step.result.enrollments ?? 0} sınıf kaydı ·{" "}
             {step.result.guardiansCreated ?? 0} yeni veli ·{" "}
             {step.result.guardiansReused ?? 0} mevcut veliye bağlandı
+            {step.result.classesCreated
+              ? ` · ${step.result.classesCreated} yeni sınıf açıldı`
+              : ""}
             {step.skipped > 0
               ? ` · ${step.skipped} kayıtlı öğrenci atlandı`
               : ""}
@@ -273,6 +287,7 @@ export function SettingsDataImportSection() {
           rows={step.rows}
           rowLabels={step.rowLabels}
           skipped={step.skipped}
+          newClasses={prepareImport(step.draft, classNames).newClasses}
           result={step.result}
           saving={step.saving}
           onSave={() => void save()}

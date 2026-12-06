@@ -12,10 +12,12 @@ import {
   fixAllCaps,
   initialClassMap,
   mostlyAllCaps,
+  NEW_CLASS,
   unresolvedClassValues,
   type ClassMap,
 } from "./importNormalize";
 import type { ImportRow } from "./studentImport";
+import { turkishNameKey } from "./turkishSearch";
 
 /**
  * Aktarım taslağı (2026-10-02): kullanıcının eşleme ekranındaki bütün
@@ -92,6 +94,8 @@ export type PreparedImport = {
   /** Öneriler + kullanıcının seçimleri. */
   classMap: ClassMap;
   unresolvedClasses: string[];
+  /** "Yeni sınıf olarak aç" seçilen dosya değerleri (G1a-3). */
+  newClasses: string[];
   /** Büyük harfli bir ad varsa örnek; yoksa null (seçenek gösterilmez). */
   capsSample: { from: string; to: string } | null;
   fixCaps: boolean;
@@ -126,6 +130,9 @@ export function prepareImport(
     classValues,
     classMap,
     unresolvedClasses: unresolvedClassValues(classValues, classMap),
+    newClasses: classValues.filter(
+      value => classMap[turkishNameKey(value)] === NEW_CLASS
+    ),
     capsSample: capsName ? { from: capsName, to: fixAllCaps(capsName) } : null,
     fixCaps,
   };

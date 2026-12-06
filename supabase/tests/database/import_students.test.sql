@@ -70,7 +70,8 @@ select is(
      || ' ' || (select count(*) from public.students
                  where organization_id = 'c0210000-0000-0000-0000-0000000c0210')
    from dosya),
-  '{"saved": false, "errors": [], "row_count": 3} 1',
+  -- G1a-3: önizleme eksik sınıfları da söyler (burada yok).
+  '{"saved": false, "errors": [], "row_count": 3, "missing_classes": []} 1',
   'a clean preview returns no errors and writes nothing'
 );
 
@@ -79,7 +80,7 @@ select is(
   (select (public.import_students('c0210000-0000-0000-0000-0000000c0210', satirlar, false)
             - 'errors')::text
    from dosya),
-  '{"saved": true, "students": 3, "row_count": 3, "enrollments": 2, "guardians_reused": 1, "guardians_created": 1}',
+  '{"saved": true, "students": 3, "row_count": 3, "enrollments": 2, "classes_created": 0, "guardians_reused": 1, "guardians_created": 1}',
   'three students, siblings share one new guardian, the existing guardian is reused'
 );
 

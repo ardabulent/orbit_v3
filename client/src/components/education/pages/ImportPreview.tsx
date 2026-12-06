@@ -21,6 +21,7 @@ export function ImportPreview({
   rows,
   rowLabels,
   skipped = 0,
+  newClasses = [],
   result,
   saving,
   onSave,
@@ -33,6 +34,8 @@ export function ImportPreview({
   rowLabels: string[];
   /** Numarası zaten kayıtlı olduğu için gönderilmeyen öğrenci sayısı. */
   skipped?: number;
+  /** G1a-3: kaydederken açılacak yeni sınıflar. */
+  newClasses?: string[];
   result: ImportResult;
   saving: boolean;
   onSave: () => void;
@@ -71,6 +74,13 @@ export function ImportPreview({
               : `${classless} öğrencinin sınıfı boş`}
             ; sınıfsız kaydedilecek. Dosyada sınıf sütunu varsa geri dönüp
             “Sınıf” alanına eşleyin.
+          </p>
+        ) : null}
+        {!hasErrors && newClasses.length > 0 ? (
+          <p className="mt-1 text-[11px] font-semibold text-blue-800">
+            Kaydedince {newClasses.length} yeni sınıf açılacak:{" "}
+            {newClasses.join(", ")}. Sınıflar kurumun varsayılan şubesinde
+            açılır; ders ve öğretmeni sonra Sınıflar'dan eklenir.
           </p>
         ) : null}
         {skipped > 0 ? (
