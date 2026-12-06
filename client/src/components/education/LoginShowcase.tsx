@@ -44,7 +44,7 @@ const loginFeatures = [
 ] as const;
 
 const FIRST_LOGIN_NOTE =
-  "İlk girişte size verilen geçici şifreyi kendi şifrenizle değiştirirsiniz.";
+  "İlk girişte şifre yerine kurumunuzun verdiği ilk giriş kodunu yazın; ardından kendi şifrenizi belirlersiniz.";
 
 /**
  * Bilgisayarda formun sağındaki koyu panel.

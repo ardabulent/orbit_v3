@@ -54,7 +54,8 @@ function sleep(ms: number): Promise<void> {
 export async function setPasswordLock(
   adminClient: SupabaseClient,
   userId: string,
-  passwordExpiresAt: string,
+  /** `null`: süresiz (G1a "İlk girişe döndür": şifreyi kimse bilmez). */
+  passwordExpiresAt: string | null,
   logPrefix: string
 ): Promise<boolean> {
   for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {

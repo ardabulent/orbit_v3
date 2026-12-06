@@ -21,7 +21,10 @@ export type LoginFailureKind =
   | "rate_limited"
   | "network"
   | "unavailable"
-  | "human_check";
+  | "human_check"
+  // G1a: numara + kurum koduyla ilk giriş.
+  | "first_login_no_match"
+  | "first_login_already_set";
 
 export type LoginFailureMessage = {
   title: string;
@@ -56,6 +59,18 @@ const MESSAGES: Record<LoginFailureKind, LoginFailureMessage> = {
     title: "Robot doğrulaması geçilemedi.",
     detail: "Sayfayı yenileyip tekrar deneyin.",
     suggestReset: false,
+  },
+  first_login_no_match: {
+    title: "Giriş numarası ya da kurum kodu hatalı.",
+    detail:
+      "Kurumunuzun verdiği listedeki numarayı ve ilk giriş kodunu kontrol edin.",
+    suggestReset: false,
+  },
+  first_login_already_set: {
+    title: "Bu hesabın şifresi zaten belirlenmiş.",
+    detail:
+      "Kendi şifrenizle girin. Unuttuysanız “Şifremi unuttum”u ya da kurum yöneticinizi deneyin.",
+    suggestReset: true,
   },
 };
 
@@ -147,7 +162,7 @@ export function validateLoginForm(
   }
 
   if (password.length === 0) {
-    errors.password = "Şifrenizi yazın.";
+    errors.password = "Şifrenizi ya da ilk giriş kodunu yazın.";
   }
 
   return errors;

@@ -213,6 +213,7 @@
 - Plan 2026-12-06: tam sıra korunur, kapsam dondurulur; yeni maddeler S0 (sınırlar), K2 (kurulum), Y (yetki), YZ0 (YZ demo arayüzü), C6 (kademeli yayın); G1'de veli kendi telefonuyla girer
 - Kurum kurulum erişimi: operatöre süreli, denetlenen, kurumun gördüğü "ORBIT Kurulum" yönetici üyeliği; onay sözleşmede
 - Dağıtım modeli: tek kod, tek veritabanı (SaaS); kademeli yayın; büyüyünce "hücre"
+- G1 giriş ve hesap açma — kesin: herkese numara, kurumun sabit 6 karakterlik ilk giriş kodu (numara + kod → şifre belirleme), "İlk girişe döndür" oturumları da kapatır, telefon doğrulaması/kilit yok, tek veli hesabı
 
 ---
 
@@ -5618,6 +5619,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 3. **Faz 2'ye eklenenler:** S0 yazı ve dosya sınırları (güvenlik, küçük) · K2 kurum kurulum süreci · Y görevlendirme ve yetki (Faz 2 sonu; dört rol aynı kalır, ilk paket: ödemeleri görür/yönetir, tüm sınıfları görür, kurum geneline duyuru, ders programını düzenler; serbest rol editörü yok) · YZ0 yapay zekâ özelliklerinin yalnız demo arayüzü.
 4. **Faz 4'e eklenen:** C6 kademeli yayın (eski 2.9).
 5. **G1'de veli girişi:** aile tek numarayla ilk girişi yapar (öğrenci no + "Veliyim" + kurum ilk giriş kodu + kayıtlı telefon), sonra **kendi telefon numarasıyla** girer. Gerekçe: aynı öğrencinin iki velisi aynı numarayı paylaşınca kimin girdiği ayrılamıyordu; telefon ayırır ve kardeşleri kendiliğinden tek hesapta toplar.
+   > **Sonradan düzeltme (2026-12-06):** aynı gün değişti — telefonla doğrulama ve velinin telefonla girişi düştü; veli öğrenci numarası + "Veli" seçimiyle girer, öğrenci başına tek veli hesabı. Kayıt: "G1 giriş ve hesap açma — kesin".
 6. **Yapay zekâ (pilot sonrası, 6.6):** öğrenci profil analizi, yanlış defterindeki soruya benzer soru üretme (en çok 3), kurum profil analizi; dış API ile, sınırları ve ücretlendirmeyi kurum sahibi belirler. 6.6'nın koşulları geçerli (modele ad, telefon, TC gitmez; kurum başına bütçe sınırı). Demoda yalnız arayüz, düğme "demoda kullanılamaz" der.
 7. **Pilot sonrasına yazılanlar:** 4.22 süreç takibi (hiçbir faza bağlı değildi), K12Net boşlukları (`.ai/RAKIP_KARSILASTIRMA.md`), telefon kamerasıyla optik okuma, çok veritabanlı "hücre" yapısı.
 8. **Drive (U4):** erişim yalnız kuruma özel kurgulanacak; U4'ün tasarımı bununla başlar.
@@ -5665,3 +5667,28 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Gerekçe:** Kurum başına ayrı veritabanı, 160'tan fazla göçü her kurumda ayrı uygulayıp izlemek demek; iki kişilik ekip için bakım yükü taşınmaz. Kurum başına kurulum, her güncellemeyi her kuruma ayrı götürmek demek. Bugünkü asıl risk veritabanı paylaşımı değil, birleştirmenin canlıyı anında değiştirmesi; kademeli yayın bunu çözer.
 
 **Alternatifler:** Kurum başına Supabase projesi — en güçlü ayrım, en yüksek bakım ve maliyet. Kurum sunucusuna kurulum — güncelleme ve destek yükü.
+
+---
+
+### Karar: G1 giriş ve hesap açma — kesin: herkese numara, kurumun sabit ilk giriş kodu, tek veli hesabı
+
+**Durum:** Kabul edildi · G1a-1 uygulandı (göç `20261230000000`); G1a-2 ve G1b sırada · ROADMAP G1
+**Tarih:** 2026-12-06
+**Onaylayan:** Arda Bülent ("olabildiğince basit bir hale getirmeye çalışıyorum, çok fazla güvenlik düşünmeye şimdilik gerek yok"; "uygun, G1a'ya başla")
+
+**Bağlam:** SMS yok. Toplu kurulumda kişi başı şifre dağıtmak kuruma yük. Ajanın önce önerdiği tasarım (kayıtlı telefonla doğrulama, kayıt isteği ve yönetici onayı, 5 yanlışta kilit, velinin kendi telefonuyla girişi) kurum sahibine fazla karmaşık geldi. Aynı gün "Plan 2026-12-06" kaydının 5. maddesi (velinin telefonla girişi, B seçeneği) bu kararla değişti.
+
+**Karar:**
+
+1. **Herkese 8 haneli giriş numarası** (kurum kodu + kişi kodu). Yönetici "Hesapları hazırla" der; şifre üretilmez, fiş basılmaz (G1a-2).
+2. **Kurumun sabit ilk giriş kodu:** kurum açılınca rastgele üretilir; 6 karakter, karışan harfler yok (O/0, I/1). Yönetici her zaman görür (Ayarlar → Kurum), sızarsa değiştirir; şifresini belirlemiş olanlar etkilenmez. Kod ayrı, kilitli bir tabloda: kurum satırını bütün üyeler okuyabildiği için orada dursaydı "değiştirilen" kod da okunurdu.
+3. **İlk giriş:** her zamanki formda numara + şifre yerine kurum kodu. Kod 6, şifre en az 8 karakter (küçük + büyük harf + rakam) olduğu için ikisi karışmaz; form bunu ayırır, tek robot doğrulama jetonu yeter. Tutarsa kişiye tek kullanımlık oturum açılır ve var olan zorunlu şifre belirleme ekranına düşer; **şifre sunucu kodumuzdan hiç geçmez.** Kişi şifresini koyduğu an kod o hesabı bir daha açmaz. **Kurum yöneticisi bu yoldan açılmaz.**
+4. **Telefonla doğrulama, kayıt isteği ve kilit yok.** Biri başkasının hesabına girerse yönetici "İlk girişe döndür" der: hesap yeniden ilk giriş durumuna geçer ve **açık oturumları kapanır** (yoksa hesaba girmiş biri açık oturumunda yeni şifre koyup hesabı geri alırdı; yerelde ölçüldü: eski oturumla şifre koyma `session_not_found`). Geçici şifre üretme yedek yol olarak kalır; o da artık açık oturumları kapatır.
+5. **Hız sınırı:** kaynak (IP özeti) başına saatte 300 — okulda bir sınıf aynı IP'den girer —, numara başına saatte 10. Robot doğrulaması kapıdan önce. Her ilk giriş denetim kaydında.
+6. **Veli (G1b):** öğrenci başına **tek veli hesabı** (iki veli vazgeçildi: "gereksiz şişirir DB'yi"). Öğrencinin Ayarlar'ından ya da yöneticinin öğrenci detayından "Veli hesabı oluştur": ad + telefon. Giriş: öğrenci numarası + "Veli" seçimi + ilk şifre olarak telefon, ardından şifre belirleme. Telefon, aktarmadaki veli kaydıyla eşleşirse o kayda bağlanır. "Hesapları hazırla"da isteğe bağlı "velileri de hazırla".
+7. **G1a-2:** iki ayrı Excel (öğretmen; öğrenci), başlarında kurum kodu; "Hesapları hazırla" için hız sınırı genişletilir; aktarmada eksik sınıflar "oluşturulsun mu?"; "Öğrenci No" sütununda TC kimlik numarası biçimi görülürse kaydedilmez (dosya tarayıcıda okunur, yalnız beş alan sunucuya gider — TC zaten gitmez; bu, yanlış sütun eşlemesine karşı).
+8. **Var olan hesaplar etkilenmez.** Şifresini henüz belirlememiş eski hesaplar (geçici şifresi süresi dolmuş olsa bile) de kurum koduyla ilk girişini yapabilir; o an süresi kalkar.
+
+**Kabul edilen risk:** kurum kodunu ve bir numarayı bilen biri, o kişi şifresini koymadan hesabına girebilir. PLATFORM_SETTINGS §5'te kayıtlı.
+
+**Alternatifler:** Telefonla doğrulama + kayıt isteği + kilit — daha güvenli, kurum sahibi karmaşık buldu. Kurum kodundan türetilen ortak şifre ("user1000") — tahmin edilebilir, kod değiştirilemez. Kurum kodunu kurum satırında tutmak — bütün üyeler okurdu.

@@ -28,10 +28,19 @@ import {
  * geçici şifre değiştirilerek kurtarılamıyor; kilidi yalnızca yeni bir geçici
  * şifre açar. E6 öğretmen/öğrenci/veli hesaplarını açtığında bu yol yoksa,
  * yedi gün içinde giriş yapmayan bir öğrenci kalıcı olarak kilitlenir.
+ *
+ * **İki kip (G1a, 2026-12-06).** `temporary`: bugünkü gibi geçici şifre
+ * üretir ve bir kez döndürür. `first_login` ("İlk girişe döndür"): hesabı
+ * yeniden ilk giriş durumuna alır — şifre kimsenin bilmediği rastgele bir
+ * değer olur, süresi yoktur, yanıtta dönmez; kişi kurumun ilk giriş koduyla
+ * yeniden şifre belirler. Kurum yöneticisi bu kiple açılmaz (kod yolu onu
+ * açmaz). **İki kipte de kişinin açık oturumları kapanır:** hesaba başkası
+ * girdiyse açık oturumunda yeni şifre koyup hesabı geri alamasın.
  */
 
 const requestSchema = z.object({
   membershipId: z.string().uuid(),
+  mode: z.enum(["temporary", "first_login"]).default("temporary"),
 });
 
 Deno.serve(async request => {
@@ -156,6 +165,10 @@ Deno.serve(async request => {
     return jsonResponse({ error: "forbidden" }, 403, origin);
   }
 
+  if (input.mode === "first_login" && resolved.member_role === "admin") {
+    return jsonResponse({ error: "first_login_not_for_admin" }, 409, origin);
+  }
+
   const temporaryPassword = generateTemporaryPassword();
 
   const { error: updateError } = await adminClient.auth.admin.updateUserById(
@@ -168,7 +181,8 @@ Deno.serve(async request => {
     return jsonResponse({ error: "password_update_failed" }, 409, origin);
   }
 
-  const passwordExpiresAt = temporaryPasswordExpiresAt();
+  const passwordExpiresAt =
+    input.mode === "first_login" ? null : temporaryPasswordExpiresAt();
 
   // Kilit, şifre değişiminden SONRA yazılmak ZORUNDA:
   // `on_auth_password_changed` tetikleyicisi `auth.users` üzerindeki
@@ -194,10 +208,21 @@ Deno.serve(async request => {
   // Yazılamazsa istek başarısız sayılmaz — şifre zaten değişti ve "değişmedi"
   // demek hem eski hem yeni şifreyi kullanılamaz kılardı. Sessiz de geçilmez;
   // yanıttaki `audit_written` bunu taşır.
+  const { error: revokeError } = await adminClient.rpc(
+    "internal_revoke_user_sessions",
+    { target_user_id: resolved.member_user_id }
+  );
+  if (revokeError) {
+    console.error("[reset-member-password] session revoke failed");
+  }
+
   const { error: auditError } = await adminClient.from("audit_events").insert({
     organization_id: resolved.organization_id,
     actor_user_id: userData.user.id,
-    action: "membership.password_reset",
+    action:
+      input.mode === "first_login"
+        ? "membership.first_login_reset"
+        : "membership.password_reset",
     entity_type: "organization_membership",
     entity_id: resolved.membership_id,
     metadata: {
@@ -219,9 +244,25 @@ Deno.serve(async request => {
   await finishFunctionCall(
     adminClient,
     guard.callId,
-    { password_reset: true },
+    { password_reset: true, mode: input.mode },
     "[reset-member-password]"
   );
+
+  if (input.mode === "first_login") {
+    return jsonResponse(
+      {
+        data: {
+          login_number: resolved.login_number,
+          first_login: true,
+          password_lock_set: lockSet,
+          sessions_revoked: !revokeError,
+          audit_written: !auditError,
+        },
+      },
+      200,
+      origin
+    );
+  }
 
   return jsonResponse(
     {

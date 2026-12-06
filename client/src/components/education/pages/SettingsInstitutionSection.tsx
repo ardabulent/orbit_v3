@@ -33,9 +33,10 @@ import {
 import { settingsKeys, useBranches } from "@/settings/settingsQueries";
 import { Badge } from "../shared";
 import { SettingsFormField } from "./SettingsFormField";
+import { FirstLoginCodeCard } from "./FirstLoginCodeCard";
 
 export function SettingsInstitutionSection() {
-  const { identity } = useAuth();
+  const { identity, demoMode } = useAuth();
   const queryClient = useQueryClient();
   const organizationId = identity?.membership?.organizationId;
   const isAdmin = identity?.membership?.role === "admin";
@@ -252,6 +253,13 @@ export function SettingsInstitutionSection() {
         <SettingsFormField label="Kurum adı" value={name} disabled />
         <SettingsFormField label="Şube" value={branch} disabled />
       </div>
+
+      {/* G1a: kurumun ilk giriş kodu (yalnız yönetici; tarayıcı içi örnek veride yok). */}
+      {isAdmin && !demoMode && identity?.membership?.organizationId ? (
+        <FirstLoginCodeCard
+          organizationId={identity.membership.organizationId}
+        />
+      ) : null}
 
       {/* Şube Yönetimi Bölümü (v1.4-09 · #284) */}
       <div className="mt-10 border-t border-slate-200/80 pt-8">
