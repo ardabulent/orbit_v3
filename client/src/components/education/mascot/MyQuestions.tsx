@@ -9,7 +9,7 @@ export function MyQuestions() {
   if (query.isError) {
     return (
       <ErrorBox
-        message={`Sorularınız alınamadı: ${query.error.message}`}
+        message={query.error.message}
         onRetry={() => void query.refetch()}
       />
     );

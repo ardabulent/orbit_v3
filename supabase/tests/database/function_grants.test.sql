@@ -21,7 +21,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(10);
 
 -- Kurulum sahibi rolüyle yapılır. Bu insert `on_auth_user_created` trigger'ını
 -- tetikler; trigger revoke sonrasında da profil oluşturmalıdır.
@@ -157,6 +157,27 @@ select is(
   ),
   '',
   'every security definer function pins its search_path'
+);
+
+-- Tablolar da şema genelinde (2026-12-06 analizi): Supabase her yeni tabloya
+-- anon ve authenticated için bütün yetkileri verir. `homework_attachments`
+-- göçü `revoke all` satırını atlamıştı; TRUNCATE satır kurallarına tabi
+-- değildir. Yeni bir tablo aynı satırı unutursa burası kırmızı yanar.
+select is(
+  (select coalesce(string_agg(distinct table_name, ', ' order by table_name), '')
+   from information_schema.role_table_grants
+   where table_schema = 'public' and grantee = 'anon'),
+  '',
+  'no public table grants anything to anon'
+);
+
+select is(
+  (select coalesce(string_agg(distinct table_name || ':' || privilege_type, ', '), '')
+   from information_schema.role_table_grants
+   where table_schema = 'public' and grantee = 'authenticated'
+     and privilege_type in ('TRUNCATE', 'TRIGGER', 'REFERENCES')),
+  '',
+  'no public table grants TRUNCATE, TRIGGER or REFERENCES to authenticated'
 );
 
 select * from finish();
