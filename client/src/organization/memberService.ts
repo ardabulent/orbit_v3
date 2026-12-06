@@ -422,6 +422,11 @@ export function translateMembershipActionError(
     return formatORB03Message(detail);
   }
 
+  // K2b: ORBIT kurulum hesabı yöneticilere dokunamaz.
+  if (code === "ORB09") {
+    return "ORBIT kurulum hesabı yöneticileri değiştiremez; bunu kurumun kendi yöneticisi yapar.";
+  }
+
   if (code === "ORB06") {
     const isSelf = context?.isSelf ?? true;
     if (action === "remove") {

@@ -71,5 +71,8 @@ export const PLATFORM_ACTION_LABELS: Record<string, string> = {
   "platform.retention_purged": "Saklama süresi (30 gün) dolan kayıtlar silindi",
   "platform.organization_closed": "Kurum kapatıldı",
   "platform.organization_reopened": "Kurum yeniden açıldı",
+  "platform.setup_access_started": "Kurulum erişimi başlatıldı",
+  "platform.setup_access_extended": "Kurulum erişimi uzatıldı",
+  "platform.setup_access_closed": "Kurulum erişimi kapandı",
   "platform.organization_purged": "Kurum boşaltıldı (içerik kalıcı silindi)",
 };

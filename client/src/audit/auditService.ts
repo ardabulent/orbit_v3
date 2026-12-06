@@ -222,6 +222,11 @@ const ACTION_LABELS: Record<string, string> = {
   "exam.answer_sheets_recorded": "Optik cevap kâğıtları kaydedildi",
   "organization.data_exported": "Kurum verisi dışa aktarıldı",
   "membership.created": "Üye eklendi",
+  // K2b (2026-12-07): ORBIT kurulum erişimi.
+  "setup_access.started": "ORBIT kurulum erişimi başlatıldı",
+  "setup_access.entered": "ORBIT kurulum hesabıyla girildi",
+  "setup_access.extended": "ORBIT kurulum erişimi uzatıldı",
+  "setup_access.closed": "ORBIT kurulum erişimi kapandı",
   "membership.removed": "Üyelik kaldırıldı",
   "membership.role_changed": "Üyenin rolü değişti",
   "membership.password_reset": "Şifre sıfırlandı",

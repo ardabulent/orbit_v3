@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CredentialsPanel } from "@/components/credentials/CredentialsPanel";
 import { OrganizationClosureSection } from "./OrganizationClosureSection";
+import { SetupAccessSection } from "./SetupAccessSection";
 import { describeContent, totalContentRows } from "./organizationContent";
 import { useOrganizationStats } from "./platformQueries";
 import {
@@ -422,6 +423,12 @@ export function OrganizationProfileDialog({
               </p>
             </div>
           </section>
+
+          {/* K2b: süreli, denetlenen, kurumun gördüğü kurulum erişimi. */}
+          <SetupAccessSection
+            organizationId={organization.id}
+            archived={Boolean(organization.archivedAt)}
+          />
 
           {/*
             Silme, kurum ve yönetici bölümlerinin İÇİNDE değil; ayrı bir başlık
