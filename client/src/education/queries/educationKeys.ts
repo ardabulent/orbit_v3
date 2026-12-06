@@ -84,6 +84,11 @@ export const educationKeys = {
     ["education", "onlineTeacherRooms", { organizationId }] as const,
   onlineJoins: (sessionId: string) =>
     ["education", "onlineJoins", { sessionId }] as const,
+  // U2 (2026-12-06): öğretmenin uygunluğu. Değişince ikisi birlikte tazelenir.
+  availabilityTeachers: (organizationId: string) =>
+    ["education", "availability", "teachers", { organizationId }] as const,
+  teacherUnavailability: (membershipId: string) =>
+    ["education", "availability", "ranges", { membershipId }] as const,
   mistakeSuggestions: (studentId: string) =>
     ["education", "mistakeSuggestions", { studentId }] as const,
   payments: (

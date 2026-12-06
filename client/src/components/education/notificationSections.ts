@@ -15,6 +15,8 @@ export const NOTIFICATION_SECTIONS: readonly Section[] = [
   "Yoklama",
   "Haftalık Rapor",
   "Kayıt ve Ödemeler",
+  // U2 (2026-12-06): öğretmenin uygunluk değişikliği yöneticide burayı açar.
+  "Ders Programı",
 ];
 
 export function notificationSection(section: string | null): Section | null {

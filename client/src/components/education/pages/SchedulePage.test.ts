@@ -10,6 +10,11 @@ vi.mock("@/auth/runtime", () => ({ isDemoMode: false }));
 vi.mock("@/components/education/online/useOnlineLessons", () => ({
   useOnlineLessons: () => ({ data: undefined }),
 }));
+// U2: uygunluk sorgusu ve oturum bu testin konusu değil; sağlayıcısız çizilir.
+vi.mock("@/components/education/availability/useTeacherUnavailability", () => ({
+  useTeacherUnavailability: () => ({ data: undefined }),
+}));
+vi.mock("@/auth/useAuth", () => ({ useAuth: () => ({ identity: null }) }));
 
 import type { ScheduleItem } from "../types";
 import { SchedulePage } from "./SchedulePage";

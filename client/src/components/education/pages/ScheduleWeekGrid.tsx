@@ -23,8 +23,14 @@ export function ScheduleWeekGrid({
   onAddAt,
   covers,
   online,
+  outside,
+  unavailableAt,
 }: {
   items: ScheduleItem[];
+  /** U2: öğretmenin uygun olmadığı saate düşen derslerin kimlikleri. */
+  outside?: Set<string>;
+  /** U2: süzülen öğretmen bu gün ve saatte uygun değil (hücre taranır). */
+  unavailableAt?: (day: WeekDay, time: string) => boolean;
   /** U1: satırın çevrim içi bilgisi (yoksa satırın çevrim içi yanı yok). */
   online?: Map<string, OnlineLesson>;
   /** Bugün süren vekillikler (izinli öğretmen → vekil). */
@@ -72,8 +78,13 @@ export function ScheduleWeekGrid({
               </th>
               {grid.days.map(day => {
                 const lessons = grid.cell(day, time);
+                const busy = unavailableAt?.(day, time) ?? false;
                 return (
-                  <td key={day} className="align-top">
+                  <td
+                    key={day}
+                    className={`align-top ${busy ? "rounded-lg bg-[repeating-linear-gradient(135deg,rgb(254_243_199/.7)_0_6px,transparent_6px_12px)]" : ""}`}
+                    title={busy ? "Öğretmen bu saatte uygun değil" : undefined}
+                  >
                     <div className="flex min-h-[56px] flex-col gap-1.5">
                       {lessons.map(item => (
                         <LessonCard
@@ -89,6 +100,7 @@ export function ScheduleWeekGrid({
                           onRemove={onRemove}
                           online={item.id ? online?.get(item.id) : undefined}
                           isToday={day === today}
+                          isOutside={Boolean(item.id && outside?.has(item.id))}
                         />
                       ))}
                       {lessons.length === 0 && onAddAt ? (
@@ -121,8 +133,10 @@ function LessonCard({
   onRemove,
   online,
   isToday,
+  isOutside,
 }: {
   item: ScheduleItem;
+  isOutside: boolean;
   showClass: boolean;
   cover?: ScheduleCover;
   onEdit?: (item: ScheduleItem) => void;
@@ -158,6 +172,11 @@ function LessonCard({
       <span className="block truncate text-[10px] tabular-nums text-slate-400">
         {[timeRange(item), item.room].filter(Boolean).join(" · ")}
       </span>
+      {isOutside ? (
+        <span className="block truncate text-[10px] font-bold text-amber-700">
+          Uygunluk dışı
+        </span>
+      ) : null}
     </>
   );
 
