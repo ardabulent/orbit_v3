@@ -102,7 +102,7 @@ export function SchedulePage({
   const onSubstitutes = canWrite && tab === "substitutes";
   const onTemplates = canWrite && tab === "templates";
   const onRooms = canWrite && tab === "rooms";
-  // U3 (2026-12-06): ders programı oluşturucu; şimdilik hazırlık adımı.
+  // U3 (2026-12-06): ders programı oluşturucu (hazırlık ve öneriler).
   const onGenerator = canWrite && tab === "generator";
   // Dersler 2026-12-01'de Sınıflar sayfasından buraya taşındı (4.15).
   const onSubjects = canWrite && tab === "subjects";
@@ -299,7 +299,10 @@ export function SchedulePage({
       {onAvailability ? (
         <AvailabilityTab role={role} />
       ) : onGenerator ? (
-        <GeneratorSetupTab />
+        <GeneratorSetupTab
+          schedule={scheduleList}
+          scheduleTruncated={truncated}
+        />
       ) : onSubjects ? (
         <SubjectsTab
           addOpen={subjectAddOpen}

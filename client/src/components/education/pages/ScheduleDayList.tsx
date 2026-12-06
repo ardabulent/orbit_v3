@@ -23,9 +23,12 @@ export function ScheduleDayList({
   onRemove,
   online,
   outside,
+  initialDay,
 }: {
   items: ScheduleItem[];
   today: WeekDay;
+  /** Açılışta seçili gün (U3b önizleme: ilk ders günü); yoksa bugün. */
+  initialDay?: WeekDay;
   /** U2: öğretmenin uygun olmadığı saate düşen derslerin kimlikleri. */
   outside?: Set<string>;
   /** U1: satırın çevrim içi bilgisi (yoksa satırın çevrim içi yanı yok). */
@@ -33,8 +36,8 @@ export function ScheduleDayList({
   onEdit?: (item: ScheduleItem) => void;
   onRemove?: (item: ScheduleItem) => void;
 }) {
-  const [selectedDay, setSelectedDay] = useState<WeekDay>(() =>
-    getDefaultScheduleDay()
+  const [selectedDay, setSelectedDay] = useState<WeekDay>(
+    () => initialDay ?? getDefaultScheduleDay()
   );
   const dayFiltered = items.filter(item => item.day === selectedDay);
 

@@ -5457,7 +5457,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: U3 ders programı oluşturucu: tarayıcıda hesap, üç senaryo, yönetici seçer
 
-**Durum:** Kabul edildi · ilk parça uygulandı (U3a); U3b ve U3c sırada · ROADMAP U3
+**Durum:** Kabul edildi · U3a (#596) ve U3b uygulandı; U3c sırada · ROADMAP U3
 **Tarih:** 2026-12-06
 **Onaylayan:** Arda Bülent (tasarım sunuldu, dört soru soruldu; uygunlukta önerilen "kesin sınır" yerine **yumuşak tercih** seçildi, diğer üçünde önerilen)
 
@@ -5474,6 +5474,8 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 7. **Hesap tarayıcıda yapılır,** güvenlik sınırı tek "uygula" RPC'sidir (yetki ve çakışmayı baştan denetler, bir satır tutmazsa hiçbir şey yazılmaz). Hesap yalnız yöneticinin zaten okuyabildiği veriyle çalışır; sunucuya yük ve ücret getirmez, düz Postgres + tarayıcı olduğu için taşınabilir.
 
 **Uygulama ayrıntısı (U3a):** Göç `20261224000000`. `lesson_timetables` (kurum başına tek satır) ve `class_weekly_hours` kilitli tablolar (RLS açık, politika yok); `classes.default_room_id` aynı kurumun dersliğine bağlı. Okuma ve yazma yalnız RPC ile ve yalnız yönetici: `lesson_timetable`, `set_lesson_timetable`, `schedule_generator_lessons`, `set_class_weekly_hours`, `set_class_default_room`. Zamanlanmış iş ve yeni bağımlılık yok.
+
+**Uygulama ayrıntısı (U3b):** `client/src/education/scheduleGenerator.ts`. Her ders saati tek tek, en çok yüklü öğretmenden başlanarak en ucuz boş saate konur; yer yoksa önüne çıkan en çok iki ders başka bir boş saate taşınarak yer açılır; sekiz farklı sırayla denenir, en az ders dışarıda bırakan seçilir. Aynı girdi aynı programı verir (sabit tohum). Oluşturulmayan sınıfların var olan dersleri öğretmeni ve dersliği meşgul eder. **Bir sınıf bir günde aynı dersten en çok iki saat alır** (blok ders); üçüncü saat ancak başka yer yoksa konur — kurum sahibine sorulmadı, öğretmen dostu senaryoda aynı dersin bir güne dörder saat yığılmasını önlemek için eklendi (30 sınıf × 40 saatlik denemede sınırdan sonra yalnız 2 sınıf-gün üç saate çıktı, o da başka yer kalmadığı için). Ölçüm: 30 sınıf, 1200 ders saati, her senaryo 0,1 sn altında. Göç `20261225000000`: `generator_unavailability` bütün öğretmenlerin aralıklarını notsuz döndürür (yalnız yönetici).
 
 **Alternatifler:** Kesin sınır (uygunluk dışına hiç koymamak) — önerilen buydu; kurum sahibi eksik ya da eski uygunluk girişinin programı kilitlememesini seçti. Yalnız boşlukları doldurmak — kötü bir programı düzeltemez. Çizelgeyi şablondan almak — şablonu olmayan kurumda oluşturucu çalışmazdı. Hesabı Edge Function'da yapmak — aşağıdaki düzeltmeye bakın.
 

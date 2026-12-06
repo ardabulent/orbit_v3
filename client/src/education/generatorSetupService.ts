@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabaseClient";
 import { userFacingErrorText } from "@/lib/userFacingError";
+import type { UnavailableSlot } from "./scheduleGenerator";
 import type { LessonTimetable } from "./timetable";
 import type { IsoWeekDay } from "./weekDays";
 
@@ -135,4 +136,27 @@ export async function setClassDefaultRoom(input: {
     target_room_id: input.roomId,
   });
   if (error) fail(error, "Derslik kaydedilemedi.");
+}
+
+/** U3b: bütün öğretmenlerin "uygun değilim" aralıkları (not hariç). */
+export async function loadGeneratorUnavailability(
+  organizationId: string
+): Promise<UnavailableSlot[]> {
+  const { data, error } = await supabase.rpc("generator_unavailability", {
+    target_organization_id: organizationId,
+  });
+  if (error) fail(error, "Öğretmenlerin uygunluğu alınamadı.");
+  return (
+    (data ?? []) as {
+      membership_id: string;
+      day_of_week: number;
+      starts_at: string;
+      ends_at: string;
+    }[]
+  ).map(row => ({
+    membershipId: row.membership_id,
+    day: row.day_of_week as IsoWeekDay,
+    startsAt: hhmm(row.starts_at),
+    endsAt: hhmm(row.ends_at),
+  }));
 }
