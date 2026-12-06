@@ -44,8 +44,12 @@ export function isDemoEnvironment(environment: DeploymentEnvironment): boolean {
 
 /** Canlı Supabase projesi. Demo sitesi buna asla bağlanamaz. */
 export const LIVE_SUPABASE_REF = "vlduktyygzfjpjdzuhxy";
-/** Demo sitesinin sahte örnek veri taşıyan ayrı projesi (A2, 2026-12-04). */
-export const DEMO_SUPABASE_REF = "rkvlfqqhmgoygslvtchn";
+/**
+ * Demo sitesinin sahte örnek veri taşıyan ayrı projesi (A2, 2026-12-04).
+ * 2026-12-06: Frankfurt'taki yeni projeye taşındı (eskisi `rkvlfqqhmgoygslvtchn`,
+ * yanlışlıkla Seul'de açılmıştı).
+ */
+export const DEMO_SUPABASE_REF = "xwsisbftwytzmwbetbzi";
 
 export type BuildFlavor = {
   /** Tarayıcı içi sahte veri (yerel `pnpm dev` ayarsız, PR önizlemeleri). */
