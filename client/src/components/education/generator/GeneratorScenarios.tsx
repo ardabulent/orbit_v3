@@ -24,6 +24,8 @@ import { PRIMARY_BUTTON } from "../FormLayout";
 import { ScheduleDayList } from "../pages/ScheduleDayList";
 import { ScheduleWeekGrid } from "../pages/ScheduleWeekGrid";
 import { Badge, ErrorState } from "../shared";
+import { GeneratorApplyDialog } from "./GeneratorApplyDialog";
+import { LastGeneratorRun } from "./LastGeneratorRun";
 import type { ScheduleItem } from "../types";
 
 const DAY_NAMES = [
@@ -71,7 +73,7 @@ function fixedLessons(
 /**
  * Oluşturucu, 3. adım (U3b, karar 2026-12-06): seçilen sınıflar için üç
  * senaryo hesaplanır ve önizlenir. Hesap tarayıcıdadır ve hiçbir şey yazmaz;
- * "Uygula" sonraki adımdır (U3c) ve kuralları sunucuda baştan denetler.
+ * "Programa yaz" (U3c) kuralları sunucuda baştan denetler.
  */
 export function GeneratorScenarios({
   lessons,
@@ -114,6 +116,7 @@ export function GeneratorScenarios({
   const [running, setRunning] = useState(false);
   const [chosen, setChosen] = useState<ScenarioKind>("balanced");
   const [previewClass, setPreviewClass] = useState<string>("");
+  const [applying, setApplying] = useState(false);
 
   // Öneriler hesaplandıkları girdiyle saklanır; girdi (saatler, çizelge,
   // var olan program, uygunluk, seçilen sınıflar) değişince geçersiz sayılır.
@@ -138,6 +141,9 @@ export function GeneratorScenarios({
     [...selected].sort(),
   ]);
   const results = computed?.key === inputKey ? computed.results : null;
+  // Öneri hazırlandıktan sonra girdi değişti (başka bir sekmede program
+  // değişti, saat girildi ya da sınıf seçimi değişti): eski öneri yazılmasın.
+  const stale = computed !== null && computed.key !== inputKey;
 
   const periods = timetablePeriods(timetable);
   const roomNames = new Map(rooms.map(room => [room.id, room.name]));
@@ -210,8 +216,13 @@ export function GeneratorScenarios({
       <p className="mt-1 text-[12px] leading-5 text-slate-500">
         Programı oluşturulacak sınıfları seçin. Seçilmeyen sınıfların var olan
         dersleri yerinde kalır; o saatlerde öğretmen ve derslik dolu sayılır.
-        Öneriler yalnız önizlemedir, programa bir şey yazılmaz.
+        Beğendiğiniz öneriyi programa yazabilirsiniz; son uygulama geri
+        alınabilir.
       </p>
+
+      {organizationId ? (
+        <LastGeneratorRun organizationId={organizationId} />
+      ) : null}
 
       {options.length === 0 ? (
         <p className="mt-3 rounded-xl border border-dashed border-slate-200 px-4 py-3 text-[12px] text-slate-500">
@@ -248,6 +259,16 @@ export function GeneratorScenarios({
               Var olan programın tamamı okunamadı; öneride bazı dolu saatler
               görünmeyebilir. Uygularken sunucu bütün çakışmaları yeniden
               denetler.
+            </p>
+          ) : null}
+
+          {stale ? (
+            <p
+              role="status"
+              className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] font-semibold text-amber-800"
+            >
+              Öneriler hazırlandıktan sonra program, haftalık saatler ya da
+              seçilen sınıflar değişti. Önerileri yeniden hazırlayın.
             </p>
           ) : null}
 
@@ -408,10 +429,40 @@ export function GeneratorScenarios({
             </div>
           </div>
 
-          <p className="rounded-xl border border-dashed border-slate-200 px-4 py-3 text-[12px] leading-5 text-slate-500">
-            Seçtiğiniz öneriyi programa yazma ("Uygula") ve son uygulamayı geri
-            alma bir sonraki güncellemeyle gelecek.
-          </p>
+          {result ? (
+            <div className="flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[12px] leading-5 text-slate-500">
+                Seçilen sınıfların şu anki dersleri arşive alınır, bu öneri
+                yazılır.
+              </p>
+              <button
+                type="button"
+                onClick={() => setApplying(true)}
+                disabled={result.placements.length === 0}
+                className={`${PRIMARY_BUTTON} shrink-0`}
+              >
+                Bu öneriyi programa yaz
+              </button>
+            </div>
+          ) : null}
+          {applying && result ? (
+            <GeneratorApplyDialog
+              organizationId={organizationId}
+              scenarioTitle={
+                SCENARIOS.find(item => item.kind === result.kind)?.title ?? ""
+              }
+              result={result}
+              classIds={[...selected]}
+              classNames={options
+                .filter(option => selected.has(option.classId))
+                .map(option => option.className)}
+              currentLessonIds={schedule
+                .filter(item => item.classId && selected.has(item.classId))
+                .flatMap(item => (item.id ? [item.id] : []))}
+              onClose={() => setApplying(false)}
+              onApplied={() => setComputed(null)}
+            />
+          ) : null}
         </div>
       ) : null}
     </section>

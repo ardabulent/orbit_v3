@@ -115,8 +115,12 @@ export function getAffectedQueryKeys(
       ];
 
     case "schedule_entries":
-      // Ders programı tablosu
-      return [educationKeys.schedule(organizationId)];
+      // Ders programı tablosu; oluşturucunun "Son uygulama" kartı da (U3c):
+      // başka bir sekmede uygulanan ya da geri alınan program burada görünsün.
+      return [
+        educationKeys.schedule(organizationId),
+        educationKeys.generatorLastRun(organizationId),
+      ];
 
     case "attendance_sessions":
       // En son yoklama oturumu ve öğrencinin devam yüzdesi (Student.attendance)

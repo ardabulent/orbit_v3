@@ -57,10 +57,12 @@ describe("realtimeMapping (K-06 ve K-19 Sorgu Anahtarı Eşlemesi)", () => {
     expect(keys).toContainEqual(educationKeys.students(orgId));
   });
 
-  it("4. schedule_entries: yalnızca ders programı sorgusunu tazeler", () => {
+  it("4. schedule_entries: ders programını ve oluşturucunun son uygulamasını tazeler", () => {
     const keys = getAffectedQueryKeys("schedule_entries", orgId);
-    expect(keys).toHaveLength(1);
-    expect(keys[0]).toEqual(educationKeys.schedule(orgId));
+    expect(keys).toEqual([
+      educationKeys.schedule(orgId),
+      educationKeys.generatorLastRun(orgId),
+    ]);
   });
 
   it("5. attendance_sessions: hem yoklama hem öğrenci (Student.attendance) sorgusunu tazeler", () => {
