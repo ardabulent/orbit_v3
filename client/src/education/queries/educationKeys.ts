@@ -94,6 +94,8 @@ export const educationKeys = {
     ["education", "generator", "timetable", { organizationId }] as const,
   generatorLessons: (organizationId: string) =>
     ["education", "generator", "lessons", { organizationId }] as const,
+  generatorUnavailability: (organizationId: string) =>
+    ["education", "generator", "unavailability", { organizationId }] as const,
   mistakeSuggestions: (studentId: string) =>
     ["education", "mistakeSuggestions", { studentId }] as const,
   payments: (

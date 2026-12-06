@@ -8,7 +8,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(23);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at, updated_at)
 select ('fb1' || lpad(n::text, 5, '0') || '-0000-0000-0000-000000000000')::uuid,
@@ -131,6 +131,20 @@ select throws_ok($$select public.set_class_default_room('fb500001-0000-0000-0000
   'P0001', null, 'a room of another organization cannot be the default');
 reset role;
 
+-- U3b: oluşturucu bütün öğretmenlerin uygunluğunu okur (not hariç) ------------
+
+reset role;
+insert into public.teacher_unavailability (organization_id, membership_id, day_of_week, starts_at, ends_at, note)
+values ('fb200000-0000-0000-0000-000000000000', 'fb400002-0000-0000-0000-000000000000', 2, '10:00', '12:00', 'gizli not');
+select pg_temp.olarak('fb100001-0000-0000-0000-000000000000');
+
+-- 21
+select results_eq($$select membership_id::text, day_of_week::int, starts_at::text, ends_at::text
+                    from public.generator_unavailability('fb200000-0000-0000-0000-000000000000')$$,
+  $$values ('fb400002-0000-0000-0000-000000000000', 2, '10:00:00', '12:00:00')$$,
+  'the admin reads every teacher''s unavailable ranges for the generator');
+reset role;
+
 -- Yetki --------------------------------------------------------------------
 
 select pg_temp.olarak('fb100002-0000-0000-0000-000000000000');
@@ -139,6 +153,10 @@ select pg_temp.olarak('fb100002-0000-0000-0000-000000000000');
 select throws_ok($$select * from public.lesson_timetable('fb200000-0000-0000-0000-000000000000')$$,
   '42501', null, 'a teacher cannot read the timetable');
 
+-- 23 ⛔
+select throws_ok($$select * from public.generator_unavailability('fb200000-0000-0000-0000-000000000000')$$,
+  '42501', null, 'a teacher cannot read everyone''s availability');
+
 -- 17 ⛔
 select throws_ok($$select public.set_class_weekly_hours('fb500001-0000-0000-0000-000000000000',
     'fb600001-0000-0000-0000-000000000000', 2::smallint)$$,
@@ -146,6 +164,10 @@ select throws_ok($$select public.set_class_weekly_hours('fb500001-0000-0000-0000
 reset role;
 
 select pg_temp.olarak('fb100003-0000-0000-0000-000000000000');
+
+-- 22 ⛔
+select throws_ok($$select * from public.generator_unavailability('fb200000-0000-0000-0000-000000000000')$$,
+  '42501', null, 'another organization''s admin cannot read the availability');
 
 -- 18 ⛔
 select throws_ok($$select * from public.schedule_generator_lessons('fb200000-0000-0000-0000-000000000000')$$,

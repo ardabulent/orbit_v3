@@ -145,6 +145,7 @@ client/src/
 │   ├── availability.ts     # Uygunluğun saf hesapları: ders aralığa düşüyor mu (sunucudaki `internal_lesson_minutes` kuralı), "Salı 13:00–18:00"
 │   ├── generatorSetupService.ts # Ders programı oluşturucunun girdileri (U3a, 2026-12-06): kurumun ders saatleri çizelgesi, sınıfın haftalık ders saatleri ve varsayılan dersliği. Ekranı `components/education/generator/`
 │   ├── timetable.ts        # Ders saatleri çizelgesinin saf hesapları: günün ders saatleri (öğle arası dahil), haftalık kapasite, kaydetmeden önceki denetim
+│   ├── scheduleGenerator.ts # Ders programı oluşturucunun hesabı (U3b, 2026-12-06): üç senaryo (dengeli / öğretmen dostu / sabah ağırlıklı), sınıf-öğretmen-derslik çakışmasız yerleştirme, uygunluk yumuşak tercih; tarayıcıda, hiçbir şey yazmaz
 │   ├── onlineLessonService.ts # Çevrim içi ders (U1, 2026-12-06): bağlantı gir/kaldır, "Derse katıl", yoklama ipucu; adres yalnız ders saatinde döner; U1b öğretmenin kalıcı odası (Ayarlar → `SettingsOnlineSection`). Ekranı `components/education/online/`
 │   ├── classStaffNames.ts  # Öğretmen/vekil adları (`class_staff_names`); dört servisin ortak kaynağı (2026-10-12)
 │   ├── roomService.ts      # Derslikler: liste, ekleme, paylaşım, kapatma (v1.5-15, 2026-10-12); ekranı `pages/RoomsTab.tsx`, doluluk `pages/roomOccupancy.ts`

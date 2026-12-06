@@ -13,6 +13,8 @@ import { useRooms } from "@/education/queries/rosterQueries";
 import { educationKeys } from "@/education/queries/educationKeys";
 import { timetablePeriods, weeklyCapacity } from "@/education/timetable";
 import { Badge, CardSkeleton, EmptyState, ErrorState } from "../shared";
+import type { ScheduleItem } from "../types";
+import { GeneratorScenarios } from "./GeneratorScenarios";
 import { useLessonTimetable } from "./useLessonTimetable";
 
 const DAY_NAMES = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -45,10 +47,17 @@ function groupByClass(lessons: GeneratorLesson[]): ClassGroup[] {
 /**
  * Ders Programı → Oluşturucu, hazırlık adımı (U3a, karar 2026-12-06):
  * her sınıfın her dersten haftada kaç saat alacağı ve sınıfın varsayılan
- * dersliği. Program önerileri (senaryolar) sonraki adımdır. Yalnız yönetici;
+ * dersliği; 3. adımda program önerileri (U3b). Yalnız yönetici;
  * sunucu da denetler.
  */
-export function GeneratorSetupTab() {
+export function GeneratorSetupTab({
+  schedule,
+  scheduleTruncated,
+}: {
+  /** Kurumun var olan programı (oluşturulmayan sınıflar meşgul sayılır). */
+  schedule: readonly ScheduleItem[];
+  scheduleTruncated: boolean;
+}) {
   const { identity } = useAuth();
   const organizationId = identity?.membership?.organizationId ?? "";
   const queryClient = useQueryClient();
@@ -259,11 +268,15 @@ export function GeneratorSetupTab() {
         </div>
       </section>
 
-      <p className="rounded-xl border border-dashed border-slate-200 px-4 py-3 text-[12px] leading-5 text-slate-500">
-        Ders saatleri ve haftalık saatler hazır olunca, program önerileri bu
-        sekmede hazırlanacak: birkaç farklı program, yönetici seçer. Bu adım bir
-        sonraki güncellemeyle gelecek; var olan program şimdilik değişmez.
-      </p>
+      {timetable.data && lessons.data ? (
+        <GeneratorScenarios
+          lessons={lessons.data}
+          timetable={timetable.data}
+          schedule={schedule}
+          scheduleTruncated={scheduleTruncated}
+          rooms={activeRooms}
+        />
+      ) : null}
     </div>
   );
 }
