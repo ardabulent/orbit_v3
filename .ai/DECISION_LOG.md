@@ -210,6 +210,9 @@
 - U1b öğretmenin çevrim içi odası: Ayarlar'da öğretmen başına kalıcı oda; ders bağlantısı → vekilin odası → öğretmenin odası; Zoom API yok
 - U1 çevrim içi ders: bağlantı her ders saatine, kilitli tabloda (gerçek şifreleme yok); "Derse katıl" yetki ve ders saatini denetler; yoklamada yalnız ipucu; Zoom + Meet + Teams
 - K1a öğretmenin branşı: kurumun ders listesinden, birden çok; öneri, kural değil; yalnız öğretmen rolü (yönetici hesap geçişiyle ders verir); listede olmayan ders seçiciden eklenir; kurulu kurumlar atamalardan doldurulur
+- Plan 2026-12-06: tam sıra korunur, kapsam dondurulur; yeni maddeler S0 (sınırlar), K2 (kurulum), Y (yetki), YZ0 (YZ demo arayüzü), C6 (kademeli yayın); G1'de veli kendi telefonuyla girer
+- Kurum kurulum erişimi: operatöre süreli, denetlenen, kurumun gördüğü "ORBIT Kurulum" yönetici üyeliği; onay sözleşmede
+- Dağıtım modeli: tek kod, tek veritabanı (SaaS); kademeli yayın; büyüyünce "hücre"
 
 ---
 
@@ -391,6 +394,7 @@
 4. **Rota yetkilendirme değildir.** Her platform işlemi, operatör kontrolünü sunucuda yapan bir Edge Function üzerinden yürür. İstemcideki rota koruması yalnızca kullanıcı deneyimi içindir.
 5. Platform operatörü yalnızca **kabı** yönetir: kurum, şube, kurum yöneticisi hesabı, operatör listesi. Öğrenci, not, yoklama, ödev ve ödeme verisine erişimi **yoktur**. Bu, mevcut RLS politikalarının doğal sonucudur; "platform operatörü her şeyi okur" türünde bir policy eklenmeyecektir.
 6. İleride destek amaçlı içerik erişimi gerekirse, kurum yöneticisinin onayladığı, süreli ve her okuması denetlenen ayrı bir mekanizma olarak tasarlanır.
+   > **Sonradan düzeltme (2026-12-06):** bu madde ilk kez kurulum için işletiliyor: "Kurum kurulum erişimi" kararı (ROADMAP K2) operatöre süreli, denetlenen ve kurumun gördüğü bir kurulum üyeliği verir. 5. madde geçerliliğini korur: erişim kapanınca operatörün içeriğe erişimi yoktur.
 7. `audit_events.organization_id` NOT NULL olduğu için kuruma bağlı olmayan platform işlemleri ayrı bir `platform_audit_events` tablosuna yazılır.
 8. `/platform` giriş hatası, kurum girişiyle aynı ayrım yapmayan mesajı döner; "bu hesap platform operatörü değil" gibi bir yanıt operatör listesini sızdıracağı için verilmez.
 
@@ -5596,3 +5600,68 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Uygulama ayrıntısı:** Göç `20261228000000`. `teacher_subjects` kilitli tablo (RLS açık, politika yok, anon ve authenticated'a yetki yok); yalnız `teacher_subjects_of_organization` ve `set_teacher_subjects` ile okunur ve yazılır. Bileşik yabancı anahtarlar üyeliği ve dersi aynı kuruma bağlar; üyelik silinirse branş satırları da gider (kurum silme yolu). Arşivlenen ders listeden düşer ama satırı durur; ders geri açılırsa branş geri gelir. Askıdaki (kurumdan çıkarılmış) öğretmenin branşı görünmez ve ona branş verilemez. En çok 20 branş. Her değişiklik `teacher_subjects.changed` diye denetim kaydına yazılır; değişmeyen kayıt iz bırakmaz. Öğretmen eklerken branş, hesap açıldıktan hemen sonra ayrı bir çağrıyla kaydedilir; başarısız olursa hesap geri alınmaz (giriş bilgisi bir kez gösterilir), uyarı çıkar ve branş Üyeler'den verilir.
 
 **Alternatifler:** Branşı serbest metin olarak tutmak — ders programı ve atamayla bağı kopardı, "Matematik"/"matematik" ayrı branş olurdu. Branşı kural yapmak (yalnız branşındaki derse atanabilir) — küçük kurumda bir öğretmenin iki-üç ders vermesi olağan; kural kurulumda engel olurdu. Branşı üye açma isteğine gömmek (`create-member`'a alan eklemek) — tek işlem olurdu ama hesap açan sunucu fonksiyonunun sözleşmesini değiştirirdi; K1b'de toplu aktarma zaten aynı iki adımı kullanacak.
+
+---
+
+### Karar: Plan 2026-12-06: tam sıra korunur, kapsam dondurulur; yeni maddeler S0, K2, Y, YZ0, C6
+
+**Durum:** Kabul edildi · ROADMAP §4.27 "Sıra kararı (2026-12-06)"
+**Tarih:** 2026-12-06
+**Onaylayan:** Arda Bülent ("uygundur"; "mevcut tam sırayı koruyalım"; "kapsamı daha fazla genişletmeyelim, bundan sonra sadece yol haritamızı izleyelim")
+
+**Bağlam:** U3 bitince kurum sahibi U4'ü durdurup kapsamlı analiz istedi; analizden sonra aynı gün sekiz yeni başlık geldi (kurum kurulum süreci, görevlendirme ve yetki, K12Net karşılaştırması, dağıtım modeli, yazı ve dosya sınırları, Drive erişimi, yapay zekâ, süreç değerlendirmesi). Süreç değerlendirmesinde ajan iki risk söyledi: kapsam gerçek kurum olmadan büyüyor (canlıda henüz ders ataması yok) ve birleştirme canlıyı anında değiştiriyor. "İnce pilot" (zorunlular bitince pilota başlamak) önerildi.
+
+**Karar:**
+
+1. **Tam sıra korunur:** Faz 2'nin tamamı, Faz 3 sağlamlık ("daha kapsamlı test yaparak olası sorunları önleriz"), Faz 4 canlıya hazırlık, sonra C5 pilot. İnce pilot önerisi reddedildi.
+2. **Kapsam dondurulur.** Yeni istek fazın ortasında sıraya girmez; §4.27 "Pilot sonrası" satırına yazılır. Yalnız güvenlik açığı ve bozulma araya girer.
+3. **Faz 2'ye eklenenler:** S0 yazı ve dosya sınırları (güvenlik, küçük) · K2 kurum kurulum süreci · Y görevlendirme ve yetki (Faz 2 sonu; dört rol aynı kalır, ilk paket: ödemeleri görür/yönetir, tüm sınıfları görür, kurum geneline duyuru, ders programını düzenler; serbest rol editörü yok) · YZ0 yapay zekâ özelliklerinin yalnız demo arayüzü.
+4. **Faz 4'e eklenen:** C6 kademeli yayın (eski 2.9).
+5. **G1'de veli girişi:** aile tek numarayla ilk girişi yapar (öğrenci no + "Veliyim" + kurum ilk giriş kodu + kayıtlı telefon), sonra **kendi telefon numarasıyla** girer. Gerekçe: aynı öğrencinin iki velisi aynı numarayı paylaşınca kimin girdiği ayrılamıyordu; telefon ayırır ve kardeşleri kendiliğinden tek hesapta toplar.
+6. **Yapay zekâ (pilot sonrası, 6.6):** öğrenci profil analizi, yanlış defterindeki soruya benzer soru üretme (en çok 3), kurum profil analizi; dış API ile, sınırları ve ücretlendirmeyi kurum sahibi belirler. 6.6'nın koşulları geçerli (modele ad, telefon, TC gitmez; kurum başına bütçe sınırı). Demoda yalnız arayüz, düğme "demoda kullanılamaz" der.
+7. **Pilot sonrasına yazılanlar:** 4.22 süreç takibi (hiçbir faza bağlı değildi), K12Net boşlukları (`.ai/RAKIP_KARSILASTIRMA.md`), telefon kamerasıyla optik okuma, çok veritabanlı "hücre" yapısı.
+8. **Drive (U4):** erişim yalnız kuruma özel kurgulanacak; U4'ün tasarımı bununla başlar.
+
+**Yanında düzeltilen kayıtlar:** A3 ve 5.7 bitmiş ama satırları güncellenmemişti (A3'ün beş alt işi ✅; 5.7'yi A3c-2 #569 yapmıştı) — ikisi de ✅.
+
+**Alternatifler:** İnce pilot — gerçek geri bildirim daha erken gelirdi; kurum sahibi sağlamlık testlerini pilottan önce istedi. Yeni istekleri hemen sıraya almak — her gün sıra değişiyordu, bağlam ve takvim bozuluyordu.
+
+---
+
+### Karar: Kurum kurulum erişimi: platform operatörü kurumun kurulumunu süreli, denetlenen ve kurumun gördüğü bir hesapla yapar
+
+**Durum:** Kabul edildi (yön) · uygulama K2'de, önce ayrıntılı tasarım · ROADMAP K2
+**Tarih:** 2026-12-06
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** Kurum sahibi yeni kurumların ilk kurulumunu (dersler, kullanıcıları içeri aktarma, ders programı) kendisinin yapmasını istedi; kurum sonra isterse ekler ve siler. 2026-08-23 kararı platform operatörünü kurum içeriğinden ayırıyor ("Platform operatörü ayrı bir eksendir…"); aynı kararın 6. maddesi bu ihtiyacı öngörmüştü: "kurum yöneticisinin onayladığı, süreli ve her okuması denetlenen ayrı bir mekanizma".
+
+**Karar:**
+
+1. Operatör, platform panelinden bir kurum için **süreli kurulum erişimi** başlatır. Süre boyunca kurumda **"ORBIT Kurulum" etiketli geçici bir yönetici üyeliği** olur; kurum onu Üyeler'de görür.
+2. Her işlem kurum denetim kaydına operatörün adıyla düşer. Erişim "Teslim et" ile ya da süre dolunca kendiliğinden kapanır; kapandıktan sonra operatörün kurum içeriğine erişimi yine yoktur (2026-08-23 kararının 5. maddesi geçerli).
+3. **Onay:** kurumla yapılan sözleşmede yazılı olur (operatör KVKK'da "veri işleyen"). Kurumun yöneticisi varsa erişimi görebilir ve kapatabilir.
+4. **Kurulum sihirbazı** yönetici ekranındadır; hem operatör hem kurum yöneticisi kullanır, her adım gerçek durumu okur.
+5. Süre, onay kaydının biçimi ve sihirbazın adımları K2'nin tasarımında kurum sahibine sunulur.
+
+**Alternatifler:** Operatöre kalıcı "her şeyi okur" yetkisi — 2026-08-23 kararının gerekçesini (KVKK, "yazılımcılar öğrenci verisini göremez" satış cümlesi) yıkardı. Kurum yöneticisinin hesabıyla giriş yapmak (kimliğe bürünme) — kimin ne yaptığı denetim kaydında ayrılamazdı.
+
+---
+
+### Karar: Dağıtım modeli: tek kod, tek veritabanı (SaaS) kalır; tek bozulma herkese gitmesin diye kademeli yayın
+
+**Durum:** Kabul edildi · ROADMAP C6 (= 2.9), pilot sonrası "hücre"
+**Tarih:** 2026-12-06
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** Kurum sahibi sordu: yeni sürümler kurumlara adım adım nasıl verilecek, tek bir bozulmada bütün sistem çökmesin; yeni kurumlar geldikçe ayrı veritabanına mı geçilecek, SaaS mı, yoksa kurum kurum kurulum mu?
+
+**Karar:**
+
+1. **SaaS kalır:** tek kod, tek veritabanı, kurumlar satır düzeyinde güvenlik (RLS) ve bileşik anahtarlarla ayrık — bugünkü yapı.
+2. **Kademeli yayın (C6, Faz 4):** `main` önce demoya gider, canlıya ayrı ve onaylı bir yayın adımıyla geçer; yeni özellik kurum bazında açılır (önce pilot kurum); göçler geri alınabilir biçimde yazılır; geri dönüş tatbikatı T4'te.
+3. **Büyüyünce "hücre":** aynı kod, birkaç ayrı veritabanı projesi, her birinde belli sayıda kurum; bir hücredeki sorun ötekileri etkilemez, büyük ya da veri yerleşimi şartı olan kurum kendi hücresine alınır. Tetikleyici: kurum sayısı ya da sözleşme şartı (pilot sonrası).
+
+**Gerekçe:** Kurum başına ayrı veritabanı, 160'tan fazla göçü her kurumda ayrı uygulayıp izlemek demek; iki kişilik ekip için bakım yükü taşınmaz. Kurum başına kurulum, her güncellemeyi her kuruma ayrı götürmek demek. Bugünkü asıl risk veritabanı paylaşımı değil, birleştirmenin canlıyı anında değiştirmesi; kademeli yayın bunu çözer.
+
+**Alternatifler:** Kurum başına Supabase projesi — en güçlü ayrım, en yüksek bakım ve maliyet. Kurum sunucusuna kurulum — güncelleme ve destek yükü.
