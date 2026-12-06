@@ -54,7 +54,8 @@ describe("demo sitesi ikizlikleri (A2)", () => {
     expect(akis).toContain(`DEMO_PROJE: ${DEMO_SUPABASE_REF}`);
     expect(akis).toContain(`CANLI_PROJE: ${LIVE_SUPABASE_REF}`);
     expect(akis).toContain(`ORBIT_YEREL_SIFRE: ${DEMO_SITE_PASSWORD}`);
-    expect(akis).toContain("ref: demo");
+    // 2026-12-06: demo veritabanı da `main`'i izler (ayrı `demo` dalı eskimişti).
+    expect(akis).toContain("ref: main");
   });
 
   it("sıfırlama betiği demo işaretini aramadan hiçbir şey silmiyor", () => {

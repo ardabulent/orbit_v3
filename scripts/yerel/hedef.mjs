@@ -6,7 +6,7 @@
 // `supabase/tests/deployment/demoSite.test.ts` denetler.
 
 export const CANLI_PROJE = "vlduktyygzfjpjdzuhxy";
-export const DEMO_PROJE = "rkvlfqqhmgoygslvtchn";
+export const DEMO_PROJE = "xwsisbftwytzmwbetbzi";
 
 export function tohumHedefiUygunMu(apiUrl, demoIzni) {
   const host = new URL(apiUrl).hostname;
