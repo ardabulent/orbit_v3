@@ -279,19 +279,47 @@ p {
 
 /* Etiket: küçük çizgi + cümle düzeni (büyük harf yok) */
 .etiket {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 16px;
-  font-size: 14px;
-  font-weight: 600;
+  gap: 9px;
+  margin: 0 0 18px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
   color: var(--vurgu);
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.16);
 }
+/* Küçük yörünge sembolü: halka, ortada nokta, kenarda uydu. */
 .etiket > span {
-  width: 22px;
-  height: 2px;
-  background: var(--vurgu);
-  border-radius: 2px;
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.etiket > span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.etiket > span::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px #fff;
 }
 
 /* Kahraman */
@@ -1106,9 +1134,8 @@ h2 em {
 }
 .bolum.yz .etiket {
   color: #6d28d9;
-}
-.bolum.yz .etiket > span {
-  background: #6d28d9;
+  background: rgba(109, 40, 217, 0.08);
+  border-color: rgba(109, 40, 217, 0.18);
 }
 .yz-satirlar {
   display: grid;
