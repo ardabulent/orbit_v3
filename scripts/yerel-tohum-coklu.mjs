@@ -40,6 +40,7 @@ import {
   sifreyiAyarla,
   tablo,
 } from "./yerel/ortak.mjs";
+import { gorusmeVerisiniKur } from "./yerel/tohum-gorusme.mjs";
 import { ozellikleriKur } from "./yerel/tohum-ozellikler.mjs";
 
 // --- Sabit tohumlu rastgelelik ---------------------------------------------
@@ -1093,6 +1094,18 @@ async function kurumKur(OP, kurum, kurumSira) {
         ?.login_number,
     })),
     sonDenemeler,
+  });
+
+  // 17. Görüşme haftası (GH1, 2026-12-07): kaynaklar, formlar ve yanıtları,
+  // çevrim içi ders, öğretmen uygunluğu, haftalık ders saatleri.
+  await gorusmeVerisiniKur({
+    org,
+    ADM,
+    log,
+    siniflar,
+    ogretmenler,
+    kartOgretmen: ogretmenler[0],
+    kurumSira,
   });
   hesapDefteri.push(
     [
