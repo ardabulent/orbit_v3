@@ -932,17 +932,20 @@ async function kurumKur(OP, kurum, kurumSira) {
       "GET",
       `installments?plan_id=eq.${planId}&order=sequence_no&select=id,due_date`
     );
-    const odenen = taksitler
-      .filter(t => t.due_date < bugun && rnd() < PROFILLER[o.profil].odeme)
-      .map(t => t.id);
-    if (odenen.length)
-      await tablo(
-        "ödenen taksitler",
-        ADM,
-        "PATCH",
-        `installments?id=in.(${odenen.join(",")})`,
-        { paid_at: new Date().toISOString() }
-      );
+    // Ödeme vade gününde ya da birkaç gün sonra yapılmış sayılır (GH2,
+    // 2026-12-07): Genel Bakış'taki aylık tahsilat grafiği gerçekçi dağılsın.
+    const odenen = taksitler.filter(
+      t => t.due_date < bugun && rnd() < PROFILLER[o.profil].odeme
+    );
+    // Gecikme rastgele üreticiden çekilmez: sonraki adımların verisi değişmesin.
+    for (const [i, t] of odenen.entries()) {
+      const gecikme = (o.ad.length + i * 2) % 6;
+      const gunu = new Date(`${t.due_date}T10:00:00+03:00`);
+      gunu.setUTCDate(gunu.getUTCDate() + gecikme);
+      await tablo("ödenen taksit", ADM, "PATCH", `installments?id=eq.${t.id}`, {
+        paid_at: new Date(Math.min(gunu.getTime(), Date.now())).toISOString(),
+      });
+    }
   }
 
   // 13. Duyurular: genel, tarihli (sınav, etkinlik, toplantı), sınıfa özel.

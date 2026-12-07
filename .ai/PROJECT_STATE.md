@@ -195,6 +195,7 @@ client/src/
 │   ├── accountForRecord.ts / useOpenAccountForRecord.ts # Var olan öğrenci/veli kaydına hesap aç + bağla; liste fiş kapanınca tazelenir (1.7, 2026-10-23). Ekranı `pages/AssignAccountPopover.tsx` (öğrenci + veli ortak), pencere sayfada sabit: `OpenAccountHost.tsx` + `openAccountRequest.ts` → `OpenAccountDialog.tsx`
 │   ├── examGoalService.ts  # "Sınavım" kartı (GH8 = eski 4.22): öğrencinin hedef sınavı, okul/bölüm; hedef net `student_targets` toplam satırıyla tek kayıt (`exam_goal_of`, `save_my_exam_goal`); ekranı `components/education/examGoal/`
 │   ├── overviewService.ts  # Yönetici Genel Bakış kartlarının verisi
+│   ├── overviewTrendsService.ts # Yönetici Genel Bakış "Son haftalar" grafikleri: 8 haftalık devam, son 6 deneme neti, 6 aylık tahsilat (`admin_overview_trends`; ekranı `dashboards/OverviewTrendsPanel.tsx`, GH2)
 │   ├── attentionReasons.ts # Dikkat listesindeki öğrencinin nedenleri, ekranda okunacak haliyle
 │   ├── trackingService.ts  # Raporlar → Takip: `tracking_student_metrics` ham sayıları + kurum varsayılan sınırları (2026-11-24)
 │   ├── studentTargetService.ts # Hedef net (`student_targets`): oku, tek upsert ile yaz; kaldırma değeri boşaltır (4.10b). Ekranı `pages/tracking/StudentTargetsEditor.tsx`, öğrenci/veli `pages/StudentTargetsCard.tsx`

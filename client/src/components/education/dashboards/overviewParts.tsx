@@ -256,7 +256,7 @@ export function LessonsPanel({
           </h2>
           {showAttendance ? (
             <p className="mt-1 text-[11px] text-slate-500">
-              Yoklama sınıf başına günde bir kez alınır
+              Yoklama her ders için ayrı alınır
             </p>
           ) : null}
         </div>

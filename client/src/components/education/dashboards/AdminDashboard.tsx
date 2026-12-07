@@ -30,6 +30,7 @@ import {
   type AttentionItem,
   type QuickAction,
 } from "./overviewParts";
+import { OverviewTrendsPanel } from "./OverviewTrendsPanel";
 
 /**
  * Yönetici Genel Bakış.
@@ -95,6 +96,7 @@ export function AdminDashboard({
               overdueInstallments={overdueInstallments}
             />
           )}
+          <OverviewTrendsPanel onNavigate={onNavigate} />
           <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
             <AttentionPanel
               items={
