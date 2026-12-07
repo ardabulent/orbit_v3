@@ -2282,3 +2282,23 @@ section[id] {
     border-width: 28px;
   }
 }
+
+/* Destek e-postası (2026-12-08): 7/24 kartında düğme, metin içinde bağlantı,
+   alt bilgide adres. */
+.destek-posta {
+  margin-top: 22px;
+}
+.sss-kart p a,
+.sss-liste dd a {
+  color: var(--vurgu-koyu);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.alt-posta {
+  color: var(--yazi);
+  font-weight: 600;
+}
+.alt-posta:hover {
+  text-decoration: underline;
+}

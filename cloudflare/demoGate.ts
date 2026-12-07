@@ -177,7 +177,7 @@ export function renderGatePage(options: {
     ? `<p class="hata" role="alert">${escapeHtml(options.problem)}</p>`
     : "";
   const form = options.closed
-    ? `<p class="hata" role="alert">Demo şu anda kapalı. Erişim için ORBIT ekibiyle iletişime geçin.</p>`
+    ? `<p class="hata" role="alert">Demo şu anda kapalı. Erişim için <a href="mailto:destek@orbitk12.com">destek@orbitk12.com</a> adresine yazın.</p>`
     : `<form method="post" action="${GATE_PATH}" autocomplete="on">
         ${problem}
         <label>Kullanıcı adı<input name="ad" autocomplete="username" required maxlength="80" value="${escapeHtml(options.userValue ?? "")}"></label>
@@ -211,6 +211,7 @@ button:hover{background:#24324f}
 button:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
 .hata{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin:0 0 14px}
 .not{margin:18px 0 0;font-size:12px;color:#747b8a;text-align:center}
+.not a,.hata a{color:#1d4ed8;font-weight:600}
 .geri{display:block;margin-top:18px;text-align:center;font-size:14px;font-weight:600;color:#2f3a4f;text-decoration:none}
 .geri:hover{color:#172033;text-decoration:underline}
 </style>
@@ -222,7 +223,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
     <h1>Demo girişi</h1>
     <p class="aciklama">Size verilen kullanıcı adı ve şifreyle demoya girin. Demo örnek veriyle çalışır ve her gece sıfırlanır.</p>
     ${form}
-    <p class="not">Gerçek kişi bilgisi girmeyin.</p>
+    <p class="not">Gerçek kişi bilgisi girmeyin. Erişim için: <a href="mailto:destek@orbitk12.com">destek@orbitk12.com</a></p>
   </div>
   <a class="geri" href="${TANITIM_URL}">← ORBIT'i tanıyın</a>
 </main>
