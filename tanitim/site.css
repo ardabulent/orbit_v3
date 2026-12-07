@@ -291,35 +291,25 @@ p {
   background: rgba(37, 99, 235, 0.08);
   border: 1px solid rgba(37, 99, 235, 0.16);
 }
-/* Küçük yörünge sembolü: halka, ortada nokta, kenarda uydu. */
+/* Etiket sembolü: küçük sarı yıldız (2026-12-07, kurum sahibi). */
 .etiket > span {
-  position: relative;
   flex: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-}
-.etiket > span::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.etiket > span::after {
-  content: "";
-  position: absolute;
-  top: -3px;
-  right: -2px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 2px #fff;
+  width: 15px;
+  height: 15px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+  filter: drop-shadow(0 1px 1px rgba(180, 83, 9, 0.35));
 }
 
 /* Kahraman */
@@ -2224,5 +2214,51 @@ section[id] {
   }
   .destek {
     padding-top: 24px;
+  }
+}
+
+/* Sorular: sol sütun boş kalmasın; "sorunuz yok mu" kartı, bilgisayarda
+   kaydırırken yerinde kalır. */
+.sss > .belir:first-child {
+  position: sticky;
+  top: 110px;
+}
+.sss .aciklama {
+  margin-bottom: 28px;
+}
+.sss-kart {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 22px;
+  border-radius: 20px;
+  background: var(--gok);
+  border: 1px solid var(--cizgi);
+  max-width: 440px;
+}
+.sss-kart .ik {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.sss-kart .ik svg {
+  width: 22px;
+  height: 22px;
+}
+.sss-kart b {
+  display: block;
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.sss-kart p {
+  margin: 0 0 16px;
+  color: #2f3a4f;
+  font-size: 15px;
+}
+@media (max-width: 1000px) {
+  .sss > .belir:first-child {
+    position: static;
   }
 }
