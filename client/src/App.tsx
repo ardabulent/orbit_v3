@@ -12,6 +12,7 @@ const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const SetPassword = lazy(() => import("./pages/SetPassword"));
 const Platform = lazy(() => import("./pages/Platform"));
 const PublicForm = lazy(() => import("./pages/PublicForm"));
+const ApplicationStatus = lazy(() => import("./pages/ApplicationStatus"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 /**
@@ -59,6 +60,8 @@ function Router() {
       <Route path="/platform" component={Platform} />
       {/* U5a: kurumun paylaştığı girişsiz form (`/form?k=<anahtar>`). */}
       <Route path="/form" component={PublicForm} />
+      {/* U5b: başvuru durumu (kod + telefonun son 4 hanesi). */}
+      <Route path="/basvuru" component={ApplicationStatus} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

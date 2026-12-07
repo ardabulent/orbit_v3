@@ -17,6 +17,10 @@ import { checkHuman, humanCheckFailure } from "../_shared/humanCheck.ts";
  *              yanıt `internal_submit_form`'a gider: KVKK onayı, alan
  *              doğrulaması, kaynak başına saatte 20, form başına günde 500.
  *              Başarıda başvuru kodu döner.
+ *   `status` — U5b: başvuru kodu + telefonun son 4 hanesiyle durum
+ *              (`internal_lookup_form_response`; robot doğrulaması, kaynak
+ *              başına saatte 20, kod başına saatte 10). Yalnız durum, formun
+ *              adı, kurum ve tarih döner.
  *
  * Kural ve sınırlar SQL'de; bu dosyadaki kontroller güvenlik sınırı
  * değildir. Kaynak, Cloudflare'in yazdığı `cf-connecting-ip`'nin anahtarlı
@@ -32,6 +36,13 @@ const requestSchema = z.discriminatedUnion("action", [
     key: keySchema,
     answers: z.record(z.string().max(40), z.string().max(2000)),
     consent: z.boolean(),
+    captchaToken: z.string().max(2048).optional(),
+  }),
+  // U5b: başvuru kodu + telefonun son 4 hanesiyle durum (`/basvuru`).
+  z.object({
+    action: z.literal("status"),
+    code: z.string().trim().min(8).max(12),
+    last4: z.string().trim().min(4).max(4),
     captchaToken: z.string().max(2048).optional(),
   }),
 ]);
@@ -120,6 +131,49 @@ Deno.serve(async request => {
 
   const clientAddress = request.headers.get("cf-connecting-ip")?.trim() || null;
   if (!clientAddress) console.warn("[form-public] source header missing");
+
+  if (input.action === "status") {
+    // Yalnız durum, formun adı, kurum ve tarih döner; ad ya da telefon dönmez.
+    const { data: found, error: lookupError } = await adminClient
+      .rpc("internal_lookup_form_response", {
+        response_code: input.code,
+        last4: input.last4,
+        request_source: await sourceKey(
+          clientAddress ?? "bilinmiyor",
+          serviceRoleKey
+        ),
+        request_source_known: clientAddress !== null,
+      })
+      .maybeSingle<{
+        status: "ok" | "not_found" | "rate_limited";
+        response_status: string | null;
+        form_title: string | null;
+        organization_name: string | null;
+        created_at: string | null;
+      }>();
+    if (lookupError || !found) {
+      console.error("[form-public] lookup failed");
+      return jsonResponse({ error: "service_unavailable" }, 503, origin);
+    }
+    if (found.status === "rate_limited") {
+      return jsonResponse({ error: "rate_limited" }, 429, origin);
+    }
+    if (found.status !== "ok") {
+      return jsonResponse({ error: "not_found" }, 404, origin);
+    }
+    return jsonResponse(
+      {
+        data: {
+          status: found.response_status,
+          formTitle: found.form_title,
+          organizationName: found.organization_name,
+          createdAt: found.created_at,
+        },
+      },
+      200,
+      origin
+    );
+  }
 
   const { data: result, error: submitError } = await adminClient
     .rpc("internal_submit_form", {

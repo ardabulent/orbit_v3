@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   buildResponsesCsv,
+  CONVERTIBLE_TEMPLATES,
   loadFormResponses,
   RESPONSE_STATUS_LABEL,
   setFormResponseStatus,
@@ -18,11 +19,16 @@ import {
 } from "@/education/formService";
 import { formatTrDate, orbitLocalDate } from "@/education/trDate";
 import { downloadCsv } from "@/organization/accountListService";
+import { ConvertResponsePanel } from "./ConvertResponsePanel";
+import { RatingSummaryPanel } from "./RatingSummaryPanel";
 
 /**
  * Bir formun yanıtları (U5a): başvuru kodu, tarih, durum (Alındı /
  * İnceleniyor / Kabul / Ret), alanlar; Türkçe Excel CSV. Yanıtlar 1 yıl
  * sonra gece temizliğinde silinir.
+ *
+ * U5b: bursluluk / ön kayıt yanıtında "Öğrenciye çevir"; puan sorusu olan
+ * formda anket özeti.
  */
 export function FormResponsesDialog({
   form,
@@ -82,6 +88,10 @@ export function FormResponsesDialog({
             Excel'e aktar
           </button>
         </div>
+        {form.fields.some(field => field.type === "rating") &&
+        rows.length > 0 ? (
+          <RatingSummaryPanel formId={form.id} />
+        ) : null}
         {query.isLoading ? (
           <p className="text-[12px] text-slate-500">Yükleniyor…</p>
         ) : query.isError ? (
@@ -140,6 +150,22 @@ export function FormResponsesDialog({
                     ) : null
                   )}
                 </dl>
+                {CONVERTIBLE_TEMPLATES.includes(form.template) ? (
+                  <ConvertResponsePanel
+                    fields={form.fields}
+                    response={row}
+                    onConverted={() => {
+                      void queryClient.invalidateQueries({ queryKey: key });
+                      // Öğrenciler ve veliler listesi yeni kaydı göstersin.
+                      void queryClient.invalidateQueries({
+                        queryKey: ["education", "students"],
+                      });
+                      void queryClient.invalidateQueries({
+                        queryKey: ["education", "guardians"],
+                      });
+                    }}
+                  />
+                ) : null}
               </li>
             ))}
           </ul>

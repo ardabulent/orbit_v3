@@ -82,11 +82,27 @@ export function operationOf(url: string): string {
  *   - 23505: aynı kaydı ikinci kez ekleme
  *   - P0001: uygulamanın kendi kural mesajı ("bu sınav kapalı" gibi)
  *   - hata kaydının kendisi: döngüye girmesin
+ *   - oturumsuz sunucu fonksiyonlarının 4xx yanıtları (2026-12-07, U5b):
+ *     yanlış başvuru kodu, yanlış ilk giriş kodu, kapalı form, deneme
+ *     sınırı — ziyaretçinin girdisi, arıza değil. 5xx yine yazılır.
  * İptal edilen istekler (sayfadan ayrılma) ve çevrimdışılık buraya hiç
  * gelmez; gözcü onları baştan ayıklar.
  */
+const PUBLIC_FUNCTIONS = new Set([
+  "fonksiyon/form-public",
+  "fonksiyon/first-login",
+]);
+
 export function isExpectedFailure(failure: ServerFailure): boolean {
   if (failure.operation === "rpc/report_client_error") return true;
+  if (
+    PUBLIC_FUNCTIONS.has(failure.operation) &&
+    failure.status !== null &&
+    failure.status >= 400 &&
+    failure.status < 500
+  ) {
+    return true;
+  }
   if (
     failure.operation.startsWith("oturum/") &&
     failure.status !== null &&

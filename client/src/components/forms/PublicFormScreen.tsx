@@ -169,9 +169,18 @@ export function PublicFormScreen({ formKey }: { formKey: string | null }) {
             {sentCode}
           </p>
           <p className="mt-2 text-[12px] leading-5 text-emerald-900">
-            Bu kodu saklayın. Başvurunuzla ilgili kurumla görüşürken bu kodu
-            söyleyin.
+            {form.fields.some(field => field.type === "phone")
+              ? "Bu kodu saklayın. Başvurunuzun durumunu bu kod ve telefonunuzun son 4 hanesiyle sorgulayabilirsiniz."
+              : "Bu kodu saklayın; kurumla görüşürken bu kodu söyleyin."}
           </p>
+          {form.fields.some(field => field.type === "phone") ? (
+            <a
+              href={`/basvuru?kod=${sentCode}`}
+              className="mt-3 inline-flex h-10 items-center rounded-xl border border-emerald-300 bg-white px-4 text-[13px] font-bold text-emerald-900 hover:bg-emerald-100"
+            >
+              Durumu sorgula
+            </a>
+          ) : null}
         </div>
       </AuthShell>
     );

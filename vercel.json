@@ -64,7 +64,7 @@
   ],
   "rewrites": [
     {
-      "source": "/(sifre-sifirla|sifre-belirle|platform|form|404)",
+      "source": "/(sifre-sifirla|sifre-belirle|platform|form|basvuru|404)",
       "destination": "/index.html"
     }
   ]
