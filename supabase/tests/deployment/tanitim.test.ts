@@ -39,15 +39,13 @@ describe("tanıtım sayfası (orbit-tanitim)", () => {
       expect(sayfa).not.toMatch(/<style/i);
       expect(sayfa).not.toMatch(/<form/i);
       expect(sayfa).not.toMatch(
-        /(src|href)="https?:\/\/(?!orbit-demo\.ardaabulent71\.workers\.dev)/
+        /(src|href)="https?:\/\/(?!demo\.orbitk12\.com)/
       );
     }
   );
 
   it("'Demoya giriş' demo sitesine gider", () => {
-    expect(sayfa).toContain(
-      'href="https://orbit-demo.ardaabulent71.workers.dev/"'
-    );
+    expect(sayfa).toContain('href="https://demo.orbitk12.com/"');
   });
 
   it.each(sayfalar)(

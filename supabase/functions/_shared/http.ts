@@ -23,8 +23,9 @@
 const allowedOrigins = new Set(
   (
     Deno.env.get("ALLOWED_ORIGINS") ??
-    // Yalnız `ALLOWED_ORIGINS` sırrı yoksa. C1b geçişi boyunca iki barındırma.
-    "http://localhost:5173,http://127.0.0.1:5173,https://orbit-v3.ardaabulent71.workers.dev,https://orbit-v3-kappa.vercel.app"
+    // Yalnız `ALLOWED_ORIGINS` sırrı yoksa. Alan adı (2026-12-07):
+    // `app.orbitk12.com`; eski `workers.dev` ve Vercel adresleri geçiş boyunca.
+    "http://localhost:5173,http://127.0.0.1:5173,https://app.orbitk12.com,https://orbit-v3.ardaabulent71.workers.dev,https://orbit-v3-kappa.vercel.app"
   )
     .split(",")
     .map(origin => origin.trim())

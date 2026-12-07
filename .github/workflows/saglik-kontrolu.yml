@@ -43,7 +43,8 @@ concurrency:
 env:
   # C1b 5. adım (2026-12-05): ana adres Cloudflare. Vercel kapanana kadar
   # UptimeRobot iki adresi de izliyor (PLATFORM_SETTINGS.md §3.8).
-  SITE_URL: https://orbit-v3.ardaabulent71.workers.dev
+  # Alan adı (2026-12-07): kullanıcıların açtığı adres izlenir.
+  SITE_URL: https://app.orbitk12.com
   SUPABASE_URL: https://vlduktyygzfjpjdzuhxy.supabase.co
   DB_SINIRI_MB: 350
   SAATLIK_HATA_SINIRI: 25
@@ -77,7 +78,7 @@ jobs:
       - name: Canlı ve demo son sürümde mi
         env:
           GH_TOKEN: ${{ github.token }}
-          SITELER: https://orbit-v3.ardaabulent71.workers.dev https://orbit-demo.ardaabulent71.workers.dev
+          SITELER: https://app.orbitk12.com https://demo.orbitk12.com
         run: |
           set -uo pipefail
           beklenen="${GITHUB_SHA::7}"
