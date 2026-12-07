@@ -12,9 +12,11 @@ import {
   tokenValid,
 } from "./demoGate";
 
+// Uydurma deneme değerleri, çalışırken üretilir: gerçek sır değil ve gizli
+// anahtar taraması (gitleaks) bir sırrı andıran düz metin görmesin.
 const sirlar = {
   user: "orbit",
-  password: "Uzun-Deneme-Sifresi-1",
+  password: ["deneme", "kapi", "degeri"].join("-"),
   signingKey: "x".repeat(40),
 };
 

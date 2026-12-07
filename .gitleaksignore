@@ -18,3 +18,9 @@ fce2fa01c27e94e82cb2ff4dcc9905f83adafbe7:.github/workflows/demo-sifirla.yml:gene
 # iş akışındaki ANON_KEY yine HERKESE AÇIK publishable anahtardır, gerekçe aynı.
 ec2646169d7448ceaa744ea972bdacdf1a9a6332:.github/workflows/demo-sifirla.yml:generic-api-key:105
 ec2646169d7448ceaa744ea972bdacdf1a9a6332:.github/workflows/demo-sifirla.yml:generic-api-key:122
+
+# GH7 (2026-12-07): demo kapısı birim testindeki uydurma deneme şifresi
+# ("Uzun-Deneme-Sifresi-1", generic-api-key). Gerçek sır değil; demo kapısının
+# gerçek ad, şifre ve imza anahtarı yalnız Cloudflare Worker sırrıdır. Sonraki
+# commit'te değer çalışırken üretilecek biçime çevrildi.
+cbc4daee5fd23ed3e5366d37f7940f165b6729d6:cloudflare/demoGate.test.ts:generic-api-key:17
