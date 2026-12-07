@@ -25,8 +25,12 @@ describe("tanıtım sayfası (orbit-tanitim)", () => {
     expect(ayar.preview_urls).toBe(false);
   });
 
-  it("dış kaynak, betik ve form yok (veri toplamaz)", () => {
-    expect(sayfa).not.toMatch(/<script/i);
+  it("dış kaynak, satır içi betik/stil ve form yok (veri toplamaz)", () => {
+    // Yalnız kendi dosyalarımız: /site.js ve /site.css (CSP 'self').
+    const betikler = sayfa.match(/<script[^>]*>/gi) ?? [];
+    expect(betikler).toEqual(['<script src="/site.js" defer>']);
+    expect(sayfa).not.toMatch(/style="/i);
+    expect(sayfa).not.toMatch(/<style/i);
     expect(sayfa).not.toMatch(/<form/i);
     expect(sayfa).not.toMatch(
       /(src|href)="https?:\/\/(?!orbit-demo\.ardaabulent71\.workers\.dev)/
@@ -43,6 +47,8 @@ describe("tanıtım sayfası (orbit-tanitim)", () => {
     const basliklar = oku("tanitim/_headers");
     expect(basliklar).toContain("frame-ancestors 'none'");
     expect(basliklar).toContain("default-src 'none'");
+    expect(basliklar).toContain("script-src 'self'");
+    expect(basliklar).not.toContain("unsafe-inline");
   });
 });
 
