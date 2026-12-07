@@ -2049,3 +2049,180 @@ section[id] {
     gap: 16px;
   }
 }
+
+/* İki sayfa (2026-12-07): ana sayfanın "öne çıkanlar" kartları ve
+   Özellikler sayfasının başlığı. */
+.menu-baglantilar a[aria-current="page"] {
+  color: var(--yazi);
+  font-weight: 700;
+}
+.serit-alt {
+  display: grid;
+  justify-items: center;
+  gap: 48px;
+}
+.serit-alt .sayilar {
+  width: 100%;
+}
+.one-izgara {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.one-kart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px 24px 22px;
+  border-radius: 22px;
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  box-shadow: 0 18px 40px -30px rgba(23, 32, 51, 0.45);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.one-kart:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 26px 50px -30px rgba(23, 32, 51, 0.55);
+}
+.one-kart .ik {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  margin-bottom: 6px;
+}
+.one-kart .ik svg {
+  width: 22px;
+  height: 22px;
+}
+.one-kart h3 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: -0.025em;
+}
+.one-kart p {
+  margin: 0;
+  color: var(--ikincil);
+  font-size: 15px;
+}
+.one-gorsel {
+  display: block;
+  margin-top: 8px;
+  height: 170px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--gok);
+  border: 1px solid var(--cizgi);
+}
+.one-gorsel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+.one-bag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--yazi);
+}
+.one-bag svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s;
+}
+.one-kart:hover .one-bag svg {
+  transform: translateX(3px);
+}
+.sayfa-bas {
+  padding: 120px 0 64px;
+}
+.sayfa-bas h1 {
+  margin: 0 0 16px;
+  max-width: none;
+}
+.sayfa-bas .giris {
+  margin: 0 0 28px;
+  color: #2f3a4f;
+}
+.sayfa-ici {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sayfa-ici a {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--yazi);
+  transition: background 0.2s;
+}
+.sayfa-ici a:hover {
+  background: var(--yuzey);
+}
+@media (max-width: 1000px) {
+  .one-izgara {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Telefon düzeni (2026-12-07): bulutlar yazının üstüne gelmesin, telefon
+   çerçeveleri kesilmesin, bölümler sıkı ve net ayrılsın. */
+@media (max-width: 560px) {
+  .bulutlar {
+    display: none;
+  }
+  .kahraman {
+    padding: 56px 0 28px;
+  }
+  .sayfa-bas {
+    padding: 72px 0 40px;
+  }
+  .bolum {
+    padding: 64px 0 68px;
+  }
+  .bolum + .bolum:not(.koyu):not(.yz) {
+    border-top: 1px solid var(--cizgi);
+  }
+  .bolum-bas {
+    margin-bottom: 28px;
+  }
+  h2 {
+    font-size: 28px;
+  }
+  .aciklama {
+    font-size: 16px;
+  }
+  .ekran-kart:has(.telefon) {
+    padding: 24px 20px 0;
+  }
+  .ekran-kart .telefon {
+    width: 230px;
+    margin-bottom: -40px;
+  }
+  .ikili .ekran-kart,
+  .rol-panel .ekran-kart {
+    max-height: 430px;
+  }
+  .toplandi .parca {
+    opacity: 0.55;
+  }
+  .one-gorsel {
+    height: 150px;
+  }
+  .sayfa-ici a {
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+  .destek {
+    padding-top: 24px;
+  }
+}
