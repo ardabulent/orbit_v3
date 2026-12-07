@@ -86,9 +86,13 @@ function TrendCards({
   const prevWeek = weeks.at(-2);
   const lastExam = data.exams.at(-1);
   const prevExam = data.exams.at(-2);
-  const thisMonth = data.payments.at(-1);
-  const totalDue = data.payments.reduce((a, p) => a + p.due, 0);
-  const totalCollected = data.payments.reduce((a, p) => a + p.collected, 0);
+  // Tahsil oranı kapanmış aylardan: ayın başında "bu ay ₺0" yanıltıcı olur.
+  const closed = data.payments.slice(0, -1).filter(p => p.due > 0);
+  const months = closed.length > 0 ? closed : data.payments;
+  const totalDue = months.reduce((a, p) => a + p.due, 0);
+  const totalCollected = months.reduce((a, p) => a + p.collected, 0);
+  const collectionRate =
+    totalDue > 0 ? Math.min(100, (100 * totalCollected) / totalDue) : null;
 
   return (
     <>
@@ -146,12 +150,12 @@ function TrendCards({
       <TrendCard
         icon={CreditCard}
         title="Tahsilat"
-        value={thisMonth ? formatCurrency(thisMonth.collected) : "—"}
+        value={collectionRate === null ? "—" : `%${fmt1(collectionRate)}`}
         change={null}
         caption={
-          totalDue > 0
-            ? `Bu ay tahsil edilen · 6 ayda vadesi gelenin %${fmt1((100 * totalCollected) / totalDue)}'i tahsil edildi`
-            : "Bu ay tahsil edilen"
+          collectionRate === null
+            ? "Henüz vadesi gelen taksit yok"
+            : `Son ${months.length} ayda vadesi gelenin tahsil edilen payı · ${formatCurrency(totalCollected)}`
         }
         onOpen={() => onNavigate("Kayıt ve Ödemeler")}
       >
