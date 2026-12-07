@@ -950,7 +950,7 @@ h2 em {
   padding: 88px 0 72px;
 }
 .sayilar {
-  margin: 0 0 56px;
+  margin: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
@@ -992,22 +992,6 @@ h2 em {
     #000 90%,
     transparent
   );
-}
-.kayan-ic {
-  display: flex;
-  gap: 10px;
-  width: max-content;
-  animation: kay 70s linear infinite;
-}
-.kayan span {
-  padding: 9px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--cizgi);
-  background: var(--zemin-2);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ikincil);
-  white-space: nowrap;
 }
 .kayan:hover .kayan-ic {
   animation-play-state: paused;
@@ -1680,6 +1664,268 @@ section[id] {
   .kahraman-olcu,
   .vitrin .sahne,
   .vitrin .vitrin-ust {
+    animation: none;
+  }
+}
+
+/* SSS asistanı, formlar ve 7/24 destek (2026-12-07, kurum sahibi). */
+.iki-sutun.ikili {
+  align-items: center;
+}
+.ikili .ekran-kart {
+  max-height: 600px;
+}
+.madde-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.madde-liste li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--cizgi);
+  font-size: 15px;
+}
+.madde-liste li::before {
+  content: "✓";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--aksiyon);
+}
+.form-izgara {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.form-izgara figcaption {
+  padding: 14px 4px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ikincil);
+  text-align: center;
+}
+.form-izgara .tarayici {
+  border-radius: 14px;
+  border-bottom: 1px solid var(--cizgi-acik);
+}
+.form-izgara .ekran-kart {
+  padding: 22px 22px 0;
+}
+.form-ozellik {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+.form-ozellik li {
+  border-top: 2px solid var(--aksiyon);
+  padding-top: 18px;
+}
+.form-ozellik b {
+  display: block;
+  font-family: var(--display);
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.form-ozellik span {
+  color: var(--ikincil);
+  font-size: 15px;
+}
+.destek {
+  padding: 24px 0 112px;
+}
+.destek-kart {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 56px;
+  align-items: center;
+  padding: 56px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #9cc1e7 0%, #c9dcef 50%, #f4e6da 100%);
+}
+.destek-sayi {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(64px, 9vw, 120px);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: var(--aksiyon);
+}
+.destek-kart h2 {
+  margin-bottom: 12px;
+}
+.destek-kart p:not(.destek-sayi) {
+  margin: 0;
+  color: #2f3a4f;
+  font-size: 17px;
+  max-width: 46ch;
+}
+.destek-kart .madde-liste li {
+  border-top-color: rgba(23, 32, 51, 0.15);
+  color: var(--yazi);
+}
+@media (max-width: 1000px) {
+  .form-izgara,
+  .form-ozellik,
+  .destek-kart {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .destek-kart {
+    gap: 28px;
+    padding: 36px 28px;
+  }
+}
+@media (max-width: 560px) {
+  .destek {
+    padding: 8px 0 72px;
+  }
+  .destek-kart {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+}
+
+/* Kayan modül şeridi: iki sıra zıt yöne, her modülün yanında renkli simge
+   (uygulamanın simge seti, lucide, ISC). İmleç üstündeyken durur. */
+.serit-bolum {
+  padding: 104px 0 88px;
+}
+.serit-bas {
+  text-align: center;
+}
+.serit-bas .etiket {
+  justify-content: center;
+}
+.serit-bas h2 {
+  max-width: 22ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+.serit-bas .aciklama {
+  margin: 0 auto;
+}
+.kayan-alan {
+  display: grid;
+  gap: 14px;
+  margin: 44px 0 64px;
+}
+.kayan-ic {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  padding: 6px 0;
+}
+.sola .kayan-ic {
+  animation: kay 90s linear infinite;
+}
+.saga .kayan-ic {
+  animation: kay-ters 90s linear infinite;
+}
+@keyframes kay-ters {
+  from {
+    transform: translateX(calc(-50% - 6px));
+  }
+  to {
+    transform: none;
+  }
+}
+.cip {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px 8px 8px;
+  border-radius: 16px;
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+  box-shadow: 0 8px 20px -14px rgba(23, 32, 51, 0.45);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--yazi);
+}
+.ik {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.ik svg {
+  width: 20px;
+  height: 20px;
+}
+.ik-mavi {
+  background: linear-gradient(135deg, #60a5fa, #2563eb);
+}
+.ik-lacivert {
+  background: linear-gradient(135deg, #818cf8, #4338ca);
+}
+.ik-mor {
+  background: linear-gradient(135deg, #c084fc, #7c3aed);
+}
+.ik-turuncu {
+  background: linear-gradient(135deg, #fb923c, #ea580c);
+}
+.ik-camgobegi {
+  background: linear-gradient(135deg, #22d3ee, #0891b2);
+}
+.ik-yesil {
+  background: linear-gradient(135deg, #4ade80, #16a34a);
+}
+.ik-pembe {
+  background: linear-gradient(135deg, #f472b6, #db2777);
+}
+.ik-kirmizi {
+  background: linear-gradient(135deg, #f87171, #dc2626);
+}
+.ik-sari {
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+}
+.ik-gri {
+  background: linear-gradient(135deg, #94a3b8, #475569);
+}
+@media (max-width: 560px) {
+  .serit-bolum {
+    padding: 72px 0 64px;
+  }
+  .kayan-alan {
+    margin: 32px 0 44px;
+    gap: 10px;
+  }
+  .cip {
+    font-size: 14px;
+    padding: 6px 16px 6px 6px;
+    gap: 10px;
+    border-radius: 14px;
+  }
+  .ik {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .ik svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sola .kayan-ic,
+  .saga .kayan-ic {
     animation: none;
   }
 }
