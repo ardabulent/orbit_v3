@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { PlayCircle } from "lucide-react";
+import { FileText, PlayCircle } from "lucide-react";
 import {
   loadMyClassResources,
   RESOURCE_KIND_LABEL,
@@ -9,6 +9,7 @@ import { formatTrDate, orbitLocalDate } from "@/education/trDate";
 import { isDemoMode } from "@/auth/runtime";
 import { PageHeader } from "../shared";
 import { ResourcePlayerDialog } from "./ResourcePlayerDialog";
+import { openClassFileInNewTab } from "./openClassFile";
 
 /**
  * Öğrencinin "Kaynaklar" bölümü (U4a, 2026-12-07): kayıtlı olduğu bütün
@@ -52,13 +53,24 @@ export function StudentResourcesPage() {
               <li key={row.id}>
                 <button
                   type="button"
-                  onClick={() => setPlaying(row.id)}
+                  onClick={() =>
+                    row.kind === "file"
+                      ? void openClassFileInNewTab(row.id)
+                      : setPlaying(row.id)
+                  }
                   className="flex w-full items-center gap-3 py-3 text-left"
                 >
-                  <PlayCircle
-                    className="h-5 w-5 shrink-0 text-blue-600"
-                    aria-hidden
-                  />
+                  {row.kind === "file" ? (
+                    <FileText
+                      className="h-5 w-5 shrink-0 text-emerald-600"
+                      aria-hidden
+                    />
+                  ) : (
+                    <PlayCircle
+                      className="h-5 w-5 shrink-0 text-blue-600"
+                      aria-hidden
+                    />
+                  )}
                   <span className="min-w-0">
                     <span className="block text-[13px] font-semibold text-slate-800">
                       {row.title}

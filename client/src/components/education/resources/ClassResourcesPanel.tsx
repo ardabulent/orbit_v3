@@ -1,26 +1,36 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { PlayCircle, Plus } from "lucide-react";
+import { FileText, PlayCircle, Plus } from "lucide-react";
+import { useAuth } from "@/auth/useAuth";
 import { Input } from "@/components/ui/input";
 import { useSubjects } from "@/education/educationQueries";
 import {
   addClassResource,
   archiveClassResource,
+  CLASS_FILE_ACCEPT,
   loadClassResources,
   RESOURCE_KIND_LABEL,
+  uploadClassFile,
+  validateClassFile,
 } from "@/education/classResourceService";
 import { formatTrDate, orbitLocalDate } from "@/education/trDate";
 import { ResourcePlayerDialog } from "./ResourcePlayerDialog";
+import { openClassFileInNewTab } from "./openClassFile";
 
 /**
  * Sınıfın "Kaynaklar" bölümü (U4a, 2026-12-07) — sınıf detayında, öğretmen
  * ve yönetici için. Bağlantı listede yok; "Aç" sunucudan oynatma adresini
  * ister. Ekleme ve kaldırma yalnız sınıfın öğretmenine ve yöneticiye
  * (sunucu kuralı; `can_edit` yalnız düğmeleri gösterir).
+ *
+ * U4b: hassas belgeler bağlantı yerine ORBIT'e yüklenir (kapalı depo, 10 MB,
+ * sınıf başına 100); yeni sekmede beş dakikalık bağlantıyla açılır.
  */
 export function ClassResourcesPanel({ classId }: { classId: string }) {
   const queryClient = useQueryClient();
+  const { identity } = useAuth();
+  const organizationId = identity?.membership?.organizationId ?? null;
   const key = ["class-resources", classId] as const;
   const query = useQuery({
     queryKey: key,
@@ -31,6 +41,8 @@ export function ClassResourcesPanel({ classId }: { classId: string }) {
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
+  const [mode, setMode] = useState<"link" | "file">("link");
+  const [file, setFile] = useState<File | null>(null);
   const [subjectId, setSubjectId] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -45,15 +57,27 @@ export function ClassResourcesPanel({ classId }: { classId: string }) {
     setBusy(true);
     setProblem(null);
     try {
-      await addClassResource({
-        classId,
-        title,
-        url,
-        subjectId: subjectId || null,
-      });
-      toast.success("Kaynak eklendi");
+      if (mode === "file") {
+        if (!file || !organizationId) throw new Error("Bir dosya seçin.");
+        await uploadClassFile({
+          organizationId,
+          classId,
+          title,
+          file,
+          subjectId: subjectId || null,
+        });
+      } else {
+        await addClassResource({
+          classId,
+          title,
+          url,
+          subjectId: subjectId || null,
+        });
+      }
+      toast.success(mode === "file" ? "Belge yüklendi" : "Kaynak eklendi");
       setTitle("");
       setUrl("");
+      setFile(null);
       setSubjectId("");
       setAdding(false);
       await queryClient.invalidateQueries({ queryKey: key });
@@ -96,13 +120,24 @@ export function ClassResourcesPanel({ classId }: { classId: string }) {
             <li key={row.id} className="flex flex-wrap items-center gap-2 py-2">
               <button
                 type="button"
-                onClick={() => setPlaying(row.id)}
+                onClick={() =>
+                  row.kind === "file"
+                    ? void openClassFileInNewTab(row.id)
+                    : setPlaying(row.id)
+                }
                 className="flex min-w-0 flex-1 items-center gap-2 text-left"
               >
-                <PlayCircle
-                  className="h-4 w-4 shrink-0 text-blue-600"
-                  aria-hidden
-                />
+                {row.kind === "file" ? (
+                  <FileText
+                    className="h-4 w-4 shrink-0 text-emerald-600"
+                    aria-hidden
+                  />
+                ) : (
+                  <PlayCircle
+                    className="h-4 w-4 shrink-0 text-blue-600"
+                    aria-hidden
+                  />
+                )}
                 <span className="min-w-0">
                   <span className="block text-[12px] font-semibold text-slate-800">
                     {row.title}
@@ -149,6 +184,36 @@ export function ClassResourcesPanel({ classId }: { classId: string }) {
 
       {adding ? (
         <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+          <div
+            role="radiogroup"
+            aria-label="Kaynak türü"
+            className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1"
+          >
+            {(
+              [
+                ["link", "Bağlantı"],
+                ["file", "Belge yükle"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={mode === value}
+                onClick={() => {
+                  setMode(value);
+                  setProblem(null);
+                }}
+                className={`min-h-8 rounded-md text-[11px] font-bold ${
+                  mode === value
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-500"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold text-slate-600">
               Ad
@@ -160,18 +225,39 @@ export function ClassResourcesPanel({ classId }: { classId: string }) {
               onChange={event => setTitle(event.target.value)}
             />
           </label>
-          <label className="block">
-            <span className="mb-1 block text-[11px] font-bold text-slate-600">
-              Bağlantı
-            </span>
-            <Input
-              value={url}
-              maxLength={500}
-              inputMode="url"
-              placeholder="https://youtu.be/… ya da https://drive.google.com/…"
-              onChange={event => setUrl(event.target.value)}
-            />
-          </label>
+          {mode === "link" ? (
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-bold text-slate-600">
+                Bağlantı
+              </span>
+              <Input
+                value={url}
+                maxLength={500}
+                inputMode="url"
+                placeholder="https://youtu.be/… ya da https://drive.google.com/…"
+                onChange={event => setUrl(event.target.value)}
+              />
+            </label>
+          ) : (
+            <label className="block">
+              <span className="mb-1 block text-[11px] font-bold text-slate-600">
+                Belge (PDF, JPG, PNG, WEBP · en çok 10 MB)
+              </span>
+              <input
+                type="file"
+                accept={CLASS_FILE_ACCEPT}
+                onChange={event => {
+                  const chosen = event.target.files?.[0] ?? null;
+                  setFile(chosen);
+                  setProblem(chosen ? validateClassFile(chosen) : null);
+                  if (chosen && !title.trim()) {
+                    setTitle(chosen.name.replace(/\.[^.]+$/, "").slice(0, 120));
+                  }
+                }}
+                className="block w-full min-w-0 text-[12px] text-slate-700 file:mr-2 file:rounded-md file:border-0 file:bg-slate-200 file:px-3 file:py-1.5 file:text-[11px] file:font-bold"
+              />
+            </label>
+          )}
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold text-slate-600">
               Ders (isteğe bağlı)
@@ -189,13 +275,21 @@ export function ClassResourcesPanel({ classId }: { classId: string }) {
               ))}
             </select>
           </label>
-          <p className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-900">
-            YouTube “liste dışı” videosu ya da “Bağlantıya sahip herkes” ile
-            paylaşılmış Drive dosyası ekleyin. Bağlantı yalnız bu sınıfın
-            öğrencilerine ve öğretmenlerine açılır, ama açan biri onu dışarı
-            verebilir; hassas belgeleri (deneme kitapçığı, cevap anahtarı)
-            bağlantı olarak eklemeyin.
-          </p>
+          {mode === "link" ? (
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-900">
+              YouTube “liste dışı” videosu ya da “Bağlantıya sahip herkes” ile
+              paylaşılmış Drive dosyası ekleyin. Bağlantı yalnız bu sınıfın
+              öğrencilerine ve öğretmenlerine açılır, ama açan biri onu dışarı
+              verebilir; hassas belgeleri (deneme kitapçığı, cevap anahtarı)
+              “Belge yükle” ile ekleyin.
+            </p>
+          ) : (
+            <p className="rounded-lg bg-emerald-50 px-3 py-2 text-[11px] leading-4 text-emerald-900">
+              Belge ORBIT'in kapalı deposunda durur; yalnız bu sınıfın
+              öğrencileri ve öğretmenleri açabilir, açma bağlantısı beş dakikada
+              geçersiz olur. Sınıf başına en çok 100 belge.
+            </p>
+          )}
           {problem ? (
             <p role="alert" className="text-[11px] font-semibold text-rose-700">
               {problem}
@@ -204,11 +298,23 @@ export function ClassResourcesPanel({ classId }: { classId: string }) {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              disabled={busy || !title.trim() || !url.trim()}
+              disabled={
+                busy ||
+                !title.trim() ||
+                (mode === "link"
+                  ? !url.trim()
+                  : !file || Boolean(validateClassFile(file)))
+              }
               onClick={() => void submit()}
               className="h-8 rounded-lg bg-blue-600 px-3 text-[11px] font-bold text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              {busy ? "Ekleniyor…" : "Ekle"}
+              {busy
+                ? mode === "file"
+                  ? "Yükleniyor…"
+                  : "Ekleniyor…"
+                : mode === "file"
+                  ? "Yükle"
+                  : "Ekle"}
             </button>
             <button
               type="button"

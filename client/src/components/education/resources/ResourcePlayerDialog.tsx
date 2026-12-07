@@ -60,7 +60,7 @@ export function ResourcePlayerDialog({
             }`}
           >
             <iframe
-              src={query.data.embedUrl}
+              src={query.data.embedUrl ?? undefined}
               title={query.data.title}
               className="h-full w-full border-0"
               allow="encrypted-media; picture-in-picture; fullscreen"
