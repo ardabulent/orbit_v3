@@ -4,7 +4,8 @@
 //   - Kaynaklar (U4): sınıflara PDF föyler (kapalı depo, yalnız sınıf görür)
 //   - Formlar (U5): bursluluk, ön kayıt ve memnuniyet anketi, yanıtlarıyla
 //   - Çevrim içi ders (U1): hafta sonu derslerine bağlantı, öğretmen odası
-//   - Öğretmen uygunluğu (U2) ve sınıfların haftalık ders saatleri (U3)
+//   - Öğretmen uygunluğu (U2), ders saati çizelgesi ve sınıfların haftalık
+//     ders saatleri (U3); kurulum sihirbazı 10/10
 //
 // Yazma yolları uygulamanınkiyle aynıdır (aynı RPC'ler, aynı rol oturumları).
 // Tek fark form yanıtları: ziyaretçinin yolu robot doğrulamalı sunucu
@@ -77,6 +78,18 @@ export async function gorusmeVerisiniKur({
   kurumSira,
 }) {
   const T = await girisYap("kart öğretmeni", girisEpostasi(kartOgretmen.no));
+
+  // 0. Ders saati çizelgesi (Ayarlar → Ders saatleri): tohumun programıyla
+  // aynı (09:00'dan 40 dakikalık üç ders, 20 dakika teneffüs, yedi gün).
+  // Kurulum sihirbazının son adımı da tamamlanmış görünür.
+  await rpc("ders saati çizelgesi", ADM, "set_lesson_timetable", {
+    target_organization_id: org,
+    target_days: [1, 2, 3, 4, 5, 6, 7],
+    target_first_starts_at: "09:00",
+    target_lesson_minutes: 40,
+    target_break_minutes: 20,
+    target_lessons_per_day: 3,
+  });
 
   // 1. Kaynaklar: her sınıfa iki PDF föy (kart öğretmeninin sınıflarında
   // öğretmen yükler, diğerlerinde yönetici).
