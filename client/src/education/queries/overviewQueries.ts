@@ -1,6 +1,10 @@
 // Genel Bakış sorguları (dört rol) ve bugünün dersleri.
 // `educationQueries.ts`ten bölündü (2026-10-25, ana plan 5.3).
 import { useQuery } from "@tanstack/react-query";
+import {
+  loadOverviewTrends,
+  type OverviewTrends,
+} from "../overviewTrendsService";
 import { useAuth } from "@/auth/useAuth";
 import {
   loadAdminOverviewCounts,
@@ -167,4 +171,21 @@ export function useStudentOverdueInstallments(
     loadStudentOverdueInstallments,
     options
   );
+}
+
+/** GH2: yönetici Genel Bakış eğilim grafikleri. */
+export function useOverviewTrends(options?: UseOverviewOptions) {
+  const { identity } = useAuth();
+  const organizationId =
+    options?.organizationId ?? identity?.membership?.organizationId;
+  return useQuery<OverviewTrends, Error>({
+    queryKey: [
+      "education",
+      "overviewTrends",
+      { organizationId: organizationId ?? "" },
+    ] as const,
+    queryFn: () => loadOverviewTrends(organizationId as string),
+    enabled: (options?.enabled ?? true) && Boolean(organizationId),
+    staleTime: 5 * 60_000,
+  });
 }
