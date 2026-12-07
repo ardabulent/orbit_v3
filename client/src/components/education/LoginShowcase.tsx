@@ -34,8 +34,9 @@ const loginFeatures = [
     detail: "Taksitler, vadesi yaklaşanlar ve gecikmeler",
   },
   {
-    title: "Mesaj ve duyurular",
-    detail: "Öğretmen, öğrenci ve veli arasında kurum içi iletişim",
+    // Birebir mesajlaşma kapandı (U6); bugünkü iletişim duyuru + soru formu.
+    title: "Duyuru ve soru formu",
+    detail: "Hedefli duyurular; öğrenci ve veli kuruma ya da öğretmene sorar",
   },
   {
     title: "Haftalık gelişim raporu",

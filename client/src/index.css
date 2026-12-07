@@ -64,8 +64,19 @@
   --ring: #60a5fa;
 }
 
-* {
-  border-color: var(--border);
+/* Varsayılan kenar rengi ve düğme yazısı `base` katmanında (#570, GH3
+   2026-12-07): katmansız yazıldıklarında Tailwind'in `utilities` katmanını
+   eziyorlardı — `border-l-rose-500` gibi kenar renkleri ve düğmedeki
+   `text-[11px]` gibi yazı boyutları hiç uygulanmıyordu. Katmanda kalınca
+   sınıfı olmayan öğe yine bunları alır, sınıf yazılan yerde sınıf kazanır. */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  button,
+  input {
+    font: inherit;
+  }
 }
 html {
   min-width: 320px;
@@ -79,10 +90,6 @@ body {
   font-family:
     "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "DM Sans Variable",
     "DM Sans", ui-sans-serif, system-ui, sans-serif;
-}
-button,
-input {
-  font: inherit;
 }
 button:not(:disabled),
 a,
