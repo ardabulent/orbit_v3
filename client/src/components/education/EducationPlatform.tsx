@@ -1,3 +1,4 @@
+import { RegistrationTabs } from "./forms/RegistrationTabs";
 import { StudentResourcesPage } from "./resources/StudentResourcesPage";
 import { SetupAccessBanner } from "./SetupAccessBanner";
 import { SetupProgressCard } from "./dashboards/SetupProgressCard";
@@ -762,8 +763,8 @@ export function EducationPlatform({
           classes={activeClasses}
         />
       );
-    if (active === "Kayıt ve Ödemeler")
-      return (
+    if (active === "Kayıt ve Ödemeler") {
+      const payments = (
         <PaymentsPage
           role={role}
           paymentRows={activePayments}
@@ -805,6 +806,13 @@ export function EducationPlatform({
           }}
         />
       );
+      // U5a: yöneticiye "Ödemeler | Formlar"; veliye yalnız ödemeler.
+      return role === "admin" && !isDemoMode ? (
+        <RegistrationTabs payments={payments} />
+      ) : (
+        payments
+      );
+    }
     if (active === "Raporlar")
       return (
         <ReportsPage

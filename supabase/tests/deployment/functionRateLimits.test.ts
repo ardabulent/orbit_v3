@@ -39,6 +39,11 @@ const KAPIDAN_MUAF: Record<string, string> = {
   // başına saatte 10. Robot doğrulaması kapıdan önce.
   "first-login":
     "oturumsuz; sınır internal_claim_first_login'de (kaynak 300/saat, numara 10/saat)",
+  // U5a (2026-12-07): kurumun paylaştığı form bağlantısından girişsiz
+  // çağrılır; sınır SQL'de (`internal_submit_form`): kaynak başına saatte 20,
+  // form başına günde 500. Gönderimde robot doğrulaması önce.
+  "form-public":
+    "oturumsuz; sınır internal_submit_form'da (kaynak 20/saat, form 500/gün)",
 };
 
 function fonksiyonDizinleri(): string[] {
