@@ -14,7 +14,7 @@
 //
 // Çalıştırma (depo kökünden):
 //   SUPABASE_SERVICE_ROLE_KEY=<supabase status -o env> node scripts/tanitim-ekranlari.mjs
-// İsteğe bağlı: ORBIT_UYGULAMA (varsayılan http://127.0.0.1:5173),
+// İsteğe bağlı: TEMA=dark, ORBIT_UYGULAMA (varsayılan http://127.0.0.1:5173),
 // SUPABASE_URL (varsayılan http://127.0.0.1:55321), CHROME_PATH, YALNIZ=ad1,ad2.
 
 import { spawn } from "node:child_process";
@@ -30,6 +30,8 @@ const CHROME =
   "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const CIKTI = path.resolve("tanitim/ekranlar");
 const YALNIZ = process.env.YALNIZ ? process.env.YALNIZ.split(",") : null;
+// Tanıtım sayfası açık renkli (2026-12-07); ekranlar da açık temada.
+const TEMA = process.env.TEMA === "dark" ? "dark" : "light";
 
 function yerelMi(adres) {
   const host = new URL(adres).hostname;
@@ -60,6 +62,20 @@ const CEKIMLER = [
       { ad: "yonetici-sinavlar", sekme: "Sınavlar", sonra: "TYT Deneme 6" },
       { ad: "yonetici-odemeler", sekme: "Kayıt ve Ödemeler" },
       { ad: "yonetici-raporlar", sekme: "Raporlar" },
+      // Yapay zekâ kartları (GH4): kurum ve öğrenci profil analizi.
+      {
+        ad: "yz-kurum",
+        sekme: "Raporlar",
+        odak: "Kurum profil analizi",
+        kirp: 1,
+      },
+      {
+        ad: "yz-ogrenci",
+        sekme: "Raporlar",
+        sonra: ["Takip", "Esra Karaca"],
+        odak: "Öğrenci profil analizi",
+        kirp: 1,
+      },
       { ad: "yonetici-program", sekme: "Ders Programı" },
       { ad: "yonetici-iletisim", sekme: "İletişim" },
     ],
@@ -86,6 +102,12 @@ const CEKIMLER = [
     cekimler: [
       { ad: "ogrenci-genel", sekme: "Genel Bakış" },
       { ad: "ogrenci-yanlis", sekme: "Yanlış Defteri" },
+      {
+        ad: "yz-benzer",
+        sekme: "Yanlış Defteri",
+        odak: "Benzer soru",
+        kirp: 2,
+      },
     ],
   },
   {
@@ -241,13 +263,13 @@ async function main() {
         },
         sessionId
       );
-      // Koyu tema: tanıtım sayfası koyu.
+      // Tema: varsayılan açık (tanıtım sayfası açık renkli).
       await cdp.gonder("Page.navigate", { url: UYGULAMA }, sessionId);
       await bekle(1500);
       await degerlendir(
         cdp,
         sessionId,
-        `localStorage.setItem("orbit-tema", "dark"); true`
+        `localStorage.setItem("orbit-tema", ${JSON.stringify(TEMA)}); true`
       );
       await cdp.gonder(
         "Page.navigate",
@@ -263,10 +285,11 @@ async function main() {
             `  uyarı: "${cekim.sekme}" sekmesi bulunamadı (${cekim.ad}).`
           );
         await bekle(4000);
-        if (cekim.sonra) {
-          const ikinci = await degerlendir(cdp, sessionId, tikla(cekim.sonra));
+        const sonra = [].concat(cekim.sonra ?? []);
+        for (const metin of sonra) {
+          const ikinci = await degerlendir(cdp, sessionId, tikla(metin));
           if (!ikinci)
-            console.warn(`  uyarı: "${cekim.sonra}" bulunamadı (${cekim.ad}).`);
+            console.warn(`  uyarı: "${metin}" bulunamadı (${cekim.ad}).`);
           await bekle(3500);
         }
         // Açılan karşılama/gelişmeler pencereleri ekranı kapatmasın.
@@ -275,10 +298,48 @@ async function main() {
           sessionId,
           `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); window.scrollTo(0, 0); true`
         );
+        if (cekim.odak) {
+          // Metni taşıyan en küçük öğeyi ekranın ortasına getirir.
+          const odaklandi = await degerlendir(
+            cdp,
+            sessionId,
+            `(() => {
+              const m = ${JSON.stringify(cekim.odak)};
+              const adaylar = [...document.querySelectorAll("body *")].filter(
+                (e) => e.offsetParent !== null && e.textContent.trim().startsWith(m)
+              );
+              const hedef = adaylar[adaylar.length - 1];
+              if (!hedef) return false;
+              hedef.scrollIntoView({ block: "center" });
+              return true;
+            })()`
+          );
+          if (!odaklandi)
+            console.warn(`  uyarı: "${cekim.odak}" bulunamadı (${cekim.ad}).`);
+        }
+        let kesit = null;
+        if (cekim.odak && cekim.kirp) {
+          kesit = await degerlendir(
+            cdp,
+            sessionId,
+            `(() => {
+            const m = ${JSON.stringify(cekim.odak)};
+            const adaylar = [...document.querySelectorAll("body *")].filter(
+              (e) => e.offsetParent !== null && e.textContent.trim().startsWith(m)
+            );
+            let kart = adaylar[adaylar.length - 1];
+            for (let i = 0; i < ${cekim.kirp}; i++) {
+              kart = kart.parentElement?.closest('[class*="rounded"]') ?? kart;
+            }
+            const r = kart.getBoundingClientRect();
+            return { x: r.left + scrollX - 2, y: r.top + scrollY - 2, width: r.width + 4, height: r.height + 4, scale: 1 };
+          })()`
+          );
+        }
         await bekle(800);
         const { data } = await cdp.gonder(
           "Page.captureScreenshot",
-          { format: "webp", quality: 82 },
+          { format: "webp", quality: 82, ...(kesit ? { clip: kesit } : {}) },
           sessionId
         );
         writeFileSync(

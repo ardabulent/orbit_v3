@@ -8,7 +8,7 @@
       name="description"
       content="ORBIT; yoklama, deneme netleri, ödev, ödeme ve veli iletişimini tek kayıtta toplayan dershane yönetim sistemi."
     />
-    <meta name="theme-color" content="#0b1324" />
+    <meta name="theme-color" content="#e0f2fe" />
     <meta
       property="og:title"
       content="ORBIT · Dershaneler için yönetim sistemi"
@@ -39,13 +39,13 @@
     <header class="menu-kap">
       <nav class="menu" aria-label="Ana menü">
         <a class="marka" href="#icerik" aria-label="ORBIT ana sayfa">
-          <img src="/orbit-icon-beyaz.svg" alt="" width="28" height="30" />
+          <img src="/orbit-icon.svg" alt="" width="28" height="30" />
           <span>ORBIT</span>
         </a>
         <div class="menu-baglantilar">
+          <a href="#yapay-zeka">Yapay zekâ</a>
           <a href="#ozellikler">Modüller</a>
           <a href="#roller">Roller</a>
-          <a href="#yapay-zeka">Yapay zekâ</a>
           <a href="#paketler">Paketler</a>
           <a href="#sss">Sorular</a>
         </div>
@@ -68,7 +68,8 @@
             <p class="giris">
               Yoklamadan deneme netlerine, ödevden taksite ve veli raporuna
               kadar her şey aynı sistemde. Kim derse gelmedi, kimin neti düştü,
-              hangi ödeme yaklaşıyor: herkes zamanında görür.
+              hangi ödeme yaklaşıyor: herkes zamanında görür. Yapay zekâ da
+              öğrencinin ve kurumun güçlü ve zayıf yanlarını çıkarır.
             </p>
             <div class="eylem">
               <a
@@ -91,8 +92,8 @@
               <dd>4 ekran</dd>
             </div>
             <div>
-              <dt>Veri</dt>
-              <dd>Frankfurt</dd>
+              <dt>Yapay zekâ</dt>
+              <dd>3 analiz</dd>
             </div>
           </dl>
         </div>
@@ -271,6 +272,83 @@
               </ul>
             </article>
           </div>
+        </div>
+      </section>
+
+      <section class="bolum yz" id="yapay-zeka">
+        <div class="kap">
+          <div class="bolum-bas belir">
+            <p class="etiket"><span></span>Yapay zekâ</p>
+            <h2 class="genis">
+              Netleri, devamı ve yanlışları okur;
+              <em>ne yapılacağını söyler.</em>
+            </h2>
+            <p class="aciklama">
+              ORBIT'in yapay zekâsı kurumun kendi verisiyle çalışır: denemeler,
+              yanlış defteri, devam ve ödevler. Öğretmene, öğrenciye ve
+              yöneticiye tek tıkla okunabilir bir özet çıkarır.
+            </p>
+          </div>
+          <div class="yz-satirlar">
+            <article class="yz-satir belir">
+              <div>
+                <p class="yz-no">01</p>
+                <h3>Öğrenci profil analizi</h3>
+                <p>
+                  Öğrencinin denemelerinden, yanlış defterinden, devamından ve
+                  ödevlerinden kişisel çalışma özeti: konu konu güçlü ve zayıf
+                  alanlar, hedef nete göre gidişat ve gereken haftalık artış,
+                  öğrenciye ve veliye anlatılabilir kısa bir çalışma planı.
+                </p>
+              </div>
+              <img
+                src="/ekranlar/yz-ogrenci.webp"
+                width="2176"
+                height="258"
+                alt="Öğrenci profil analizi kartı: konu konu güçlü ve zayıf alanlar, hedef nete göre gidişat, kısa çalışma planı"
+                loading="lazy"
+              />
+            </article>
+            <article class="yz-satir belir">
+              <div>
+                <p class="yz-no">02</p>
+                <h3>Benzer soru üretme</h3>
+                <p>
+                  Öğrenci yanlış yaptığı soruyu defterine ekler; yapay zekâ aynı
+                  konudan benzer en çok üç soru üretir. Tekrar, tam eksik olan
+                  yerden yapılır.
+                </p>
+              </div>
+              <img
+                class="yz-dar"
+                src="/ekranlar/yz-benzer.webp"
+                width="1114"
+                height="339"
+                alt="Yanlış defterindeki bir soru kartı ve Benzer soru üret düğmesi"
+                loading="lazy"
+              />
+            </article>
+            <article class="yz-satir belir">
+              <div>
+                <p class="yz-no">03</p>
+                <h3>Kurum profil analizi</h3>
+                <p>
+                  Devam, deneme, ödev ve ödeme verilerinden kurumun güçlü ve
+                  zayıf yanları: netlerin düştüğü sınıf ve dersler, risk
+                  altındaki öğrenci grupları, önümüzdeki dört hafta için
+                  öncelikli üç öneri.
+                </p>
+              </div>
+              <img
+                src="/ekranlar/yz-kurum.webp"
+                width="2244"
+                height="294"
+                alt="Kurum profil analizi kartı: netlerin düştüğü sınıflar, risk altındaki öğrenciler, dört haftalık öneriler"
+                loading="lazy"
+              />
+            </article>
+          </div>
+          <p class="yz-not">Yapay zekâ, kurumun onayıyla açılır.</p>
         </div>
       </section>
 
@@ -473,8 +551,8 @@
               <dd>1 kayıt</dd>
             </div>
             <div class="belir">
-              <dt>Yedek</dt>
-              <dd>Her gece</dd>
+              <dt>Yapay zekâ aracı</dt>
+              <dd>3</dd>
             </div>
           </dl>
         </div>
@@ -488,16 +566,19 @@
             ><span>Dikkat listesi</span><span>Bursluluk formu</span
             ><span>Ön kayıt formu</span><span>Denetim kaydı</span
             ><span>Excel'den aktarma</span><span>Görevlendirme</span
-            ><span>Öğretmen uygunluğu</span><span>Kaynaklar</span>
-            <span>QR ile yoklama</span><span>Optik okuma</span
-            ><span>A/B kitapçık</span><span>Taksit hatırlatma</span
-            ><span>Program oluşturucu</span><span>Vekil öğretmen</span
-            ><span>Çevrim içi ders</span><span>Yanlış defteri</span
-            ><span>Sınavım kartı</span><span>Haftalık rapor</span
-            ><span>Dikkat listesi</span><span>Bursluluk formu</span
-            ><span>Ön kayıt formu</span><span>Denetim kaydı</span
-            ><span>Excel'den aktarma</span><span>Görevlendirme</span
-            ><span>Öğretmen uygunluğu</span><span>Kaynaklar</span>
+            ><span>Öğretmen uygunluğu</span><span>Kaynaklar</span
+            ><span>Öğrenci profil analizi</span><span>Benzer soru üretme</span
+            ><span>Kurum profil analizi</span> <span>QR ile yoklama</span
+            ><span>Optik okuma</span><span>A/B kitapçık</span
+            ><span>Taksit hatırlatma</span><span>Program oluşturucu</span
+            ><span>Vekil öğretmen</span><span>Çevrim içi ders</span
+            ><span>Yanlış defteri</span><span>Sınavım kartı</span
+            ><span>Haftalık rapor</span><span>Dikkat listesi</span
+            ><span>Bursluluk formu</span><span>Ön kayıt formu</span
+            ><span>Denetim kaydı</span><span>Excel'den aktarma</span
+            ><span>Görevlendirme</span><span>Öğretmen uygunluğu</span
+            ><span>Kaynaklar</span><span>Öğrenci profil analizi</span
+            ><span>Benzer soru üretme</span><span>Kurum profil analizi</span>
           </div>
         </div>
       </section>
@@ -704,73 +785,29 @@
                 loading="lazy"
               />
             </div>
-            <div class="telefon t2">
-              <img
-                src="/ekranlar/telefon-ogrenci.webp"
-                width="780"
-                height="1688"
-                alt="Telefonda öğrenci ekranı"
-                loading="lazy"
-              />
-            </div>
           </div>
         </div>
       </section>
 
-      <section class="bolum" id="yapay-zeka">
-        <div class="kap iki-sutun">
-          <div class="belir">
-            <p class="etiket">
-              <span></span>Yapay zekâ <b class="bayrak">Yakında</b>
-            </p>
-            <h2>Veriniz konuşsun</h2>
-            <p class="aciklama">
-              Denemelerden, yanlış defterinden ve devamdan kişisel çalışma
-              özeti; yanlış yapılan soruya benzer en çok üç soru; kurumun güçlü
-              ve zayıf yanları. Pilot döneminde, kurumun onayıyla açılacak.
-            </p>
-          </div>
-          <ol class="yz-liste belir">
-            <li>
-              <b>Öğrenci profil analizi</b
-              ><span
-                >Konu konu güçlü ve zayıf alanlar, hedefe göre gidişat.</span
-              >
-            </li>
-            <li>
-              <b>Benzer soru üretme</b
-              ><span>Yanlış defterindeki soruya benzer en çok üç soru.</span>
-            </li>
-            <li>
-              <b>Kurum profil analizi</b
-              ><span
-                >Düşen sınıflar ve dersler, önümüzdeki dört hafta için
-                öneriler.</span
-              >
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="bolum koyu" id="paketler">
+      <section class="bolum" id="paketler">
         <div class="kap">
           <div class="bolum-bas belir">
             <p class="etiket"><span></span>Paketler</p>
             <h2 class="genis">Kurumunuza göre</h2>
             <p class="aciklama">
-              Pilot dönem ücretsizdir. Sonrası kurumun büyüklüğüne ve şube
+              İlk 2 hafta ücretsiz deneyin. Sonrası kurumun büyüklüğüne ve şube
               sayısına göre teklif edilir.
             </p>
           </div>
           <div class="paketler">
             <article class="paket belir">
-              <h3>Pilot</h3>
-              <p class="paket-alt">Ücretsiz, 1–2 ay</p>
+              <h3>Ücretsiz deneme</h3>
+              <p class="paket-alt">2 hafta, ücretsiz</p>
               <ul>
                 <li>Bütün modüller</li>
                 <li>Öğrenci ve öğretmen aktarımı</li>
                 <li>Kurulum desteği</li>
-                <li>Haftalık geri bildirim görüşmesi</li>
+                <li>Yapay zekâ analizleri</li>
               </ul>
               <a
                 class="dugme ikincil tam"
@@ -783,7 +820,7 @@
               <h3>Kurum</h3>
               <p class="paket-alt">Teklif üzerine</p>
               <ul>
-                <li>Bütün modüller ve dört rol</li>
+                <li>Bütün modüller, dört rol ve yapay zekâ</li>
                 <li>Veli bildirimleri ve raporlar</li>
                 <li>Optik okuma ve sınav analizi</li>
                 <li>Gece yedekleme ve denetim kaydı</li>
@@ -813,29 +850,29 @@
         </div>
       </section>
 
-      <section class="bolum" id="guven">
+      <section class="bolum koyu" id="guven">
         <div class="kap">
           <div class="bolum-bas belir">
             <p class="etiket"><span></span>Güvenlik ve KVKK</p>
-            <h2 class="genis">Verileriniz sizin</h2>
+            <h2 class="genis">Güvenlik sonradan eklenmedi, baştan kuruldu</h2>
           </div>
           <dl class="guven-liste">
             <div class="belir">
-              <dt>Avrupa'da, ayrık</dt>
+              <dt>Her kurum ayrı</dt>
               <dd>
-                Veriler Frankfurt'ta. Her kurum yalnız kendi verisini görür;
-                yetki veritabanında denetlenir.
+                Her kurum yalnız kendi verisini görür. Kim neyi görebilir kararı
+                tarayıcıda değil, sunucuda ve veritabanında verilir.
               </dd>
             </div>
             <div class="belir">
-              <dt>İz ve yedek</dt>
+              <dt>İz ve şifreli yedek</dt>
               <dd>
-                Kim neyi değiştirdi denetim kaydında; her gece şifreli yedek
-                alınır.
+                Kim neyi değiştirdi denetim kaydında tutulur; her gece şifreli
+                yedek alınır.
               </dd>
             </div>
             <div class="belir">
-              <dt>Saklama süreleri</dt>
+              <dt>KVKK'ya göre saklama</dt>
               <dd>
                 Mesaj, form ve başvurular süresi dolunca kendiliğinden silinir;
                 kurum kapatma ve boşaltma akışı hazır.
@@ -845,7 +882,7 @@
         </div>
       </section>
 
-      <section class="bolum koyu" id="sss">
+      <section class="bolum" id="sss">
         <div class="kap iki-sutun sss">
           <div class="belir">
             <p class="etiket"><span></span>Sorular</p>
@@ -876,11 +913,12 @@
               </dd>
             </div>
             <div>
-              <dt>Verilerimiz nerede tutuluyor?</dt>
+              <dt>Verilerimiz güvende mi?</dt>
               <dd>
-                Avrupa'da (Frankfurt). Her kurum yalnız kendi verisini görür,
-                yetki sunucuda denetlenir, her gece yedek alınır, saklama süresi
-                dolan kayıtlar kendiliğinden silinir.
+                Evet. Her kurum yalnız kendi verisini görür ve yetki sunucuda
+                denetlenir; kim neyi değiştirdi denetim kaydında tutulur, her
+                gece şifreli yedek alınır, saklama süresi dolan kayıtlar
+                kendiliğinden silinir.
               </dd>
             </div>
             <div>
@@ -923,12 +961,9 @@
     <footer class="alt">
       <div class="kap alt-ic">
         <span class="marka"
-          ><img
-            src="/orbit-icon-beyaz.svg"
-            alt=""
-            width="22"
-            height="24"
-          /><span>ORBIT</span></span
+          ><img src="/orbit-icon.svg" alt="" width="22" height="24" /><span
+            >ORBIT</span
+          ></span
         >
         <span>© 2026 ORBIT Education · Tüm hakları saklıdır.</span>
       </div>

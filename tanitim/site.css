@@ -1,6 +1,7 @@
 /* ORBIT tanıtım sayfası (GH7, 2026-12-07). Dış kaynak yok.
    Yazı tipleri uygulamanınkiyle aynı (OFL, fonts/ içinde lisanslarıyla).
-   Tek vurgu rengi; koyu lacivert zemin, tek gri ailesi (soğuk).
+   Tek vurgu rengi; uygulamanın giriş ekranındaki açık gök mavisi zemin
+   (2026-12-07, kurum sahibi), yapay zekâ şeridi aynı ekranın laciverdi.
    Hareket: kaydırmaya bağlı belirme yalnız destekleyen tarayıcıda (CSS),
    dönen vitrin/gezgin site.js'te; "hareketi azalt" seçiliyse hepsi durur. */
 
@@ -43,20 +44,20 @@
 }
 
 :root {
-  --zemin: #0b1324;
-  --zemin-2: #0f1a30;
-  --yuzey: #131f38;
-  --cizgi: #223152;
-  --cizgi-acik: #2c3d63;
-  --yazi: #eef2f8;
-  --ikincil: #a9b5c9;
-  --soluk: #7b89a3;
-  --vurgu: #4f86f7;
-  --vurgu-koyu: #3a6fe0;
-  --iyi: #4fb38a;
-  --uyari: #d99a4e;
-  --tehlike: #d96a7a;
-  --golge: 0 24px 60px -20px rgba(3, 9, 24, 0.7);
+  --zemin: #f3f8fd;
+  --zemin-2: #e7f2fc;
+  --yuzey: #ffffff;
+  --cizgi: #d5e3f1;
+  --cizgi-acik: #bfd3ea;
+  --yazi: #172033;
+  --ikincil: #475569;
+  --soluk: #64748b;
+  --vurgu: #2563eb;
+  --vurgu-koyu: #1d4ed8;
+  --iyi: #15803d;
+  --uyari: #b45309;
+  --tehlike: #be123c;
+  --golge: 0 18px 40px -22px rgba(37, 64, 110, 0.35);
   --display: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --govde: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -72,7 +73,9 @@ body {
   font-family: var(--govde);
   font-size: 16px;
   color: var(--yazi);
-  background: var(--zemin);
+  background: var(--zemin)
+    linear-gradient(180deg, #e0f2fe 0%, #eaf5fe 560px, var(--zemin) 1200px)
+    no-repeat;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -83,7 +86,7 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.05;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 main,
@@ -165,7 +168,7 @@ p {
   gap: 24px;
   padding: 10px 10px 10px 18px;
   border-radius: 16px;
-  background: rgba(11, 19, 36, 0.82);
+  background: rgba(255, 255, 255, 0.8);
   border: 1px solid var(--cizgi);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -229,7 +232,7 @@ p {
 .dugme.ana {
   background: var(--vurgu);
   color: #fff;
-  box-shadow: 0 8px 24px -10px rgba(79, 134, 247, 0.8);
+  box-shadow: 0 8px 24px -10px rgba(37, 99, 235, 0.45);
 }
 .dugme.ana:hover {
   background: var(--vurgu-koyu);
@@ -277,14 +280,6 @@ p {
   background: var(--vurgu);
   border-radius: 2px;
 }
-.bayrak {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: rgba(217, 154, 78, 0.14);
-  color: var(--uyari);
-}
 
 /* Kahraman */
 .kahraman {
@@ -307,7 +302,7 @@ h1 {
 h1 em {
   display: block;
   font-style: normal;
-  color: var(--ikincil);
+  color: var(--vurgu);
 }
 .giris {
   max-width: 58ch;
@@ -350,7 +345,7 @@ h1 em {
   overflow: hidden;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 50px 100px -40px rgba(3, 9, 24, 0.95);
+    0 50px 100px -40px rgba(37, 64, 110, 0.28);
 }
 .tarayici-ust {
   display: flex;
@@ -387,7 +382,7 @@ h1 em {
   background: #18233b;
   border: 1px solid var(--cizgi-acik);
   box-shadow:
-    0 40px 80px -30px rgba(3, 9, 24, 0.95),
+    0 40px 80px -30px rgba(37, 64, 110, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .telefon img {
@@ -495,11 +490,11 @@ h1 em {
   padding: 12px 16px 12px 12px;
   border-radius: 14px;
   max-width: 300px;
-  background: rgba(19, 31, 56, 0.92);
+  background: rgba(255, 255, 255, 0.95);
   border: 1px solid var(--cizgi-acik);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 20px 40px -16px rgba(3, 9, 24, 0.9);
+  box-shadow: 0 20px 40px -16px rgba(37, 64, 110, 0.27);
   font-size: 14px;
   line-height: 1.3;
   opacity: 0;
@@ -700,7 +695,7 @@ h2 em {
   border: 1px solid var(--cizgi-acik);
   padding: 22px;
   box-shadow:
-    0 40px 80px -30px rgba(3, 9, 24, 0.95),
+    0 40px 80px -30px rgba(37, 64, 110, 0.28),
     0 0 0 6px rgba(79, 134, 247, 0.06);
 }
 .kayit-bas {
@@ -806,7 +801,7 @@ h2 em {
 }
 .gezgin-liste button:hover {
   color: var(--yazi);
-  background: rgba(19, 31, 56, 0.6);
+  background: rgba(255, 255, 255, 0.7);
 }
 .gezgin-liste b {
   display: block;
@@ -1005,7 +1000,7 @@ h2 em {
   margin: 0 -5%;
   border-radius: 2px 2px 16px 16px;
   background: linear-gradient(#26324c, #141d31);
-  box-shadow: 0 30px 60px -20px rgba(3, 9, 24, 0.9);
+  box-shadow: 0 30px 60px -20px rgba(37, 64, 110, 0.27);
 }
 .cihaz-sahne .telefon {
   position: absolute;
@@ -1020,43 +1015,72 @@ h2 em {
   right: 0;
   bottom: 0;
 }
-.cihaz-sahne .t2 {
-  right: 17%;
-  bottom: 60px;
-  z-index: 1;
-}
 
-/* Yapay zekâ */
-.yz-liste {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  counter-reset: yz;
+/* Yapay zekâ: uygulamanın giriş ekranındaki lacivert panel. Renk
+   değişkenleri bölüm içinde koyuya döner, bileşenler aynı kalır. */
+.bolum.yz {
+  --yazi: #eef2f8;
+  --ikincil: #b9c6db;
+  --soluk: #8e9fba;
+  --cizgi: rgba(255, 255, 255, 0.12);
+  --vurgu: #8fb4ff;
+  color: var(--yazi);
+  background: linear-gradient(145deg, #122747 0%, #173558 52%, #102744 100%);
 }
-.yz-liste li {
-  counter-increment: yz;
+.yz-satirlar {
   display: grid;
-  grid-template-columns: 40px 1fr;
-  padding: 20px 0;
-  border-top: 1px solid var(--cizgi);
+  gap: 20px;
 }
-.yz-liste li::before {
-  content: "0" counter(yz);
-  grid-row: span 2;
+.yz-satir {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 28px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--cizgi);
+}
+/* Metin üstte iki sütun (başlık | açıklama), gerçek kart altta tam genişlik:
+   kartın yazıları okunur kalsın. */
+.yz-satir > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  column-gap: 40px;
+  align-items: start;
+}
+.yz-satir > div > p:not(.yz-no) {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.yz-no {
+  margin: 0 0 10px;
   font-family: var(--display);
   font-weight: 700;
   font-size: 13px;
   color: var(--vurgu);
-  padding-top: 3px;
 }
-.yz-liste b {
-  font-family: var(--display);
-  font-size: 18px;
-  letter-spacing: -0.02em;
+.yz-satir h3 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
-.yz-liste span {
+.yz-satir p:not(.yz-no) {
+  margin: 0;
   color: var(--ikincil);
   font-size: 15px;
+}
+.yz-satir img.yz-dar {
+  max-width: 560px;
+}
+.yz-satir img {
+  border-radius: 14px;
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.55);
+}
+.yz-not {
+  margin: 20px 0 0;
+  font-size: 13px;
+  color: var(--soluk);
 }
 
 /* Paketler */
@@ -1071,7 +1095,7 @@ h2 em {
   padding: 30px 28px;
   border-radius: 16px;
   border: 1px solid var(--cizgi);
-  background: var(--zemin);
+  background: var(--yuzey);
 }
 .paket h3 {
   margin: 0;
@@ -1247,7 +1271,8 @@ h2 em {
   .kahraman-ic,
   .iki-sutun,
   .rol-panel,
-  .gezgin {
+  .gezgin,
+  .yz-satir > div {
     grid-template-columns: 1fr;
     gap: 32px;
   }
@@ -1325,10 +1350,6 @@ h2 em {
     position: static;
     transform: none;
     width: auto;
-  }
-  .cihaz-sahne .t2 {
-    right: 15%;
-    bottom: 40px;
   }
 }
 /* Telefon */
@@ -1443,4 +1464,16 @@ h2 em {
 
 section[id] {
   scroll-margin-top: 92px;
+}
+@media (max-width: 1000px) {
+  .yz-satir > div {
+    display: block;
+  }
+  .yz-satir > div > p:not(.yz-no) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .yz-satir {
+    padding: 20px;
+  }
 }
