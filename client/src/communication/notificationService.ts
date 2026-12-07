@@ -1,4 +1,11 @@
+import { isDemoSite } from "@/auth/runtime";
 import { supabase } from "@/lib/supabaseClient";
+import {
+  isDemoRead,
+  markDemoRead,
+  readDemoState,
+  type DemoReadState,
+} from "./demoReadState";
 import { userFacingErrorText } from "@/lib/userFacingError";
 
 /**
@@ -40,10 +47,46 @@ export type AppNotification = {
 
 export const NOTIFICATION_PAGE = 30;
 
+const tabStorage = () =>
+  typeof window !== "undefined" ? window.sessionStorage : undefined;
+
+/** Demo sitesinde bu sekmenin okundu bilgisi; canlıda hep boş (GH1b). */
+const demoState = (): DemoReadState | null =>
+  isDemoSite ? readDemoState(tabStorage()) : null;
+
+/**
+ * Okunmamış sorgusuna demo sekmesinin okundularını ekler: tek tek okunanlar
+ * ve "tümünü okundu" anından önce gelenler okunmamış sayılmaz.
+ */
+function withoutDemoRead<
+  Q extends {
+    not: (column: string, operator: string, value: string) => Q;
+    gt: (column: string, value: string) => Q;
+  },
+>(query: Q, state: DemoReadState | null): Q {
+  if (!state) return query;
+  let next = query;
+  if (state.ids.length > 0) {
+    next = next.not("id", "in", `(${state.ids.join(",")})`);
+  }
+  if (state.allBefore) next = next.gt("created_at", state.allBefore);
+  return next;
+}
+
+const demoReadAt = (
+  state: DemoReadState | null,
+  row: { id: string; created_at: string; read_at: string | null }
+): string | null =>
+  row.read_at ??
+  (state && isDemoRead(state, { id: row.id, createdAt: row.created_at })
+    ? row.created_at
+    : null);
+
 export async function loadNotifications(): Promise<{
   rows: AppNotification[];
   unreadCount: number;
 }> {
+  const demo = demoState();
   const [list, unread] = await Promise.all([
     supabase
       .from("notifications")
@@ -51,10 +94,13 @@ export async function loadNotifications(): Promise<{
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .limit(NOTIFICATION_PAGE),
-    supabase
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .is("read_at", null),
+    withoutDemoRead(
+      supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .is("read_at", null),
+      demo
+    ),
   ]);
   const error = list.error ?? unread.error;
   if (error) {
@@ -82,7 +128,7 @@ export async function loadNotifications(): Promise<{
       section: row.section,
       entityId: row.entity_id,
       createdAt: row.created_at,
-      readAt: row.read_at,
+      readAt: demoReadAt(demo, row),
     })),
     unreadCount: unread.count ?? 0,
   };
@@ -95,12 +141,17 @@ export async function loadUnreadNotifications(): Promise<{
   rows: AppNotification[];
   unreadCount: number;
 }> {
-  const { data, error, count } = await supabase
-    .from("notifications")
-    .select("id, kind, title, body, section, entity_id, created_at, read_at", {
-      count: "exact",
-    })
-    .is("read_at", null)
+  const demo = demoState();
+  const { data, error, count } = await withoutDemoRead(
+    supabase
+      .from("notifications")
+      .select(
+        "id, kind, title, body, section, entity_id, created_at, read_at",
+        { count: "exact" }
+      )
+      .is("read_at", null),
+    demo
+  )
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(UNREAD_PAGE);
@@ -129,7 +180,7 @@ export async function loadUnreadNotifications(): Promise<{
       section: row.section,
       entityId: row.entity_id,
       createdAt: row.created_at,
-      readAt: row.read_at,
+      readAt: demoReadAt(demo, row),
     })),
     unreadCount: count ?? data?.length ?? 0,
   };
@@ -137,6 +188,12 @@ export async function loadUnreadNotifications(): Promise<{
 
 /** Verilen bildirimleri ya da (boşsa) hepsini okundu işaretler. */
 export async function markNotificationsRead(ids?: string[]): Promise<void> {
+  // Demo sitesinde okundu bilgisi veritabanına yazılmaz: sonraki ziyaretçi
+  // bildirimleri dolu görsün (GH1b, #574).
+  if (isDemoSite) {
+    markDemoRead(tabStorage(), ids, new Date().toISOString());
+    return;
+  }
   const { error } = await supabase.rpc("mark_notifications_read", {
     target_ids: ids && ids.length > 0 ? ids : null,
   });

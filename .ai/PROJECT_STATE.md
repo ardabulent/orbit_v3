@@ -207,6 +207,7 @@ client/src/
 │   ├── auditService.ts     # İmleçli sayfalama; sıra sütunu `id`, `created_at` DEĞİL
 │   └── auditQueries.ts     # useInfiniteQuery
 ├── communication/          # Uygulama içi bildirim, SSS ve maskottan soru (birebir mesajlaşma 2026-12-05'te kaldırıldı, U6)
+│   ├── demoReadState.ts    # Demo sitesinde okundu bilgisi yalnız sekmede; okunmamış sorguları onu süzer (GH1b, #574)
 │   ├── notificationService.ts # Zil: son 30 bildirim, okunmamış sayısı, okundu işaretleme
 │   ├── updates.ts          # Girişteki "Gelişmeler" penceresi: okunmamışları türe göre grupla, oturumda bir kez (4.11). Ekranı `components/education/UpdatesDialog.tsx`
 │   ├── updatesSession.ts   # Çıkışta (`SIGNED_OUT`) "Gelişmeler gösterildi" işaretlerini siler; okunmamışlar her girişte gösterilir (2026-12-07)
