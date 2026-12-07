@@ -11,14 +11,14 @@
 | #   | K12Net modülü                    | ORBIT                                                                                                                                  | Durum |
 | --- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | 1   | Ajanda                           | Gün Planı: takvim, ay görünümü, görev panosu, sınav ve ders günleri                                                                    | ✅    |
-| 2   | Anket                            | Yok. U5 "Formlar: bursluluk, ön kayıt, anket"                                                                                          | 📋    |
+| 2   | Anket                            | Formlar (U5): memnuniyet anketi şablonu, 1–5 puan soruları, anket özeti (ortalama ve dağılım), Excel'e aktarma                         | ✅    |
 | 3   | Başarılarım                      | Rozet ya da başarı vitrini yok; öğrencinin net eğilimi ve haftalık raporu var                                                          | 🟡    |
 | 4   | Bilgi Belge Takip                | Öğrenci belgesi (kimlik, sağlık raporu vb.) yüklenip izlenmiyor                                                                        | ❌    |
-| 5   | Bursluluk Sınav Organizasyonu    | Yok. U5'te bursluluk başvuru formu planlı; sınav salonu ve sonuç ilanı yok                                                             | 📋    |
+| 5   | Bursluluk Sınav Organizasyonu    | Bursluluk başvuru formu (U5): girişsiz başvuru, başvuru kodu, durum sorgulama, öğrenciye çevirme; sınav salonu ve sonuç ilanı yok      | 🟡    |
 | 6   | Cep Telefonu ile Optik Okuma     | Optik okuyucunun `.dat` dosyası okunuyor (şablon, A/B kitapçık, cevap anahtarı); telefon kamerasıyla okuma yok                         | 🟡    |
 | 7   | Davranış                         | Öğretmenin öğrenci hakkında gözlem notu (Takip) var; davranış puanı ya da kural ihlali kaydı yok                                       | 🟡    |
 | 8   | Ders Dağıtım Programı            | Ders programı oluşturucu (U3): üç senaryo, öğretmen uygunluğu, uygula ve geri al                                                       | ✅    |
-| 9   | Döküman Yönetimi                 | Ödev ekleri var; kurum belgeleri ya da kaynak kütüphanesi yok. U4 "Kaynaklar: Drive / YouTube"                                         | 📋    |
+| 9   | Döküman Yönetimi                 | Kaynaklar (U4): sınıfa YouTube ve Google Drive/Dokümanlar bağlantısı (kilitli, yalnız sınıf) ve PDF/belge yükleme; ödev ekleri         | ✅    |
 | 10  | Etüt Yönetimi                    | Yok. Etüt dersi ders programına elle girilebilir; öğrenci etüt talebi ve öğretmen etüt saati yok                                       | ❌    |
 | 11  | Finans Analiz                    | Yıllık tahsilat toplamları, plan bazında ödenen/kalan; gelir-gider analizi yok                                                         | 🟡    |
 | 12  | Gradebook Not Defteri            | Yazılı notları, deneme netleri, okul quizi; dönem notu ya da ağırlıklı ortalama hesabı yok                                             | 🟡    |
@@ -37,7 +37,7 @@
 | 25  | Ödev Takip                       | Ödev, teslim, notlandırma, dosya eki, raporlarda ödev oranı                                                                            | ✅    |
 | 26  | Ölçme Değerlendirme              | Deneme (ders ders net), optik, sınıf karşılaştırma, net kartı, eğilim, CSV dışa aktarma                                                | ✅    |
 | 27  | Ön Muhasebe                      | Yalnız öğrenci tahsilatı (taksit planı); gider, fatura, kasa yok                                                                       | ❌    |
-| 28  | Ön Kayıt                         | Yok. U5'te ön kayıt formu planlı                                                                                                       | 📋    |
+| 28  | Ön Kayıt                         | Ön kayıt formu (U5): girişsiz başvuru, KVKK onayı, durum sorgulama, tek tıkla öğrenci kaydına çevirme                                  | ✅    |
 | 29  | Öğrenci Servisleri               | Yok                                                                                                                                    | ❌    |
 | 30  | Öğrenci-Veli Portalı             | Öğrenci ve veli rolleri: program, sınavlar, ödevler, yanlış defteri, ödemeler, haftalık rapor; veli çocuk seçici                       | ✅    |
 | 31  | Öğretmen Portalı                 | Öğretmen rolü: sınıfları, yoklama, sınav, ödev, takip, uygunluk, çevrim içi ders odası, branşları                                      | ✅    |
@@ -56,6 +56,8 @@
 | 44  | Ziyaretçi                        | Yok                                                                                                                                    | ❌    |
 
 **Özet:** 44 modülün 9'u ✅, 9'u 🟡, 4'ü 📋, 22'si ❌.
+
+> **Sonradan düzeltme (2026-12-07):** U4 (#617, #618) ve U5 (#619, #620) bitti ama bu tablo o PR'larda güncellenmedi. Anket, Döküman Yönetimi ve Ön Kayıt ✅, Bursluluk 🟡 oldu: **44 modülün 12'si ✅, 10'u 🟡, 0'ı 📋, 22'si ❌.**
 
 ## 2. ORBIT'te olup K12Net listesinde geçmeyenler
 
