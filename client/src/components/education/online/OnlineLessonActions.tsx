@@ -42,7 +42,19 @@ export function OnlineLessonActions({
   return (
     <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
       {join ? <JoinLessonButton entryId={entryId} /> : null}
-      {online.canEdit ? (
+      {online.canEdit && !online.hasLink ? (
+        // Bağlantısı olmayan derste yalnız simge (GH3, 2026-12-07): her dersin
+        // altında yazılı düğme program tablosunu kalabalıklaştırıyordu.
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          aria-label={`${lessonLabel} için çevrim içi ders bağlantısı ekle`}
+          title="Çevrim içi ders bağlantısı ekle"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-300 transition hover:bg-slate-100 hover:text-slate-600"
+        >
+          <Video className="h-3.5 w-3.5" aria-hidden />
+        </button>
+      ) : online.canEdit ? (
         <button
           type="button"
           onClick={() => setEditing(true)}
