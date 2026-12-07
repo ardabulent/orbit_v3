@@ -5779,5 +5779,6 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 2. **Ağırlık arayüzde:** ayrıntı ve teknik derinlik görüşmelerden sonraya. Ama güvenlik sınırı gevşetilmez: yetki sunucuda kalır, kilitli tablolar kilitli kalır, sahte veri canlıya girmez.
 3. **GH5 yalnız görünen yüz:** yönetici görevi tanımlar ve kaydeder; görev, Y'nin yetki altyapısı gelene kadar ek yetki vermez ve ekran bunu açıkça söyler. Böylece yarım bir yetki sistemi canlıya çıkmaz.
 4. **Görüşmelerden sonra:** Y, ardından Faz 3 ve Faz 4, sonra C5 pilot — 2026-12-06 kararının sırası geçerli.
+5. **Aynı gün eklenenler:** GH1b demoda okundu yazılmaz (#574; seçenekler: yalnız tarayıcı sekmesinde tutmak / demo veritabanında saatlik sıfırlama / dokunmamak — ilki seçildi, zamanlanmış iş eklemez); GH8 "Sınavım" kartı (4.22 öne alındı; seçenekler: kart / kart + kilometre taşları / yalnız öğretmen girer — kart seçildi; öğretmenin hedef neti ile tek kayıt); GH3'e #570 ve #577 (giriş ekranında logo karesi **siyah**, bilgisayardaki gibi).
 
 **Alternatifler:** Plana devam (Y'nin tasarımı) — görüşmeye yetişmez, gösterilecek bir şey üretmezdi. GH5'i tam yetkiyle yapmak — en geniş etki alanlı iş 1–2 güne sıkışır, güvenlik riski taşır.
