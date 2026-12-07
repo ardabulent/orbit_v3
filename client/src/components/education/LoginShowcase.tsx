@@ -123,7 +123,9 @@ export function LoginMobileHero() {
         className="absolute -right-20 -top-16 h-56 w-56 rounded-full bg-blue-500/35 blur-3xl"
       />
       <div className="relative flex items-center gap-2.5">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 p-2">
+        {/* Logo karesi her yerde siyah (#577, kurum sahibi 2026-12-07); koyu
+            bantta kaybolmasın diye ince açık çerçeve. */}
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-slate-950 p-2 ring-1 ring-white/20">
           <OrbitMark
             inverted
             priority
