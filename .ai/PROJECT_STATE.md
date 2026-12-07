@@ -239,8 +239,9 @@ client/src/
 │   ├── firstLoginCodeService.ts # Kurumun ilk giriş kodu (G1a): yönetici okur ve değiştirir
 │   ├── setupAccessService.ts # ORBIT kurulum erişimi, kurum tarafı (K2b): açık erişim ve kapatma; şeridi `components/education/SetupAccessBanner.tsx`
 │   ├── guardianAccountService.ts # Veli hesabı (G1b-1): öğrenci ya da yönetici açar (`create-guardian-account`), durum okuma; kartı `components/education/GuardianAccountCard.tsx`
-│   └── memberService.ts    # Kurum üyeleri: listeleme, şifre sıfırlama ve "İlk girişe döndür" (G1a), üye oluşturma, şubeler.
+│   ├── memberService.ts    # Kurum üyeleri: listeleme, şifre sıfırlama ve "İlk girişe döndür" (G1a), üye oluşturma, şubeler.
 │                           #   Giriş numarası kurulumu ve sıralama saf fonksiyonlarda
+│   └── staffDutyService.ts # Görevlendirme (GH5): yöneticinin öğretmene verdiği görevler (`staff_duties_of`, `assign_staff_duty`, `remove_staff_duty`); KAYDEDİLİR, HENÜZ YETKİ VERMEZ (Y). Ekranı `pages/SettingsDutiesSection.tsx`
 ├── platform/               # Platform operatörü paneli — dershane ağacından ayrı
 │   ├── PlatformShell.tsx   # Kabuk, sekmeler, boş durum
 │   ├── tabs.ts             # Sekme tanımları

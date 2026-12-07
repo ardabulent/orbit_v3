@@ -1,5 +1,6 @@
 import {
   Archive,
+  BadgeCheck,
   Bell,
   Clock,
   KeyRound,
@@ -24,6 +25,7 @@ export type SettingsCategoryId =
   | "kurulum"
   | "kurum"
   | "uyeler"
+  | "gorevler"
   | "hesaplar"
   | "bildirimler"
   | "cevrim-ici"
@@ -82,6 +84,15 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
     subtitle: "Kurum içi kullanıcı listesi",
     icon: Users,
     eyebrow: "Kullanıcılar ve roller",
+    roles: ADMIN_ONLY,
+  },
+  {
+    // GH5 (2026-12-07): öğretmene görev; henüz yetki vermez (Y'de).
+    id: "gorevler",
+    title: "Görevlendirme",
+    subtitle: "Öğretmene ek görev verin",
+    icon: BadgeCheck,
+    eyebrow: "Görev ve yetki",
     roles: ADMIN_ONLY,
   },
   {

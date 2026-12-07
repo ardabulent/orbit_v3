@@ -940,8 +940,13 @@ async function kurumKur(OP, kurum, kurumSira) {
     // Gecikme rastgele üreticiden çekilmez: sonraki adımların verisi değişmesin.
     for (const [i, t] of odenen.entries()) {
       const gecikme = (o.ad.length + i * 2) % 6;
-      const gunu = new Date(`${t.due_date}T10:00:00+03:00`);
+      let gunu = new Date(`${t.due_date}T10:00:00+03:00`);
       gunu.setUTCDate(gunu.getUTCDate() + gecikme);
+      // Son taksit son birkaç günde ödenmiş (GH3): "bu ay / bu hafta tahsil
+      // edilen" kartları demoda sıfır görünmesin.
+      if (i === odenen.length - 1) {
+        gunu = new Date(Date.now() - (o.ad.length % 4) * 86_400_000);
+      }
       await tablo("ödenen taksit", ADM, "PATCH", `installments?id=eq.${t.id}`, {
         paid_at: new Date(Math.min(gunu.getTime(), Date.now())).toISOString(),
       });

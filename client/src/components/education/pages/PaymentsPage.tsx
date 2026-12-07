@@ -101,16 +101,22 @@ export function PaymentsPage({
       />
 
       {role === "admin" && stats.length > 0 ? (
-        <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
-          {stats.map(stat => (
-            <StatCard
+        // Telefonda tutar kutusu tam satır, iki sayı yan yana (GH3,
+        // 2026-12-07): üç dar sütunda "₺300.000" kesiliyordu.
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+          {stats.map((stat, index) => (
+            <div
               key={stat.label}
-              label={stat.label}
-              value={stat.value}
-              detail={stat.detail}
-              icon={stat.icon}
-              tone={stat.tone}
-            />
+              className={index === 0 ? "col-span-2 sm:col-span-1" : undefined}
+            >
+              <StatCard
+                label={stat.label}
+                value={stat.value}
+                detail={stat.detail}
+                icon={stat.icon}
+                tone={stat.tone}
+              />
+            </div>
           ))}
         </div>
       ) : null}
