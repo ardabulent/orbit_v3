@@ -103,3 +103,49 @@ export async function submitPublicForm(input: {
   if (typeof code !== "string") throw new Error("Form gönderilemedi.");
   return code;
 }
+
+export type ApplicationStatus = {
+  status: "received" | "reviewing" | "accepted" | "rejected";
+  formTitle: string;
+  organizationName: string;
+  createdAt: string;
+};
+
+/**
+ * U5b: başvuru kodu + telefonun son 4 hanesiyle durum. Bulunamazsa `null`
+ * (kod ya da son 4 hane yanlış — ikisi ayrılmaz).
+ */
+export async function lookupApplication(input: {
+  code: string;
+  last4: string;
+  captchaToken: string | null;
+}): Promise<ApplicationStatus | null> {
+  const { data, error } = await supabase.functions.invoke("form-public", {
+    body: {
+      action: "status",
+      code: input.code.trim(),
+      last4: input.last4.trim(),
+      ...(input.captchaToken ? { captchaToken: input.captchaToken } : {}),
+    },
+  });
+  if (error) {
+    const body = await errorBodyOf(error);
+    if (body.error === "not_found" || body.error === "invalid_input") {
+      return null;
+    }
+    const messages: Record<string, string> = {
+      rate_limited: "Çok fazla deneme yapıldı; bir saat sonra tekrar deneyin.",
+      human_check_failed:
+        "Robot doğrulaması geçilemedi; sayfayı yenileyip tekrar deneyin.",
+      human_check_unavailable:
+        "Robot doğrulaması şu anda yapılamıyor; biraz sonra tekrar deneyin.",
+    };
+    throw new Error(
+      (typeof body.error === "string" && messages[body.error]) ||
+        "Sorgulama yapılamadı. Biraz sonra tekrar deneyin.",
+      { cause: error }
+    );
+  }
+  const row = (data as { data?: ApplicationStatus } | null)?.data;
+  return row ?? null;
+}

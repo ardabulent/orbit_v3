@@ -4,6 +4,7 @@ vi.mock("@/lib/supabaseClient", () => ({ supabase: {} }));
 
 import {
   buildResponsesCsv,
+  conversionDefaults,
   fieldIdFor,
   formPublicUrl,
   MAX_FORM_FIELDS,
@@ -71,5 +72,37 @@ describe("form yardımcıları", () => {
     const lines = csv.slice(1).trim().split("\r\n");
     expect(lines[0]).toBe("Başvuru kodu;Tarih;Durum;Öğrenci;Telefon");
     expect(lines[1]).toBe("B7K29QXA;7 Aralık 2026;Kabul;Ada Bir;5321112233");
+  });
+});
+
+describe("U5b: öğrenciye çevirme önerisi", () => {
+  it("şablon alanlarından öğrenci ve veli değerlerini önerir", () => {
+    expect(
+      conversionDefaults(TEMPLATES.pre_registration.fields, {
+        ogrenci: "Deniz Başvuru",
+        veli: "Ayten Başvuru",
+        veli_tel: "5334445566",
+      })
+    ).toEqual({
+      studentName: "Deniz Başvuru",
+      guardianName: "Ayten Başvuru",
+      guardianPhone: "5334445566",
+    });
+  });
+
+  it("özel formda ilk kısa yazıyı ve ilk telefonu kullanır", () => {
+    expect(
+      conversionDefaults(
+        [
+          { id: "ad", label: "Ad", type: "short_text", required: true },
+          { id: "tel", label: "Tel", type: "phone", required: true },
+        ],
+        { ad: "Ece", tel: "5321112233" }
+      )
+    ).toEqual({
+      studentName: "Ece",
+      guardianName: "",
+      guardianPhone: "5321112233",
+    });
   });
 });

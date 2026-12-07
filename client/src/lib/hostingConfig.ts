@@ -36,6 +36,8 @@ export const SPA_ROUTES = [
   "platform",
   // U5a (2026-12-07): girişsiz form, `/form?k=<anahtar>`.
   "form",
+  // U5b (2026-12-07): başvuru durumu, `/basvuru`.
+  "basvuru",
   "404",
 ] as const;
 

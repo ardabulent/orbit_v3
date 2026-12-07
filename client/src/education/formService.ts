@@ -190,6 +190,8 @@ export type FormResponse = {
   answers: Record<string, string>;
   status: "received" | "reviewing" | "accepted" | "rejected";
   createdAt: string;
+  /** U5b: öğrenciye çevrildiyse açılan öğrencinin kaydı. */
+  convertedStudentId?: string | null;
 };
 
 export const RESPONSE_STATUS_LABEL: Record<FormResponse["status"], string> = {
@@ -319,6 +321,7 @@ export async function loadFormResponses(
       answers: Record<string, string>;
       status: FormResponse["status"];
       created_at: string;
+      converted_student_id: string | null;
     }[]
   ).map(row => ({
     id: row.id,
@@ -326,6 +329,7 @@ export async function loadFormResponses(
     answers: row.answers ?? {},
     status: row.status,
     createdAt: row.created_at,
+    convertedStudentId: row.converted_student_id,
   }));
 }
 
@@ -355,4 +359,80 @@ export function buildResponsesCsv(
       ...fields.map(f => r.answers[f.id] ?? ""),
     ])
   );
+}
+
+// U5b: öğrenciye çevirme ve anket özeti ------------------------------------------
+
+/** Çevrilebilen şablonlar (sunucu kuralıyla aynı). */
+export const CONVERTIBLE_TEMPLATES: readonly FormTemplate[] = [
+  "scholarship",
+  "pre_registration",
+];
+
+/**
+ * Yanıttan öğrenci/veli değerlerinin önerisi: önce şablonun bilinen alanları
+ * (`ogrenci`, `veli`, `veli_tel`), yoksa ilk kısa yazı ve ilk telefon.
+ * Yönetici onaylamadan önce düzeltebilir.
+ */
+export function conversionDefaults(
+  fields: readonly FormField[],
+  answers: Record<string, string>
+): { studentName: string; guardianName: string; guardianPhone: string } {
+  const byId = (id: string) => answers[id] ?? "";
+  const firstOf = (type: FormFieldType) =>
+    answers[fields.find(field => field.type === type)?.id ?? ""] ?? "";
+  return {
+    studentName: byId("ogrenci") || firstOf("short_text"),
+    guardianName: byId("veli"),
+    guardianPhone: byId("veli_tel") || firstOf("phone"),
+  };
+}
+
+export async function convertFormResponse(input: {
+  responseId: string;
+  studentName: string;
+  guardianName: string;
+  guardianPhone: string;
+}): Promise<string> {
+  const { data, error } = await supabase.rpc("convert_form_response", {
+    target_response_id: input.responseId,
+    student_name: input.studentName,
+    guardian_name: input.guardianName,
+    guardian_phone: input.guardianPhone,
+  });
+  if (error) throw fail(error, "Öğrenci kaydı açılamadı.");
+  return data as string;
+}
+
+export type RatingSummary = {
+  fieldId: string;
+  label: string;
+  answered: number;
+  average: number | null;
+  /** 1'den 5'e kaç kişi. */
+  distribution: number[];
+};
+
+export async function loadRatingSummary(
+  formId: string
+): Promise<RatingSummary[]> {
+  const { data, error } = await supabase.rpc("form_rating_summary", {
+    target_form_id: formId,
+  });
+  if (error) throw fail(error, "Özet okunamadı.");
+  return (
+    (data ?? []) as {
+      field_id: string;
+      label: string;
+      answered: number;
+      average: number | string | null;
+      distribution: number[];
+    }[]
+  ).map(row => ({
+    fieldId: row.field_id,
+    label: row.label,
+    answered: Number(row.answered),
+    average: row.average === null ? null : Number(row.average),
+    distribution: row.distribution ?? [0, 0, 0, 0, 0],
+  }));
 }

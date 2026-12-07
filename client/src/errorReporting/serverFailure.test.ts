@@ -80,6 +80,30 @@ describe("sunucu hatasının sebebi (A3c-3)", () => {
     ).toBe(false);
   });
 
+  it("oturumsuz fonksiyonların 4xx'i ziyaretçi girdisidir; 5xx yazılır (U5b)", () => {
+    expect(
+      isExpectedFailure(
+        failure({ operation: "fonksiyon/form-public", status: 404 })
+      )
+    ).toBe(true);
+    expect(
+      isExpectedFailure(
+        failure({ operation: "fonksiyon/first-login", status: 401 })
+      )
+    ).toBe(true);
+    expect(
+      isExpectedFailure(
+        failure({ operation: "fonksiyon/form-public", status: 503 })
+      )
+    ).toBe(false);
+    // Oturumlu fonksiyonun 4xx'i eskisi gibi yazılır.
+    expect(
+      isExpectedFailure(
+        failure({ operation: "fonksiyon/create-member", status: 403 })
+      )
+    ).toBe(false);
+  });
+
   it("gövdeden yalnız kod biçimindeki değer alınır", () => {
     expect(codeFromBody({ code: "42501", message: "Ayşe yetkisiz" })).toBe(
       "42501"
