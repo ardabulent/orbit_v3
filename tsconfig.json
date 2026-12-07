@@ -1,5 +1,5 @@
 {
-  "include": ["client/src/**/*", "supabase/tests/**/*"],
+  "include": ["client/src/**/*", "supabase/tests/**/*", "cloudflare/**/*"],
   // Test dosyaları BİLEREK dışlanmıyor (#243). Dışlandıkları sürece
   // `pnpm check` — beş kapı komutundan biri ve zorunlu `quality-gate`'in
   // içinde — depodaki test kodunu hiç okumuyordu; vitest de tip denetlemiyor,

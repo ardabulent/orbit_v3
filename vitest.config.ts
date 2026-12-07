@@ -35,6 +35,8 @@ export default defineConfig({
       // kontrol ve kapının bu tarafta olması, kuralın ayrı bir CI işi olarak
       // eklenmeyi beklemeden yürürlüğe girmesi demek (**K-19**).
       "supabase/tests/deployment/**/*.test.ts",
+      // GH7 (2026-12-07): demo sitesinin kapı Worker'ı.
+      "cloudflare/**/*.test.ts",
     ],
   },
 });

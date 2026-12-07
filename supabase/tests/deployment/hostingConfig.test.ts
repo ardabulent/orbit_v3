@@ -170,10 +170,27 @@ describe("wrangler.demo.json (demo Worker, C1b 4. adım)", () => {
     expect(demo.name).toBe("orbit-demo");
   });
 
-  it("addan başka her ayar canlıyla birebir aynı", () => {
+  it("addan ve demo kapısından başka her ayar canlıyla birebir aynı", () => {
+    // GH7 (2026-12-07): demo sitesinin önünde kapı Worker'ı çalışır
+    // (`cloudflare/demo-kapisi.ts`); fark yalnız `main`, `assets.binding` ve
+    // `assets.run_worker_first`. Kalan her ayar canlıyla aynı kalmalı.
     const { name: _canliAdi, ...canliGeri } = canli;
-    const { name: _demoAdi, ...demoGeri } = demo;
-    expect(demoGeri).toEqual(canliGeri);
+    const {
+      name: _demoAdi,
+      main,
+      assets: demoAssets,
+      ...demoGeri
+    } = demo as { assets: Record<string, unknown> } & Record<string, unknown>;
+    const { binding, run_worker_first, ...demoAssetsGeri } = demoAssets;
+    expect(main).toBe("cloudflare/demo-kapisi.ts");
+    expect(binding).toBe("ASSETS");
+    // Kapı her istekte önce çalışmazsa dosyalar kapısız sunulur.
+    expect(run_worker_first).toBe(true);
+    expect({ ...demoGeri, assets: demoAssetsGeri }).toEqual(canliGeri);
+  });
+
+  it("canlıda kapı yok: canlı Worker'ın betiği yok", () => {
+    expect(canli.main).toBeUndefined();
   });
 });
 

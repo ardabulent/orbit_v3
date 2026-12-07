@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ORBIT · Dershaneler için yönetim sistemi</title>
+    <meta
+      name="description"
+      content="ORBIT; yoklama, deneme netleri, ödev, ödeme ve veli iletişimini tek yerde toplayan dershane yönetim sistemi."
+    />
+    <!-- GH7 (2026-12-07): tanıtım tek sayfası. Dış kaynak yok (yazı tipi, betik, görsel); "Demoya giriş" kapılı demo sitesine gider. -->
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+        line-height: 1.55;
+      }
+      a {
+        color: inherit;
+      }
+      .kap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      header.ust {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: rgba(15, 23, 42, 0.92);
+        backdrop-filter: blur(8px);
+        color: #fff;
+      }
+      header.ust .kap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+      }
+      .marka {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+      }
+      .kare {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        background: #020617;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+      }
+      .ad {
+        font-weight: 800;
+        font-size: 19px;
+        letter-spacing: -0.04em;
+      }
+      .alt {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        color: #7dd3fc;
+        text-transform: uppercase;
+        margin-top: -3px;
+      }
+      nav.menu {
+        display: flex;
+        gap: 22px;
+        font-size: 14px;
+        color: #cbd5e1;
+      }
+      nav.menu a {
+        text-decoration: none;
+      }
+      nav.menu a:hover {
+        color: #fff;
+      }
+      .dugme {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 44px;
+        padding: 0 20px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+        border: 0;
+      }
+      .dugme.ana {
+        background: #2563eb;
+        color: #fff;
+      }
+      .dugme.ana:hover {
+        background: #1d4ed8;
+      }
+      .dugme.ikinci {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+      }
+      .kahraman {
+        background: #0f172a;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+      }
+      .kahraman:before {
+        content: "";
+        position: absolute;
+        right: -120px;
+        top: -160px;
+        width: 520px;
+        height: 520px;
+        border-radius: 50%;
+        background: rgba(59, 130, 246, 0.35);
+        filter: blur(80px);
+      }
+      .kahraman .kap {
+        position: relative;
+        padding: 72px 20px 84px;
+        display: grid;
+        gap: 40px;
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: center;
+      }
+      .etiket {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #7dd3fc;
+      }
+      h1 {
+        font-size: 46px;
+        line-height: 1.08;
+        letter-spacing: -0.04em;
+        margin: 14px 0 16px;
+      }
+      .kahraman p.giris {
+        font-size: 18px;
+        color: #cbd5e1;
+        max-width: 560px;
+        margin: 0 0 28px;
+      }
+      .eylem {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .pano {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 22px;
+        padding: 18px;
+      }
+      .pano .satir {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.06);
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+      .pano .satir:last-child {
+        margin-bottom: 0;
+      }
+      .pano .deger {
+        font-weight: 800;
+        font-size: 20px;
+      }
+      .pano .not {
+        font-size: 12px;
+        color: #94a3b8;
+      }
+      .yesil {
+        color: #4ade80;
+      }
+      .kirmizi {
+        color: #fb7185;
+      }
+      section.bolum {
+        padding: 72px 0;
+      }
+      h2 {
+        font-size: 32px;
+        letter-spacing: -0.03em;
+        margin: 8px 0 12px;
+      }
+      p.alt-baslik {
+        color: #64748b;
+        margin: 0 0 32px;
+        max-width: 640px;
+        font-size: 16px;
+      }
+      .izgara {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .kart {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 20px;
+      }
+      .kart h3 {
+        font-size: 16px;
+        margin: 10px 0 6px;
+      }
+      .kart p {
+        margin: 0;
+        color: #64748b;
+        font-size: 14px;
+      }
+      .ikon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: #eff6ff;
+        color: #2563eb;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .roller {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .rol {
+        border-radius: 18px;
+        padding: 20px;
+        color: #fff;
+      }
+      .rol h3 {
+        margin: 0 0 8px;
+        font-size: 17px;
+      }
+      .rol ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 14px;
+        opacity: 0.92;
+      }
+      .rol.y {
+        background: #0f172a;
+      }
+      .rol.o {
+        background: #1d4ed8;
+      }
+      .rol.s {
+        background: #047857;
+      }
+      .rol.v {
+        background: #6d28d9;
+      }
+      .fark {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: 1fr 1fr;
+      }
+      .fark .kart ul {
+        margin: 8px 0 0;
+        padding-left: 18px;
+        color: #334155;
+        font-size: 14px;
+      }
+      .yz {
+        background: linear-gradient(135deg, #f5f3ff, #ffffff 50%, #eff6ff);
+        border: 1px solid #ddd6fe;
+        border-radius: 22px;
+        padding: 28px;
+      }
+      .yz .rozet {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #6d28d9;
+        background: #ede9fe;
+        border-radius: 999px;
+        padding: 3px 10px;
+      }
+      .guven {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .son {
+        background: #0f172a;
+        color: #fff;
+        border-radius: 26px;
+        padding: 44px;
+        text-align: center;
+      }
+      .son p {
+        color: #cbd5e1;
+        margin: 0 auto 24px;
+        max-width: 560px;
+      }
+      footer {
+        padding: 28px 0 40px;
+        color: #94a3b8;
+        font-size: 13px;
+        text-align: center;
+      }
+      @media (max-width: 960px) {
+        .kahraman .kap {
+          grid-template-columns: 1fr;
+          padding: 48px 20px 56px;
+        }
+        h1 {
+          font-size: 36px;
+        }
+        .izgara,
+        .roller {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .guven {
+          grid-template-columns: 1fr;
+        }
+        nav.menu {
+          display: none;
+        }
+      }
+      @media (max-width: 560px) {
+        h1 {
+          font-size: 30px;
+        }
+        h2 {
+          font-size: 26px;
+        }
+        .izgara,
+        .roller,
+        .fark {
+          grid-template-columns: 1fr;
+        }
+        section.bolum {
+          padding: 52px 0;
+        }
+        .son {
+          padding: 32px 20px;
+        }
+        .eylem .dugme {
+          flex: 1 1 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="ust">
+      <div class="kap">
+        <a class="marka" href="#"
+          ><span class="kare" aria-hidden="true">O</span
+          ><span
+            ><span class="ad">ORBIT</span><br /><span class="alt"
+              >Education</span
+            ></span
+          ></a
+        >
+        <nav class="menu" aria-label="Sayfa içi">
+          <a href="#ozellikler">Özellikler</a>
+          <a href="#roller">Roller</a>
+          <a href="#neden">Neden ORBIT</a>
+          <a href="#guven">Güvenlik</a>
+        </nav>
+        <a
+          class="dugme ana"
+          href="https://orbit-demo.ardaabulent71.workers.dev/"
+          >Demoya giriş</a
+        >
+      </div>
+    </header>
+
+    <main>
+      <section class="kahraman">
+        <div class="kap">
+          <div>
+            <span class="etiket">Dershaneler ve eğitim kurumları için</span>
+            <h1>Eğitim ekibinizin günlük ritmi, tek yerde.</h1>
+            <p class="giris">
+              Yoklama, deneme netleri, ödev, ödeme ve veli iletişimi aynı
+              sistemde. Kimin derse gelmediğini, hangi öğrencinin desteğe
+              ihtiyacı olduğunu ve hangi ödemenin yaklaştığını herkes zamanında
+              görür.
+            </p>
+            <div class="eylem">
+              <a
+                class="dugme ana"
+                href="https://orbit-demo.ardaabulent71.workers.dev/"
+                >Demoya giriş</a
+              >
+              <a class="dugme ikinci" href="#ozellikler">Neler yapabiliyor?</a>
+            </div>
+          </div>
+          <div class="pano" aria-label="Örnek kurum özeti">
+            <p class="not" style="margin: 0 0 10px">
+              Demo kurumundan örnek görünüm
+            </p>
+            <div class="satir">
+              <span>Haftalık devam<br /><span class="not">son hafta</span></span
+              ><span class="deger">%89,8</span>
+            </div>
+            <div class="satir">
+              <span
+                >Deneme net ortalaması<br /><span class="not"
+                  >öncekine göre</span
+                ></span
+              ><span class="deger"
+                >60,9
+                <span class="yesil" style="font-size: 13px">+0,5</span></span
+              >
+            </div>
+            <div class="satir">
+              <span>Tahsil oranı<br /><span class="not">son 3 ay</span></span
+              ><span class="deger">%83,3</span>
+            </div>
+            <div class="satir">
+              <span
+                >Dikkat isteyen öğrenci<br /><span class="not"
+                  >devam, ödev, net düşüşü</span
+                ></span
+              ><span class="deger kirmizi">4</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bolum" id="ozellikler">
+        <div class="kap">
+          <span class="etiket" style="color: #2563eb">Özellikler</span>
+          <h2>Dershanenin işleyişi için tasarlandı</h2>
+          <p class="alt-baslik">
+            Okul sistemlerinin genel modüllerinden değil, dershanenin
+            deneme–net–veli döngüsünden yola çıktık.
+          </p>
+          <div class="izgara">
+            <div class="kart">
+              <div class="ikon">✓</div>
+              <h3>Yoklama</h3>
+              <p>
+                Ders ders tek dokunuşla ya da QR kodla; devam oranı ve
+                devamsızlık raporu hazır.
+              </p>
+            </div>
+            <div class="kart">
+              <div class="ikon">◎</div>
+              <h3>Deneme ve optik</h3>
+              <p>
+                Optik okuyucunun dosyasını yükleyin; netler ders ders
+                hesaplanır, sınıflar karşılaştırılır.
+              </p>
+            </div>
+            <div class="kart">
+              <div class="ikon">✎</div>
+              <h3>Ödev</h3>
+              <p>
+                Dosya ekli ödev, teslim takibi, notlandırma; ödev oranı
+                raporlara girer.
+              </p>
+            </div>
+            <div class="kart">
+              <div class="ikon">₺</div>
+              <h3>Ödeme ve taksit</h3>
+              <p>
+                Taksit planı, gecikenler, veliye vade öncesi otomatik
+                hatırlatma.
+              </p>
+            </div>
+            <div class="kart">
+              <div class="ikon">!</div>
+              <h3>Takip ve dikkat listesi</h3>
+              <p>
+                Devamı, ödevi ya da neti düşen öğrenciyi sistem siz fark etmeden
+                söyler.
+              </p>
+            </div>
+            <div class="kart">
+              <div class="ikon">◷</div>
+              <h3>Ders programı</h3>
+              <p>
+                Öğretmen uygunluğuyla program oluşturucu, vekil öğretmen, çevrim
+                içi ders.
+              </p>
+            </div>
+            <div class="kart">
+              <div class="ikon">✉</div>
+              <h3>Duyuru ve formlar</h3>
+              <p>
+                Hedefli duyurular; bursluluk ve ön kayıt formları, tek tıkla
+                öğrenci kaydına çevirme.
+              </p>
+            </div>
+            <div class="kart">
+              <div class="ikon">▤</div>
+              <h3>Yanlış soru defteri</h3>
+              <p>
+                Öğrenci yanlışlarını fotoğrafla kaydeder; öğretmen ve veli de
+                görür.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bolum" id="roller" style="background: #fff">
+        <div class="kap">
+          <span class="etiket" style="color: #2563eb"
+            >Dört rol, tek sistem</span
+          >
+          <h2>Herkes kendi ekranında, aynı veriyle</h2>
+          <p class="alt-baslik">
+            Her kullanıcı yalnız kendisine açılan bilgiyi görür; yetki sunucuda
+            denetlenir.
+          </p>
+          <div class="roller">
+            <div class="rol y">
+              <h3>Yönetici</h3>
+              <ul>
+                <li>Kurumun günlük özeti</li>
+                <li>Raporlar ve dikkat listesi</li>
+                <li>Ödemeler, formlar, kurulum</li>
+              </ul>
+            </div>
+            <div class="rol o">
+              <h3>Öğretmen</h3>
+              <ul>
+                <li>Yoklama ve ödev</li>
+                <li>Sınav sonuçları, optik</li>
+                <li>Öğrenci gözlem notları</li>
+              </ul>
+            </div>
+            <div class="rol s">
+              <h3>Öğrenci</h3>
+              <ul>
+                <li>Program ve çevrim içi ders</li>
+                <li>Netlerim, Sınavım kartı</li>
+                <li>Yanlış soru defteri</li>
+              </ul>
+            </div>
+            <div class="rol v">
+              <h3>Veli</h3>
+              <ul>
+                <li>Devam, net, ödev durumu</li>
+                <li>Taksitler ve hatırlatma</li>
+                <li>Haftalık gelişim raporu</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bolum" id="neden">
+        <div class="kap">
+          <span class="etiket" style="color: #2563eb">Neden ORBIT</span>
+          <h2>Kâğıt, Excel ve dağınık mesajlaşmanın yerine</h2>
+          <div class="fark">
+            <div class="kart">
+              <h3>Kurulum günler değil saatler</h3>
+              <ul>
+                <li>Öğrenci ve öğretmen listesi Excel'den aktarılır</li>
+                <li>
+                  Şifre dağıtmak yok: aileler kurum koduyla ilk girişi kendileri
+                  yapar
+                </li>
+                <li>İsterseniz kurulumu ORBIT ekibi sizin adınıza yapar</li>
+              </ul>
+            </div>
+            <div class="kart">
+              <h3>Veli memnuniyeti ölçülür</h3>
+              <ul>
+                <li>
+                  Veli "çocuğum nasıl" diye aramadan raporu telefonunda görür
+                </li>
+                <li>Memnuniyet anketi ve puan özeti</li>
+                <li>Kuruma ve öğretmene soru formu</li>
+              </ul>
+            </div>
+          </div>
+          <div class="yz" style="margin-top: 16px">
+            <span class="rozet">Yapay zekâ · yakında</span>
+            <h3 style="margin: 10px 0 6px; font-size: 18px">
+              Öğrenci ve kurum profil analizi, benzer soru üretme
+            </h3>
+            <p style="margin: 0; color: #475569; font-size: 14px">
+              Denemelerden, yanlış defterinden ve devamdan kişisel çalışma
+              özeti; yanlış yapılan soruya benzer en çok üç soru. Pilot
+              döneminde, kurumun onayıyla açılacak.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="bolum" id="guven" style="background: #fff">
+        <div class="kap">
+          <span class="etiket" style="color: #2563eb">Güvenlik ve KVKK</span>
+          <h2>Verileriniz sizin</h2>
+          <div class="guven">
+            <div class="kart">
+              <h3>Avrupa'da, ayrık</h3>
+              <p>
+                Veriler Frankfurt'ta; her kurum yalnız kendi verisini görür,
+                yetki veritabanında denetlenir.
+              </p>
+            </div>
+            <div class="kart">
+              <h3>İz ve yedek</h3>
+              <p>
+                Kim neyi değiştirdi denetim kaydında; her gece şifreli yedek.
+              </p>
+            </div>
+            <div class="kart">
+              <h3>Saklama süreleri</h3>
+              <p>
+                Mesaj, form ve başvurular belirlenen sürenin sonunda
+                kendiliğinden silinir; kurum kapatma ve boşaltma akışı hazır.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bolum">
+        <div class="kap">
+          <div class="son">
+            <h2 style="margin-top: 0">Kendi gözünüzle görün</h2>
+            <p>
+              Demo, dört örnek kurumla gerçek uygulamadır. Size verilen
+              kullanıcı adı ve şifreyle girin; yönetici, öğretmen, öğrenci ve
+              veli olarak dolaşın.
+            </p>
+            <a
+              class="dugme ana"
+              href="https://orbit-demo.ardaabulent71.workers.dev/"
+              >Demoya giriş</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>© 2026 ORBIT Education · Tüm hakları saklıdır.</footer>
+  </body>
+</html>
