@@ -208,8 +208,8 @@ describe("surum.json (yayındaki sürüm, sağlık kontrolü okur)", () => {
   it("sağlık kontrolü aynı dosyayı canlı ve demo için okur", () => {
     const is = oku(".github/workflows/saglik-kontrolu.yml");
     expect(is).toContain(`/${VERSION_FILE}`);
-    expect(is).toContain("https://orbit-v3.ardaabulent71.workers.dev");
-    expect(is).toContain("https://orbit-demo.ardaabulent71.workers.dev");
+    expect(is).toContain("https://app.orbitk12.com");
+    expect(is).toContain("https://demo.orbitk12.com");
     // Okuma için yazma izni gerekmez; iş yalnız okur.
     expect(is).not.toMatch(/contents:\s*write/);
   });

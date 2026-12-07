@@ -37,9 +37,10 @@ import {
   konumuCoz,
 } from "./hata-coz/kaynakHaritasi.mjs";
 
-const SITE = (
-  process.env.ORBIT_SITE || "https://orbit-v3.ardaabulent71.workers.dev"
-).replace(/\/+$/, "");
+const SITE = (process.env.ORBIT_SITE || "https://app.orbitk12.com").replace(
+  /\/+$/,
+  ""
+);
 // Vercel'in derleme ortamıyla aynı ana sürüm (2026-12-05'te bununla birebir).
 const NODE_IMAGE = process.env.ORBIT_NODE_IMAGE || "node:22";
 

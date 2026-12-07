@@ -34,7 +34,7 @@ jobs:
     steps:
       - name: Canlı ve demo bu commit'e geçti mi
         env:
-          SITELER: https://orbit-v3.ardaabulent71.workers.dev https://orbit-demo.ardaabulent71.workers.dev
+          SITELER: https://app.orbitk12.com https://demo.orbitk12.com
         run: |
           set -uo pipefail
           beklenen="${GITHUB_SHA::7}"
@@ -58,7 +58,7 @@ jobs:
       - name: Tanıtım sayfası açılıyor mu
         run: |
           for deneme in 1 2 3; do
-            kod=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://orbit-tanitim.ardaabulent71.workers.dev/ || echo 000)
+            kod=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://orbitk12.com/ || echo 000)
             echo "deneme $deneme: HTTP $kod"
             [ "$kod" = "200" ] && exit 0
             sleep 20
