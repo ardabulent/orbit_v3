@@ -180,7 +180,7 @@
 - Tarayıcının geri tuşu sekmeler arasında gezer; adres değişmez
 - Ayrıntılar ortada açılan pencerede; form pencereleri numaralı adımlarla
 - "Gelişmeler" penceresi kişinin tercihi; tek anahtar
-- Depo gizliye alındı; CodeQL yüklemesiz koşar
+- Depo gizliye alındı; CodeQL yüklemesiz koşar (2026-12-07: yeniden herkese açık)
 - Günün olayları Gün Planı'nda ayrı şeritte, Genel Bakış'ta dikkat satırı olarak
 - Haftanın raporu sistem içinde; açılınca hesaplanır, rol başına şablon
 - Ödev ekleri gizli depoda; okuma ödeve bağlı, dosyalar kurumla birlikte silinir
@@ -4690,6 +4690,8 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 **Açık kalan:** Gizli anahtar taramasının ücretsiz bir karşılığı (ör. CI'da `gitleaks`) yeni bir bağımlılık demek; kurum sahibinin onayına bağlı.
 
 **Sonradan düzeltme (2026-12-02):** kurum sahibi onayladı (_"git leak ekleyebilirsin"_). `ci.yml`'e **Gizli Anahtar Taraması** işi eklendi: gitleaks v8.30.1 (imaj özetle sabit) yalnız PR'ın ya da push'un commit'lerini tarar, bulgu varsa kırmızı biter, değer maskelenir. Bütün geçmiş (574 commit) tarandı: tek bulgu, `PLATFORM_SETTINGS.md`'deki kasıtlı yanlış şifreli denetim tarifi; `.gitleaksignore`'da parmak iziyle ve gerekçesiyle. Kurum sahibi ayrıca `main-koruma` kuralının gizli depoda da etkin olduğunu panelden teyit etti. İşi zorunlu kontrollere eklemek panel işidir (ruleset).
+
+**Sonradan düzeltme (2026-12-07):** depo kurum sahibi tarafından **yeniden herkese açık** yapıldı (_"bunun yerine repoyu canlıya alayım, zaten henüz kişisel bilgi de yok, ticarileşmedim de?"_). Sebep: Aralık'ın Actions payı (Pro'nun dahil kullanımı, 16,09 $) 7 Aralık'ta bitti; Actions bütçesi 0 $ olduğu için yeni çalışmalar "startup_failure" ile durdu ve PR'lar birleşemedi. Ajan önerisi açmak yerine küçük bir Actions bütçesiydi; kurum sahibi açmayı seçti. Açmadan önce bütün geçmiş tarandı: gizli anahtar kalıbı yok (servis anahtarı, erişim jetonu, özel anahtar, şifreli veritabanı adresi; tek eşleşme yerel Docker test veritabanı), gerçek kişi verisi yok (telefonlar örnek), yedeğin gizli anahtarı hiç girmemiş. Herkese açılanlar: commit e-postaları ve `.ai/` belgeleri (altyapı ayrıntıları, `PLATFORM_SETTINGS.md` §5'teki bilinçli açıklar). Açıldıktan sonra ölçülen: `main-koruma` etkin (`branches/main` → `protected: true`), gizli anahtar taraması ve push koruması kendiliğinden açıldı (açık uyarı yok), güvenlik açığı bildirimi açık. CodeQL hâlâ `upload: never` ile koşar; yüklemeyi geri açmak ayrı bir iştir. **İlk gerçek kurum verisinden önce görünürlük yeniden değerlendirilir.** Aynı gün GitHub Actions'ta genel bir kesinti vardı (githubstatus: "major outage"); gecikmeli denetimlerin bir kısmı ondandı.
 
 ---
 
