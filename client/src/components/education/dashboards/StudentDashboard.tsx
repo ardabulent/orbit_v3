@@ -90,6 +90,7 @@ function StudentOverviewBody({
   return (
     <StudentOverviewSections
       studentId={studentId}
+      canEditGoal
       actions={STUDENT_ACTIONS}
       lessonsTitle="Bugünkü derslerim"
       emptyLessonsTitle="Bugün programda dersin yok"

@@ -1,4 +1,5 @@
 import { CalendarClock, ClipboardList, Trophy, UserX } from "lucide-react";
+import { ExamGoalCard } from "../examGoal/ExamGoalCard";
 import {
   useStudentExams,
   useStudentLessonsToday,
@@ -38,8 +39,11 @@ export function StudentOverviewSections({
   emptyLessonsTitle,
   extraAttention,
   onNavigate,
+  canEditGoal = false,
 }: {
   studentId: string;
+  /** GH8: "Sınavım" kartını düzenleme yalnız öğrencide (kullanıcı deneyimi). */
+  canEditGoal?: boolean;
   actions: QuickAction[];
   lessonsTitle: string;
   emptyLessonsTitle: string;
@@ -61,6 +65,11 @@ export function StudentOverviewSections({
   return (
     <>
       <ImportantNoticesPanel onNavigate={onNavigate} />
+      <ExamGoalCard
+        studentId={studentId}
+        canEdit={canEditGoal}
+        className="mt-5"
+      />
       {overviewQuery.isPending ? (
         <StatsSkeleton />
       ) : overviewQuery.isError || !overviewQuery.data ? (
