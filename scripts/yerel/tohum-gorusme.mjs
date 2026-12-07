@@ -76,6 +76,7 @@ export async function gorusmeVerisiniKur({
   ogretmenler,
   kartOgretmen,
   kurumSira,
+  kartOgrenciNo,
 }) {
   const T = await girisYap("kart öğretmeni", girisEpostasi(kartOgretmen.no));
 
@@ -262,6 +263,32 @@ export async function gorusmeVerisiniKur({
         target_hours: saat,
       });
     }
+  }
+
+  // 6. "Sınavım" (GH8): kart öğrencisi hazırlandığı sınavı ve hedefini yazar;
+  // hedef son denemesinin biraz üstünde (kart "hedefe kalan net" göstersin).
+  if (kartOgrenciNo) {
+    const S = await girisYap("kart öğrencisi", girisEpostasi(kartOgrenciNo));
+    const [ogr] = await tablo(
+      "kart öğrencisi",
+      S,
+      "GET",
+      "students?select=id&limit=1"
+    );
+    const kart = await rpc("sınavım", S, "exam_goal_of", {
+      target_student_id: ogr.id,
+    });
+    const son = kart?.recent?.at(-1)?.net;
+    const lgs = kurumSira === 3;
+    const yil = new Date(Date.now()).getUTCFullYear() + 1;
+    await rpc("sınavım", S, "save_my_exam_goal", {
+      target_exam_type: lgs ? "LGS" : "YKS",
+      target_exam_name: lgs ? null : "Sayısal",
+      target_exam_date: lgs ? `${yil}-06-13` : `${yil}-06-19`,
+      school: lgs ? "İstanbul Erkek Lisesi" : "Orta Doğu Teknik Üniversitesi",
+      program: lgs ? null : "Bilgisayar Mühendisliği",
+      goal_net: son ? Math.min(200, Math.ceil(Number(son) + 12)) : null,
+    });
   }
 
   log(

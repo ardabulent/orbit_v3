@@ -193,6 +193,7 @@ client/src/
 │   ├── newStudentFlow.ts   # "Yeni öğrenci" tek akışı: öğrenci + veli + sınıf (karar 2026-09-28)
 │   ├── bulkAccounts.ts     # Toplu hesap açma: `create-members-bulk`, 10'arlı partiler (1.8, 2026-10-23); ekranı `pages/BulkAccountsDialog.tsx`, fişler `credentials/PrintableSlipSheet.tsx`
 │   ├── accountForRecord.ts / useOpenAccountForRecord.ts # Var olan öğrenci/veli kaydına hesap aç + bağla; liste fiş kapanınca tazelenir (1.7, 2026-10-23). Ekranı `pages/AssignAccountPopover.tsx` (öğrenci + veli ortak), pencere sayfada sabit: `OpenAccountHost.tsx` + `openAccountRequest.ts` → `OpenAccountDialog.tsx`
+│   ├── examGoalService.ts  # "Sınavım" kartı (GH8 = eski 4.22): öğrencinin hedef sınavı, okul/bölüm; hedef net `student_targets` toplam satırıyla tek kayıt (`exam_goal_of`, `save_my_exam_goal`); ekranı `components/education/examGoal/`
 │   ├── overviewService.ts  # Yönetici Genel Bakış kartlarının verisi
 │   ├── overviewTrendsService.ts # Yönetici Genel Bakış "Son haftalar" grafikleri: 8 haftalık devam, son 6 deneme neti, 6 aylık tahsilat (`admin_overview_trends`; ekranı `dashboards/OverviewTrendsPanel.tsx`, GH2)
 │   ├── attentionReasons.ts # Dikkat listesindeki öğrencinin nedenleri, ekranda okunacak haliyle

@@ -1109,6 +1109,7 @@ async function kurumKur(OP, kurum, kurumSira) {
     ogretmenler,
     kartOgretmen: ogretmenler[0],
     kurumSira,
+    kartOgrenciNo: ogrenciHesap?.login_number ?? null,
   });
   hesapDefteri.push(
     [

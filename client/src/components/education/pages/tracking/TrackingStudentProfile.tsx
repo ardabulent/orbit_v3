@@ -1,4 +1,5 @@
 import { ArrowLeft } from "lucide-react";
+import { ExamGoalCard } from "../../examGoal/ExamGoalCard";
 import { AiFeatureCard } from "../../ai/AiFeatureCard";
 import { bandFor, evaluateOverall } from "@/education/tracking/trackingBands";
 import {
@@ -138,6 +139,12 @@ export function TrackingStudentProfile({
       )}
       {canEditTargets ? <StudentTargetsEditor row={row} /> : null}
       {canEditTargets ? <FollowupNotes studentId={row.studentId} /> : null}
+      {/* GH8: öğrencinin yazdığı "Sınavım" (salt okunur). */}
+      <ExamGoalCard
+        studentId={row.studentId}
+        canEdit={false}
+        className="mt-4"
+      />
       {/* GH4: yapay zekâ öğrenci analizi (yalnız arayüz). */}
       <AiFeatureCard kind="student" className="mt-4" />
     </section>
