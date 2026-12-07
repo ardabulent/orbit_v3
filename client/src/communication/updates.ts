@@ -73,7 +73,8 @@ export function groupUpdates(
   };
 }
 
-const shownKey = (userId: string) => `orbit:gelismeler:${userId}`;
+const SHOWN_PREFIX = "orbit:gelismeler:";
+const shownKey = (userId: string) => `${SHOWN_PREFIX}${userId}`;
 
 /**
  * Bu sekmenin oturumunda pencere gösterildi mi. Sekme depolaması
@@ -103,6 +104,27 @@ export function markUpdatesShown(
     return true;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Çıkışta bütün işaretleri siler (kurum sahibi, 2026-12-07): "Gördüm"
+ * denmemiş (kırmızı) bildirimler bir sonraki girişte pencereyle yeniden
+ * gösterilir. Sayfa yenilemek işareti silmez; yalnız oturumdan çıkış
+ * (`updatesSession.ts`).
+ */
+export function clearUpdatesShown(storage: Storage | undefined): void {
+  if (!storage) return;
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (key?.startsWith(SHOWN_PREFIX)) keys.push(key);
+    }
+    for (const key of keys) storage.removeItem(key);
+  } catch {
+    // Depolama okunamıyorsa işaret de yazılamamıştır; silinecek bir şey yok.
+    return;
   }
 }
 

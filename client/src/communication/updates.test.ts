@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AppNotification } from "./notificationService";
 import {
   groupUpdates,
+  clearUpdatesShown,
   markUpdatesShown,
   shouldOpenUpdates,
   wasUpdatesShown,
@@ -27,6 +28,15 @@ class MemoryStorage {
   }
   setItem(key: string, value: string) {
     this.map.set(key, value);
+  }
+  removeItem(key: string) {
+    this.map.delete(key);
+  }
+  key(index: number) {
+    return [...this.map.keys()][index] ?? null;
+  }
+  get length() {
+    return this.map.size;
   }
 }
 
@@ -92,6 +102,18 @@ describe("Gelişmeler penceresi (4.11, 2026-11-30)", () => {
     expect(markUpdatesShown(storage, "u1")).toBe(true);
     expect(wasUpdatesShown(storage, "u1")).toBe(true);
     expect(wasUpdatesShown(storage, "u2")).toBe(false);
+  });
+
+  it("çıkışta bütün işaretler silinir, başka anahtarlar kalır (2026-12-07)", () => {
+    const storage = new MemoryStorage() as unknown as Storage;
+    markUpdatesShown(storage, "u1");
+    markUpdatesShown(storage, "u2");
+    storage.setItem("baska", "1");
+    clearUpdatesShown(storage);
+    expect(wasUpdatesShown(storage, "u1")).toBe(false);
+    expect(wasUpdatesShown(storage, "u2")).toBe(false);
+    expect(storage.getItem("baska")).toBe("1");
+    expect(() => clearUpdatesShown(undefined)).not.toThrow();
   });
 
   it("sekme depolaması yoksa ya da okunamıyorsa pencere açılmaz (her tazelemede açılmasın)", () => {

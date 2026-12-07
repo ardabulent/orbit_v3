@@ -17,6 +17,8 @@ import {
   shouldOpenUpdates,
   wasUpdatesShown,
 } from "@/communication/updates";
+// Çıkışta "gösterildi" işaretini silen dinleyici (2026-12-07).
+import "@/communication/updatesSession";
 import {
   Dialog,
   DialogContent,
@@ -39,7 +41,8 @@ const tabStorage = () =>
 
 /**
  * "Gelişmeler" (ana plan 4.11, karar 2026-11-30): girişte, okunmamış
- * bildirim varsa bu sekmenin oturumunda bir kez açılır. Bütün roller.
+ * bildirim varsa bu sekmenin oturumunda bir kez açılır; çıkıp yeniden
+ * girince yine açılır (2026-12-07). Bütün roller.
  * Kullanıcı Ayarlar → Bildirimler'den kapatabilir (4.16); kapalıyken
  * bildirimler zilde kırmızı sayıyla bekler.
  * "Gördüm" gösterilenleri okundu sayar; pencereyi başka yoldan kapatmak
