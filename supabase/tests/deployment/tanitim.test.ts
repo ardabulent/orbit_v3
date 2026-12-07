@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -41,6 +41,28 @@ describe("tanıtım sayfası (orbit-tanitim)", () => {
     expect(sayfa).toContain(
       'href="https://orbit-demo.ardaabulent71.workers.dev/"'
     );
+  });
+
+  it("her görsel depoda var; boyutu yazılı (sayfa kaymasın)", () => {
+    const gorseller = sayfa.match(/<img\b[^>]*>/gi) ?? [];
+    expect(gorseller.length).toBeGreaterThan(10);
+    for (const etiket of gorseller) {
+      const kaynak = /src="([^"]+)"/.exec(etiket)?.[1] ?? "";
+      expect(kaynak.startsWith("/"), etiket).toBe(true);
+      expect(existsSync(path.join(kok, "tanitim", kaynak)), kaynak).toBe(true);
+      expect(etiket).toMatch(/width="\d+"/);
+      expect(etiket).toMatch(/height="\d+"/);
+    }
+  });
+
+  it("ekran çekme betiği yalnız yerel adreslerde çalışır", () => {
+    // Servis anahtarı canlıya gitmesin: yerel değilse betik durur.
+    const betik = oku("scripts/tanitim-ekranlari.mjs");
+    expect(betik).toMatch(
+      /if \(!yerelMi\(UYGULAMA\) \|\| !yerelMi\(SUPABASE\)\)/
+    );
+    expect(betik).toContain('host === "127.0.0.1"');
+    expect(betik).not.toMatch(/supabase\.co/);
   });
 
   it("güvenlik başlıkları: çerçeve ve dış kaynak kapalı", () => {

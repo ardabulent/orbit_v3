@@ -30,9 +30,10 @@
   </head>
   <body>
     <!-- GH7 tanıtım sayfası (2026-12-07). Yapı ve his örnek alındı; metin, görsel
-     ve marka ORBIT'e aittir. Logo ve yazı tipleri uygulamanınkiyle aynı
-     (yazı tipleri OFL, lisansları fonts/ içinde). Vitrindeki ekranlar HTML ile
-     çizilmiş örneklerdir, gerçek kişi verisi yoktur. Dış kaynak yok. -->
+     ve marka ORBIT'e aittir. Ekranlar uygulamanın gerçek ekranlarıdır; demo
+     sitesindeki SAHTE örnek veriyle çekildi (scripts/tanitim-ekranlari.mjs),
+     gerçek kişi verisi yoktur. Logo ve yazı tipleri uygulamanınkiyle aynı
+     (yazı tipleri OFL, lisansları fonts/ içinde). Dış kaynak yok. -->
     <a class="atla" href="#icerik">İçeriğe geç</a>
 
     <header class="menu-kap">
@@ -42,7 +43,7 @@
           <span>ORBIT</span>
         </a>
         <div class="menu-baglantilar">
-          <a href="#ozellikler">Özellikler</a>
+          <a href="#ozellikler">Modüller</a>
           <a href="#roller">Roller</a>
           <a href="#yapay-zeka">Yapay zekâ</a>
           <a href="#paketler">Paketler</a>
@@ -75,8 +76,8 @@
                 href="https://orbit-demo.ardaabulent71.workers.dev/"
                 >Demoya giriş</a
               >
-              <a class="metin-baglanti" href="#vitrin"
-                >Ekranları gezin <span aria-hidden="true">↓</span></a
+              <a class="metin-baglanti" href="#ozellikler"
+                >Modülleri gezin <span aria-hidden="true">↓</span></a
               >
             </div>
           </div>
@@ -100,233 +101,133 @@
       <section
         class="vitrin"
         id="vitrin"
-        aria-label="ORBIT ekranlarından örnekler"
+        aria-label="ORBIT'in gerçek ekranları"
       >
         <div class="kap">
-          <div class="cerceve-ekran">
-            <div class="pencere-ust" aria-hidden="true">
-              <i></i><i></i><i></i
-              ><span id="vitrin-baslik">Yönetici · Genel bakış</span>
-            </div>
-            <div class="slaytlar" id="slaytlar">
-              <article class="slayt aktif" data-baslik="Yönetici · Genel bakış">
-                <div class="ui">
-                  <aside class="ui-yan" aria-hidden="true">
-                    <span class="secili">Genel Bakış</span
-                    ><span>Öğrenciler</span><span>Yoklama</span
-                    ><span>Sınavlar</span><span>Ödemeler</span
-                    ><span>Raporlar</span>
-                  </aside>
-                  <div class="ui-ana">
-                    <p class="ui-kucuk">Kurum genel bakış · Merkez şube</p>
-                    <h3>Bugün kurumda neler var?</h3>
-                    <div class="ui-kartlar">
-                      <div><small>Aktif öğrenci</small><b>186</b></div>
-                      <div><small>Bugünkü ders</small><b>24</b></div>
-                      <div><small>Haftalık devam</small><b>%91,4</b></div>
-                      <div><small>Tahsil oranı</small><b>%83,7</b></div>
-                    </div>
-                    <div class="ui-iki">
-                      <div class="ui-panel">
-                        <p><b>Dikkat isteyenler</b></p>
-                        <p class="satir">
-                          <span class="sayi uyari">3</span> dersin yoklaması
-                          alınmadı
-                        </p>
-                        <p class="satir">
-                          <span class="sayi tehlike">6</span> öğrencinin neti
-                          düşüyor
-                        </p>
-                        <p class="satir">
-                          <span class="sayi">9</span> taksitin vadesi yaklaştı
-                        </p>
-                      </div>
-                      <div class="ui-panel">
-                        <p><b>Deneme net ortalaması</b></p>
-                        <svg
-                          viewBox="0 0 200 70"
-                          class="ui-cizgi"
-                          aria-hidden="true"
-                        >
-                          <polyline
-                            points="5,50 40,44 75,48 110,31 145,35 190,19"
-                          />
-                          <circle cx="190" cy="19" r="4" />
-                        </svg>
-                        <p class="ui-kucuk">Son 6 deneme · +4,2 net</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              <article class="slayt" data-baslik="Öğretmen · Deneme analizi">
-                <div class="ui">
-                  <aside class="ui-yan" aria-hidden="true">
-                    <span>Genel Bakış</span><span>Yoklama</span
-                    ><span class="secili">Sınavlar</span><span>Ödevler</span
-                    ><span>Takip</span>
-                  </aside>
-                  <div class="ui-ana">
-                    <p class="ui-kucuk">TYT Deneme 6 · 12-A Sayısal</p>
-                    <h3>Ders ders net dağılımı</h3>
-                    <div class="ui-cubuklar" aria-hidden="true">
-                      <div>
-                        <span class="h78"></span><small>Türkçe 27,3</small>
-                      </div>
-                      <div>
-                        <span class="h55"></span><small>Mat. 19,1</small>
-                      </div>
-                      <div>
-                        <span class="h62"></span><small>Fen 11,4</small>
-                      </div>
-                      <div>
-                        <span class="h70"></span><small>Sosyal 14,0</small>
-                      </div>
-                    </div>
-                    <div class="ui-panel">
-                      <p>
-                        <b>Optik dosyası okundu</b> · 28 cevap kâğıdı, 0 hata
-                      </p>
-                      <p class="ui-kucuk">
-                        Sınıf ortalaması 61,8 net · şube ortalamasının 3,1
-                        üstünde
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              <article class="slayt" data-baslik="Öğrenci · Sınavım">
-                <div class="ui">
-                  <aside class="ui-yan" aria-hidden="true">
-                    <span class="secili">Özet</span><span>Program</span
-                    ><span>Ödevler</span><span>Yanlış defteri</span>
-                  </aside>
-                  <div class="ui-ana">
-                    <p class="ui-kucuk">Sınavım</p>
-                    <h3>
-                      YKS · Sayısal <span class="hap">194 gün kaldı</span>
-                    </h3>
-                    <p class="ui-kucuk">Hedef: Bilgisayar Mühendisliği</p>
-                    <div class="ui-panel">
-                      <p>
-                        Hedef <b>95</b> net · son deneme <b>83,5</b> · hedefe
-                        11,5 net
-                      </p>
-                      <div class="ilerleme" aria-hidden="true">
-                        <span></span>
-                      </div>
-                    </div>
-                    <div class="ui-panel">
-                      <p><b>Bugün</b> · 3 ders, 1 ödev teslimi</p>
-                      <p class="satir">
-                        <span class="sayi">09</span> Matematik · Derslik 2
-                      </p>
-                      <p class="satir">
-                        <span class="sayi iyi">19</span> Fizik · çevrim içi
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              <article class="slayt" data-baslik="Veli · Haftalık rapor">
-                <div class="ui">
-                  <aside class="ui-yan" aria-hidden="true">
-                    <span class="secili">Haftalık Rapor</span><span>Devam</span
-                    ><span>Ödemeler</span>
-                  </aside>
-                  <div class="ui-ana">
-                    <p class="ui-kucuk">Bu hafta · iki çocuk</p>
-                    <h3>Haftanın özeti</h3>
-                    <div class="ui-kartlar uc">
-                      <div><small>Devam</small><b>%96</b></div>
-                      <div><small>Ödev</small><b>%88</b></div>
-                      <div><small>Son net</small><b>72,3</b></div>
-                    </div>
-                    <div class="ui-panel">
-                      <p class="satir">
-                        <span class="sayi iyi">✓</span> Bütün derslere katıldı
-                      </p>
-                      <p class="satir">
-                        <span class="sayi uyari">₺</span> Sonraki taksit 15 gün
-                        sonra
-                      </p>
-                      <p class="satir">
-                        <span class="sayi">?</span> Öğretmene sorunuz cevaplandı
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </div>
-          <div class="vitrin-alt">
-            <ul class="bildirimler" aria-label="Örnek bildirimler">
-              <li>
-                <span class="nokta tehlike"></span>Devamsızlık bildirildi
-                <small>12-A · 2. ders</small>
-              </li>
-              <li>
-                <span class="nokta"></span>Deneme netleri hazır
-                <small>28 öğrenci</small>
-              </li>
-              <li>
-                <span class="nokta iyi"></span>Taksit hatırlatması gitti
-                <small>14 veli</small>
-              </li>
-            </ul>
-            <div class="vitrin-kontrol">
-              <div
-                class="noktalar"
-                id="noktalar"
-                role="tablist"
-                aria-label="Ekran seçimi"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="true"
-                  aria-label="Yönetici ekranı"
-                ></button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  aria-label="Öğretmen ekranı"
-                ></button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  aria-label="Öğrenci ekranı"
-                ></button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  aria-label="Veli ekranı"
-                ></button>
-              </div>
-              <button
-                type="button"
-                class="durdur"
-                id="durdur"
-                aria-label="Döndürmeyi durdur"
-              >
-                ❚❚
+          <div class="vitrin-ust">
+            <div
+              class="rol-secici"
+              id="noktalar"
+              role="tablist"
+              aria-label="Ekran seçimi"
+            >
+              <button type="button" role="tab" aria-selected="true">
+                Yönetici
+              </button>
+              <button type="button" role="tab" aria-selected="false">
+                Öğretmen
+              </button>
+              <button type="button" role="tab" aria-selected="false">
+                Öğrenci
+              </button>
+              <button type="button" role="tab" aria-selected="false">
+                Veli
               </button>
             </div>
+            <button
+              type="button"
+              class="durdur"
+              id="durdur"
+              aria-label="Döndürmeyi durdur"
+            >
+              ❚❚
+            </button>
           </div>
+          <div class="sahne">
+            <div class="tarayici">
+              <div class="tarayici-ust" aria-hidden="true">
+                <i></i><i></i><i></i>
+                <span class="adres" id="vitrin-baslik"
+                  >Yönetici · Genel bakış</span
+                >
+              </div>
+              <div class="slaytlar">
+                <figure
+                  class="slayt aktif"
+                  data-baslik="Yönetici · Genel bakış"
+                >
+                  <img
+                    src="/ekranlar/yonetici-genel.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Yönetici genel bakış ekranı: aktif öğrenci, bugünkü ders, vadesi geçmiş taksit sayıları ve haftalık devam, deneme neti, tahsilat grafikleri"
+                    fetchpriority="high"
+                  />
+                </figure>
+                <figure class="slayt" data-baslik="Öğretmen · Yoklama">
+                  <img
+                    src="/ekranlar/ogretmen-yoklama.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Öğretmen yoklama ekranı: dersin öğrenci listesi, her öğrenci için katıldı, geç kaldı, gelmedi, izinli düğmeleri ve QR ile yoklama"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="slayt" data-baslik="Öğrenci · Genel bakış">
+                  <img
+                    src="/ekranlar/ogrenci-genel.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Öğrenci ekranı: Sınavım kartında YKS Sayısal, sınava kalan gün, hedef net ve son deneme neti"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="slayt" data-baslik="Veli · Genel bakış">
+                  <img
+                    src="/ekranlar/veli-genel.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Veli ekranı: çocuğun bugünkü dersleri, teslim edilecek ödevler, devamsızlık ve son deneme neti"
+                    loading="lazy"
+                  />
+                </figure>
+              </div>
+            </div>
+            <ul class="bildirimler" aria-label="Örnek bildirimler">
+              <li class="b1">
+                <span class="simge tehlike" aria-hidden="true">!</span>
+                <span
+                  ><b>11-A yoklaması alındı</b
+                  ><small>1 öğrenci gelmedi · veliye bildirildi</small></span
+                >
+              </li>
+              <li class="b2">
+                <span class="simge" aria-hidden="true">✓</span>
+                <span
+                  ><b>TYT Deneme 6 sonuçları hazır</b
+                  ><small>30 öğrenci · ders ders net</small></span
+                >
+              </li>
+              <li class="b3">
+                <span class="simge iyi" aria-hidden="true">₺</span>
+                <span
+                  ><b>Taksit hatırlatması gitti</b
+                  ><small>Vadesi 3 gün sonra · 14 veli</small></span
+                >
+              </li>
+              <li class="b4">
+                <span class="simge uyari" aria-hidden="true">↓</span>
+                <span
+                  ><b>Dikkat listesi güncellendi</b
+                  ><small>2 öğrencinin neti düşüyor</small></span
+                >
+              </li>
+            </ul>
+          </div>
+          <p class="vitrin-not">
+            Gerçek ekranlar, demo sitesindeki örnek kurumdan. Kişiler ve
+            rakamlar örnektir.
+          </p>
         </div>
       </section>
 
       <section class="bolum" id="nasil">
-        <div class="kap iki-sutun">
-          <div>
+        <div class="kap">
+          <div class="bolum-bas belir">
             <p class="etiket"><span></span>Neden ORBIT</p>
-            <h2>Defter, Excel, ajanda ve mesaj grubu yerine tek kayıt</h2>
+            <h2 class="genis">
+              Bir öğrenci, altı ayrı yer. <em>ORBIT'te tek kayıt.</em>
+            </h2>
             <p class="aciklama">
               Yoklama defterde, netler Excel'de, taksitler ajandada, veli
               soruları telefonda kalınca kimse resmin tamamını göremez. ORBIT
@@ -334,122 +235,279 @@
               güncel bilgiye bakar.
             </p>
           </div>
-          <table class="karsilastir">
-            <caption class="gizli">
-              Bugünkü düzen ile ORBIT karşılaştırması
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Bugün</th>
-                <th scope="col">ORBIT ile</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Yoklama kâğıt defterde</td>
-                <td>Ders ders, telefondan ya da QR kodla</td>
-              </tr>
-              <tr>
-                <td>Netler Excel'de, elle</td>
-                <td>Optik dosyasından otomatik, ders ders</td>
-              </tr>
-              <tr>
-                <td>Taksitler ajandada</td>
-                <td>Vade öncesi veliye hatırlatma, gecikenler listesi</td>
-              </tr>
-              <tr>
-                <td>Veli her hafta arıyor</td>
-                <td>Haftalık rapor velinin telefonunda</td>
-              </tr>
-              <tr>
-                <td>Düşen öğrenci geç fark ediliyor</td>
-                <td>Dikkat listesi siz bakmadan söylüyor</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="toplanma" id="toplanma">
+            <ul class="parcalar" aria-label="Bugün bilginin dağıldığı yerler">
+              <li class="parca p1">
+                <b>Yoklama defteri</b><small>Kâğıtta, sınıfta kalır</small>
+              </li>
+              <li class="parca p2">
+                <b>Netler Excel'de</b><small>Elle girilir, geç gelir</small>
+              </li>
+              <li class="parca p3">
+                <b>Taksit ajandası</b><small>Muhasebedeki defterde</small>
+              </li>
+              <li class="parca p4">
+                <b>Veli mesajları</b><small>Öğretmenin telefonunda</small>
+              </li>
+              <li class="parca p5">
+                <b>Ödev listesi</b><small>Tahtada, sonra silinir</small>
+              </li>
+              <li class="parca p6">
+                <b>Yanlış soruları</b><small>Öğrencinin defterinde</small>
+              </li>
+            </ul>
+            <article class="kayit" aria-label="ORBIT'te tek öğrenci kaydı">
+              <header class="kayit-bas">
+                <span class="avatar" aria-hidden="true">EK</span>
+                <span><b>Esra Karaca</b><small>12-A Sayısal · YKS</small></span>
+              </header>
+              <ul class="kayit-satir">
+                <li><span>Devamsızlık</span><b>1 ders</b></li>
+                <li><span>Son deneme</span><b>85,25 net</b></li>
+                <li><span>Taksit</span><b>Plan ve hatırlatma</b></li>
+                <li><span>Veli</span><b>Haftalık rapor gitti</b></li>
+                <li><span>Ödev</span><b>Bu hafta 3 teslim</b></li>
+                <li><span>Yanlış defteri</span><b>Konu konu</b></li>
+              </ul>
+            </article>
+          </div>
         </div>
       </section>
 
       <section class="bolum koyu" id="ozellikler">
         <div class="kap">
-          <p class="etiket"><span></span>Özellikler</p>
-          <h2 class="genis">Dershanenin günlük ritmi için tasarlandı</h2>
-          <div class="bento">
-            <article class="kutu buyuk">
-              <p class="kutu-no">01</p>
-              <h3>Deneme ve optik</h3>
-              <p>
-                Optik okuyucunun dosyasını yükleyin; netler ders ders
-                hesaplanır, A/B kitapçık ayrılır, sınıflar ve şubeler
-                karşılaştırılır. Sonuçlar öğrenciye ve veliye aynı anda düşer.
-              </p>
-              <div class="mini-tablo" aria-hidden="true">
-                <span>12-A</span><i class="g82"></i><b>61,8</b> <span>12-B</span
-                ><i class="g71"></i><b>54,2</b> <span>11-A</span
-                ><i class="g64"></i><b>48,9</b>
+          <div class="bolum-bas belir">
+            <p class="etiket"><span></span>Modüller</p>
+            <h2 class="genis">Dershanenin günlük ritmi için tasarlandı</h2>
+          </div>
+          <div class="gezgin">
+            <div
+              class="gezgin-liste"
+              id="gezgin-liste"
+              role="tablist"
+              aria-label="Modüller"
+              aria-orientation="vertical"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="m1"
+              >
+                <b>Deneme ve optik</b
+                ><small
+                  >Optik dosyasından ders ders net, A/B kitapçık, sınıf
+                  karşılaştırması.</small
+                ><i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m2"
+              >
+                <b>Kayıt ve ödemeler</b
+                ><small>Taksit planı, gecikenler, vade öncesi hatırlatma.</small
+                ><i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m3"
+              >
+                <b>Ders programı</b
+                ><small
+                  >Uygunluğa göre program oluşturucu, vekil öğretmen, çevrim içi
+                  ders.</small
+                ><i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m4"
+              >
+                <b>Raporlar ve takip</b
+                ><small>Devam, deneme ve ödev eğilimi; dikkat listesi.</small
+                ><i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m5"
+              >
+                <b>Gün planı</b
+                ><small>Öğretmenin bugünkü dersleri ve görevleri.</small
+                ><i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m6"
+              >
+                <b>Ödevler</b
+                ><small>Dosya ekli ödev, teslim takibi, notlandırma.</small
+                ><i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m7"
+              >
+                <b>Yanlış soru defteri</b
+                ><small
+                  >Öğrenci fotoğrafla kaydeder; öğretmen ve veli görür.</small
+                ><i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m8"
+              >
+                <b>Duyurular ve formlar</b
+                ><small>Hedefli duyuru, bursluluk ve ön kayıt formları.</small
+                ><i class="sure" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="tarayici gezgin-ekran">
+              <div class="tarayici-ust" aria-hidden="true">
+                <i></i><i></i><i></i><span class="adres">ORBIT</span>
               </div>
-            </article>
-            <article class="kutu">
-              <p class="kutu-no">02</p>
-              <h3>Yoklama</h3>
-              <p>
-                Ders ders tek dokunuşla ya da QR kodla; devam oranı ve
-                devamsızlık raporu hazır.
-              </p>
-            </article>
-            <article class="kutu">
-              <p class="kutu-no">03</p>
-              <h3>Taksit ve tahsilat</h3>
-              <p>
-                Taksit planı, gecikenler, veliye vade öncesi otomatik
-                hatırlatma.
-              </p>
-            </article>
-            <article class="kutu">
-              <p class="kutu-no">04</p>
-              <h3>Dikkat listesi</h3>
-              <p>
-                Devamı, ödevi ya da neti düşen öğrenciyi sistem siz fark etmeden
-                söyler.
-              </p>
-            </article>
-            <article class="kutu">
-              <p class="kutu-no">05</p>
-              <h3>Ödev</h3>
-              <p>Dosya ekli ödev, teslim takibi ve notlandırma.</p>
-            </article>
-            <article class="kutu genis2">
-              <p class="kutu-no">06</p>
-              <h3>Ders programı</h3>
-              <p>
-                Öğretmen uygunluğuna göre program oluşturucu, vekil öğretmen ve
-                çevrim içi ders bağlantısı.
-              </p>
-            </article>
-            <article class="kutu">
-              <p class="kutu-no">07</p>
-              <h3>Duyuru ve formlar</h3>
-              <p>
-                Hedefli duyurular; bursluluk ve ön kayıt formları, tek tıkla
-                öğrenci kaydı.
-              </p>
-            </article>
-            <article class="kutu">
-              <p class="kutu-no">08</p>
-              <h3>Yanlış soru defteri</h3>
-              <p>
-                Öğrenci yanlışlarını fotoğrafla kaydeder; öğretmen ve veli de
-                görür.
-              </p>
-            </article>
+              <div class="slaytlar">
+                <figure class="modul aktif" role="tabpanel" id="m1">
+                  <img
+                    src="/ekranlar/yonetici-sinavlar.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Sınav sonuçları ekranı: her öğrencinin ders ders doğru, yanlış ve neti, Excel ve optik okuyucudan aktarma"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="modul" role="tabpanel" id="m2" hidden>
+                  <img
+                    src="/ekranlar/yonetici-odemeler.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Kayıt ve ödemeler ekranı: bu ayki tahsilat, gecikenler ve öğrenci başına taksit durumu"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="modul" role="tabpanel" id="m3" hidden>
+                  <img
+                    src="/ekranlar/yonetici-program.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Haftalık ders programı ekranı: günlere ve saatlere göre ders, öğretmen ve derslik"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="modul" role="tabpanel" id="m4" hidden>
+                  <img
+                    src="/ekranlar/yonetici-raporlar.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Kurum raporları ekranı: devam, deneme ve ödev grafikleri"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="modul" role="tabpanel" id="m5" hidden>
+                  <img
+                    src="/ekranlar/ogretmen-gun.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Öğretmen gün planı ekranı: bugünkü dersler ve görevler"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="modul" role="tabpanel" id="m6" hidden>
+                  <img
+                    src="/ekranlar/ogretmen-odevler.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Ödevler ekranı: sınıflara verilen ödevler ve teslim durumları"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="modul" role="tabpanel" id="m7" hidden>
+                  <img
+                    src="/ekranlar/ogrenci-yanlis.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Yanlış soru defteri ekranı: derse ve konuya göre kaydedilmiş yanlış sorular"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="modul" role="tabpanel" id="m8" hidden>
+                  <img
+                    src="/ekranlar/yonetici-iletisim.webp"
+                    width="2880"
+                    height="1800"
+                    alt="Duyurular ekranı: hedefli duyurular ve günlük ders yoklama hatırlatması"
+                    loading="lazy"
+                  />
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="serit-bolum" aria-label="ORBIT rakamlarla">
+        <div class="kap">
+          <dl class="sayilar">
+            <div class="belir">
+              <dt>Rol paneli</dt>
+              <dd>4</dd>
+            </div>
+            <div class="belir">
+              <dt>Çalışma alanı</dt>
+              <dd>16</dd>
+            </div>
+            <div class="belir">
+              <dt>Öğrenci başına</dt>
+              <dd>1 kayıt</dd>
+            </div>
+            <div class="belir">
+              <dt>Yedek</dt>
+              <dd>Her gece</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="kayan" aria-hidden="true">
+          <div class="kayan-ic">
+            <span>QR ile yoklama</span><span>Optik okuma</span
+            ><span>A/B kitapçık</span><span>Taksit hatırlatma</span
+            ><span>Program oluşturucu</span><span>Vekil öğretmen</span
+            ><span>Çevrim içi ders</span><span>Yanlış defteri</span
+            ><span>Sınavım kartı</span><span>Haftalık rapor</span
+            ><span>Dikkat listesi</span><span>Bursluluk formu</span
+            ><span>Ön kayıt formu</span><span>Denetim kaydı</span
+            ><span>Excel'den aktarma</span><span>Görevlendirme</span
+            ><span>Öğretmen uygunluğu</span><span>Kaynaklar</span>
+            <span>QR ile yoklama</span><span>Optik okuma</span
+            ><span>A/B kitapçık</span><span>Taksit hatırlatma</span
+            ><span>Program oluşturucu</span><span>Vekil öğretmen</span
+            ><span>Çevrim içi ders</span><span>Yanlış defteri</span
+            ><span>Sınavım kartı</span><span>Haftalık rapor</span
+            ><span>Dikkat listesi</span><span>Bursluluk formu</span
+            ><span>Ön kayıt formu</span><span>Denetim kaydı</span
+            ><span>Excel'den aktarma</span><span>Görevlendirme</span
+            ><span>Öğretmen uygunluğu</span><span>Kaynaklar</span>
           </div>
         </div>
       </section>
 
       <section class="bolum" id="roller">
         <div class="kap">
-          <p class="etiket"><span></span>Dört rol, tek sistem</p>
-          <h2 class="genis">Herkes kendi ekranında, aynı veriyle</h2>
+          <div class="bolum-bas belir">
+            <p class="etiket"><span></span>Dört rol, tek sistem</p>
+            <h2 class="genis">Herkes kendi ekranında, aynı veriyle</h2>
+          </div>
           <div class="sekmeler" role="tablist" aria-label="Roller">
             <button
               type="button"
@@ -501,13 +559,22 @@
                 formlar ve denetim kaydı. Kurulum sihirbazı kurumu adım adım
                 hazırlar.
               </p>
+              <ul>
+                <li>Devam, net ve tahsilat grafikleri</li>
+                <li>Excel'den öğrenci ve öğretmen aktarma</li>
+                <li>Bursluluk ve ön kayıt formları</li>
+                <li>Öğretmene görevlendirme</li>
+              </ul>
             </div>
-            <ul>
-              <li>Devam, net ve tahsilat grafikleri</li>
-              <li>Excel'den öğrenci ve öğretmen aktarma</li>
-              <li>Bursluluk ve ön kayıt formları</li>
-              <li>Öğretmene görevlendirme</li>
-            </ul>
+            <div class="tarayici">
+              <img
+                src="/ekranlar/yonetici-raporlar.webp"
+                width="2880"
+                height="1800"
+                alt="Yönetici raporlar ekranı"
+                loading="lazy"
+              />
+            </div>
           </div>
           <div
             class="rol-panel"
@@ -523,13 +590,22 @@
                 tek listede. Takip ekranı kimin desteğe ihtiyacı olduğunu
                 söyler.
               </p>
+              <ul>
+                <li>Ders ders yoklama, QR ile</li>
+                <li>Optik okuma ve sınav analizi</li>
+                <li>Dosya ekli ödev ve teslim takibi</li>
+                <li>Öğrenci gözlem notları</li>
+              </ul>
             </div>
-            <ul>
-              <li>Ders ders yoklama, QR ile</li>
-              <li>Optik okuma ve sınav analizi</li>
-              <li>Dosya ekli ödev ve teslim takibi</li>
-              <li>Öğrenci gözlem notları</li>
-            </ul>
+            <div class="telefon">
+              <img
+                src="/ekranlar/telefon-ogretmen.webp"
+                width="780"
+                height="1688"
+                alt="Telefonda öğretmen yoklama ekranı"
+                loading="lazy"
+              />
+            </div>
           </div>
           <div
             class="rol-panel"
@@ -544,13 +620,22 @@
                 Programı, ödevleri, netleri ve sınavına kalan günleri görür.
                 Yanlış yaptığı soruları fotoğrafla defterine ekler.
               </p>
+              <ul>
+                <li>Sınavım kartı ve geri sayım</li>
+                <li>Çevrim içi derse tek dokunuş</li>
+                <li>Net eğilimi ve hedefe kalan net</li>
+                <li>Yanlış soru defteri</li>
+              </ul>
             </div>
-            <ul>
-              <li>Sınavım kartı ve geri sayım</li>
-              <li>Çevrim içi derse tek dokunuş</li>
-              <li>Net eğilimi ve hedefe kalan net</li>
-              <li>Yanlış soru defteri</li>
-            </ul>
+            <div class="telefon">
+              <img
+                src="/ekranlar/telefon-ogrenci.webp"
+                width="780"
+                height="1688"
+                alt="Telefonda öğrenci ekranı ve Sınavım kartı"
+                loading="lazy"
+              />
+            </div>
           </div>
           <div
             class="rol-panel"
@@ -565,20 +650,76 @@
                 Veli aramadan önce raporu telefonunda görür: devam, ödev, son
                 net ve taksitler. Birden çok çocuk tek hesapta.
               </p>
+              <ul>
+                <li>Haftalık gelişim raporu</li>
+                <li>Taksit hatırlatmaları</li>
+                <li>Kuruma ve öğretmene soru</li>
+                <li>Çocuklar arasında tek dokunuşla geçiş</li>
+              </ul>
             </div>
-            <ul>
-              <li>Haftalık gelişim raporu</li>
-              <li>Taksit hatırlatmaları</li>
-              <li>Kuruma ve öğretmene soru</li>
-              <li>Çocuklar arasında tek dokunuşla geçiş</li>
-            </ul>
+            <div class="telefon">
+              <img
+                src="/ekranlar/telefon-veli.webp"
+                width="780"
+                height="1688"
+                alt="Telefonda veli ekranı"
+                loading="lazy"
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="bolum koyu" id="yapay-zeka">
+      <section class="bolum koyu" id="cihazlar">
+        <div class="kap">
+          <div class="bolum-bas belir">
+            <p class="etiket"><span></span>Masada ve cepte</p>
+            <h2 class="genis">
+              Yönetici bilgisayarda, aile telefonda. Aynı kurum.
+            </h2>
+            <p class="aciklama">
+              ORBIT tarayıcıda çalışır; kurulum gerektirmez. Ekranlar telefona
+              göre ayrı tasarlandı, alt menüden tek dokunuşla gezilir.
+            </p>
+          </div>
+          <div class="cihaz-sahne belir">
+            <div class="dizustu">
+              <div class="dizustu-ekran">
+                <img
+                  src="/ekranlar/yonetici-genel.webp"
+                  width="2880"
+                  height="1800"
+                  alt="Bilgisayarda yönetici genel bakış ekranı"
+                  loading="lazy"
+                />
+              </div>
+              <div class="dizustu-alt" aria-hidden="true"></div>
+            </div>
+            <div class="telefon t1">
+              <img
+                src="/ekranlar/telefon-veli.webp"
+                width="780"
+                height="1688"
+                alt="Telefonda veli ekranı"
+                loading="lazy"
+              />
+            </div>
+            <div class="telefon t2">
+              <img
+                src="/ekranlar/telefon-ogrenci.webp"
+                width="780"
+                height="1688"
+                alt="Telefonda öğrenci ekranı"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bolum" id="yapay-zeka">
         <div class="kap iki-sutun">
-          <div>
+          <div class="belir">
             <p class="etiket">
               <span></span>Yapay zekâ <b class="bayrak">Yakında</b>
             </p>
@@ -589,7 +730,7 @@
               ve zayıf yanları. Pilot döneminde, kurumun onayıyla açılacak.
             </p>
           </div>
-          <ol class="yz-liste">
+          <ol class="yz-liste belir">
             <li>
               <b>Öğrenci profil analizi</b
               ><span
@@ -611,16 +752,18 @@
         </div>
       </section>
 
-      <section class="bolum" id="paketler">
+      <section class="bolum koyu" id="paketler">
         <div class="kap">
-          <p class="etiket"><span></span>Paketler</p>
-          <h2 class="genis">Kurumunuza göre</h2>
-          <p class="aciklama">
-            Pilot dönem ücretsizdir. Sonrası kurumun büyüklüğüne ve şube
-            sayısına göre teklif edilir.
-          </p>
+          <div class="bolum-bas belir">
+            <p class="etiket"><span></span>Paketler</p>
+            <h2 class="genis">Kurumunuza göre</h2>
+            <p class="aciklama">
+              Pilot dönem ücretsizdir. Sonrası kurumun büyüklüğüne ve şube
+              sayısına göre teklif edilir.
+            </p>
+          </div>
           <div class="paketler">
-            <article class="paket">
+            <article class="paket belir">
               <h3>Pilot</h3>
               <p class="paket-alt">Ücretsiz, 1–2 ay</p>
               <ul>
@@ -635,7 +778,7 @@
                 >Demoyu inceleyin</a
               >
             </article>
-            <article class="paket one-cikan">
+            <article class="paket one-cikan belir">
               <p class="serit">Tek şubeli kurumlar</p>
               <h3>Kurum</h3>
               <p class="paket-alt">Teklif üzerine</p>
@@ -651,7 +794,7 @@
                 >Demoya giriş</a
               >
             </article>
-            <article class="paket">
+            <article class="paket belir">
               <h3>Çok şubeli</h3>
               <p class="paket-alt">Teklif üzerine</p>
               <ul>
@@ -670,26 +813,28 @@
         </div>
       </section>
 
-      <section class="bolum koyu" id="guven">
+      <section class="bolum" id="guven">
         <div class="kap">
-          <p class="etiket"><span></span>Güvenlik ve KVKK</p>
-          <h2 class="genis">Verileriniz sizin</h2>
+          <div class="bolum-bas belir">
+            <p class="etiket"><span></span>Güvenlik ve KVKK</p>
+            <h2 class="genis">Verileriniz sizin</h2>
+          </div>
           <dl class="guven-liste">
-            <div>
+            <div class="belir">
               <dt>Avrupa'da, ayrık</dt>
               <dd>
                 Veriler Frankfurt'ta. Her kurum yalnız kendi verisini görür;
                 yetki veritabanında denetlenir.
               </dd>
             </div>
-            <div>
+            <div class="belir">
               <dt>İz ve yedek</dt>
               <dd>
                 Kim neyi değiştirdi denetim kaydında; her gece şifreli yedek
                 alınır.
               </dd>
             </div>
-            <div>
+            <div class="belir">
               <dt>Saklama süreleri</dt>
               <dd>
                 Mesaj, form ve başvurular süresi dolunca kendiliğinden silinir;
@@ -700,9 +845,9 @@
         </div>
       </section>
 
-      <section class="bolum" id="sss">
+      <section class="bolum koyu" id="sss">
         <div class="kap iki-sutun sss">
-          <div>
+          <div class="belir">
             <p class="etiket"><span></span>Sorular</p>
             <h2>Aklınıza takılanlar</h2>
           </div>
@@ -759,7 +904,7 @@
       </section>
 
       <section class="kapanis">
-        <div class="kap kapanis-ic">
+        <div class="kap kapanis-ic belir">
           <img src="/orbit-icon-beyaz.svg" alt="" width="44" height="46" />
           <h2>Kendi gözünüzle görün</h2>
           <p>
