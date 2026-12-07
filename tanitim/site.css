@@ -317,7 +317,7 @@ h1 {
 h1 em {
   display: block;
   font-style: normal;
-  color: #2b4a7e;
+  color: inherit;
 }
 .giris {
   max-width: 60ch;
@@ -689,7 +689,7 @@ h2.genis {
 }
 h2 em {
   font-style: normal;
-  color: var(--ikincil);
+  color: inherit;
 }
 .aciklama {
   color: var(--ikincil);
