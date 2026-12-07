@@ -17,6 +17,10 @@ describe("tanıtım sayfası (orbit-tanitim)", () => {
     assets?: { directory?: string };
   };
   const sayfa = oku("tanitim/index.html");
+  // İki sayfa (2026-12-07): ana sayfa ve Özellikler; ikisi de aynı kurallara uyar.
+  const sayfalar = ["tanitim/index.html", "tanitim/ozellikler.html"].map(
+    dosya => [dosya, oku(dosya)] as const
+  );
 
   it("ayrı Worker, yalnız statik dosya, önizleme kapalı", () => {
     expect(ayar.name).toBe("orbit-tanitim");
@@ -25,17 +29,20 @@ describe("tanıtım sayfası (orbit-tanitim)", () => {
     expect(ayar.preview_urls).toBe(false);
   });
 
-  it("dış kaynak, satır içi betik/stil ve form yok (veri toplamaz)", () => {
-    // Yalnız kendi dosyalarımız: /site.js ve /site.css (CSP 'self').
-    const betikler = sayfa.match(/<script[^>]*>/gi) ?? [];
-    expect(betikler).toEqual(['<script src="/site.js" defer>']);
-    expect(sayfa).not.toMatch(/style="/i);
-    expect(sayfa).not.toMatch(/<style/i);
-    expect(sayfa).not.toMatch(/<form/i);
-    expect(sayfa).not.toMatch(
-      /(src|href)="https?:\/\/(?!orbit-demo\.ardaabulent71\.workers\.dev)/
-    );
-  });
+  it.each(sayfalar)(
+    "%s: dış kaynak, satır içi betik/stil ve form yok (veri toplamaz)",
+    (_dosya, sayfa) => {
+      // Yalnız kendi dosyalarımız: /site.js ve /site.css (CSP 'self').
+      const betikler = sayfa.match(/<script[^>]*>/gi) ?? [];
+      expect(betikler).toEqual(['<script src="/site.js" defer>']);
+      expect(sayfa).not.toMatch(/style="/i);
+      expect(sayfa).not.toMatch(/<style/i);
+      expect(sayfa).not.toMatch(/<form/i);
+      expect(sayfa).not.toMatch(
+        /(src|href)="https?:\/\/(?!orbit-demo\.ardaabulent71\.workers\.dev)/
+      );
+    }
+  );
 
   it("'Demoya giriş' demo sitesine gider", () => {
     expect(sayfa).toContain(
@@ -43,17 +50,22 @@ describe("tanıtım sayfası (orbit-tanitim)", () => {
     );
   });
 
-  it("her görsel depoda var; boyutu yazılı (sayfa kaymasın)", () => {
-    const gorseller = sayfa.match(/<img\b[^>]*>/gi) ?? [];
-    expect(gorseller.length).toBeGreaterThan(10);
-    for (const etiket of gorseller) {
-      const kaynak = /src="([^"]+)"/.exec(etiket)?.[1] ?? "";
-      expect(kaynak.startsWith("/"), etiket).toBe(true);
-      expect(existsSync(path.join(kok, "tanitim", kaynak)), kaynak).toBe(true);
-      expect(etiket).toMatch(/width="\d+"/);
-      expect(etiket).toMatch(/height="\d+"/);
+  it.each(sayfalar)(
+    "%s: her görsel depoda var; boyutu yazılı (sayfa kaymasın)",
+    (_dosya, sayfa) => {
+      const gorseller = sayfa.match(/<img\b[^>]*>/gi) ?? [];
+      expect(gorseller.length).toBeGreaterThan(5);
+      for (const etiket of gorseller) {
+        const kaynak = /src="([^"]+)"/.exec(etiket)?.[1] ?? "";
+        expect(kaynak.startsWith("/"), etiket).toBe(true);
+        expect(existsSync(path.join(kok, "tanitim", kaynak)), kaynak).toBe(
+          true
+        );
+        expect(etiket).toMatch(/width="\d+"/);
+        expect(etiket).toMatch(/height="\d+"/);
+      }
     }
-  });
+  );
 
   it("ekran çekme betiği yalnız yerel adreslerde çalışır", () => {
     // Servis anahtarı canlıya gitmesin: yerel değilse betik durur.

@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Özellikler · ORBIT</title>
+    <meta
+      name="description"
+      content="ORBIT modülleri gerçek ekranlarıyla: deneme ve optik, yoklama, ödemeler, ders programı, raporlar, yapay zekâ, SSS asistanı ve formlar."
+    />
+    <meta name="theme-color" content="#9cc1e7" />
+    <meta
+      property="og:title"
+      content="ORBIT · Dershaneler için yönetim sistemi"
+    />
+    <meta
+      property="og:description"
+      content="Yoklama, deneme netleri, ödev, taksit ve veli raporu tek kayıtta."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/fonts/manrope-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/site.css" />
+    <script src="/site.js" defer></script>
+  </head>
+  <body>
+    <!-- Tanıtım sitesi (GH7, 2026-12-07): ana sayfa + Özellikler sayfası.
+     Yapı ve his örnek alındı; metin, görsel ve marka ORBIT'e aittir. Ekranlar
+     uygulamanın gerçek ekranlarıdır; demo sitesindeki SAHTE örnek veriyle
+     çekildi (scripts/tanitim-ekranlari.mjs), gerçek kişi verisi yoktur.
+     Simgeler uygulamanın simge setinden (lucide, ISC lisansı). Yazı tipleri
+     OFL, lisansları fonts/ içinde. Dış kaynak yok. -->
+    <a class="atla" href="#icerik">İçeriğe geç</a>
+
+    <header class="menu-kap">
+      <nav class="menu" aria-label="Ana menü">
+        <a class="marka" href="/" aria-label="ORBIT ana sayfa">
+          <img src="/orbit-icon.svg" alt="" width="28" height="30" />
+          <span>ORBIT</span>
+        </a>
+        <div class="menu-baglantilar">
+          <a href="/ozellikler" aria-current="page">Özellikler</a>
+          <a href="/ozellikler#yapay-zeka">Yapay zekâ</a>
+          <a href="/#destek">Destek</a>
+          <a href="/#paketler">Paketler</a>
+          <a href="/#sss">Sorular</a>
+        </div>
+        <a
+          class="dugme ana kucuk"
+          href="https://orbit-demo.ardaabulent71.workers.dev/"
+          >Demoya giriş</a
+        >
+      </nav>
+    </header>
+
+    <main id="icerik">
+      <section class="sayfa-bas">
+        <div class="kap">
+          <h1>Özellikler</h1>
+          <p class="giris">
+            Dershanenin bütün işi tek sistemde. Her modülü uygulamanın gerçek
+            ekranıyla görün; yapay zekâ, SSS asistanı ve formlar da burada.
+          </p>
+          <nav class="sayfa-ici" aria-label="Bu sayfada">
+            <a href="#ozellikler">Modüller</a>
+            <a href="#roller">Roller</a>
+            <a href="#yapay-zeka">Yapay zekâ</a>
+            <a href="#asistan">SSS asistanı</a>
+            <a href="#formlar">Formlar</a>
+            <a href="#cihazlar">Bilgisayar ve telefon</a>
+          </nav>
+        </div>
+      </section>
+
+      <section class="bolum koyu" id="ozellikler">
+        <div class="kap">
+          <div class="bolum-bas belir">
+            <p class="etiket"><span></span>Modüller</p>
+            <h2 class="genis">Her modül, gerçek ekranıyla</h2>
+            <p class="aciklama">
+              Ekranlar uygulamanın kendisinden. Bir modül seçin; ne işe
+              yaradığını ve neler yaptığını görün.
+            </p>
+          </div>
+          <div class="gezgin">
+            <div
+              class="gezgin-liste"
+              id="gezgin-liste"
+              role="tablist"
+              aria-label="Modüller"
+              aria-orientation="vertical"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="m1"
+              >
+                <i class="ik ik-lacivert" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                    <path d="M7 12h10" /></svg
+                ></i>
+                <span
+                  ><b>Deneme ve optik</b
+                  ><small>Optik dosyasından ders ders net.</small></span
+                >
+                <i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m2"
+              >
+                <i class="ik ik-mavi" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                    <path
+                      d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
+                    />
+                    <path d="m9 14 2 2 4-4" /></svg
+                ></i>
+                <span
+                  ><b>Yoklama</b
+                  ><small>Ders ders, telefondan ya da QR kodla.</small></span
+                >
+                <i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m3"
+              >
+                <i class="ik ik-yesil" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+                    />
+                    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg
+                ></i>
+                <span
+                  ><b>Kayıt ve ödemeler</b
+                  ><small>Taksit planı ve tahsilat.</small></span
+                >
+                <i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m4"
+              >
+                <i class="ik ik-camgobegi" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m15.228 16.852-.923-.383" />
+                    <path d="m15.228 19.148-.923.383" />
+                    <path d="M16 2v3" />
+                    <path d="m16.47 14.305.382.923" />
+                    <path d="m16.852 20.772-.383.924" />
+                    <path d="m19.148 15.228.383-.923" />
+                    <path d="m19.53 21.696-.382-.924" />
+                    <path d="m20.773 16.852.924-.383" />
+                    <path d="m20.773 19.148.924.383" />
+                    <path
+                      d="M21 10.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h5.5"
+                    />
+                    <path d="M3 9h18" />
+                    <path d="M8 2v3" />
+                    <circle cx="18" cy="18" r="3" /></svg
+                ></i>
+                <span
+                  ><b>Ders programı</b
+                  ><small>Program oluşturucu ve vekil öğretmen.</small></span
+                >
+                <i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m5"
+              >
+                <i class="ik ik-mor" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+                    <path d="M18 17V9" />
+                    <path d="M13 17V5" />
+                    <path d="M8 17v-3" /></svg
+                ></i>
+                <span
+                  ><b>Raporlar ve takip</b
+                  ><small>Eğilimler ve dikkat listesi.</small></span
+                >
+                <i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m6"
+              >
+                <i class="ik ik-turuncu" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M13 5h8" />
+                    <path d="M13 12h8" />
+                    <path d="M13 19h8" />
+                    <path d="m3 17 2 2 4-4" />
+                    <path d="m3 7 2 2 4-4" /></svg
+                ></i>
+                <span
+                  ><b>Gün planı</b
+                  ><small>Öğretmenin bugünü tek ekranda.</small></span
+                >
+                <i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m7"
+              >
+                <i class="ik ik-pembe" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"
+                    />
+                    <path d="m9 9.5 2 2 4-4" /></svg
+                ></i>
+                <span
+                  ><b>Ödevler</b
+                  ><small>Dosya ekli ödev, teslim takibi.</small></span
+                >
+                <i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m8"
+              >
+                <i class="ik ik-kirmizi" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"
+                    />
+                    <path d="M2 6h4" />
+                    <path d="M2 10h4" />
+                    <path d="M2 14h4" />
+                    <path d="M2 18h4" />
+                    <path
+                      d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"
+                    /></svg
+                ></i>
+                <span
+                  ><b>Yanlış soru defteri</b
+                  ><small>Yanlışlar konu konu kayıtlı.</small></span
+                >
+                <i class="sure" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="m9"
+              >
+                <i class="ik ik-sari" aria-hidden="true"
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"
+                    />
+                    <path
+                      d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"
+                    />
+                    <path d="M8 6v8" /></svg
+                ></i>
+                <span
+                  ><b>Duyurular</b
+                  ><small>Doğru kişiye doğru duyuru.</small></span
+                >
+                <i class="sure" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="gezgin-paneller">
+              <div class="modul aktif" role="tabpanel" id="m1">
+                <div class="ekran-kart">
+                  <div class="tarayici">
+                    <div class="tarayici-ust" aria-hidden="true">
+                      <i></i><i></i><i></i><span class="adres">Sınavlar</span>
+                    </div>
+                    <img
+                      src="/ekranlar/yonetici-sinavlar.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Sınav sonuçları ekranı: her öğrencinin ders ders doğru, yanlış ve neti; Excel'den ve optik okuyucudan aktarma"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+                <div class="modul-bilgi">
+                  <div>
+                    <h3>Deneme sonuçları dakikalar içinde hazır</h3>
+                    <p>
+                      Optik okuyucunun dosyasını yükleyin ya da Excel'den
+                      aktarın. ORBIT netleri ders ders hesaplar, sınıfları ve
+                      şubeleri karşılaştırır.
+                    </p>
+                  </div>
+                  <ul class="madde-liste">
+                    <li>A/B kitapçık ve cevap anahtarı</li>
+                    <li>Sınıf ve şube karşılaştırması</li>
+                    <li>Sonuçlar öğrenci ve veli ekranında</li>
+                    <li>Kısa sınav netleri denemeye eklenebilir</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="modul" role="tabpanel" id="m2" hidden>
+                <div class="ekran-kart">
+                  <div class="tarayici">
+                    <div class="tarayici-ust" aria-hidden="true">
+                      <i></i><i></i><i></i><span class="adres">Yoklama</span>
+                    </div>
+                    <img
+                      src="/ekranlar/ogretmen-yoklama.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Öğretmen yoklama ekranı: dersin öğrenci listesi; katıldı, geç kaldı, gelmedi ve izinli düğmeleri, QR ile yoklama"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+                <div class="modul-bilgi">
+                  <div>
+                    <h3>Yoklama bir dakikada alınır</h3>
+                    <p>
+                      Öğretmen dersin listesini açar ve tek dokunuşla işaretler.
+                      İsterse tahtaya QR kod yansıtır; öğrenciler kendi
+                      telefonlarıyla okutur.
+                    </p>
+                  </div>
+                  <ul class="madde-liste">
+                    <li>Katıldı, geç kaldı, gelmedi, izinli</li>
+                    <li>QR kodla yoklama</li>
+                    <li>Devam oranı raporlara ve veli ekranına yansır</li>
+                    <li>Geçmiş yoklamalar tek listede</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="modul" role="tabpanel" id="m3" hidden>
+                <div class="ekran-kart">
+                  <div class="tarayici">
+                    <div class="tarayici-ust" aria-hidden="true">
+                      <i></i><i></i><i></i
+                      ><span class="adres">Kayıt ve Ödemeler</span>
+                    </div>
+                    <img
+                      src="/ekranlar/yonetici-odemeler.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Kayıt ve ödemeler ekranı: bu ayki tahsilat, gecikenler ve öğrenci başına taksit durumu"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+                <div class="modul-bilgi">
+                  <div>
+                    <h3>Taksitler kendi kendini takip eder</h3>
+                    <p>
+                      Her öğrencinin taksit planı tek ekranda. Vadesi yaklaşan
+                      taksit veliye hatırlatılır, geciken ödemeler ayrı bir
+                      listede toplanır.
+                    </p>
+                  </div>
+                  <ul class="madde-liste">
+                    <li>
+                      Vadeden 3 gün önce, vade günü ve gecikmede hatırlatma
+                    </li>
+                    <li>Gecikenler ve bu ayın tahsilatı</li>
+                    <li>Tahsilat oranı grafikle</li>
+                    <li>Kurum isterse hatırlatmayı kapatır</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="modul" role="tabpanel" id="m4" hidden>
+                <div class="ekran-kart">
+                  <div class="tarayici">
+                    <div class="tarayici-ust" aria-hidden="true">
+                      <i></i><i></i><i></i
+                      ><span class="adres">Ders Programı</span>
+                    </div>
+                    <img
+                      src="/ekranlar/yonetici-program.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Haftalık ders programı ekranı: günlere ve saatlere göre ders, öğretmen ve derslik"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+                <div class="modul-bilgi">
+                  <div>
+                    <h3>Program, öğretmenlerin uygunluğuna göre kurulur</h3>
+                    <p>
+                      Program oluşturucu, öğretmenlerin uygun saatlerini ve
+                      derslikleri gözeterek üç seçenek önerir. Beğendiğinizi
+                      seçer, gerekirse elle düzeltirsiniz.
+                    </p>
+                  </div>
+                  <ul class="madde-liste">
+                    <li>Üç seçenekli program oluşturucu</li>
+                    <li>Tek seferlik ya da dönemlik vekil öğretmen</li>
+                    <li>Zoom, Meet ve Teams bağlantısı</li>
+                    <li>Önceki program arşivde, geri alınabilir</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="modul" role="tabpanel" id="m5" hidden>
+                <div class="ekran-kart">
+                  <div class="tarayici">
+                    <div class="tarayici-ust" aria-hidden="true">
+                      <i></i><i></i><i></i><span class="adres">Raporlar</span>
+                    </div>
+                    <img
+                      src="/ekranlar/yonetici-raporlar.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Kurum raporları ekranı: devam, deneme ve ödev grafikleri; üstte kurum profil analizi"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+                <div class="modul-bilgi">
+                  <div>
+                    <h3>Düşen öğrenciyi siz fark etmeden gösterir</h3>
+                    <p>
+                      Devam, deneme ve ödev eğilimi sınıf sınıf izlenir. Devamı,
+                      ödevi ya da neti düşen öğrenci dikkat listesine girer.
+                    </p>
+                  </div>
+                  <ul class="madde-liste">
+                    <li>Devam, deneme ve ödev grafikleri</li>
+                    <li>
+                      Dikkat listesi: devam %80'in, ödev %60'ın altında ya da
+                      net düşüyor
+                    </li>
+                    <li>Öğrenciye hedef net</li>
+                    <li>Personel notları ve CSV'ye aktarma</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="modul" role="tabpanel" id="m6" hidden>
+                <div class="ekran-kart">
+                  <div class="tarayici">
+                    <div class="tarayici-ust" aria-hidden="true">
+                      <i></i><i></i><i></i><span class="adres">Gün Planı</span>
+                    </div>
+                    <img
+                      src="/ekranlar/ogretmen-gun.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Öğretmen gün planı ekranı: bugünkü dersler ve görev panosu"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+                <div class="modul-bilgi">
+                  <div>
+                    <h3>Öğretmenin günü tek ekranda</h3>
+                    <p>
+                      Bugünün dersleri, yaklaşan sınavlar ve yapılacak işler bir
+                      arada. Görevler panoda adım adım ilerletilir.
+                    </p>
+                  </div>
+                  <ul class="madde-liste">
+                    <li>Bugünkü dersler ve derslikler</li>
+                    <li>Görev panosu</li>
+                    <li>Sınav, etkinlik ve toplantılar takvimde</li>
+                    <li>Haftalık rapor her pazartesi</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="modul" role="tabpanel" id="m7" hidden>
+                <div class="ekran-kart">
+                  <div class="tarayici">
+                    <div class="tarayici-ust" aria-hidden="true">
+                      <i></i><i></i><i></i><span class="adres">Ödevler</span>
+                    </div>
+                    <img
+                      src="/ekranlar/ogretmen-odevler.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Ödevler ekranı: sınıflara verilen ödevler ve teslim durumları"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+                <div class="modul-bilgi">
+                  <div>
+                    <h3>Ödev verilir, teslimler tek listede izlenir</h3>
+                    <p>
+                      Öğretmen ödevi sınıfa verir, isterse dosya ekler. Kimin
+                      teslim edip kimin etmediği tek bakışta görünür.
+                    </p>
+                  </div>
+                  <ul class="madde-liste">
+                    <li>Dosya ekli ödev</li>
+                    <li>Teslim durumu ve notlandırma</li>
+                    <li>Son tarih öğrenci ve veli ekranında</li>
+                    <li>Teslim edilmeyen ödevler raporlara yansır</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="modul" role="tabpanel" id="m8" hidden>
+                <div class="ekran-kart">
+                  <div class="tarayici">
+                    <div class="tarayici-ust" aria-hidden="true">
+                      <i></i><i></i><i></i
+                      ><span class="adres">Yanlış Defteri</span>
+                    </div>
+                    <img
+                      src="/ekranlar/ogrenci-yanlis.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Yanlış soru defteri ekranı: derse ve konuya göre kaydedilmiş yanlış sorular"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+                <div class="modul-bilgi">
+                  <div>
+                    <h3>Yanlış yapılan soru unutulmaz</h3>
+                    <p>
+                      Öğrenci yanlış yaptığı soruyu fotoğraflar, dersini ve
+                      konusunu seçer. Öğretmeni ve velisi de görür; tekrar
+                      zamanı geldiğinde defter hazırdır.
+                    </p>
+                  </div>
+                  <ul class="madde-liste">
+                    <li>Fotoğraf, ders ve konu</li>
+                    <li>“Tekrar edilecek” ve “Öğrendim” işaretleri</li>
+                    <li>Öğretmen ve veli de görür</li>
+                    <li>Yapay zekâ ile benzer soru</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="modul" role="tabpanel" id="m9" hidden>
+                <div class="ekran-kart">
+                  <div class="tarayici">
+                    <div class="tarayici-ust" aria-hidden="true">
+                      <i></i><i></i><i></i><span class="adres">İletişim</span>
+                    </div>
+                    <img
+                      src="/ekranlar/yonetici-iletisim.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Duyurular ekranı: türüne ve hedefine göre duyurular"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+                <div class="modul-bilgi">
+                  <div>
+                    <h3>Duyuru, ilgili kişiye ulaşır</h3>
+                    <p>
+                      Duyuruyu bir sınıfa, bütün kuruma ya da yalnız
+                      öğretmenlere gönderin. Sınav, etkinlik ve toplantı
+                      duyuruları Gün Planı takviminde de görünür.
+                    </p>
+                  </div>
+                  <ul class="madde-liste">
+                    <li>Genel, sınav, etkinlik ve toplantı</li>
+                    <li>Sınıfa, bütün kuruma ya da öğretmenlere</li>
+                    <li>Bildirim olarak ekrana düşer</li>
+                    <li>Tarihli duyurular takvimde</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bolum" id="roller">
+        <div class="kap">
+          <div class="bolum-bas belir">
+            <p class="etiket"><span></span>Dört rol, tek sistem</p>
+            <h2 class="genis">Herkes kendi ekranında, aynı veriyle</h2>
+          </div>
+          <div class="sekmeler" role="tablist" aria-label="Roller">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="rol-y"
+              id="sek-y"
+            >
+              Yönetici
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="rol-o"
+              id="sek-o"
+            >
+              Öğretmen
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="rol-s"
+              id="sek-s"
+            >
+              Öğrenci
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="rol-v"
+              id="sek-v"
+            >
+              Veli
+            </button>
+          </div>
+          <div
+            class="rol-panel"
+            role="tabpanel"
+            id="rol-y"
+            aria-labelledby="sek-y"
+          >
+            <div>
+              <h3>Kurumun tamamı tek bakışta</h3>
+              <p>
+                Günlük özet, son haftaların eğilimi, dikkat listesi, ödemeler,
+                formlar ve denetim kaydı. Kurulum sihirbazı kurumu adım adım
+                hazırlar.
+              </p>
+              <ul>
+                <li>Devam, net ve tahsilat grafikleri</li>
+                <li>Excel'den öğrenci ve öğretmen aktarma</li>
+                <li>Bursluluk ve ön kayıt formları</li>
+                <li>Öğretmene görevlendirme</li>
+              </ul>
+            </div>
+            <div class="ekran-kart">
+              <div class="tarayici">
+                <img
+                  src="/ekranlar/yonetici-raporlar.webp"
+                  width="2880"
+                  height="1800"
+                  alt="Yönetici raporlar ekranı"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+          <div
+            class="rol-panel"
+            role="tabpanel"
+            id="rol-o"
+            aria-labelledby="sek-o"
+            hidden
+          >
+            <div>
+              <h3>Kâğıt işi azalır, öğrenciye vakit kalır</h3>
+              <p>
+                Yoklama tek dokunuşla alınır, netler optikten gelir, ödev
+                teslimleri tek listede toplanır. Takip ekranı kimin desteğe
+                ihtiyacı olduğunu gösterir.
+              </p>
+              <ul>
+                <li>Ders ders yoklama, QR ile</li>
+                <li>Optik okuma ve sınav analizi</li>
+                <li>Dosya ekli ödev ve teslim takibi</li>
+                <li>Öğrenci gözlem notları</li>
+              </ul>
+            </div>
+            <div class="ekran-kart">
+              <div class="telefon">
+                <img
+                  src="/ekranlar/telefon-ogretmen.webp"
+                  width="780"
+                  height="1688"
+                  alt="Telefonda öğretmen yoklama ekranı"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+          <div
+            class="rol-panel"
+            role="tabpanel"
+            id="rol-s"
+            aria-labelledby="sek-s"
+            hidden
+          >
+            <div>
+              <h3>Hedefe giden yol cebinde</h3>
+              <p>
+                Ders programını, ödevlerini, netlerini ve sınavına kalan günleri
+                görür. Yanlış yaptığı soruları fotoğraflayıp defterine ekler.
+              </p>
+              <ul>
+                <li>Sınavım kartı ve geri sayım</li>
+                <li>Çevrim içi derse tek dokunuşla katılım</li>
+                <li>Net eğilimi ve hedefe kalan net</li>
+                <li>Yanlış soru defteri</li>
+              </ul>
+            </div>
+            <div class="ekran-kart">
+              <div class="telefon">
+                <img
+                  src="/ekranlar/telefon-ogrenci.webp"
+                  width="780"
+                  height="1688"
+                  alt="Telefonda öğrenci ekranı ve Sınavım kartı"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+          <div
+            class="rol-panel"
+            role="tabpanel"
+            id="rol-v"
+            aria-labelledby="sek-v"
+            hidden
+          >
+            <div>
+              <h3>“Çocuğum nasıl?” sorusunun cevabı</h3>
+              <p>
+                Veli, kurumu aramadan önce her şeyi telefonunda görür: devam,
+                ödevler, son deneme neti ve taksitler. Birden fazla çocuğunu tek
+                hesaptan izler.
+              </p>
+              <ul>
+                <li>Haftalık gelişim raporu</li>
+                <li>Taksit hatırlatmaları</li>
+                <li>Kuruma ve öğretmene soru</li>
+                <li>Çocuklar arasında tek dokunuşla geçiş</li>
+              </ul>
+            </div>
+            <div class="ekran-kart">
+              <div class="telefon">
+                <img
+                  src="/ekranlar/telefon-veli.webp"
+                  width="780"
+                  height="1688"
+                  alt="Telefonda veli ekranı"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bolum yz" id="yapay-zeka">
+        <div class="kap">
+          <div class="bolum-bas belir">
+            <p class="etiket"><span></span>Yapay zekâ</p>
+            <h2 class="genis">
+              Netleri, devamı ve yanlışları okur;
+              <em>ne yapılacağını söyler.</em>
+            </h2>
+            <p class="aciklama">
+              ORBIT'in yapay zekâsı yalnız kurumunuzun verisiyle çalışır:
+              denemeler, yanlış defteri, devam ve ödevler. Öğretmene, öğrenciye
+              ve yöneticiye tek tıkla anlaşılır bir özet hazırlar.
+            </p>
+          </div>
+          <div class="yz-satirlar">
+            <article class="yz-satir belir">
+              <div>
+                <p class="yz-no">01</p>
+                <h3>Öğrenci profil analizi</h3>
+                <p>
+                  Denemelerden, yanlış defterinden, devamdan ve ödevlerden
+                  kişisel bir çalışma özeti çıkarır: konu konu güçlü ve zayıf
+                  alanlar, hedef nete göre gidişat ve gereken haftalık artış.
+                  Öğrenciye ve veliye anlatılabilecek kısa bir çalışma planıyla
+                  birlikte.
+                </p>
+              </div>
+              <img
+                src="/ekranlar/yz-ogrenci.webp"
+                width="2176"
+                height="258"
+                alt="Öğrenci profil analizi kartı: konu konu güçlü ve zayıf alanlar, hedef nete göre gidişat, kısa çalışma planı"
+                loading="lazy"
+              />
+            </article>
+            <article class="yz-satir belir">
+              <div>
+                <p class="yz-no">02</p>
+                <h3>Benzer soru üretme</h3>
+                <p>
+                  Öğrenci yanlış yaptığı soruyu defterine ekler, yapay zekâ aynı
+                  konudan en fazla üç benzer soru hazırlar. Tekrar, tam eksik
+                  olan yerden yapılır.
+                </p>
+              </div>
+              <img
+                class="yz-dar"
+                src="/ekranlar/yz-benzer.webp"
+                width="1114"
+                height="339"
+                alt="Yanlış defterindeki bir soru kartı ve Benzer soru üret düğmesi"
+                loading="lazy"
+              />
+            </article>
+            <article class="yz-satir belir">
+              <div>
+                <p class="yz-no">03</p>
+                <h3>Kurum profil analizi</h3>
+                <p>
+                  Devam, deneme, ödev ve ödeme verilerinden kurumun güçlü ve
+                  zayıf yanlarını çıkarır: netlerin düştüğü sınıf ve dersler,
+                  risk altındaki öğrenci grupları ve önümüzdeki dört hafta için
+                  öncelikli üç öneri.
+                </p>
+              </div>
+              <img
+                src="/ekranlar/yz-kurum.webp"
+                width="2244"
+                height="294"
+                alt="Kurum profil analizi kartı: netlerin düştüğü sınıflar, risk altındaki öğrenciler, dört haftalık öneriler"
+                loading="lazy"
+              />
+            </article>
+          </div>
+          <p class="yz-not">Yapay zekâ, kurumun onayıyla açılır.</p>
+        </div>
+      </section>
+
+      <section class="bolum" id="asistan">
+        <div class="kap iki-sutun ikili">
+          <div class="belir">
+            <p class="etiket"><span></span>SSS robotu</p>
+            <h2>Velinin sorusuna anında cevap, gece yarısı bile</h2>
+            <p class="aciklama">
+              Her ekranın köşesindeki ORBIT asistanı, kurumunuzun kendi sık
+              sorulan sorularıyla cevap verir. Veli ve öğrenci merak ettiğini
+              yazar, cevabı hemen bulur; aynı sorular için gelen telefonlar
+              azalır.
+            </p>
+            <ul class="madde-liste">
+              <li>
+                Cevapları kurum yazar; her sorunun kimlere görüneceğini seçer
+              </li>
+              <li>Hızlı başlangıç: on soruluk hazır taslak</li>
+              <li>Cevabı bulamayan, kuruma ya da öğretmenine soru gönderir</li>
+              <li>Cevaplanan soru tek tıkla sık sorulanlara eklenir</li>
+            </ul>
+          </div>
+          <div class="ekran-kart belir">
+            <div class="telefon">
+              <img
+                src="/ekranlar/telefon-sss.webp"
+                width="780"
+                height="1688"
+                alt="Telefonda ORBIT asistanı: kurumun sık sorulan soruları, arama kutusu ve Soru sor sekmesi"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bolum koyu" id="formlar">
+        <div class="kap">
+          <div class="bolum-bas belir">
+            <p class="etiket"><span></span>Formlar ve anketler</p>
+            <h2 class="genis">
+              Bursluluk başvurusu, ön kayıt ve memnuniyet anketi tek yerde
+            </h2>
+            <p class="aciklama">
+              Hazır şablondan formu oluşturun, bağlantısını paylaşın; aileler
+              giriş yapmadan doldurur. Başvurular, yanıtlar ve anket sonuçları
+              Kayıt ve Ödemeler'de toplanır.
+            </p>
+          </div>
+          <div class="form-izgara">
+            <figure class="ekran-kart belir">
+              <div class="tarayici">
+                <img
+                  src="/ekranlar/form-liste.webp"
+                  width="2880"
+                  height="1800"
+                  alt="Formlar sekmesi: veli memnuniyet anketi, ön kayıt ve bursluluk sınavı başvurusu, her birinin bağlantısı ve yanıt sayısı"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>
+                Formlar: şablondan oluşturun, bağlantıyı paylaşın
+              </figcaption>
+            </figure>
+            <figure class="ekran-kart belir">
+              <div class="tarayici">
+                <img
+                  src="/ekranlar/form-anket.webp"
+                  width="2880"
+                  height="1800"
+                  alt="Veli memnuniyet anketi yanıtları: her soru için 1–5 puan dağılımı ve ortalama, altta yanıtlar ve öneriler"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption>Anket sonuçları otomatik özetlenir</figcaption>
+            </figure>
+          </div>
+          <ul class="form-ozellik">
+            <li class="belir">
+              <b>Bursluluk başvurusu</b
+              ><span
+                >Her başvuruya bir kod verilir; aile, başvurunun durumunu bu kod
+                ve telefonunun son dört hanesiyle sorgular. Kabul edilen başvuru
+                tek tıkla öğrenci kaydına dönüşür.</span
+              >
+            </li>
+            <li class="belir">
+              <b>Memnuniyet anketi</b
+              ><span
+                >İsimsiz doldurulur. 1–5 puanlı sorular otomatik özetlenir,
+                öneriler tek listede okunur.</span
+              >
+            </li>
+            <li class="belir">
+              <b>Ön kayıt ve güvenlik</b
+              ><span
+                >Robot denetimi, KVKK onayı ve Excel'e aktarma. Yanıtlar bir yıl
+                sonra otomatik olarak silinir.</span
+              >
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="bolum" id="cihazlar">
+        <div class="kap">
+          <div class="bolum-bas belir">
+            <p class="etiket"><span></span>Masada ve cepte</p>
+            <h2 class="genis">
+              Yönetici bilgisayarda, veli telefonda. Aynı kurum.
+            </h2>
+            <p class="aciklama">
+              ORBIT tarayıcıda çalışır, kurulum gerektirmez. Telefon ekranları
+              ayrıca tasarlandı; alt menüden tek dokunuşla gezilir.
+            </p>
+          </div>
+          <div class="cihaz-sahne belir">
+            <div class="dizustu">
+              <div class="dizustu-ekran">
+                <img
+                  src="/ekranlar/yonetici-genel.webp"
+                  width="2880"
+                  height="1800"
+                  alt="Bilgisayarda yönetici genel bakış ekranı"
+                  loading="lazy"
+                />
+              </div>
+              <div class="dizustu-alt" aria-hidden="true"></div>
+            </div>
+            <div class="telefon t1">
+              <img
+                src="/ekranlar/telefon-veli.webp"
+                width="780"
+                height="1688"
+                alt="Telefonda veli ekranı"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="kapanis">
+        <div class="kap kapanis-ic belir">
+          <img src="/orbit-icon.svg" alt="" width="44" height="46" />
+          <h2>Kendi gözünüzle görün</h2>
+          <p>
+            Size verilen kullanıcı adı ve şifreyle demoya girin, dört rolün
+            hepsini deneyin.
+          </p>
+          <a
+            class="dugme ana"
+            href="https://orbit-demo.ardaabulent71.workers.dev/"
+            >Demoya giriş</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="alt">
+      <div class="kap alt-ic">
+        <span class="marka"
+          ><img src="/orbit-icon.svg" alt="" width="22" height="24" /><span
+            >ORBIT</span
+          ></span
+        >
+        <span>© 2026 ORBIT Education · Tüm hakları saklıdır.</span>
+      </div>
+    </footer>
+  </body>
+</html>
