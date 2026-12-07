@@ -128,11 +128,49 @@ const fromMock = vi.fn();
 const signOutMock = vi.fn(async () => ({ error: null }));
 const signInWithPasswordMock = vi.fn();
 
+/**
+ * PostgREST gömmesinin taklidi (2026-12-07): kimlik çözümü artık kurum ve
+ * şubeyi üyelik satırına gömülü, tek istekte okur. Testler tabloları eskisi
+ * gibi ayrı tanımlar; bu katman `organizations` ve `branches` sonuçlarını
+ * üyelik satırına gömer. Kurum ya da şube okunamazsa gömülü kurum `null`
+ * olur (gerçekte RLS'nin gizlediği satır gibi).
+ */
+function gomuluUyelik(table: string) {
+  const zincir = fromMock(table);
+  if (table !== "organization_memberships") return zincir;
+  const asil = zincir.maybeSingle as () => Promise<{
+    data: Record<string, unknown> | null;
+    error: unknown;
+  }>;
+  zincir.maybeSingle = async () => {
+    const sonuc = await asil();
+    if (sonuc.error || !sonuc.data) return sonuc;
+    const kurum = await fromMock("organizations").single();
+    const sube = await fromMock("branches").maybeSingle();
+    const okunamadi = Boolean(kurum.error || sube.error || !kurum.data);
+    return {
+      data: {
+        ...sonuc.data,
+        organization: okunamadi
+          ? null
+          : {
+              archived_at: null,
+              ...kurum.data,
+              varsayilan_sube: sube.data ? [sube.data] : [],
+            },
+        uye_sube: sonuc.data.branch_id && !okunamadi ? sube.data : null,
+      },
+      error: null,
+    };
+  };
+  return zincir;
+}
+
 vi.mock("@/lib/supabaseClient", () => ({
   supabaseConfigured: true,
   arrivedWithRecoveryLink: false,
   supabase: {
-    from: (table: string) => fromMock(table),
+    from: (table: string) => gomuluUyelik(table),
     auth: {
       onAuthStateChange: (cb: AuthChangeListener) => {
         authChangeListener = cb;
