@@ -2,10 +2,53 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "@supabase/auth-js";
 
 const fromMock = vi.fn();
+/** Kodun `supabase.from` ile istediği tablolar (gömmenin taklidi hariç). */
+const istenenTablolar: string[] = [];
+
+/**
+ * PostgREST gömmesinin taklidi (2026-12-07): kimlik çözümü artık kurum ve
+ * şubeyi üyelik satırına gömülü, tek istekte okur. Testler tabloları eskisi
+ * gibi ayrı tanımlar; bu katman `organizations` ve `branches` sonuçlarını
+ * üyelik satırına gömer. Kurum ya da şube okunamazsa gömülü kurum `null`
+ * olur (gerçekte RLS'nin gizlediği satır gibi).
+ */
+function gomuluUyelik(table: string) {
+  const zincir = fromMock(table);
+  if (table !== "organization_memberships") return zincir;
+  const asil = zincir.maybeSingle as () => Promise<{
+    data: Record<string, unknown> | null;
+    error: unknown;
+  }>;
+  zincir.maybeSingle = async () => {
+    const sonuc = await asil();
+    if (sonuc.error || !sonuc.data) return sonuc;
+    const kurum = await fromMock("organizations").single();
+    const sube = await fromMock("branches").maybeSingle();
+    const okunamadi = Boolean(kurum.error || sube.error || !kurum.data);
+    return {
+      data: {
+        ...sonuc.data,
+        organization: okunamadi
+          ? null
+          : {
+              archived_at: null,
+              ...kurum.data,
+              varsayilan_sube: sube.data ? [sube.data] : [],
+            },
+        uye_sube: sonuc.data.branch_id && !okunamadi ? sube.data : null,
+      },
+      error: null,
+    };
+  };
+  return zincir;
+}
 
 vi.mock("@/lib/supabaseClient", () => ({
   supabase: {
-    from: (table: string) => fromMock(table),
+    from: (table: string) => {
+      istenenTablolar.push(table);
+      return gomuluUyelik(table);
+    },
   },
 }));
 
@@ -56,9 +99,27 @@ const operatorRow = ok({ role: "owner" });
 
 beforeEach(() => {
   fromMock.mockReset();
+  istenenTablolar.length = 0;
 });
 
 describe("loadAuthenticatedIdentity", () => {
+  it("kurum ve şube üyelikle aynı istekte gelir (ayrı tur yok, 2026-12-07)", async () => {
+    mockTables({
+      organization_memberships: membershipRow,
+      organizations: organizationRow,
+      branches: branchRow,
+      platform_operators: empty,
+      profiles: ok({ display_name: "Test Kişi" }),
+    });
+
+    const identity = await loadAuthenticatedIdentity(user);
+
+    expect(identity.membership?.organizationName).toBe("Orbit Dershane");
+    expect(identity.membership?.branchName).toBe("Merkez");
+    expect(istenenTablolar).not.toContain("organizations");
+    expect(istenenTablolar).not.toContain("branches");
+  });
+
   it("kurum üyesini üyelik yüzüyle çözer", async () => {
     mockTables({
       organization_memberships: membershipRow,

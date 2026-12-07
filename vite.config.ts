@@ -105,6 +105,37 @@ function surumDosyasi(surum: string): Plugin {
   };
 }
 
+/**
+ * Supabase'e önden bağlantı (2026-12-07, demo açılışı): ilk Supabase isteği
+ * giriş düğmesine basılınca atılıyordu ve bağlantı kurulumu (DNS + TCP + TLS,
+ * mobilde 300–450 ms) tam o anda bekletiyordu. `preconnect` bu işi giriş
+ * ekranı okunurken yapar. `crossorigin`: supabase-js istekleri kimlik bilgisi
+ * taşımayan CORS istekleridir; eşleşmeyen bağlantıyı tarayıcı kullanmaz.
+ * Adres yoksa ya da geçersizse etiket eklenmez (demo kipi, test).
+ */
+function supabaseOndenBaglanti(supabaseUrl: string | undefined): Plugin {
+  return {
+    name: "orbit-supabase-onden-baglanti",
+    transformIndexHtml() {
+      if (!supabaseUrl) return [];
+      let origin: string;
+      try {
+        origin = new URL(supabaseUrl).origin;
+      } catch {
+        // Geçersiz adres: etiket eklenmez, uygulama kendi hatasını gösterir.
+        return [];
+      }
+      return [
+        {
+          tag: "link",
+          attrs: { rel: "preconnect", href: origin, crossorigin: "" },
+          injectTo: "head",
+        },
+      ];
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const localEnv = loadEnv(mode, import.meta.dirname, "VITE_");
 
@@ -229,6 +260,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       ...plugins,
       barindirmaDosyalari(flavor.demoSite ? "demo" : "live"),
+      supabaseOndenBaglanti(flavor.demoMode ? undefined : supabaseUrl),
       surumDosyasi(surum),
     ],
     define: {

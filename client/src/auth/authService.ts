@@ -21,6 +21,19 @@ type MembershipRow = {
   role: string;
 };
 
+type BranchRef = { id: string; name: string };
+
+/** Üyelik satırı, kurum ve şube gömülü (PostgREST gömmesi, tek istek). */
+type MembershipWithOrganizationRow = MembershipRow & {
+  uye_sube: BranchRef | null;
+  organization: {
+    name: string;
+    code: number | null;
+    archived_at: string | null;
+    varsayilan_sube: BranchRef[] | null;
+  } | null;
+};
+
 export function isEducationRole(value: string): value is EducationRole {
   return educationRoles.has(value as EducationRole);
 }
@@ -42,14 +55,26 @@ function displayNameFromUser(user: User): string {
 async function loadMembershipIdentity(
   userId: string
 ): Promise<{ identity: MembershipIdentity; closed: boolean } | null> {
+  // Kurum ve şube aynı istekte gömülü gelir (2026-12-07, demo açılışı):
+  // eskiden üyelikten sonra ikinci bir tur (kurum + şube) bekleniyordu; yavaş
+  // bağlantıda girişe bir gidiş-dönüş ekliyordu. Gömme aynı oturumla, aynı
+  // RLS kurallarıyla okunur. İki yabancı anahtar ipucu zorunlu: üyelik ile
+  // kurum arasında ikinci bir ilişki (`question_recipient_membership_id`) var.
+  // `varsayilan_sube` yalnız kurumun arşivlenmemiş varsayılan şubesidir.
   const { data: membership, error: membershipError } = await supabase
     .from("organization_memberships")
-    .select("id, organization_id, branch_id, role")
+    .select(
+      "id, organization_id, branch_id, role, " +
+        "uye_sube:branches!organization_memberships_branch_organization_fkey(id, name), " +
+        "organization:organizations!organization_memberships_organization_id_fkey(name, code, archived_at, varsayilan_sube:branches(id, name))"
+    )
     .eq("user_id", userId)
     .eq("status", "active")
+    .eq("organization.varsayilan_sube.is_default", true)
+    .is("organization.varsayilan_sube.archived_at", null)
     .order("created_at", { ascending: true })
     .limit(1)
-    .maybeSingle<MembershipRow>();
+    .maybeSingle<MembershipWithOrganizationRow>();
 
   if (membershipError) {
     throw new Error("Kurum üyeliği doğrulanamadı. Lütfen tekrar deneyin.", {
@@ -67,32 +92,17 @@ async function loadMembershipIdentity(
     throw new Error("Kurum üyeliğindeki rol tanınmadı.");
   }
 
-  const [organizationResult, branchResult] = await Promise.all([
-    supabase
-      .from("organizations")
-      .select("name, code, archived_at")
-      .eq("id", membership.organization_id)
-      .single<{
-        name: string;
-        code: number | null;
-        archived_at: string | null;
-      }>(),
-    membership.branch_id
-      ? supabase
-          .from("branches")
-          .select("id, name")
-          .eq("id", membership.branch_id)
-          .single<{ id: string; name: string }>()
-      : supabase
-          .from("branches")
-          .select("id, name")
-          .eq("organization_id", membership.organization_id)
-          .eq("is_default", true)
-          .is("archived_at", null)
-          .maybeSingle<{ id: string; name: string }>(),
-  ]);
-
-  if (organizationResult.error || branchResult.error) {
+  // Kurum okunamadıysa (RLS gizledi ya da satır yok) eskisi gibi kilitli
+  // tarafta kalınır: kimlik yarım kurulmaz.
+  const organization = membership.organization;
+  if (!organization) {
+    throw new Error("Kurum veya şube bilgisi güvenli şekilde yüklenemedi.");
+  }
+  // Şubeye bağlı üye kendi şubesini, kurum geneli üye varsayılan şubeyi görür.
+  const branch = membership.branch_id
+    ? membership.uye_sube
+    : (organization.varsayilan_sube?.[0] ?? null);
+  if (membership.branch_id && !branch) {
     throw new Error("Kurum veya şube bilgisi güvenli şekilde yüklenemedi.");
   }
 
@@ -101,13 +111,13 @@ async function loadMembershipIdentity(
       membershipId: membership.id,
       role: membership.role,
       organizationId: membership.organization_id,
-      organizationName: organizationResult.data.name,
-      organizationCode: organizationResult.data.code,
-      branchId: branchResult.data?.id ?? membership.branch_id,
-      branchName: branchResult.data?.name ?? null,
+      organizationName: organization.name,
+      organizationCode: organization.code,
+      branchId: branch?.id ?? membership.branch_id,
+      branchName: branch?.name ?? null,
       orgWide: membership.branch_id === null,
     },
-    closed: Boolean(organizationResult.data.archived_at),
+    closed: Boolean(organization.archived_at),
   };
 }
 
