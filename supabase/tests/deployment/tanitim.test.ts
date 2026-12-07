@@ -45,3 +45,31 @@ describe("tanıtım sayfası (orbit-tanitim)", () => {
     expect(basliklar).toContain("default-src 'none'");
   });
 });
+
+describe("Cloudflare yayınının denetimi (2026-12-07)", () => {
+  const ci = oku(".github/workflows/ci.yml");
+  const yayin = oku(".github/workflows/yayin-denetimi.yml");
+
+  it("PR'da üç Worker kuru provadan geçer; demo da derlenir", () => {
+    for (const ayar of [
+      "wrangler.json",
+      "wrangler.demo.json",
+      "wrangler.tanitim.json",
+    ]) {
+      expect(ci).toContain(`deploy --dry-run --config ${ayar}`);
+    }
+    expect(ci).toContain('ORBIT_DEMO_SITE: "1"');
+  });
+
+  it("canlı paketin sızıntı denetimi demo derlemesinden önce koşar", () => {
+    expect(ci.indexOf("check-demo-leak.mjs dist")).toBeLessThan(
+      ci.indexOf("Demo sürümü derlemesi")
+    );
+  });
+
+  it("yayın denetimi yalnız main'e push'ta koşar, zamanlanmış değildir, yazma izni yoktur", () => {
+    expect(yayin).toMatch(/push:\s*\n\s*branches: \[main\]/);
+    expect(yayin).not.toMatch(/schedule:/);
+    expect(yayin).not.toMatch(/contents:\s*write/);
+  });
+});
