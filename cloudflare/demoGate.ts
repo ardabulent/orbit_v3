@@ -156,9 +156,17 @@ const escapeHtml = (text: string) =>
       ] as string
   );
 
+/** ORBIT sembolü (`client/public/orbit-icon.svg` ile aynı yol; satır içi, CSP gerektirmez). */
+const ORBIT_ICON_PATH =
+  "M 241 51 L 215 51 L 188 58 L 169 69 L 152 85 L 152 87 L 159 84 L 178 79 L 201 80 L 227 88 L 249 101 L 262 112 L 281 137 L 291 159 L 298 184 L 301 215 L 299 243 L 294 266 L 284 291 L 270 313 L 248 336 L 227 351 L 205 361 L 205 363 L 228 360 L 257 350 L 282 335 L 302 317 L 317 298 L 332 270 L 339 250 L 345 219 L 346 186 L 343 161 L 334 129 L 323 107 L 311 90 L 285 67 L 262 56 Z M 146 5 L 119 9 L 92 19 L 64 37 L 45 56 L 28 80 L 18 101 L 12 119 L 6 149 L 5 178 L 10 216 L 17 238 L 30 263 L 41 278 L 52 289 L 68 301 L 89 311 L 110 316 L 137 316 L 163 309 L 184 297 L 200 282 L 200 280 L 197 280 L 190 284 L 175 288 L 157 288 L 132 282 L 105 268 L 82 247 L 71 231 L 59 205 L 53 181 L 51 166 L 52 126 L 57 103 L 70 72 L 85 50 L 103 32 L 126 16 L 146 7 Z M 240 110 L 223 100 L 215 98 L 228 119 L 236 143 L 240 171 L 240 204 L 236 234 L 230 255 L 223 270 L 209 290 L 187 310 L 159 324 L 136 329 L 106 328 L 78 320 L 64 313 L 47 301 L 30 284 L 17 266 L 11 254 L 9 254 L 12 265 L 24 290 L 40 312 L 54 326 L 75 341 L 104 354 L 134 360 L 158 360 L 182 356 L 206 348 L 232 333 L 255 312 L 272 287 L 282 262 L 287 238 L 288 207 L 282 171 L 272 146 L 258 126 Z M 273 24 L 247 13 L 224 8 L 196 7 L 171 11 L 139 23 L 119 35 L 98 54 L 87 68 L 75 90 L 66 119 L 63 146 L 64 169 L 70 198 L 79 220 L 90 237 L 111 257 L 136 269 L 121 242 L 113 211 L 111 185 L 112 158 L 119 119 L 130 94 L 138 82 L 155 64 L 172 52 L 196 42 L 217 38 L 240 38 L 269 45 L 284 52 L 303 65 L 328 92 L 340 114 L 342 114 L 333 88 L 318 63 L 295 39 Z";
+
+const TANITIM_URL = "https://orbit-tanitim.ardaabulent71.workers.dev/";
+
 /**
  * Kapı sayfası: tek dosya, satır içi stil, betik yok. `problem` verildiyse
  * formun üstünde yazar. `closed` ise (sırlar eksik) form gösterilmez.
+ * Görünüm tanıtım sayfasıyla aynı aile (2026-12-07): gökyüzü zemini, gerçek
+ * logo, koyu yuvarlak düğme. Yazı tipi sistemin (CSP dış kaynağa kapalı).
  */
 export function renderGatePage(options: {
   problem?: string | null;
@@ -182,33 +190,41 @@ export function renderGatePage(options: {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#9cc1e7">
 <title>ORBIT Demo · Giriş</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#0f172a;color:#0f172a}
-.kart{width:100%;max-width:400px;background:#fff;border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(2,6,23,.35)}
-.marka{display:flex;align-items:center;gap:10px}
-.kare{width:40px;height:40px;border-radius:12px;background:#020617;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
-.ad{font-weight:800;font-size:20px;letter-spacing:-.04em}
-.alt{font-size:9px;font-weight:700;letter-spacing:.16em;color:#2563eb;text-transform:uppercase;margin-top:-2px}
-h1{font-size:22px;letter-spacing:-.03em;margin:22px 0 6px}
-p.aciklama{margin:0 0 18px;color:#64748b;font-size:14px;line-height:1.5}
-label{display:block;font-size:13px;font-weight:700;color:#475569;margin-bottom:12px}
-input{display:block;width:100%;margin-top:6px;height:46px;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;font-size:16px}
-input:focus{outline:none;border-color:#60a5fa;box-shadow:0 0 0 4px #eff6ff}
-button{width:100%;height:48px;border:0;border-radius:12px;background:#0f172a;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px}
-button:hover{background:#1e293b}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#172033;background:#f4e6da linear-gradient(180deg,#9cc1e7 0%,#b7d5f1 38%,#dde3ec 70%,#f4e6da 100%) no-repeat fixed}
+main{width:100%;max-width:420px}
+.kart{background:#fff;border-radius:24px;padding:32px 28px 28px;border:1px solid rgba(255,255,255,.8);box-shadow:0 30px 70px -30px rgba(23,32,51,.45)}
+.marka{display:flex;align-items:center;gap:12px}
+.marka svg{width:34px;height:36px;flex:none}
+.ad{font-weight:800;font-size:21px;letter-spacing:-.04em;line-height:1}
+.alt{font-size:10px;font-weight:700;letter-spacing:.18em;color:#2563eb;margin-top:4px}
+h1{font-size:24px;letter-spacing:-.03em;margin:26px 0 6px;line-height:1.2}
+p.aciklama{margin:0 0 20px;color:#4b5263;font-size:14.5px;line-height:1.55}
+label{display:block;font-size:13px;font-weight:700;color:#2f3a4f;margin-bottom:14px}
+input{display:block;width:100%;margin-top:6px;height:48px;border:1px solid #d8d0c6;border-radius:12px;padding:0 14px;font-size:16px;color:#172033;background:#fff}
+input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.14)}
+button{width:100%;height:50px;border:0;border-radius:999px;background:#172033;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;box-shadow:0 10px 24px -12px rgba(23,32,51,.6)}
+button:hover{background:#24324f}
+button:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
 .hata{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin:0 0 14px}
-.not{margin-top:16px;font-size:12px;color:#94a3b8;text-align:center}
+.not{margin:18px 0 0;font-size:12px;color:#747b8a;text-align:center}
+.geri{display:block;margin-top:18px;text-align:center;font-size:14px;font-weight:600;color:#2f3a4f;text-decoration:none}
+.geri:hover{color:#172033;text-decoration:underline}
 </style>
 </head>
 <body>
-<main class="kart">
-  <div class="marka"><div class="kare" aria-hidden="true">O</div><div><div class="ad">ORBIT</div><div class="alt">Education · Demo</div></div></div>
-  <h1>Demo girişi</h1>
-  <p class="aciklama">Size verilen kullanıcı adı ve şifreyle demoya girin. Demo örnek veriyle çalışır ve her gece sıfırlanır.</p>
-  ${form}
-  <p class="not">Gerçek kişi bilgisi girmeyin.</p>
+<main>
+  <div class="kart">
+    <div class="marka"><svg viewBox="0 0 352 372" aria-hidden="true"><path fill="#172033" fill-rule="evenodd" d="${ORBIT_ICON_PATH}"/></svg><div><div class="ad">ORBIT</div><div class="alt">EDUCATION · DEMO</div></div></div>
+    <h1>Demo girişi</h1>
+    <p class="aciklama">Size verilen kullanıcı adı ve şifreyle demoya girin. Demo örnek veriyle çalışır ve her gece sıfırlanır.</p>
+    ${form}
+    <p class="not">Gerçek kişi bilgisi girmeyin.</p>
+  </div>
+  <a class="geri" href="${TANITIM_URL}">← ORBIT'i tanıyın</a>
 </main>
 </body>
 </html>`;
