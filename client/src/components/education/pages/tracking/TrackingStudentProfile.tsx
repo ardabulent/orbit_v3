@@ -1,4 +1,5 @@
 import { ArrowLeft } from "lucide-react";
+import { AiFeatureCard } from "../../ai/AiFeatureCard";
 import { bandFor, evaluateOverall } from "@/education/tracking/trackingBands";
 import {
   METRIC_KEYS,
@@ -137,6 +138,8 @@ export function TrackingStudentProfile({
       )}
       {canEditTargets ? <StudentTargetsEditor row={row} /> : null}
       {canEditTargets ? <FollowupNotes studentId={row.studentId} /> : null}
+      {/* GH4: yapay zekâ öğrenci analizi (yalnız arayüz). */}
+      <AiFeatureCard kind="student" className="mt-4" />
     </section>
   );
 }

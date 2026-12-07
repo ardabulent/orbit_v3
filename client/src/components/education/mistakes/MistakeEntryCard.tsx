@@ -3,6 +3,7 @@ import type { MistakeEntry } from "@/education/mistakeNotebookService";
 import { formatTrDate, orbitLocalDate } from "@/education/trDate";
 import { entrySourceLabel } from "./mistakeLabels";
 import { MistakePhotoThumb } from "./MistakePhotoThumb";
+import { AiSimilarQuestions } from "../ai/AiSimilarQuestions";
 
 /** Defterdeki tek kayıt (4.21 A). Düğmeler yalnız öğrencinin kendisine. */
 export function MistakeEntryCard({
@@ -65,6 +66,8 @@ export function MistakeEntryCard({
           {entry.note}
         </p>
       ) : null}
+      {/* GH4: yapay zekâyla benzer soru (yalnız arayüz). */}
+      <AiSimilarQuestions />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-[10px] text-slate-400">
           {formatTrDate(orbitLocalDate(entry.createdAt))}
