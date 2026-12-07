@@ -2262,3 +2262,23 @@ section[id] {
     position: static;
   }
 }
+
+/* Kapanış kartı: süs halkası yazının arkasında kalır; telefonda küçülüp
+   köşeye çekilir (2026-12-07, halka başlığı kapatıyordu). */
+.kapanis-ic::after {
+  z-index: 0;
+  pointer-events: none;
+}
+.kapanis-ic > * {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 560px) {
+  .kapanis-ic::after {
+    right: -90px;
+    top: -90px;
+    width: 180px;
+    height: 180px;
+    border-width: 28px;
+  }
+}
