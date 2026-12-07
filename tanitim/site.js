@@ -15,6 +15,32 @@ document.documentElement.classList.add("js");
     );
   }
 
+  // Başlık çubuğu: sayfanın tepesinde şeffaf, kaydırınca beyaz zemin.
+  var menuKap = document.querySelector(".menu-kap");
+  if (menuKap) {
+    var menuDurum = function () {
+      menuKap.classList.toggle("kaydi", window.scrollY > 24);
+    };
+    window.addEventListener("scroll", menuDurum, { passive: true });
+    menuDurum();
+  }
+
+  // Giriş metni kelime kelime netleşir (yalnız hareket açıkken).
+  var giris = document.querySelector(".kahraman .giris");
+  if (giris && !azHareket) {
+    var kelimeler = giris.textContent.trim().split(/\s+/);
+    giris.textContent = "";
+    kelimeler.forEach(function (k, i) {
+      var parca = document.createElement("span");
+      parca.className = "kelime";
+      parca.textContent = k;
+      parca.style.animationDelay = 0.35 + i * 0.025 + "s";
+      giris.appendChild(parca);
+      giris.appendChild(document.createTextNode(" "));
+    });
+    giris.classList.add("kelimeli");
+  }
+
   // Kendiliğinden ilerleyen sekme grubu: vitrin ve modül gezgini aynı mantık.
   function doner(secenek) {
     var dugmeler = secenek.dugmeler;

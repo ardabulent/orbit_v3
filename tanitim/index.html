@@ -8,7 +8,7 @@
       name="description"
       content="ORBIT; yoklama, deneme netleri, ödev, ödeme ve veli iletişimini tek kayıtta toplayan dershane yönetim sistemi."
     />
-    <meta name="theme-color" content="#e0f2fe" />
+    <meta name="theme-color" content="#9cc1e7" />
     <meta
       property="og:title"
       content="ORBIT · Dershaneler için yönetim sistemi"
@@ -59,6 +59,10 @@
 
     <main id="icerik">
       <section class="kahraman">
+        <div class="bulutlar" aria-hidden="true">
+          <span class="bulut bulut-sol"></span
+          ><span class="bulut bulut-sag"></span>
+        </div>
         <div class="kap kahraman-ic">
           <div>
             <p class="etiket">
@@ -452,83 +456,85 @@
                 ><i class="sure" aria-hidden="true"></i>
               </button>
             </div>
-            <div class="tarayici gezgin-ekran">
-              <div class="tarayici-ust" aria-hidden="true">
-                <i></i><i></i><i></i><span class="adres">ORBIT</span>
-              </div>
-              <div class="slaytlar">
-                <figure class="modul aktif" role="tabpanel" id="m1">
-                  <img
-                    src="/ekranlar/yonetici-sinavlar.webp"
-                    width="2880"
-                    height="1800"
-                    alt="Sınav sonuçları ekranı: her öğrencinin ders ders doğru, yanlış ve neti, Excel ve optik okuyucudan aktarma"
-                    loading="lazy"
-                  />
-                </figure>
-                <figure class="modul" role="tabpanel" id="m2" hidden>
-                  <img
-                    src="/ekranlar/yonetici-odemeler.webp"
-                    width="2880"
-                    height="1800"
-                    alt="Kayıt ve ödemeler ekranı: bu ayki tahsilat, gecikenler ve öğrenci başına taksit durumu"
-                    loading="lazy"
-                  />
-                </figure>
-                <figure class="modul" role="tabpanel" id="m3" hidden>
-                  <img
-                    src="/ekranlar/yonetici-program.webp"
-                    width="2880"
-                    height="1800"
-                    alt="Haftalık ders programı ekranı: günlere ve saatlere göre ders, öğretmen ve derslik"
-                    loading="lazy"
-                  />
-                </figure>
-                <figure class="modul" role="tabpanel" id="m4" hidden>
-                  <img
-                    src="/ekranlar/yonetici-raporlar.webp"
-                    width="2880"
-                    height="1800"
-                    alt="Kurum raporları ekranı: devam, deneme ve ödev grafikleri"
-                    loading="lazy"
-                  />
-                </figure>
-                <figure class="modul" role="tabpanel" id="m5" hidden>
-                  <img
-                    src="/ekranlar/ogretmen-gun.webp"
-                    width="2880"
-                    height="1800"
-                    alt="Öğretmen gün planı ekranı: bugünkü dersler ve görevler"
-                    loading="lazy"
-                  />
-                </figure>
-                <figure class="modul" role="tabpanel" id="m6" hidden>
-                  <img
-                    src="/ekranlar/ogretmen-odevler.webp"
-                    width="2880"
-                    height="1800"
-                    alt="Ödevler ekranı: sınıflara verilen ödevler ve teslim durumları"
-                    loading="lazy"
-                  />
-                </figure>
-                <figure class="modul" role="tabpanel" id="m7" hidden>
-                  <img
-                    src="/ekranlar/ogrenci-yanlis.webp"
-                    width="2880"
-                    height="1800"
-                    alt="Yanlış soru defteri ekranı: derse ve konuya göre kaydedilmiş yanlış sorular"
-                    loading="lazy"
-                  />
-                </figure>
-                <figure class="modul" role="tabpanel" id="m8" hidden>
-                  <img
-                    src="/ekranlar/yonetici-iletisim.webp"
-                    width="2880"
-                    height="1800"
-                    alt="Duyurular ekranı: hedefli duyurular ve günlük ders yoklama hatırlatması"
-                    loading="lazy"
-                  />
-                </figure>
+            <div class="ekran-kart gezgin-ekran">
+              <div class="tarayici">
+                <div class="tarayici-ust" aria-hidden="true">
+                  <i></i><i></i><i></i><span class="adres">ORBIT</span>
+                </div>
+                <div class="slaytlar">
+                  <figure class="modul aktif" role="tabpanel" id="m1">
+                    <img
+                      src="/ekranlar/yonetici-sinavlar.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Sınav sonuçları ekranı: her öğrencinin ders ders doğru, yanlış ve neti, Excel ve optik okuyucudan aktarma"
+                      loading="lazy"
+                    />
+                  </figure>
+                  <figure class="modul" role="tabpanel" id="m2" hidden>
+                    <img
+                      src="/ekranlar/yonetici-odemeler.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Kayıt ve ödemeler ekranı: bu ayki tahsilat, gecikenler ve öğrenci başına taksit durumu"
+                      loading="lazy"
+                    />
+                  </figure>
+                  <figure class="modul" role="tabpanel" id="m3" hidden>
+                    <img
+                      src="/ekranlar/yonetici-program.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Haftalık ders programı ekranı: günlere ve saatlere göre ders, öğretmen ve derslik"
+                      loading="lazy"
+                    />
+                  </figure>
+                  <figure class="modul" role="tabpanel" id="m4" hidden>
+                    <img
+                      src="/ekranlar/yonetici-raporlar.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Kurum raporları ekranı: devam, deneme ve ödev grafikleri"
+                      loading="lazy"
+                    />
+                  </figure>
+                  <figure class="modul" role="tabpanel" id="m5" hidden>
+                    <img
+                      src="/ekranlar/ogretmen-gun.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Öğretmen gün planı ekranı: bugünkü dersler ve görevler"
+                      loading="lazy"
+                    />
+                  </figure>
+                  <figure class="modul" role="tabpanel" id="m6" hidden>
+                    <img
+                      src="/ekranlar/ogretmen-odevler.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Ödevler ekranı: sınıflara verilen ödevler ve teslim durumları"
+                      loading="lazy"
+                    />
+                  </figure>
+                  <figure class="modul" role="tabpanel" id="m7" hidden>
+                    <img
+                      src="/ekranlar/ogrenci-yanlis.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Yanlış soru defteri ekranı: derse ve konuya göre kaydedilmiş yanlış sorular"
+                      loading="lazy"
+                    />
+                  </figure>
+                  <figure class="modul" role="tabpanel" id="m8" hidden>
+                    <img
+                      src="/ekranlar/yonetici-iletisim.webp"
+                      width="2880"
+                      height="1800"
+                      alt="Duyurular ekranı: hedefli duyurular ve günlük ders yoklama hatırlatması"
+                      loading="lazy"
+                    />
+                  </figure>
+                </div>
               </div>
             </div>
           </div>
@@ -647,14 +653,16 @@
                 <li>Öğretmene görevlendirme</li>
               </ul>
             </div>
-            <div class="tarayici">
-              <img
-                src="/ekranlar/yonetici-raporlar.webp"
-                width="2880"
-                height="1800"
-                alt="Yönetici raporlar ekranı"
-                loading="lazy"
-              />
+            <div class="ekran-kart">
+              <div class="tarayici">
+                <img
+                  src="/ekranlar/yonetici-raporlar.webp"
+                  width="2880"
+                  height="1800"
+                  alt="Yönetici raporlar ekranı"
+                  loading="lazy"
+                />
+              </div>
             </div>
           </div>
           <div
@@ -678,14 +686,16 @@
                 <li>Öğrenci gözlem notları</li>
               </ul>
             </div>
-            <div class="telefon">
-              <img
-                src="/ekranlar/telefon-ogretmen.webp"
-                width="780"
-                height="1688"
-                alt="Telefonda öğretmen yoklama ekranı"
-                loading="lazy"
-              />
+            <div class="ekran-kart">
+              <div class="telefon">
+                <img
+                  src="/ekranlar/telefon-ogretmen.webp"
+                  width="780"
+                  height="1688"
+                  alt="Telefonda öğretmen yoklama ekranı"
+                  loading="lazy"
+                />
+              </div>
             </div>
           </div>
           <div
@@ -708,14 +718,16 @@
                 <li>Yanlış soru defteri</li>
               </ul>
             </div>
-            <div class="telefon">
-              <img
-                src="/ekranlar/telefon-ogrenci.webp"
-                width="780"
-                height="1688"
-                alt="Telefonda öğrenci ekranı ve Sınavım kartı"
-                loading="lazy"
-              />
+            <div class="ekran-kart">
+              <div class="telefon">
+                <img
+                  src="/ekranlar/telefon-ogrenci.webp"
+                  width="780"
+                  height="1688"
+                  alt="Telefonda öğrenci ekranı ve Sınavım kartı"
+                  loading="lazy"
+                />
+              </div>
             </div>
           </div>
           <div
@@ -738,14 +750,16 @@
                 <li>Çocuklar arasında tek dokunuşla geçiş</li>
               </ul>
             </div>
-            <div class="telefon">
-              <img
-                src="/ekranlar/telefon-veli.webp"
-                width="780"
-                height="1688"
-                alt="Telefonda veli ekranı"
-                loading="lazy"
-              />
+            <div class="ekran-kart">
+              <div class="telefon">
+                <img
+                  src="/ekranlar/telefon-veli.webp"
+                  width="780"
+                  height="1688"
+                  alt="Telefonda veli ekranı"
+                  loading="lazy"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -943,14 +957,14 @@
 
       <section class="kapanis">
         <div class="kap kapanis-ic belir">
-          <img src="/orbit-icon-beyaz.svg" alt="" width="44" height="46" />
+          <img src="/orbit-icon.svg" alt="" width="44" height="46" />
           <h2>Kendi gözünüzle görün</h2>
           <p>
             Size verilen kullanıcı adı ve şifreyle demoya girin; dört rolün
             hepsini deneyin.
           </p>
           <a
-            class="dugme beyaz"
+            class="dugme ana"
             href="https://orbit-demo.ardaabulent71.workers.dev/"
             >Demoya giriş</a
           >
