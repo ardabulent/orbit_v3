@@ -77,6 +77,18 @@ const CEKIMLER = [
         kirp: 1,
       },
       { ad: "yonetici-program", sekme: "Ders Programı" },
+      // Formlar (U5): bursluluk, ön kayıt, anket; anketin puan özeti.
+      {
+        ad: "form-liste",
+        sekme: "Kayıt ve Ödemeler",
+        sonra: ["Formlar"],
+      },
+      {
+        ad: "form-anket",
+        sekme: "Kayıt ve Ödemeler",
+        sonra: ["Formlar", "Yanıtlar (14)"],
+        pencere: true,
+      },
       { ad: "yonetici-iletisim", sekme: "İletişim" },
     ],
   },
@@ -102,6 +114,13 @@ const CEKIMLER = [
     cekimler: [
       { ad: "ogrenci-genel", sekme: "Genel Bakış" },
       { ad: "ogrenci-yanlis", sekme: "Yanlış Defteri" },
+      // SSS robotu (U6): maskot paneli açık.
+      {
+        ad: "sss-ogrenci",
+        sekme: "Genel Bakış",
+        sonra: ["@button[aria-label^='Yardım']", "@details summary"],
+        pencere: true,
+      },
       {
         ad: "yz-benzer",
         sekme: "Yanlış Defteri",
@@ -123,7 +142,15 @@ const CEKIMLER = [
   {
     hesap: "10001021",
     ekran: TELEFON,
-    cekimler: [{ ad: "telefon-veli", sekme: "Özet" }],
+    cekimler: [
+      { ad: "telefon-veli", sekme: "Özet" },
+      {
+        ad: "telefon-sss",
+        sekme: "Özet",
+        sonra: ["@button[aria-label^='Yardım']"],
+        pencere: true,
+      },
+    ],
   },
   {
     hesap: "10001006",
@@ -197,7 +224,15 @@ async function degerlendir(cdp, oturum, ifade) {
 }
 
 // Görünür ve metni tam eşleşen ilk düğmeye/bağlantıya tıklar.
+// "@" ile başlarsa CSS seçicisi (ör. aria-label ile düğme).
 const tikla = metin => `(() => {
+  const m = ${JSON.stringify(metin)};
+  if (m.startsWith("@")) {
+    const e = document.querySelector(m.slice(1));
+    if (!e) return false;
+    e.click();
+    return true;
+  }
   const adaylar = [...document.querySelectorAll('button, a, [role="tab"], [role="button"]')];
   const hedef = adaylar.find((e) => e.offsetParent !== null && e.innerText.trim().split("\\n")[0].trim() === ${JSON.stringify(metin)});
   if (!hedef) return false;
@@ -285,6 +320,13 @@ async function main() {
             `  uyarı: "${cekim.sekme}" sekmesi bulunamadı (${cekim.ad}).`
           );
         await bekle(4000);
+        // Karşılama/gelişmeler penceresi sonraki tıklamaları örtmesin.
+        await degerlendir(
+          cdp,
+          sessionId,
+          `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); true`
+        );
+        await bekle(600);
         const sonra = [].concat(cekim.sonra ?? []);
         for (const metin of sonra) {
           const ikinci = await degerlendir(cdp, sessionId, tikla(metin));
@@ -293,11 +335,13 @@ async function main() {
           await bekle(3500);
         }
         // Açılan karşılama/gelişmeler pencereleri ekranı kapatmasın.
-        await degerlendir(
-          cdp,
-          sessionId,
-          `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); window.scrollTo(0, 0); true`
-        );
+        if (!cekim.pencere) {
+          await degerlendir(
+            cdp,
+            sessionId,
+            `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); window.scrollTo(0, 0); true`
+          );
+        }
         if (cekim.odak) {
           // Metni taşıyan en küçük öğeyi ekranın ortasına getirir.
           const odaklandi = await degerlendir(

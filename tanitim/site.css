@@ -1683,3 +1683,132 @@ section[id] {
     animation: none;
   }
 }
+
+/* SSS asistanı, formlar ve 7/24 destek (2026-12-07, kurum sahibi). */
+.iki-sutun.ikili {
+  align-items: center;
+}
+.ikili .ekran-kart {
+  max-height: 600px;
+}
+.madde-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.madde-liste li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--cizgi);
+  font-size: 15px;
+}
+.madde-liste li::before {
+  content: "✓";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--aksiyon);
+}
+.form-izgara {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.form-izgara figcaption {
+  padding: 14px 4px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ikincil);
+  text-align: center;
+}
+.form-izgara .tarayici {
+  border-radius: 14px;
+  border-bottom: 1px solid var(--cizgi-acik);
+}
+.form-izgara .ekran-kart {
+  padding: 22px 22px 0;
+}
+.form-ozellik {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+.form-ozellik li {
+  border-top: 2px solid var(--aksiyon);
+  padding-top: 18px;
+}
+.form-ozellik b {
+  display: block;
+  font-family: var(--display);
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.form-ozellik span {
+  color: var(--ikincil);
+  font-size: 15px;
+}
+.destek {
+  padding: 24px 0 112px;
+}
+.destek-kart {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 56px;
+  align-items: center;
+  padding: 56px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #9cc1e7 0%, #c9dcef 50%, #f4e6da 100%);
+}
+.destek-sayi {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(64px, 9vw, 120px);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: var(--aksiyon);
+}
+.destek-kart h2 {
+  margin-bottom: 12px;
+}
+.destek-kart p:not(.destek-sayi) {
+  margin: 0;
+  color: #2f3a4f;
+  font-size: 17px;
+  max-width: 46ch;
+}
+.destek-kart .madde-liste li {
+  border-top-color: rgba(23, 32, 51, 0.15);
+  color: var(--yazi);
+}
+@media (max-width: 1000px) {
+  .form-izgara,
+  .form-ozellik,
+  .destek-kart {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .destek-kart {
+    gap: 28px;
+    padding: 36px 28px;
+  }
+}
+@media (max-width: 560px) {
+  .destek {
+    padding: 8px 0 72px;
+  }
+  .destek-kart {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+}
