@@ -1,0 +1,67 @@
+name: Yayın Denetimi
+
+# `main`'e her push'tan sonra Cloudflare yayınının gerçekten çıktığını ölçer
+# (2026-12-07, kurum sahibi onayı). Cloudflare derlemesi düşerse site kapanmaz,
+# eski sürümde kalır; günlük sağlık kontrolü bunu ancak ertesi sabah görürdü.
+#
+# Ne yapar: canlı ve demonun `/surum.json`'unu dakikada bir okur; ikisi de
+# bu push'un commit'ine geçince hemen biter (çoğu zaman 3–6 dakika). 20
+# dakikada geçmezse kırmızı biter ve GitHub e-posta atar. Tanıtım sayfasının
+# açıldığını da bakar. Zamanlanmış iş değildir; yalnız push'ta koşar. Hiçbir
+# şey yazmaz, yalnız herkese açık adresleri okur.
+#
+# Dakika bütçesi: gizli depoda Actions dakikası sayılır; erken çıkış sayesinde
+# birleştirme başına tipik 3–6 dakika.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Art arda iki birleştirmede yalnız sonuncusu beklenir.
+  group: yayin-denetimi
+  cancel-in-progress: true
+
+jobs:
+  bekle:
+    if: github.repository == 'ardabulent/orbit_v3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Canlı ve demo bu commit'e geçti mi
+        env:
+          SITELER: https://orbit-v3.ardaabulent71.workers.dev https://orbit-demo.ardaabulent71.workers.dev
+        run: |
+          set -uo pipefail
+          beklenen="${GITHUB_SHA::7}"
+          echo "beklenen sürüm: $beklenen"
+          for dakika in $(seq 1 20); do
+            sleep 60
+            eksik=""
+            for site in $SITELER; do
+              surum=$(curl -sS --max-time 20 "$site/surum.json?t=$(date +%s)" | grep -oE '"surum":"[^"]*"' | cut -d'"' -f4)
+              [ "$surum" = "$beklenen" ] || eksik="$eksik $site(${surum:-okunamadı})"
+            done
+            if [ -z "$eksik" ]; then
+              echo "$dakika. dakikada ikisi de $beklenen sürümünde."
+              exit 0
+            fi
+            echo "$dakika. dakika, henüz değil:$eksik"
+          done
+          echo "::error::20 dakikada yayın çıkmadı:$eksik. Cloudflare → Workers & Pages → ilgili Worker → Deployments/Builds'te son derlemeye bakın (PLATFORM_SETTINGS.md §3.11–3.12)."
+          exit 1
+
+      - name: Tanıtım sayfası açılıyor mu
+        run: |
+          for deneme in 1 2 3; do
+            kod=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://orbit-tanitim.ardaabulent71.workers.dev/ || echo 000)
+            echo "deneme $deneme: HTTP $kod"
+            [ "$kod" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::Tanıtım sayfası açılmadı (son yanıt HTTP $kod)."
+          exit 1

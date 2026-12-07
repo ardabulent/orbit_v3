@@ -90,6 +90,39 @@ jobs:
       - name: Demo Verisi Sızıntı Kontrolü
         run: node scripts/check-demo-leak.mjs dist
 
+      # Cloudflare yayın provası (2026-12-07, kurum sahibi onayı): Vercel
+      # bağlantısı kesildi ve Cloudflare PR önizlemesi bilerek kapalı; bu
+      # adımlar olmadan Worker yapılandırması ve demo kapısının betiği ancak
+      # `main`'e birleşince Cloudflare'de denenirdi. `--dry-run` hiçbir şey
+      # yüklemez, hesap ya da anahtar istemez; yalnız yapılandırmayı okur ve
+      # betiği paketler. Wrangler sürümü sabit (Cloudflare derlemesiyle aynı
+      # araç; package.json'a girmez, `npx` ile iner).
+      - name: Cloudflare yayın provası — canlı (orbit-v3)
+        run: npx --yes wrangler@4.171.1 deploy --dry-run --config wrangler.json --outdir "$RUNNER_TEMP/cf-canli"
+        env:
+          WRANGLER_SEND_METRICS: "false"
+
+      # Demo sitesi aynı kodun ayrı derlemesidir (ORBIT_DEMO_SITE=1, demo
+      # veritabanı adresi zorunlu: `resolveBuildFlavor`). Adres herkese açık
+      # demo projesidir; anahtar yer tutucu. Canlı paketin sızıntı denetimi
+      # bundan ÖNCE koştu; bu derleme `dist`'i demo paketiyle değiştirir.
+      - name: Demo sürümü derlemesi
+        run: pnpm build
+        env:
+          ORBIT_DEMO_SITE: "1"
+          VITE_SUPABASE_URL: https://xwsisbftwytzmwbetbzi.supabase.co
+          VITE_SUPABASE_ANON_KEY: placeholder-anon-key
+
+      - name: Cloudflare yayın provası — demo ve kapısı (orbit-demo)
+        run: npx --yes wrangler@4.171.1 deploy --dry-run --config wrangler.demo.json --outdir "$RUNNER_TEMP/cf-demo"
+        env:
+          WRANGLER_SEND_METRICS: "false"
+
+      - name: Cloudflare yayın provası — tanıtım (orbit-tanitim)
+        run: npx --yes wrangler@4.171.1 deploy --dry-run --config wrangler.tanitim.json --outdir "$RUNNER_TEMP/cf-tanitim"
+        env:
+          WRANGLER_SEND_METRICS: "false"
+
       # Kapı yalnızca production bağımlılıklarına uygulanır. ORBIT bir Vite
       # SPA'dır; kullanıcının tarayıcısına ulaşan kod yalnızca production
       # ağacından gelir. devDependencies'teki açıklar CI makinesinde çalışan
