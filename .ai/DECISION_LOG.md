@@ -214,6 +214,7 @@
 - Kurum kurulum erişimi: operatöre süreli, denetlenen, kurumun gördüğü "ORBIT Kurulum" yönetici üyeliği; onay sözleşmede
 - Kaynaklar: kuruma özel erişim — bağlantılar kilitli kasada (yalnız yetkiliye, gizlilik kipi), hassas belgeler ORBIT'e yüklenir; veli görmez
 - Formlar: girişsiz başvuru — şablon, KVKK onayı, başvuru kodu; yanıt 1 yıl; durum = kod + telefonun son 4 hanesi
+- Görüşme haftası: arayüz ve demo önce (GH1–GH7); Y, Faz 3 ve Faz 4 görüşmelerden sonra
 - Dağıtım modeli: tek kod, tek veritabanı (SaaS); kademeli yayın; büyüyünce "hücre"
 - G1 giriş ve hesap açma — kesin: herkese numara, kurumun sabit 6 karakterlik ilk giriş kodu (numara + kod → şifre belirleme), "İlk girişe döndür" oturumları da kapatır, telefon doğrulaması/kilit yok, tek veli hesabı
 
@@ -5761,3 +5762,22 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Uygulama ayrıntısı (G1b-2, 2026-12-07):** "Hesapları hazırla"da "Velileri de hazırla" kutusu; sunucu (`create-members-bulk`, hazırla kipi) öğrenci başına en çok bir veli hazırlar: telefonu kayıtlı ilk veli (ad sırasıyla). Öğrencinin hesaplı bir velisi varsa ya da aynı istekte bir veli seçildiyse diğerleri atlanır; kardeşlerin ortak velisine tek hesap açılır. Velinin girişi öğrencinin numarasıyla olduğu için öğrencinin hesabı yoksa veli atlanır; telefonsuz veli "telefonu kayıtlı değil" diye raporlanır. Kutu işaretliyken diyalog hesabı olan öğrencileri de listeler ("hesabı var"): G1a-2 ile öğrencilerini zaten hazırlamış kurum velileri sonradan hazırlayabilsin diye düğme, hesapsız öğrenci kalmasa da görünür. Sonuç tablosu veli satırında girişi "öğrenci no + telefon" diye gösterir.
 
 **Alternatifler:** Telefonla doğrulama + kayıt isteği + kilit — daha güvenli, kurum sahibi karmaşık buldu. Kurum kodundan türetilen ortak şifre ("user1000") — tahmin edilebilir, kod değiştirilemez. Kurum kodunu kurum satırında tutmak — bütün üyeler okurdu.
+
+---
+
+### Karar: Görüşme haftası: arayüz ve demo önce
+
+**Durum:** Kabul edildi · ROADMAP §4.27 "Sıra kararı (2026-12-07)"
+**Tarih:** 2026-12-07
+**Onaylayan:** Arda Bülent ("yeni yol haritası oluşturalım"; "yapabildiğimiz hepsini yapalım")
+
+**Bağlam:** Faz 2'de U5'e kadar her şey bitti (#610–#620). Kurum sahibinin bu hafta kurumlarla görüşmeleri var; ilki 1–2 gün içinde. Kitle karışık: kurum sahibi/müdür, öğretmen, yatırımcı. Gösterim demo sitesinden yapılacak. Sıradaki iş Y (görevlendirme ve yetki) en geniş etki alanlı, altyapı ağırlıklı bir işti; görüşmede görünen değeri düşüktü.
+
+**Karar:**
+
+1. **Görüşme haftası her şeyin önüne alınır:** GH1 demo ortamı dolu ve güncel → GH6 görüşme senaryosu → GH2 ilk izlenim → GH4 yapay zekâ ekranları (eski YZ0) → GH3 görsel cila turu → GH5 görevlendirme ekranı → GH7 tanıtım sitesi (eski S1). Her biri ayrı PR; GH6 koda girmez.
+2. **Ağırlık arayüzde:** ayrıntı ve teknik derinlik görüşmelerden sonraya. Ama güvenlik sınırı gevşetilmez: yetki sunucuda kalır, kilitli tablolar kilitli kalır, sahte veri canlıya girmez.
+3. **GH5 yalnız görünen yüz:** yönetici görevi tanımlar ve kaydeder; görev, Y'nin yetki altyapısı gelene kadar ek yetki vermez ve ekran bunu açıkça söyler. Böylece yarım bir yetki sistemi canlıya çıkmaz.
+4. **Görüşmelerden sonra:** Y, ardından Faz 3 ve Faz 4, sonra C5 pilot — 2026-12-06 kararının sırası geçerli.
+
+**Alternatifler:** Plana devam (Y'nin tasarımı) — görüşmeye yetişmez, gösterilecek bir şey üretmezdi. GH5'i tam yetkiyle yapmak — en geniş etki alanlı iş 1–2 güne sıkışır, güvenlik riski taşır.
