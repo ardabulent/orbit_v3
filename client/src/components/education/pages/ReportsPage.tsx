@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from "react";
+import { AiFeatureCard } from "../ai/AiFeatureCard";
 import { isDemoMode } from "@/auth/runtime";
 import type { Criterion } from "@/education/tracking/trackingMetrics";
 import { formatTrWeekLabel, getOrbitToday } from "@/education/trDate";
@@ -173,6 +174,10 @@ export function ReportsPage({
             : "Akademik, devam ve operasyon görünümünü karar vermeyi kolaylaştıracak şekilde izleyin."
         }
       />
+      {/* GH4: yapay zekâ kurum analizi (yalnız arayüz, yönetici). */}
+      {!isTeacher && !activeDemo ? (
+        <AiFeatureCard kind="institution" className="mt-4" />
+      ) : null}
       <div
         role="tablist"
         aria-label="Rapor görünümü"
