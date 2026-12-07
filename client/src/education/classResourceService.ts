@@ -9,7 +9,12 @@ import { supabase } from "@/lib/supabaseClient";
  */
 
 export type ResourceKind =
-  "youtube" | "drive_file" | "google_doc" | "google_slides" | "google_sheet";
+  | "youtube"
+  | "drive_file"
+  | "google_doc"
+  | "google_slides"
+  | "google_sheet"
+  | "file";
 
 export const RESOURCE_KIND_LABEL: Record<ResourceKind, string> = {
   youtube: "YouTube videosu",
@@ -17,6 +22,7 @@ export const RESOURCE_KIND_LABEL: Record<ResourceKind, string> = {
   google_doc: "Google Dokümanı",
   google_slides: "Google Slaytı",
   google_sheet: "Google E-Tablosu",
+  file: "Yüklenen belge",
 };
 
 export type ClassResource = {
@@ -107,23 +113,126 @@ export async function addClassResource(input: {
   if (error) throw fail(error, "Kaynak eklenemedi.");
 }
 
+export type OpenedResource = {
+  kind: ResourceKind;
+  /** Bağlantı kaynağında oynatma adresi; belgede `null`. */
+  embedUrl: string | null;
+  title: string;
+  /** U4b: yüklenen belgenin depo yolu (yalnız yetkiliye döner). */
+  storagePath: string | null;
+  mimeType: string | null;
+};
+
 export async function openClassResource(
   resourceId: string
-): Promise<{ kind: ResourceKind; embedUrl: string; title: string }> {
+): Promise<OpenedResource> {
   const { data, error } = await supabase.rpc("open_class_resource", {
     target_resource_id: resourceId,
   });
   if (error) throw fail(error, "Kaynak açılamadı.");
   const row = (
-    (data ?? []) as { kind: ResourceKind; embed_url: string; title: string }[]
+    (data ?? []) as {
+      kind: ResourceKind;
+      embed_url: string | null;
+      title: string;
+      storage_path: string | null;
+      mime_type: string | null;
+    }[]
   )[0];
   if (!row) throw new Error("Kaynak açılamadı.");
-  return { kind: row.kind, embedUrl: row.embed_url, title: row.title };
+  return {
+    kind: row.kind,
+    embedUrl: row.embed_url,
+    title: row.title,
+    storagePath: row.storage_path,
+    mimeType: row.mime_type,
+  };
 }
 
+/**
+ * Kaldırır; yüklenen belgeyse depodan da siler (yer açılsın). Kayıt önce
+ * arşivlenir — dosya silinemezse kimse onu göremez (depo kuralı arşivli
+ * kaydı okumaz), yalnız yer tutar.
+ */
 export async function archiveClassResource(resourceId: string) {
-  const { error } = await supabase.rpc("archive_class_resource", {
+  const { data, error } = await supabase.rpc("archive_class_resource", {
     target_resource_id: resourceId,
   });
   if (error) throw fail(error, "Kaynak kaldırılamadı.");
+  if (typeof data === "string" && data) {
+    await supabase.storage
+      .remove(CLASS_FILES_BUCKET, [data])
+      .catch((cleanupError: unknown) =>
+        console.error("[class-files] dosya depodan silinemedi", cleanupError)
+      );
+  }
+}
+
+// U4b: yüklenen belgeler -------------------------------------------------------
+
+export const CLASS_FILES_BUCKET = "class-files";
+export const MAX_CLASS_FILE_BYTES = 10 * 1024 * 1024;
+const CLASS_FILE_TYPES: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+export const CLASS_FILE_ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp";
+/** Süreli bağlantının ömrü (saniye); ödev ekleriyle aynı. */
+const SIGNED_URL_SECONDS = 300;
+
+/** Yüklemeden önce tür ve boyut; sorun yoksa `null` (kural sunucuda da). */
+export function validateClassFile(file: {
+  name: string;
+  type: string;
+  size: number;
+}): string | null {
+  if (!CLASS_FILE_TYPES[file.type])
+    return `"${file.name}" desteklenmiyor. Yalnız PDF, JPG, PNG ve WEBP yüklenebilir.`;
+  if (file.size <= 0) return `"${file.name}" boş görünüyor.`;
+  if (file.size > MAX_CLASS_FILE_BYTES)
+    return `"${file.name}" 10 MB'tan büyük.`;
+  return null;
+}
+
+/**
+ * Önce dosya (kapalı depo, `<kurum>/<sınıf>/<rastgele>.<uzantı>`), sonra
+ * kayıt. Kayıt yazılamazsa dosya geri silinir.
+ */
+export async function uploadClassFile(input: {
+  organizationId: string;
+  classId: string;
+  title: string;
+  file: File;
+  subjectId?: string | null;
+}): Promise<void> {
+  const problem = validateClassFile(input.file);
+  if (problem) throw new Error(problem);
+  const path = `${input.organizationId}/${input.classId}/${crypto.randomUUID()}.${CLASS_FILE_TYPES[input.file.type]}`;
+  await supabase.storage.upload(CLASS_FILES_BUCKET, path, input.file);
+  const { error } = await supabase.rpc("add_class_file", {
+    target_class_id: input.classId,
+    resource_title: input.title.trim(),
+    object_path: path,
+    original_name: input.file.name.slice(0, 200),
+    ...(input.subjectId ? { target_subject_id: input.subjectId } : {}),
+  });
+  if (error) {
+    await supabase.storage
+      .remove(CLASS_FILES_BUCKET, [path])
+      .catch((cleanupError: unknown) =>
+        console.error("[class-files] yarım yükleme silinemedi", cleanupError)
+      );
+    throw fail(error, "Belge kaydedilemedi.");
+  }
+}
+
+/** Belgeyi açmak için beş dakikalık bağlantı (yalnız yetkiliye verilir). */
+export async function classFileUrl(storagePath: string): Promise<string> {
+  return supabase.storage.signedUrl(
+    CLASS_FILES_BUCKET,
+    storagePath,
+    SIGNED_URL_SECONDS
+  );
 }

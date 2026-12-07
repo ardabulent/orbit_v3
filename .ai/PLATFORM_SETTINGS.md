@@ -417,6 +417,8 @@ C'nin bedeli **kod değil sorumluluktur**: yedekleme ve **test edilmiş** geri y
 
 > **Sonradan düzeltme (2026-12-03, 4.21 B):** ikinci depo `mistake-photos`: gizli, yalnız JPG, dosya başına 512 KB; yanlış defteri fotoğrafları. Fotoğraf tarayıcıda ~300 KB'a küçültülür, öğrenci başına en çok 200. Yetki `storage.objects` üzerindeki üç kuralda (göç `20261208000000`). `delete-organization` kurum klasörünü iki depoda da siler. `saglik-kontrolu.yml` sahipsiz dosyayı iki depo için toplar; depo boyutu ölçümü zaten bütün depoları kapsıyor.
 
+> **Sonradan düzeltme (2026-12-07, U4b):** üçüncü depo `class-files`: gizli, PDF / JPG / PNG / WEBP, dosya başına 10 MB; sınıf kaynağı olarak yüklenen belgeler, yolu `<kurum>/<sınıf>/<rastgele>.<uzantı>`. Okuma yalnız kaydı arşivlenmemiş dosyaya ve sınıfın öğrencisi/öğretmeni/yöneticisine (`internal_class_file_is_readable`), beş dakikalık imzalı bağlantıyla; veli okuyamaz. Yükleme ve silme sınıfı yönetebilene, sınıf başına en çok 100 dosya (depo kuralı). Kurum silinince `delete-organization` bu klasörü de boşaltır.
+
 `auth.users` şemanın içine gömülüdür: `students.auth_user_id` ve `guardians.auth_user_id` ona yabancı anahtarla bağlıdır ve öğrenci/veli RLS zincirinin tamamı bu bağa dayanır. **Kimlik sistemini değiştirmek şemanın yarısını ilgilendirir.**
 
 > **Sonuç:** "her şey bizde olsun" isteğinin karşılığı **C**'dir, D değil. D'nin maliyeti ise zamanla **büyür** — çağrı yeri sayısı her CRUD dilimiyle artar (v1.4 on dört dilim getiriyor) ve kesinti bütçesi kurum sayısı arttıkça daralır. C'nin maliyeti ise sabittir: bugün de üç yıl sonra da sıfır kod değişikliği, yalnız kesinti penceresi daralır.

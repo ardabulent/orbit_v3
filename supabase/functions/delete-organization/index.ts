@@ -268,8 +268,12 @@ Deno.serve(async request => {
   );
 });
 
-/** Kurum klasörlü depolar: `<kurum>/<ödev ya da öğrenci>/<dosya>`. */
-const ORGANIZATION_BUCKETS = ["homework-files", "mistake-photos"];
+/** Kurum klasörlü depolar: `<kurum>/<ödev, öğrenci ya da sınıf>/<dosya>` (U4b: `class-files`). */
+const ORGANIZATION_BUCKETS = [
+  "homework-files",
+  "mistake-photos",
+  "class-files",
+];
 const PAGE = 1000;
 
 /**

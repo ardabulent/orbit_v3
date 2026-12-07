@@ -5654,6 +5654,8 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 **Uygulama ayrıntısı (U4a, 2026-12-07):** göç `20270107000000`. CSP `frame-src`'e yalnız üç adres eklendi (`www.youtube-nocookie.com`, `drive.google.com`, `docs.google.com`). Sınıf başına en çok 200 bağlantı. Ekleme ve kaldırma denetim kaydında.
 
+**Uygulama ayrıntısı (U4b, 2026-12-07):** göç `20270108000000`. Belgeler `class-files` kapalı deposunda, `class_resources`'ta `kind = 'file'` satırıyla (yalnız depo yolu, ad, tür, boyut). Depo kuralları `authenticated` olarak çalıştığı için kilitli tabloyu doğrudan okuyamaz; okuma kararı `internal_class_file_is_readable` yardımcısında (ilk taslak tabloyu doğrudan okuyordu ve öğrenciye "izin yok" veriyordu — pgTAP yakaladı). Belge oynatıcı penceresinde değil, ödev eki kalıbıyla yeni sekmede beş dakikalık imzalı bağlantıyla açılır (CSP'ye depo adresi çerçeve olarak eklenmedi). Kaldırma kaydı arşivler ve depo yolunu döndürür; istemci dosyayı depodan da siler — silinemezse kimse okuyamaz (kural arşivli kaydı okumaz), yalnız yer tutar.
+
 ---
 
 ### Karar: Kurum kurulum erişimi: platform operatörü kurumun kurulumunu süreli, denetlenen ve kurumun gördüğü bir hesapla yapar
