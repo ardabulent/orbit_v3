@@ -209,6 +209,7 @@ client/src/
 ├── communication/          # Uygulama içi bildirim, SSS ve maskottan soru (birebir mesajlaşma 2026-12-05'te kaldırıldı, U6)
 │   ├── notificationService.ts # Zil: son 30 bildirim, okunmamış sayısı, okundu işaretleme
 │   ├── updates.ts          # Girişteki "Gelişmeler" penceresi: okunmamışları türe göre grupla, oturumda bir kez (4.11). Ekranı `components/education/UpdatesDialog.tsx`
+│   ├── updatesSession.ts   # Çıkışta (`SIGNED_OUT`) "Gelişmeler gösterildi" işaretlerini siler; okunmamışlar her girişte gösterilir (2026-12-07)
 │   ├── faqService.ts       # Sık sorulan sorular (U6, 2026-12-05): oku, ekle, düzelt, arşivle; rol süzgeci ve Türkçe arama saf fonksiyonlarda. Ekranı `components/education/mascot/`
 │   ├── faqStarterEntries.ts # "Hazır sorularla başla": cevapsız taslak sorular (hazır cevap yok)
 │   ├── paymentReminderService.ts # Velilere ödeme hatırlatması kurum ayarı (U7): oku / aç-kapat; hatırlatmayı veritabanındaki zamanlanmış iş yazar
