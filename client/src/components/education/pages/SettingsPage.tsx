@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SettingsDutiesSection } from "./SettingsDutiesSection";
 import { PageHeader } from "../shared";
 import type { Role } from "../types";
 import { SettingsAccessMatrix } from "./SettingsAccessMatrix";
@@ -69,6 +70,8 @@ export function SettingsPage({
         return <SettingsInstitutionSection />;
       case "uyeler":
         return <SettingsMembersSection />;
+      case "gorevler":
+        return <SettingsDutiesSection />;
       case "hesaplar":
         return <SettingsAccountsSection />;
       case "bildirimler":
