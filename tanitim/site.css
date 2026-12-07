@@ -1096,13 +1096,19 @@ h2 em {
 /* Yapay zekâ: uygulamanın giriş ekranındaki lacivert panel. Renk
    değişkenleri bölüm içinde koyuya döner, bileşenler aynı kalır. */
 .bolum.yz {
-  --yazi: #eef2f8;
-  --ikincil: #b9c6db;
-  --soluk: #8e9fba;
-  --cizgi: rgba(255, 255, 255, 0.12);
-  --vurgu: #8fb4ff;
-  color: var(--yazi);
-  background: linear-gradient(145deg, #122747 0%, #173558 52%, #102744 100%);
+  background: linear-gradient(
+    180deg,
+    var(--zemin-2) 0%,
+    #ece9f7 20%,
+    #efeafa 62%,
+    var(--zemin) 100%
+  );
+}
+.bolum.yz .etiket {
+  color: #6d28d9;
+}
+.bolum.yz .etiket > span {
+  background: #6d28d9;
 }
 .yz-satirlar {
   display: grid;
@@ -1114,8 +1120,9 @@ h2 em {
   gap: 24px;
   padding: 28px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--cizgi);
+  background: var(--yuzey);
+  border: 1px solid #e4def5;
+  box-shadow: 0 20px 40px -28px rgba(76, 29, 149, 0.35);
 }
 /* Metin üstte iki sütun (başlık | açıklama), gerçek kart altta tam genişlik:
    kartın yazıları okunur kalsın. */
@@ -1134,7 +1141,7 @@ h2 em {
   font-family: var(--display);
   font-weight: 700;
   font-size: 13px;
-  color: var(--vurgu);
+  color: #7c3aed;
 }
 .yz-satir h3 {
   margin: 0 0 10px;
@@ -1148,16 +1155,17 @@ h2 em {
   font-size: 15px;
 }
 .yz-satir img.yz-dar {
-  max-width: 560px;
+  max-width: min(560px, 100%);
 }
 .yz-satir img {
   border-radius: 14px;
-  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 30px -16px rgba(76, 29, 149, 0.35);
+  border: 1px solid #e4def5;
 }
 .yz-not {
   margin: 20px 0 0;
   font-size: 13px;
-  color: var(--soluk);
+  color: var(--ikincil);
 }
 
 /* Paketler */
@@ -1927,5 +1935,90 @@ section[id] {
   .sola .kayan-ic,
   .saga .kayan-ic {
     animation: none;
+  }
+}
+
+/* Modül gezgini: simgeli liste, seçilen modülün gerçek ekranı ve ayrıntısı. */
+.gezgin {
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 36px;
+}
+.gezgin-liste {
+  gap: 4px;
+}
+.gezgin-liste button {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+}
+.gezgin-liste button > span {
+  min-width: 0;
+}
+.gezgin-liste button[aria-selected="true"] {
+  background: var(--yuzey);
+  box-shadow:
+    0 10px 24px -16px rgba(23, 32, 51, 0.45),
+    inset 0 0 0 1px var(--cizgi);
+}
+.gezgin-liste .ik {
+  width: 38px;
+  height: 38px;
+}
+.gezgin-liste button:not([aria-selected="true"]) .ik {
+  filter: saturate(0.75);
+  opacity: 0.85;
+}
+.modul[hidden] {
+  display: none;
+}
+.modul .tarayici-ust {
+  background: var(--yuzey);
+}
+.modul-bilgi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 24px;
+  padding: 0 4px;
+}
+.modul-bilgi h3 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.modul-bilgi p {
+  margin: 0;
+  color: var(--ikincil);
+  font-size: 16px;
+}
+.modul-bilgi .madde-liste li {
+  padding: 9px 0;
+  font-size: 14.5px;
+}
+@media (max-width: 1000px) {
+  .gezgin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gezgin-liste button {
+    grid-template-columns: 30px auto;
+    gap: 8px;
+    padding: 6px 12px 6px 6px;
+  }
+  .gezgin-liste .ik {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+  .gezgin-liste .ik svg {
+    width: 16px;
+    height: 16px;
+  }
+  .modul-bilgi {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 }
