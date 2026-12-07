@@ -68,11 +68,14 @@
 - **Göçler:** 143 (2026-12-04; 2026-10-25'te 128; birleşince canlıyla eşit, sayıyı `migrationOrderIsMonotonic.test.ts` tutar)
 - **Kod Kalitesi:** ESLint 10 (flat config) + typescript-eslint + eslint-plugin-react-hooks **v7** (üç yeni kural `error` seviyesinde etkin, 2026-09-09'da açıldı) + eslint-plugin-react-refresh
 - **CI/CD & Dağıtım:** GitHub Actions + Vercel (`https://orbit-v3-kappa.vercel.app`)
+  > **Sonradan düzeltme (2026-12-07):** barındırma 2026-12-05'ten beri Cloudflare Workers (`orbit-v3`, `orbit-demo`); Vercel'in Git bağlantısı kurum sahibinin kararıyla kesiliyor (her PR'da derleme sınırına takılıp kırmızı yanıyordu).
 - **Paket Yöneticisi:** pnpm (v10.4.1)
 
 ---
 
 ## 5. Klasör Yapısı
+
+> `cloudflare/` (GH7, 2026-12-07): demo sitesinin kapısı — `demo-kapisi.ts` (`orbit-demo` Worker'ının girişi, `wrangler.demo.json` `main`) ve `demoGate.ts` (ortak ad/şifre, imzalı çerez, kapı sayfası; testi yanında). Sırlar (`DEMO_KAPI_AD`, `DEMO_KAPI_SIFRE`, `DEMO_KAPI_IMZA`) Cloudflare panelinde; biri eksikse kapı kapalı kalır.
 
 > `ops/arayuz/tasma-denetimi.js` (2026-10-15): tarayıcı konsoluna yapıştırılan taşma denetimi — her ekranı 390/768/1024/1280 px'te açar, sayfayı yana taşıranı yazar. `ops/yedek/` gece yedeklerinin tarifi.
 
