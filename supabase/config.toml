@@ -436,6 +436,11 @@ verify_jwt = true
 [functions.setup-access]
 verify_jwt = true
 
+# Girişsiz form (U5a, 2026-12-07): kurumun paylaştığı bağlantıdan oturumsuz;
+# robot doğrulaması ve hız sınırı fonksiyonun içinde.
+[functions.form-public]
+verify_jwt = false
+
 [functions.delete-organization]
 verify_jwt = true
 

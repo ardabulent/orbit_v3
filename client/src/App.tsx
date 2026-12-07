@@ -11,6 +11,7 @@ import { lazy, Suspense } from "react";
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const SetPassword = lazy(() => import("./pages/SetPassword"));
 const Platform = lazy(() => import("./pages/Platform"));
+const PublicForm = lazy(() => import("./pages/PublicForm"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 /**
@@ -56,6 +57,8 @@ function Router() {
         sonra dallanma; bkz. `.ai/DECISION_LOG.md`.
       */}
       <Route path="/platform" component={Platform} />
+      {/* U5a: kurumun paylaştığı girişsiz form (`/form?k=<anahtar>`). */}
+      <Route path="/form" component={PublicForm} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

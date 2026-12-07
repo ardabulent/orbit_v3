@@ -213,6 +213,7 @@
 - Plan 2026-12-06: tam sıra korunur, kapsam dondurulur; yeni maddeler S0 (sınırlar), K2 (kurulum), Y (yetki), YZ0 (YZ demo arayüzü), C6 (kademeli yayın); G1'de veli kendi telefonuyla girer
 - Kurum kurulum erişimi: operatöre süreli, denetlenen, kurumun gördüğü "ORBIT Kurulum" yönetici üyeliği; onay sözleşmede
 - Kaynaklar: kuruma özel erişim — bağlantılar kilitli kasada (yalnız yetkiliye, gizlilik kipi), hassas belgeler ORBIT'e yüklenir; veli görmez
+- Formlar: girişsiz başvuru — şablon, KVKK onayı, başvuru kodu; yanıt 1 yıl; durum = kod + telefonun son 4 hanesi
 - Dağıtım modeli: tek kod, tek veritabanı (SaaS); kademeli yayın; büyüyünce "hücre"
 - G1 giriş ve hesap açma — kesin: herkese numara, kurumun sabit 6 karakterlik ilk giriş kodu (numara + kod → şifre belirleme), "İlk girişe döndür" oturumları da kapatır, telefon doğrulaması/kilit yok, tek veli hesabı
 
@@ -5632,6 +5633,28 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Yanında düzeltilen kayıtlar:** A3 ve 5.7 bitmiş ama satırları güncellenmemişti (A3'ün beş alt işi ✅; 5.7'yi A3c-2 #569 yapmıştı) — ikisi de ✅.
 
 **Alternatifler:** İnce pilot — gerçek geri bildirim daha erken gelirdi; kurum sahibi sağlamlık testlerini pilottan önce istedi. Yeni istekleri hemen sıraya almak — her gün sıra değişiyordu, bağlam ve takvim bozuluyordu.
+
+---
+
+### Karar: Formlar: girişsiz başvuru — şablon, KVKK onayı, başvuru kodu, 1 yıl saklama
+
+**Durum:** Kabul edildi · ROADMAP U5 (U5a hazırlama + doldurma + yanıtlar, U5b sorgulama + öğrenciye çevirme + anket özeti)
+**Tarih:** 2026-12-07
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** Kurum sahibi 2026-12-03'te bursluluk başvurusu, ön kayıt ve anket formları istedi: şablon + düzenlenebilir alan, girişsiz doldurma, robot doğrulaması, KVKK onayı, kodla başvuruyu görme, Excel, tek tıkla öğrenciye çevirme.
+
+**Karar:**
+
+1. **Yer:** Kayıt ve Ödemeler → Formlar (yalnız yönetici). Hazır şablonlar: bursluluk sınavı başvurusu, ön kayıt, memnuniyet anketi (isimsiz), boş form; alanlar düzenlenebilir (kısa/uzun yazı, telefon, e-posta, tek seçim, 1–5 puan, tarih; zorunlu işareti).
+2. **Girişsiz doldurma:** tahmin edilemez paylaşım bağlantısı (`/form?k=<24 haneli anahtar>`). KVKK aydınlatma metni ve onay kutusu; onaysız yanıt yazılmaz. Robot doğrulaması ve hız sınırı. Gönderince 8 karakterlik başvuru kodu.
+3. **Saklama:** yanıtlar **1 yıl** sonra kendiliğinden silinir (mevcut gece saklama temizliği; yeni zamanlanmış iş yok). Öğrenciye çevrilen yanıt öğrenci kaydında yaşar.
+4. **Durum sorgulama (U5b):** başvuru kodu + telefonun son 4 hanesi.
+5. **Sınırlar:** kurum başına en çok 20 açık form (50 form toplam), form başına 30 alan, form başına günde 500 yanıt, kaynak başına saatte 20 gönderim.
+
+**Alternatifler:** Ayarlar'da ayrı kategori — başvuru kayıt işinin parçası olduğu için seçilmedi. Süresiz saklama — KVKK gereği süre kondu. Yalnız kodla sorgulama — kodu ele geçiren telefon bilmeden göremesin diye ikinci bilgi istendi.
+
+**Uygulama ayrıntısı (U5a, 2026-12-07):** göç `20270109000000`, sunucu fonksiyonu `form-public` (`verify_jwt = false`). Tablolar kilitli (`forms`, `form_responses`, `form_submit_attempts`); yönetici RPC'leri (`forms_of`, `save_form`, `set_form_status`, `form_responses_of`, `set_form_response_status`), açık form ve gönderim yalnız service_role (`internal_public_form`, `internal_submit_form`) — oturumsuz çağrılabilen veritabanı fonksiyonu yok kuralı korunur. Yanıt yalnız formun tanımlı alanlarını, temizlenmiş olarak saklar (telefon tek biçim; tanımsız anahtar atılır); telefonun son 4 hanesi sorgulama için ayrıca tutulur. Adres `/form/<anahtar>` yerine `/form?k=` seçildi: barındırma yönlendirmeleri tek parçalı yolları tanıyor, iç içe yol için iki sağlayıcıda kalıp gerekecekti.
 
 ---
 
