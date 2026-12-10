@@ -74,15 +74,28 @@ const access: Record<EducationRole, EducationSection[]> = {
   ],
 };
 
+/** Görev (Y1) — burada yalnız adı gerekir; tür `staffDutyService`'te. */
+type DutyLike = { duty: string };
+
 export function availableEducationSections(
-  role: EducationRole
+  role: EducationRole,
+  duties: readonly DutyLike[] = []
 ): EducationSection[] {
-  return access[role];
+  const base = access[role];
+  const paymentDuty = duties.some(
+    d => d.duty === "payments_view" || d.duty === "payments_manage"
+  );
+  if (role !== "teacher" || !paymentDuty) return base;
+  // Y1 (2026-12-11): ödeme görevi öğretmenin menüsüne Kayıt ve Ödemeler'i
+  // ekler (Raporlar'dan önce). Yalnız deneyim; yetki SQL'de.
+  const at = base.indexOf("Raporlar");
+  return [...base.slice(0, at), "Kayıt ve Ödemeler", ...base.slice(at)];
 }
 
 export function canAccessEducationSection(
   role: EducationRole,
-  section: EducationSection
+  section: EducationSection,
+  duties: readonly DutyLike[] = []
 ): boolean {
-  return availableEducationSections(role).includes(section);
+  return availableEducationSections(role, duties).includes(section);
 }
