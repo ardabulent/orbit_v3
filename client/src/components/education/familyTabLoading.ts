@@ -23,13 +23,15 @@ export function shouldLoadForTab(
   role: Role,
   active: Section,
   tabs: readonly Section[],
-  staffTabs: readonly Section[] = tabs
+  staffTabs: readonly Section[] = tabs,
+  /** Y1: görevle açılan sekmeler de menüye sayılır (ör. ödeme görevi). */
+  duties: readonly { duty: string }[] = []
 ): boolean {
   const ownTabs = role === "student" || role === "parent" ? tabs : staffTabs;
   // Listeyi gösteren sekmelerin hiçbiri bu rolün menüsünde yoksa okunmaz
   // (2026-10-11): öğretmende "Kayıt ve Ödemeler" yok, ama ödeme listesi ve
   // ödeme özeti her öğretmen girişinde okunuyordu.
-  const menu = availableEducationSections(role) as Section[];
+  const menu = availableEducationSections(role, duties) as Section[];
   if (!ownTabs.some(tab => menu.includes(tab))) return false;
   return ownTabs.includes(active);
 }

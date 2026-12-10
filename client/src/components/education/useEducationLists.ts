@@ -8,6 +8,7 @@ import {
   useHomework,
   useLatestExam,
   useMyLessonsToday,
+  usePaymentDutyStudents,
   usePaymentOverview,
   usePayments,
   usePlansInstallments,
@@ -22,6 +23,7 @@ import {
   useSubstitutes,
   useTodayLessons,
 } from "@/education/educationQueries";
+import { fillPaymentStudentNames } from "@/education/paymentService";
 import type { ReportRange } from "@/education/reportService";
 import { getOrbitToday } from "@/education/trDate";
 import { linkableMembers } from "@/organization/linkableMembers";
@@ -59,6 +61,7 @@ export function useEducationLists({
   hasSelectedClass,
   guardianChild,
   demoHomework,
+  duties = [],
 }: {
   role: Role;
   active: Section;
@@ -73,6 +76,8 @@ export function useEducationLists({
   guardianChild: ReturnType<typeof useGuardianChildState>;
   /** Demoda ödev listesi tarayıcıda tutulur (`demoStorage`). */
   demoHomework: Homework[];
+  /** Y1: öğretmenin geçerli görevleri (görevle açılan sekmeler ve ödeme adları). */
+  duties?: readonly { duty: string }[];
 }) {
   // Kurum listeleri yalnız onları kullanan sekmede okunur (öğrenci/veli
   // 2026-10-05, personel 2026-10-25 · ana plan 5.2). İkinci dizi personelin
@@ -80,7 +85,7 @@ export function useEducationLists({
   const loadsFor = (
     tabs: readonly Section[],
     staffTabs: readonly Section[] = tabs
-  ) => shouldLoadForTab(role, active, tabs, staffTabs);
+  ) => shouldLoadForTab(role, active, tabs, staffTabs, duties);
   const studentsQuery = useStudents({
     search: query,
     enabled:
@@ -181,7 +186,15 @@ export function useEducationLists({
     enabled: !isDemoMode && loadsFor(["Kayıt ve Ödemeler"]),
   });
   const paymentOverviewQuery = usePaymentOverview({
-    enabled: !isDemoMode && loadsFor(["Kayıt ve Ödemeler"]),
+    // Özet sayılar yönetici fonksiyonu (`payment_overview_counts`); görevli
+    // öğretmende okunmaz (Y1). Velinin ekranı da bunları göstermiyor.
+    enabled:
+      !isDemoMode && role !== "teacher" && loadsFor(["Kayıt ve Ödemeler"]),
+  });
+  // Y1: görevli öğretmende öğrenci adları (öğrenci tablosu ona açılmaz).
+  const paymentDutyStudentsQuery = usePaymentDutyStudents({
+    enabled:
+      !isDemoMode && role === "teacher" && active === "Kayıt ve Ödemeler",
   });
   // Öğretmende Gün Planı'nın "Bugün" şeridi de okur (4.17); yöneticinin
   // şeridinde ödev yok, orada okunmaz.
@@ -325,8 +338,14 @@ export function useEducationLists({
       const childId = guardianChild.child?.id;
       return childId ? rows.filter(row => row.studentId === childId) : [];
     }
-    return rows;
-  }, [paymentsQuery.data?.rows, guardianChild.active, guardianChild.child]);
+    // Görevli öğretmen: gömülü ad boş gelir, adı görev fonksiyonundan yaz (Y1).
+    return fillPaymentStudentNames(rows, paymentDutyStudentsQuery.data ?? []);
+  }, [
+    paymentsQuery.data?.rows,
+    guardianChild.active,
+    guardianChild.child,
+    paymentDutyStudentsQuery.data,
+  ]);
 
   const activePaymentOverviewStats = useMemo(() => {
     if (isDemoMode) {
@@ -397,6 +416,7 @@ export function useEducationLists({
     scheduleCovers,
     parentInstallmentsQuery,
     activePayments,
+    paymentDutyStudents: paymentDutyStudentsQuery.data,
     activePaymentOverviewStats,
     activeHomework,
     activeGuardians,

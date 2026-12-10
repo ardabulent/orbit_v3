@@ -153,7 +153,7 @@ describe("PaymentsPage UI Davranışları (v1.4-06 · #277)", () => {
     expect(htmlNormal).not.toContain("Liste üst sınıra");
   });
 
-  it("admin rolünde 'Yeni plan' butonu yer alır; öğretmen, öğrenci veya velide KESİNLİKLE yer almaz", () => {
+  it("admin ve yönetme görevli öğretmende 'Yeni plan' butonu yer alır; öğrenci, velide ve görevsiz öğretmende KESİNLİKLE yer almaz", () => {
     const onAddPlan = vi.fn();
 
     const adminHtml = renderToStaticMarkup(
@@ -166,7 +166,27 @@ describe("PaymentsPage UI Davranışları (v1.4-06 · #277)", () => {
     );
     expect(adminHtml).toContain("Yeni plan");
 
-    const nonAdminRoles: Role[] = ["teacher", "student", "parent"];
+    // Y1 (2026-12-11): yönetme görevli öğretmene `onAddPlan` verilir ve düğme
+    // çizilir; görevsiz / görüntüleme görevli öğretmene verilmez.
+    const teacherHtml = renderToStaticMarkup(
+      createElement(PaymentsPage, {
+        role: "teacher",
+        paymentRows: sampleRows,
+        onAddPlan,
+        isDemo: false,
+      })
+    );
+    expect(teacherHtml).toContain("Yeni plan");
+    const viewerHtml = renderToStaticMarkup(
+      createElement(PaymentsPage, {
+        role: "teacher",
+        paymentRows: sampleRows,
+        isDemo: false,
+      })
+    );
+    expect(viewerHtml).not.toContain("Yeni plan");
+
+    const nonAdminRoles: Role[] = ["student", "parent"];
     for (const role of nonAdminRoles) {
       const html = renderToStaticMarkup(
         createElement(PaymentsPage, {
@@ -393,6 +413,50 @@ describe("PaymentPlanDetailDialog & Taksit Tutarsızlık Uyarı Mantığı (v1.4
     expect(parentHtml).not.toContain("Planı Arşivle");
     expect(parentHtml).not.toContain("Ödendi İşaretle");
     expect(parentHtml).not.toContain("Arşivle");
+  });
+
+  it("Y1: yönetme görevli öğretmen taksiti ödendi işaretler ve planı düzenler ama arşivleyemez; görüntüleyen hiçbirini göremez", () => {
+    mockUsePlanInstallments.mockReturnValue({
+      data: [
+        {
+          id: "inst-1",
+          organizationId: "org-1",
+          planId: "plan-123",
+          sequenceNo: 1,
+          dueDate: "2026-10-15",
+          amount: 30000,
+          paidAt: null,
+        },
+      ],
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    const render = (canManage: boolean) =>
+      renderToStaticMarkup(
+        wrapWithQuery(
+          createElement(PaymentPlanDetailDialog, {
+            open: true,
+            onOpenChange: vi.fn(),
+            organizationId: "org-1",
+            role: "teacher",
+            canManage,
+            canArchive: false,
+            plan: { ...basePlan, studentId: "s-1" },
+            onEditPlan: vi.fn(),
+          })
+        )
+      );
+
+    const manager = render(true);
+    expect(manager).toContain("Ödendi İşaretle");
+    expect(manager).toContain("Planı ve taksitleri düzenle");
+    expect(manager).not.toContain("Planı Arşivle");
+
+    const viewer = render(false);
+    expect(viewer).not.toContain("Ödendi İşaretle");
+    expect(viewer).not.toContain("Planı ve taksitleri düzenle");
+    expect(viewer).not.toContain("Planı Arşivle");
   });
 
   it("taksit ödendiğinde yeşil 'Ödendi', ödenmediğinde 'Bekliyor' rozeti çizilir", () => {
