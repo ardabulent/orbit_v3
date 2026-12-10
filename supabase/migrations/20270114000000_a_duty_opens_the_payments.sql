@@ -124,27 +124,29 @@ returns uuid[] language sql stable security definer set search_path = '' as $$
      or plan.student_id = any ((select public.current_user_duty_student_ids(array['payments_view', 'payments_manage']))::uuid[]);
 $$;
 
--- Okuma: öğrenciler (plan listesindeki ad ve plan formundaki öğrenci seçimi) ---------
--- 20261027000000'daki tanımın aynısı + son satır.
-drop policy students_select on public.students;
-create policy students_select
-  on public.students
-  for select
-  to authenticated
-  using (
-    not (select public.current_user_must_change_password())
-    and (
-      organization_id = any ((select public.current_user_full_admin_org_ids())::uuid[])
-      or (branch_id is null
-          and organization_id = any ((select public.current_user_admin_org_ids())::uuid[]))
-      or branch_id = any ((select public.current_user_admin_branch_ids())::uuid[])
-      or auth_user_id = (select auth.uid())
-      or id = any ((select public.current_user_taught_student_ids())::uuid[])
-      or id = any ((select public.current_user_guarded_student_ids())::uuid[])
-      -- Y1: ödeme görevlisi kapsamındaki öğrencilerin adını okur
-      or id = any ((select public.current_user_duty_student_ids(array['payments_view', 'payments_manage']))::uuid[])
-    )
-  );
+-- Okuma: öğrenci adları ------------------------------------------------------------
+-- `students_select` BİLEREK genişletilmedi: genişleseydi görevli öğretmenin
+-- Öğrenciler, Yoklama ve Raporlar sekmelerine okutmadığı öğrenciler girerdi
+-- (o, Y2'nin "tüm sınıfları görür" görevidir). Ödeme ekranı adları ve plan
+-- formunun öğrenci seçimini yalnız buradan alır: kimlik, ad, şube.
+create function public.payment_duty_students(target_organization_id uuid)
+returns table (id uuid, full_name text, branch_id uuid)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select s.id, s.full_name, s.branch_id
+  from public.students as s
+  where s.organization_id = target_organization_id
+    and s.archived_at is null
+    and s.id = any (public.current_user_duty_student_ids(array['payments_view', 'payments_manage']))
+  order by s.full_name, s.id;
+$$;
+comment on function public.payment_duty_students(uuid) is
+  'Y1: ödeme görevlisinin kapsamındaki öğrencilerin yalnız adı ve şubesi (ödeme listesi ve plan formu). Görevi olmayana boş döner. students tablosunun okuma kuralı bilerek değişmedi.';
+revoke all on function public.payment_duty_students(uuid) from public, anon;
+grant execute on function public.payment_duty_students(uuid) to authenticated;
 
 -- Yazma: yalnız yönetme görevi; arşivleme yöneticide -----------------------------
 -- Şifre kilidi çekirdekte de var; her kuralda yine açıkça yazılır

@@ -91,10 +91,11 @@ select pg_temp.olarak(2);
 select is((select count(*)::int from public.payment_plans), 3, 'a whole-institution viewer sees every plan of the institution');
 -- 6 · taksitler de
 select is((select count(*)::int from public.installments), 3, 'and their installments');
--- 7 · plan listesinin öğrenci adı (gömülü okuma) için öğrenciler
-select is((select count(*)::int from public.students where id in (
-  'ced40001-0000-0000-0000-000000000000', 'ced40002-0000-0000-0000-000000000000', 'ced40003-0000-0000-0000-000000000000')), 3,
-  'the viewer can read the names of the students in scope');
+-- 7 · öğrenci adları yalnız ödeme fonksiyonundan; öğrenci tablosu açılmaz (Y2'nin işi)
+select ok(
+  (select count(*) from public.payment_duty_students('ced20001-0000-0000-0000-000000000000')) = 3
+  and (select count(*) from public.students) = 0,
+  'the viewer gets the names from the payment function, not the students table');
 -- 8 ⛔ başka kurum
 select is((select count(*)::int from public.payment_plans where organization_id = 'ced20002-0000-0000-0000-000000000000'), 0,
   'another institution stays closed');
