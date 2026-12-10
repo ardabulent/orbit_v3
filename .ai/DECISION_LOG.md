@@ -218,6 +218,7 @@
 - Dağıtım modeli: tek kod, tek veritabanı (SaaS); kademeli yayın; büyüyünce "hücre"
 - G1 giriş ve hesap açma — kesin: herkese numara, kurumun sabit 6 karakterlik ilk giriş kodu (numara + kod → şifre belirleme), "İlk girişe döndür" oturumları da kapatır, telefon doğrulaması/kilit yok, tek veli hesabı
 - ORBIT e-postası: destek@orbitk12.com, gönderim Resend, gelen posta Cloudflare
+- Y görevlendirme yetkiye bağlanır: tek denetim fonksiyonu, rehber salt okur, ödemede günlük işler, duyuru kurum geneli, oluşturucu yalnız kurum kapsamında
 
 ---
 
@@ -5820,3 +5821,31 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - _Brevo / Mailjet_ — ikisi de olurdu; kurum sahibi Resend'i seçti (kurulumu en kısa, ücretsiz katmanı pilota yeter: günde 100, ayda 3.000).
 
 **Sonuç:** canlıda giriş/şifre postaları `ORBIT <destek@orbitk12.com>` adından gidiyor (denendi). Gmail uygulama şifresi artık kullanılmıyor; kurum sahibi Google hesabından iptal edebilir.
+
+---
+
+### Karar: Y görevlendirme yetkiye bağlanır: tek denetim fonksiyonu, rehber salt okur, ödemede günlük işler, duyuru kurum geneli, oluşturucu yalnız kurum kapsamında
+
+**Durum:** Kabul edildi · tasarım (uygulama Y1–Y3 PR'larında)
+**Tarih:** 2026-12-11
+**Onaylayan:** Arda Bülent (dört soruda önerilen seçenekler; tasarıma _"uygun, devam et"_)
+
+**Bağlam:** GH5 (#629) görev kaydını ve ekranını kurdu ama bilinçli olarak yetki vermedi: `staff_duties`'i hiçbir kural okumuyor. Beş görev var: `payments_view`, `payments_manage`, `all_classes`, `org_announcements`, `schedule_edit`; kapsam kurum ya da şube, isteğe bağlı bitiş günü. Yetki bugün SQL'de, kurallarda ve fonksiyonlarda; öğretmenin sınıf görme kuralı (`current_user_teaches_class` / `current_user_visible_class_ids`) 60'tan fazla yerde kullanılıyor.
+
+**Karar:**
+
+1. **Tek denetim fonksiyonu.** Görevin geçerli olduğu kurumları (şubesiz görev) ve şubeleri sorgu başına bir kez hesaplayan fonksiyon(lar) — mevcut `current_user_*_ids()` dizi kalıbıyla. Geçerli görev = arşivlenmemiş, `ends_on` bugünden önce değil (`orbit_today()`), üyelik etkin ve `teacher`, şifre kilidi kapalı. Kurallara "…ya da görevli öğretmen" dalı eklenir; geri alma ve süre bitimi aynı anda etkili olur. İstemci "görevlerim" listesini yalnız menüyü göstermek için okur.
+2. **Ödemeler — günlük işler.** `payments_view`: kapsamdaki öğrencilerin ödeme planı ve taksitleri okunur. `payments_manage` (görmeyi de kapsar): plan açar/düzenler, taksit ekler, ödendi işaretler. **Plan arşivleme ve kurumun hatırlatma ayarı yöneticide kalır.** Öğretmen menüsüne yöneticinin Ödemeler ekranı, yetkisiz düğmeler gizli olarak eklenir. Şube kapsamı öğrencinin şubesine göre.
+3. **Tüm sınıflar — yalnız görür.** Kapsamdaki bütün sınıfların öğrencileri, yoklaması, ödevleri, sınav sonuçları ve programı okunur; Takip ve Raporlar açılır. **Yazma kuralları değişmez**: yoklama, ödev, not yalnız okuttuğu ya da vekil olduğu sınıfta.
+4. **Duyuru — kurum geneli, kendi duyurusu.** Duyurular şubeye ayrılmadığı için bu görev **yalnız bütün kurum kapsamıyla** verilir (`assign_staff_duty` şubeli isteği reddeder, ekranda şube seçimi kapanır). Öğretmen kurum geneli (`class_id is null`) duyuru yazar; yalnız kendi yazdığını düzenler/kaldırır.
+5. **Ders programı — oluşturucu yalnız kurum kapsamında.** Kapsamdaki sınıfların programını düzenler ve şablon uygular. Program oluşturucu ve geri alma yalnız şubesiz görevde. Kurum çizelgesi (ders saatleri) ve derslik ayarları yöneticide.
+6. **Kayıt ve gizlilik.** Görevle yapılan yazma mevcut denetim kaydına yapanın üyeliğiyle düşer. Ödeme bilgisinin öğretmene açılması kişisel veri açısından hassastır; yalnız yönetici, kişi kişi verir ve verilişi kayda geçer (GH5).
+7. **PR sırası:** **Y1** çekirdek + ödemeler → **Y2** tüm sınıflar (en geniş, tek başına) → **Y3** duyuru + ders programı. Her PR'da pgTAP ile yedi durum: görevsiz red, görevli kabul, başka şube red, süresi geçmiş red, geri alınmış red, başka kurum red, salt okuma görevinde yazma red. GH5'in "tabloyu hiçbir kural okumaz" testi Y1'de bilinçli olarak güncellenir. Görev ekranının "henüz yetki vermez" notu modül bağlandıkça daralır. Arayüz değişen her PR'da telefon kontrolü.
+
+**Reddedilen:**
+
+- _Görevliye gizli ikinci bir yönetici üyeliği_ — kural yazmadan çalışırdı ama "ödemeleri görür" diyen göreve bütün yönetici yetkilerini verirdi.
+- _Yetkiyi oturum anahtarına (JWT) yazmak_ — geri alınan görev, oturum yenilenene kadar (bir saate kadar) sürerdi.
+- _Rehbere yazma yetkisi_ — "kim girdi" karışır; başkasının sınıfında yazma işini vekil öğretmen özelliği zaten yapıyor.
+- _Duyurulara şube eklemek_ — bütün duyuru görme kuralları değişirdi; Y'yi büyütür, istenirse pilot sonrası.
+- _Serbest rol editörü_ — Plan 2026-12-06'da reddedildi; dört rol aynı kalır.
