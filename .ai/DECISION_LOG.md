@@ -217,6 +217,7 @@
 - Görüşme haftası: arayüz ve demo önce (GH1–GH7); Y, Faz 3 ve Faz 4 görüşmelerden sonra
 - Dağıtım modeli: tek kod, tek veritabanı (SaaS); kademeli yayın; büyüyünce "hücre"
 - G1 giriş ve hesap açma — kesin: herkese numara, kurumun sabit 6 karakterlik ilk giriş kodu (numara + kod → şifre belirleme), "İlk girişe döndür" oturumları da kapatır, telefon doğrulaması/kilit yok, tek veli hesabı
+- ORBIT e-postası: destek@orbitk12.com, gönderim Resend, gelen posta Cloudflare
 
 ---
 
@@ -4175,6 +4176,8 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 
 **Açık kalan:** gönderen adresi kişisel Gmail; dershane yöneticisine şifre bağlantısının kişisel bir adresten gelmesi oltalamaya güvenmeyi öğretir (§7 tavsiyesinin asıl gerekçesi). **İlk gerçek kurumdan önce ORBIT adresine geçilir**; geçiş yalnız `SMTP_*` değerleri ve panel SMTP ayarıdır.
 
+**Sonradan düzeltme (2026-12-11):** geçiş yapıldı — gönderen `destek@orbitk12.com`, sağlayıcı Resend. Kodda değişiklik olmadı; söylendiği gibi yalnız `SMTP_*` ve panel SMTP ayarı değişti. Bkz. "ORBIT e-postası: destek@orbitk12.com, gönderim Resend, gelen posta Cloudflare".
+
 ---
 
 ### Karar: Öğrenci ve veliye telefonda alt gezinme çubuğu; personel kenar menüsünde kalır
@@ -5791,3 +5794,29 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Sonradan düzeltme (GH7, 2026-12-07):** tanıtım sitesindeki "demo isteği" formu (platform panelinde liste olarak seçilmişti) yapılmadı. Kurum sahibi yerine demo sitesinin bir **kapı** arkasına alınmasını istedi: _"demo isteği gelmesinden ziyade demo sitesine bir login paneli yapalım, login şifresi ve adı olan demo'ya erişebilsin, demonun login ekranı da dahil"_. Seçenekler: kişi başı ayrı hesap / herkese tek ortak → **tek ortak**. Tanıtım sayfası **kaldı** (formsuz; "Demoya giriş" kapılı demoya gider). Uygulama: `orbit-demo` Worker'ı her istekte önce `cloudflare/demo-kapisi.ts`'i çalıştırır; ad, şifre ve imza anahtarı Worker sırrı (kurum sahibi girer); biri eksikse kapı kapalı kalır; çerez imzası şifreye bağlı, şifre değişince herkes çıkar; yalnız `/surum.json` açık. Tanıtım: ayrı `orbit-tanitim` Worker'ı, düz HTML, betik/form/dış kaynak yok. Aynı gün Vercel'in Git bağlantısının kesilmesine karar verildi (PLATFORM_SETTINGS §3.13).
 
 **Alternatifler:** Plana devam (Y'nin tasarımı) — görüşmeye yetişmez, gösterilecek bir şey üretmezdi. GH5'i tam yetkiyle yapmak — en geniş etki alanlı iş 1–2 güne sıkışır, güvenlik riski taşır.
+
+---
+
+### Karar: ORBIT e-postası: destek@orbitk12.com, gönderim Resend, gelen posta Cloudflare
+
+**Durum:** Kabul edildi · uygulandı (#641, panel ayarları PLATFORM_SETTINGS §3.15)
+**Tarih:** 2026-12-11
+**Onaylayan:** Arda Bülent (_"destek maili aç, sitede iletişim kısmına maili ekle ve sistemde benim e postam yerine orbit postasını ekle"_; sağlayıcı sorusuna **Resend**, yönlendirme hedefi sorusuna _"Cloudflare hesabımın adresi"_)
+
+**Bağlam:** 2026-10-13 kararı gönderimi kurum sahibinin kişisel Gmail'ine bağlamış, "ORBIT adresi alınınca değiştirilir" demişti. `orbitk12.com` 2026-12-07'de alındı. Kişisel adresten gelen şifre bağlantısı oltalamaya güvenmeyi öğretir (§7); postalar Spam'e de düşüyordu.
+
+**Karar:**
+
+1. **Tek adres: `destek@orbitk12.com`.** Hem sitedeki iletişim adresi hem sistem postalarının göndereni. Ayrı `noreply@` açılmadı: yanıtlanan sistem postası da desteğe düşsün.
+2. **Gelen posta Cloudflare Email Routing** ile kurum sahibinin Gmail'ine yönlenir. Ücretsiz, alan adı zaten Cloudflare'de; posta kutusu barındırılmaz.
+3. **Giden posta Resend** üzerinden, standart SMTP ile (`smtp.resend.com:465`). Kodda değişiklik yok; AGENTS.md kısıt 6'ya uygun — sağlayıcı değişirse yalnız `SMTP_*` ve panel ayarı değişir. Bölge AB (İrlanda); veri yerleşimi kararına (Frankfurt) yakın, AB içinde.
+4. **SPF/DKIM/DMARC** kuruldu; DMARC şimdilik `p=none` (gözlem).
+5. **Resend'e Cloudflare yetkisi (OAuth) verilmedi;** DNS kayıtları elle eklendi. Bir sağlayıcıya alan adının bütün DNS'ini yazma yetkisi vermek gerekmiyordu.
+
+**Reddedilen:**
+
+- _Gmail'de kalmak_ — gönderen kişisel adres kalır, Spam sorunu sürer.
+- _Google Workspace / Zoho posta kutusu_ — kullanıcı başı ücret ya da ayrı hesap; şimdilik gelen postayı okuyan tek kişi var, yönlendirme yetiyor.
+- _Brevo / Mailjet_ — ikisi de olurdu; kurum sahibi Resend'i seçti (kurulumu en kısa, ücretsiz katmanı pilota yeter: günde 100, ayda 3.000).
+
+**Sonuç:** canlıda giriş/şifre postaları `ORBIT <destek@orbitk12.com>` adından gidiyor (denendi). Gmail uygulama şifresi artık kullanılmıyor; kurum sahibi Google hesabından iptal edebilir.
