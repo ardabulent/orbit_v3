@@ -1,4 +1,5 @@
 import { createClient } from "../_shared/deps.ts";
+import { pickApiKey } from "../_shared/apiKeys.ts";
 
 /**
  * Sağlık adresi (A3, 2026-12-05).
@@ -41,7 +42,10 @@ Deno.serve(async request => {
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceRoleKey = pickApiKey(
+    Deno.env.get("SUPABASE_SECRET_KEYS"),
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+  );
   if (!supabaseUrl || !serviceRoleKey) {
     console.error("[saglik] ortam değişkenleri eksik");
     return yanit(false, 503);

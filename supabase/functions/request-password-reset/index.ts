@@ -8,6 +8,7 @@ import { sendMail, smtpConfig } from "../_shared/mailer.ts";
 import { orbitHtml } from "../_shared/mailMessage.ts";
 import { syntheticEmailFor } from "../_shared/syntheticEmail.ts";
 import { checkHuman, humanCheckFailure } from "../_shared/humanCheck.ts";
+import { pickApiKey } from "../_shared/apiKeys.ts";
 
 /**
  * Şifremi unuttum (2026-10-13, #118).
@@ -93,7 +94,10 @@ Deno.serve(async request => {
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceRoleKey = pickApiKey(
+    Deno.env.get("SUPABASE_SECRET_KEYS"),
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+  );
   const mail = smtpConfig();
 
   if (!supabaseUrl || !serviceRoleKey || !mail) {

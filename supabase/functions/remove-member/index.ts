@@ -9,6 +9,7 @@ import {
   finishFunctionCall,
   idempotencyKeyFrom,
 } from "../_shared/requestGuard.ts";
+import { pickApiKey } from "../_shared/apiKeys.ts";
 
 /**
  * Kurum yöneticisi, kendi kurumundaki bir üyeyi kurumdan çıkarır (v1.4-07).
@@ -49,8 +50,14 @@ Deno.serve(async request => {
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const anonKey = pickApiKey(
+    Deno.env.get("SUPABASE_PUBLISHABLE_KEYS"),
+    Deno.env.get("SUPABASE_ANON_KEY")
+  );
+  const serviceRoleKey = pickApiKey(
+    Deno.env.get("SUPABASE_SECRET_KEYS"),
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+  );
 
   if (!supabaseUrl || !anonKey || !serviceRoleKey) {
     return jsonResponse({ error: "service_unavailable" }, 503, origin);

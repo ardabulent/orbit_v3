@@ -5,6 +5,7 @@ import {
   preflightResponse,
 } from "../_shared/http.ts";
 import { checkHuman, humanCheckFailure } from "../_shared/humanCheck.ts";
+import { pickApiKey } from "../_shared/apiKeys.ts";
 
 /**
  * Girişsiz form (U5a, 2026-12-07; DECISION_LOG "Formlar: girişsiz başvuru").
@@ -79,7 +80,10 @@ Deno.serve(async request => {
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceRoleKey = pickApiKey(
+    Deno.env.get("SUPABASE_SECRET_KEYS"),
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+  );
   if (!supabaseUrl || !serviceRoleKey) {
     return jsonResponse({ error: "service_unavailable" }, 503, origin);
   }
