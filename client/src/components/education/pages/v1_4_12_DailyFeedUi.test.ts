@@ -292,6 +292,77 @@ describe("v1.4-12 Günlük Akış Duyuru Panosu UI ve K-23 Testleri", () => {
 
       expect(html).toContain("Kurum Geneli (Tüm Sınıflar)");
     });
+
+    it("Y3a: kurum geneli duyuru görevli öğretmen 'Kurum Geneli' seçeneğini görür; sınıfı yoksa da yazabilir", () => {
+      const html = renderWithAuth(
+        createElement(FeedPostFormDialog, {
+          open: true,
+          onOpenChange: vi.fn(),
+          organizationId: "org-1",
+          role: "teacher",
+          classes: [],
+          canPostToInstitution: true,
+        }),
+        { role: "teacher" }
+      );
+
+      expect(html).toContain("Kurum Geneli (Tüm Sınıflar)");
+      expect(html).not.toContain("atanmış olduğunuz en az bir sınıf");
+    });
+
+    it("Y3a: görevli öğretmen kendi kurum geneli duyurusunu düzenler, başkasınınkini düzenleyemez", () => {
+      const ortak = {
+        organizationId: "org-1",
+        classId: null,
+        className: null,
+        body: null,
+        createdAt: "2026-12-11T10:00:00Z",
+        updatedAt: "2026-12-11T10:00:00Z",
+        archivedAt: null,
+        audience: "all" as const,
+        pinned: false,
+        kind: "general" as const,
+        eventDate: null,
+      };
+      const posts = [
+        {
+          ...ortak,
+          id: "p1",
+          title: "Görevli Duyurusu",
+          authorMembershipId: "mem-teacher-1",
+          authorName: "Ahmet",
+        },
+        {
+          ...ortak,
+          id: "p2",
+          title: "Müdür Duyurusu",
+          authorMembershipId: "mem-admin-boss",
+          authorName: "Mehmet",
+        },
+      ] as FeedPost[];
+      vi.mocked(useFeedPosts).mockReturnValue({
+        data: { rows: posts, truncated: false },
+        isLoading: false,
+        error: null,
+        refetch: vi.fn(),
+      } as unknown as ReturnType<typeof useFeedPosts>);
+
+      const render = (canPostToInstitution: boolean) =>
+        renderWithAuth(
+          createElement(DailyFeedSection, {
+            role: "teacher",
+            organizationId: "org-1",
+            classes: sampleClasses,
+            canPostToInstitution,
+          }),
+          { role: "teacher", membershipId: "mem-teacher-1" }
+        );
+      const count = (html: string) =>
+        (html.match(/<span>Düzenle<\/span>/g) || []).length;
+
+      expect(count(render(true))).toBe(1);
+      expect(count(render(false))).toBe(0);
+    });
   });
 
   describe("4. Kurum geneli ile sınıf duyurusu ekranda ayırt ediliyor", () => {

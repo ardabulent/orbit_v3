@@ -12,16 +12,19 @@ export function CommunicationsPage({
   role,
   organizationId = "",
   classes = [],
+  canPostToInstitution = role === "admin",
 }: {
   role: Role;
   organizationId?: string;
   classes?: { id: string; name: string }[];
+  /** Y3a: kurum geneli duyuru görevi. */
+  canPostToInstitution?: boolean;
 }) {
   const pageDescription =
     role === "student" || role === "parent"
       ? "Kurumun ve sınıfların duyurularını takip edin. Sorunuz varsa sağ alttaki yardım düğmesinden sorabilirsiniz."
       : role === "teacher"
-        ? "Sınıflarınıza duyuru paylaşın. Öğrenci ve velilerin size sorduğu sorular sağ alttaki yardım düğmesindedir."
+        ? `${canPostToInstitution ? "Kurum geneline veya sınıflarınıza" : "Sınıflarınıza"} duyuru paylaşın. Öğrenci ve velilerin size sorduğu sorular sağ alttaki yardım düğmesindedir.`
         : "Kurum geneline veya sınıflara duyuru yayınlayın. Kuruma gelen sorular sağ alttaki yardım düğmesindedir.";
 
   return (
@@ -36,6 +39,7 @@ export function CommunicationsPage({
           role={role}
           organizationId={organizationId}
           classes={classes}
+          canPostToInstitution={canPostToInstitution}
         />
       </div>
     </>

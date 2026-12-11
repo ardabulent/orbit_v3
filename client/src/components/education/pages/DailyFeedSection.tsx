@@ -42,12 +42,15 @@ export type DailyFeedSectionProps = {
   role: Role;
   organizationId?: string;
   classes?: { id: string; name: string }[];
+  /** Y3a: kurum geneli duyuru görevi (yönetici için her zaman doğru). */
+  canPostToInstitution?: boolean;
 };
 
 export function DailyFeedSection({
   role,
   organizationId = "",
   classes = [],
+  canPostToInstitution = role === "admin",
 }: DailyFeedSectionProps) {
   const { identity } = useAuth();
   const currentMembershipId = identity?.membership?.membershipId ?? "";
@@ -191,13 +194,14 @@ export function DailyFeedSection({
           {posts.map(post => {
             // Kim düzenleyebilir/kaldırabilir:
             // Yönetici: hepsini.
-            // Öğretmen: yalnız KENDİ yazdığını ve sınıf duyurusuysa (#288)
+            // Öğretmen: yalnız KENDİ yazdığını ve sınıf duyurusuysa (#288);
+            // kurum geneli duyuru görevlisi kendi kurum geneli duyurusunu da (Y3a).
             // Öğrenci/veli: hiçbirini.
             const canManagePost =
               role === "admin" ||
               (role === "teacher" &&
                 post.authorMembershipId === currentMembershipId &&
-                post.classId !== null);
+                (post.classId !== null || canPostToInstitution));
 
             return (
               <article
@@ -321,6 +325,7 @@ export function DailyFeedSection({
           organizationId={organizationId}
           role={role}
           classes={classes}
+          canPostToInstitution={canPostToInstitution}
           post={editingPost}
           onDone={() => setEditingPost(null)}
         />

@@ -29,8 +29,9 @@ import { formatTrDate } from "@/education/trDate";
  * öğretmene görev verir: ödemeleri görür / yönetir, tüm sınıfları görür,
  * kurum geneline duyuru, ders programını düzenler; kurum ya da şube; bitiş
  * tarihi. Görev kaydedilir ve denetim kaydına düşer. Y1'den (2026-12-11) beri
- * ödeme görevleri, Y2'den beri tüm sınıflar görevi yetki verir; duyuru ve ders
- * programı görevleri Y3'e kadar yalnız kayıttır.
+ * ödeme görevleri, Y2'den beri tüm sınıflar görevi, Y3a'dan beri kurum geneli
+ * duyuru görevi yetki verir; ders programı görevi Y3b'ye kadar yalnız kayıttır.
+ * Duyuru görevi şubeye ayrılmaz: seçilince kapsam "Bütün kurum"a kilitlenir.
  * Ekranın başındaki not bunu söyler. Yetki kararı sunucuda.
  */
 export function SettingsDutiesSection() {
@@ -68,8 +69,9 @@ export function SettingsDutiesSection() {
           açar, düzenler ve ödendi işaretler. Plan arşivleme ve hatırlatma ayarı
           yöneticidedir. Tüm sınıflar görevi, kapsamdaki bütün sınıfların
           öğrencilerini, yoklamasını, ödevlerini, sınavlarını, programını ve
-          takip notlarını gösterir; yalnız görür, yazamaz. Duyuru ve ders
-          programı görevleri henüz yalnız kayıttır; yetkiye dönüşünce bu not
+          takip notlarını gösterir; yalnız görür, yazamaz. Duyuru görevi kurum
+          geneline duyuru yazdırır; öğretmen yalnız kendi duyurusunu düzenler.
+          Ders programı görevi henüz yalnız kayıttır; yetkiye dönüşünce bu not
           güncellenecek.
         </p>
       </div>
@@ -182,7 +184,8 @@ function AssignDutyDialog({
       await assignStaffDuty({
         membershipId: member.membershipId,
         duty,
-        branchId: branchId || null,
+        // Duyurular şubeye ayrılmaz; sunucu da şubeli duyuru görevini reddeder.
+        branchId: duty === "org_announcements" ? null : branchId || null,
         endsOn: endsOn || null,
       });
       await queryClient.invalidateQueries({
@@ -234,8 +237,9 @@ function AssignDutyDialog({
             <label className="block">
               <span className={label}>Kapsam</span>
               <select
-                value={branchId}
+                value={duty === "org_announcements" ? "" : branchId}
                 onChange={event => setBranchId(event.target.value)}
+                disabled={duty === "org_announcements"}
                 className="h-10 w-full rounded-md border border-input bg-background px-2 text-[14px]"
               >
                 <option value="">Bütün kurum</option>

@@ -782,6 +782,13 @@ export function EducationPlatform({
           role={role}
           organizationId={organizationId}
           classes={activeClasses}
+          canPostToInstitution={
+            role === "admin" ||
+            (role === "teacher" &&
+              myDuties.some(
+                d => d.duty === "org_announcements" && d.branchId === null
+              ))
+          }
         />
       );
     if (active === "Kayıt ve Ödemeler") {
