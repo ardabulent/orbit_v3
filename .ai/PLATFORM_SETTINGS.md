@@ -699,15 +699,17 @@ Resend'in **gelen posta** (MX `inbound`) kaydı bilinçli olarak eklenmedi: gele
 
 Karar: DECISION_LOG "Kademeli yayın: `main` demoya, `canli` canlıya". Tarif: `ops/yayin.md`.
 
-| Ayar                                                                  | Hedef değer                                | Durum                                                    |
-| --------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------- |
-| GitHub dalı `canli`                                                   | Açık; canlıdaki sürümle aynı yerden başlar | ✅ 2026-12-12 ajan açtı, `c9d828a` (#654) = o anki canlı |
-| GitHub → Rulesets → `main-koruma` → hedefler                          | `~DEFAULT_BRANCH` **ve** `canli`           | ⏳ kurum sahibi (tarif 1. adım)                          |
-| Supabase (canlı) → Integrations → GitHub → Production branch          | **`canli`** (önceden `main`)               | ⏳ kurum sahibi (tarif 2. adım)                          |
-| Cloudflare → `orbit-v3` → Builds → Branch control → Production branch | **`canli`** (önceden `main`)               | ⏳ kurum sahibi (tarif 3. adım)                          |
-| Supabase (demo), Cloudflare `orbit-demo` ve `orbit-tanitim`           | `main` — değişmez                          | —                                                        |
+| Ayar                                                                  | Hedef değer                                | Durum                                                                                                                    |
+| --------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| GitHub dalı `canli`                                                   | Açık; canlıdaki sürümle aynı yerden başlar | ✅ 2026-12-12 ajan açtı, `c9d828a` (#654) = o anki canlı                                                                 |
+| GitHub → Rulesets → `main-koruma` → hedefler                          | `~DEFAULT_BRANCH` **ve** `canli`           | ✅ 2026-12-12, API ile (`include`: `~DEFAULT_BRANCH`, `refs/heads/canli`); `rules/branches/canli` dört kuralı döndürüyor |
+| Supabase (canlı) → Integrations → GitHub → Production branch          | **`canli`** (önceden `main`)               | ✅ 2026-12-12; panel onay penceresi soruldu ("Changing production git branch"), sayfa yenilenince `canli`                |
+| Cloudflare → `orbit-v3` → Builds → Branch control → Production branch | **`canli`** (önceden `main`)               | ✅ 2026-12-12; sayfa yenilenince `canli`                                                                                 |
+| Supabase (demo), Cloudflare `orbit-demo` ve `orbit-tanitim`           | `main` — değişmez                          | —                                                                                                                        |
 
 Bu üç panel ayarı yapılana kadar canlı `main`'i izlemeye devam eder. Yukarıdaki §3.2 "GitHub" satırı ve §3.11 "Depo" satırındaki `main`, ayarlar değişince `canli` okunur.
+
+> **Sonradan düzeltme (2026-12-12):** üç panel ayarını kurum sahibinin isteğiyle ajan yaptı (_"panel ayarlarını sen yap"_). Bu, bu üç ayara özel, tek seferlik bir istisnadır; `AGENTS.md` kısıt 2 geçerli kalır. İlk Yayın PR'ı birleşip Yayın Denetimi'nin `canli` koşusu yeşil bitene kadar zincir ölçülmüş sayılmaz.
 
 ## 4. ⛔ Bilinçli olarak KAPALI bırakılan ayarlar — açmadan önce oku
 
