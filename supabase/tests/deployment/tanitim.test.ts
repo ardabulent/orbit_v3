@@ -105,8 +105,11 @@ describe("Cloudflare yayınının denetimi (2026-12-07)", () => {
     );
   });
 
-  it("yayın denetimi yalnız main'e push'ta koşar, zamanlanmış değildir, yazma izni yoktur", () => {
-    expect(yayin).toMatch(/push:\s*\n\s*branches: \[main\]/);
+  it("yayın denetimi yalnız main ve canli'ya push'ta koşar, zamanlanmış değildir, yazma izni yoktur", () => {
+    // C6a (2026-12-12): canli yayın dalı eklendi.
+    expect(yayin).toMatch(
+      /push:\s*\n(?:\s*#.*\n)*\s*branches: \[main, canli\]/
+    );
     expect(yayin).not.toMatch(/schedule:/);
     expect(yayin).not.toMatch(/contents:\s*write/);
   });
