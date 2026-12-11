@@ -25,9 +25,26 @@ const OTURUMLU = [
   "recovery-email",
 ];
 
+/** E-posta ayarı olmayan ortamda kurtarma e-postası jetondan önce 503 döner. */
+async function epostaKapali(apiUrl: string): Promise<boolean> {
+  const yanit = await fetch(`${apiUrl}/functions/v1/recovery-email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  if (yanit.status !== 503) return false;
+  expect(await yanit.json()).toEqual({ error: "email_unavailable" });
+  return true;
+}
+
 test("17 · oturumlu fonksiyonlar jetonsuz ve sahte jetonlu isteği reddeder", async () => {
   const { apiUrl } = yerelSupabase();
   for (const ad of OTURUMLU) {
+    if (ad === "recovery-email" && (await epostaKapali(apiUrl))) {
+      // CI'da e-posta ayarı yok: fonksiyon jetona bakmadan 503
+      // `email_unavailable` döner — o da işe başlamadan reddetmektir.
+      continue;
+    }
     const adres = `${apiUrl}/functions/v1/${ad}`;
     const govde = JSON.stringify({});
 
