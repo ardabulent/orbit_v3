@@ -36,6 +36,8 @@ export type FeedPostFormDialogProps = {
   organizationId: string;
   role: Role;
   classes: { id: string; name: string }[];
+  /** Kurum geneli duyuru yazabilir mi: yönetici ya da Y3a duyuru görevlisi. Yalnız deneyim; karar kurallarda. */
+  canPostToInstitution?: boolean;
   post?: FeedPost | null;
   onDone?: () => void;
 };
@@ -46,6 +48,7 @@ export function FeedPostFormDialog({
   organizationId,
   role,
   classes: allClasses,
+  canPostToInstitution = role === "admin",
   post,
   onDone,
 }: FeedPostFormDialogProps) {
@@ -57,7 +60,7 @@ export function FeedPostFormDialog({
   const [classId, setClassId] = useState<string>(() =>
     post
       ? (post.classId ?? "")
-      : role === "teacher"
+      : role === "teacher" && !canPostToInstitution
         ? (classes[0]?.id ?? "")
         : ""
   );
@@ -91,7 +94,7 @@ export function FeedPostFormDialog({
     }
 
     // ⚠️ Öğretmen kurum geneli duyuru yazamaz (RLS 42501 engeller, UI seçenek vermez)
-    if (role === "teacher" && !classId) {
+    if (role === "teacher" && !classId && !canPostToInstitution) {
       setError("Öğretmenler yalnızca okuttukları sınıflara duyuru yazabilir.");
       return;
     }
@@ -153,7 +156,8 @@ export function FeedPostFormDialog({
     }
   };
 
-  const isTeacherWithoutClasses = role === "teacher" && classes.length === 0;
+  const isTeacherWithoutClasses =
+    role === "teacher" && classes.length === 0 && !canPostToInstitution;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -164,7 +168,7 @@ export function FeedPostFormDialog({
               {isEditing ? "Duyuruyu Düzenle" : "Yeni Duyuru Paylaş"}
             </DialogTitle>
             <DialogDescription>
-              {role === "admin"
+              {canPostToInstitution
                 ? "Kurum geneline veya belirli bir sınıfa yönelik duyuru yayınlayın."
                 : "Okuttuğunuz sınıflara yönelik günlük duyuru veya bilgilendirme paylaşın."}
             </DialogDescription>
@@ -203,7 +207,7 @@ export function FeedPostFormDialog({
                   disabled={loading || isTeacherWithoutClasses}
                   className={FORM_INPUT}
                 >
-                  {role === "admin" ? (
+                  {canPostToInstitution ? (
                     <option value="">Kurum Geneli (Tüm Sınıflar)</option>
                   ) : null}
                   {classes.map(cls => (
