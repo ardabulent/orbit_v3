@@ -220,6 +220,7 @@
 - ORBIT e-postası: destek@orbitk12.com, gönderim Resend, gelen posta Cloudflare
 - Y görevlendirme yetkiye bağlanır: tek denetim fonksiyonu, rehber salt okur, ödemede günlük işler, duyuru kurum geneli, oluşturucu yalnız kurum kapsamında
 - Uçtan uca testler Playwright ile, yerel Supabase üzerinde; her testin arkasında anormallik nöbetçisi
+- Pilot öncesi kapsam genişler: altı iş öne alınır, önce envanter ve yarım kalanlar
 
 ---
 
@@ -5921,3 +5922,27 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Bilinen ve kabul edilen:** yerel Supabase'te Kong, veritabanı servisinin kapattığı boştaki bir bağlantıyı yeniden kullanınca ara sıra **502** veriyor (`upstream prematurely closed connection`; 10 dakikada üç kez, farklı isteklerde). Uygulama isteği tekrarlayıp toparlıyor. Nöbetçi bunu testi düşürmeden **uyarı** olarak yazar; canlıda aynı şeyin olup olmadığı hata raporlarından izlenir.
 
 **Alternatifler:** Cypress (tek tarayıcı sekmesi modeli iki rollü senaryoları zorlaştırır) · görsel karşılaştırma (tarih ve sayılar her gün değiştiği için ilk etapta çok yanlış alarm; ilk set oturunca seçili ekranlarda) · erişilebilirlik taraması (ek araç; 4.6 ile) · telefon genişliğinde koşu (ikinci PR).
+
+---
+
+### Karar: Pilot öncesi kapsam genişler: altı iş öne alınır, önce envanter ve yarım kalanlar
+
+**Durum:** Kabul edildi
+**Tarih:** 2026-12-11
+**Onaylayan:** Arda Bülent
+
+**Bağlam:** Y bittiğinde (#643–#647) sırada Faz 3 vardı. Kurum sahibi son haftalarda çok özellik eklendiğini, neyin gerçekten çalıştığının neyin demo için varmış gibi gösterildiğinin karıştığını söyledi ve önce eksiklerin tamamlanmasını istedi. Pilotta göstermek istediği altı iş "pilot sonrası" satırındaydı.
+
+**Karar:**
+
+1. **Altı iş pilot öncesine alınır:** 4.8 raporlama derinliği, 4.22 süreç takibi, 6.6 yapay zekâ özellikleri, konu bazlı başarı (K12Net boşluğu), 7.3 hesap silme ve anonimleştirme, 7.4 yazılı kurtarma tarifi.
+2. **Önce envanter:** dört rol gerçek kipte gezilir; arkası olmayan ekran ya bitirilir ya kaldırılır ya da yalnız demoda bırakılır. Sonuç #649.
+3. **Sonra T1:** ekranlara yeniden dokunulacağı için uçtan uca testler öne çekildi (#650).
+4. **Sıra:** yarım kalanlar + C2 → C6 → hesap silme → süreç takibi, konu başarısı, rapor derinliği → YZ → kurtarma tarifi + T4 + C3 → Faz 3'ün kalanı → C5 pilot. Tablo: ROADMAP §4.27 "Sıra kararı (2026-12-11)".
+5. **YZ başlamadan** kurum sahibi üç karar verir: hizmet sağlayıcı, aylık bütçe, öğrenci verisinin dış hizmete gitmesinin KVKK değerlendirmesi. O güne kadar YZ kartları yalnız demo sitesinde görünür.
+
+**Gerekçe:** Pilot kurum "bu ekran neden kaydetmiyor" diye sorduğunda güven kaybedilir; gösterilen her şeyin arkasında gerçek iş olmalı. Altı iş, kurum sahibinin pilot görüşmelerinde öne çıkardığı başlıklardır.
+
+**Bedel:** 8 haftalık hedef uzar; Faz 3'ün ölçüm işleri (yük testi, optimizasyon) sona kayar. Kapsam bir kez daha genişlemedikçe yeni istek pilot sonrasına yazılır (2026-12-06 dondurma kararı geçerli).
+
+**Alternatifler:** altı işi pilot sonrasında bırakmak (pilot dar olurdu, kurum sahibi istemedi) · önce Faz 3 (sağlamlık ölçümleri değişecek ekranlar üzerinde yapılmış olurdu).

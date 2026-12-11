@@ -169,6 +169,8 @@ Olayın tamamı üç göçte saklı — `20260928000000` varsayım, `20260929000
 >
 > Preview wildcard'ı `orbit-v3-*-ardabulent911-3297s-projects` biçimindedir. `orbit-*-v3-ardabulent911-3297s-projects` yazımı hiçbir preview adresiyle eşleşmez.
 
+> **Sonradan düzeltme (2026-12-11):** bu bölümdeki iki "⏳ kurulmadı / üretimde boş" işareti bayattı (2026-12-11 envanterinde bulundu). Site URL bugün `https://app.orbitk12.com`, redirect listesi dolu; güncel değerler bölüm 3'ün başındaki tabloda (Site URL satırı). Kalan iş C1b 6. adımda: Vercel adreslerinin listeden çıkarılması.
+
 ### 3.3 Supabase — Edge Functions
 
 | Öğe                           | Değer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Doğrulama                                                                                                                                                                                                                                      |
