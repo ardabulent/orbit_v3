@@ -267,7 +267,8 @@ client/src/
 │   ├── PlatformErrorGroupCard.tsx / PlatformErrorGroupRecords.tsx # Bir hata grubu; açılınca grubun tek tek kayıtları (A3c-2)
 │   ├── errorGroupView.ts   # Süre seçenekleri (varsayılan 7 gün), seviye etiketleri ve süzgeçleri (A3c-2)
 │   ├── PlatformRequestLatency.tsx # "Hız" sekmesi: işlem başına çağrı, tipik (p50) ve yavaş uç (p95) bekleme (A3d, 2026-12-05)
-│   └── latencyView.ts      # Hız sekmesinin süreleri, renk eşikleri (1 sn / 3 sn) ve işlem türü etiketleri (A3d)
+│   ├── latencyView.ts      # Hız sekmesinin süreleri, renk eşikleri (1 sn / 3 sn) ve işlem türü etiketleri (A3d)
+│   └── PlatformSupport.tsx / secondFactorSupportService.ts # "Destek" sekmesi: giriş numarasıyla iki adımlı girişi sıfırlama, not zorunlu, denetim kaydına (C2b, 2026-12-12)
 ├── errorReporting/         # Ekran hataları kendi veritabanımıza (v1.5-06, #443)
 │   ├── scrubErrorText.ts   # Kişisel veri ayıklama — sunucudaki `internal_scrub_error_text` ile aynı kurallar
 │   ├── errorReporter.ts    # Aynı mesaj 10 dk'da bir, açılış başına 20 kayıt

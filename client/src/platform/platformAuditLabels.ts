@@ -40,6 +40,13 @@ export function platformActionDetail(
       shown ? ` (${shown}${lines.length > 4 ? ", …" : ""})` : ""
     }`;
   }
+  if (action === "platform.second_factor_reset") {
+    // C2b: numara ve operatörün notu (nota kişisel bilgi yazılmaz).
+    const numara =
+      typeof metadata.login_number === "string" ? metadata.login_number : "";
+    const not = typeof metadata.note === "string" ? metadata.note : "";
+    return [numara, not].filter(Boolean).join(" · ") || null;
+  }
   if (action !== "platform.retention_purged") return null;
   const parts: [string, string][] = [
     ["messages", "mesaj"],
@@ -75,4 +82,5 @@ export const PLATFORM_ACTION_LABELS: Record<string, string> = {
   "platform.setup_access_extended": "Kurulum erişimi uzatıldı",
   "platform.setup_access_closed": "Kurulum erişimi kapandı",
   "platform.organization_purged": "Kurum boşaltıldı (içerik kalıcı silindi)",
+  "platform.second_factor_reset": "İki adımlı giriş sıfırlandı (destek)",
 };

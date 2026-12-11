@@ -5952,7 +5952,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: İki adımlı giriş herkes için isteğe bağlı; açanın kodsuz oturumu ortak kilitten kilitli
 
-**Durum:** Kabul edildi · C2a uygulandı (C2b: operatör sıfırlaması)
+**Durum:** Kabul edildi · C2a ve C2b uygulandı (C2c: yeni tip gizli anahtar)
 **Tarih:** 2026-12-11
 **Onaylayan:** Arda Bülent (iki soruya: "Herkes için isteğe bağlı", "ORBIT destek sıfırlar")
 
@@ -5972,3 +5972,5 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Bilinen:** canlı panel ayarı ajan tarafından doğrudan okunamadı (uyarı listesi iki projeyi ayırt etmiyor); kesin sınama birleşmeden sonra kurum sahibinin kendi hesabında. Açanların sayısı izlenmiyor; pilotta yöneticilere önerilir.
 
 **Alternatifler:** yalnız yönetici zorunlu (önerilmişti; reddedildi) · SMS (ücret, sağlayıcı yok) · e-posta kodu (hesapların çoğunda gerçek e-posta yok) · yedek kodlar (iş büyür; destek sıfırlaması seçildi).
+
+> **Sonradan ek (2026-12-12, C2b):** madde 6 uygulandı. Operatör panelinde "Destek" sekmesi: giriş numarasıyla hesap bulunur, önizleme yalnız kurum adı, rol ve "açık/kapalı" gösterir (kişinin adı değil: operatör kurum içeriğine erişmez), sıfırlama zorunlu notla yapılır ve `platform.second_factor_reset` olarak denetim kaydına düşer. Fonksiyonlar `platform_second_factor_lookup` / `platform_reset_second_factor`; yalnız kilitsiz operatör (kendi ikinci adımını açmış operatör önce kodunu girmeli). Kimlik teyidi **kurum yöneticisinin kayıtlı telefonundan** yapılır, e-postayı yazanın sözü yetmez (`ops/destek/iki-adimli-giris.md`). Ölçüm: pgTAP `second_factor_support_reset.test.sql` 10 iddia; uçtan uca senaryo 16. Anahtar yenileme tarifi `ops/anahtar-yenileme.md`: yedi gizli değer bugün kesintisiz yenilenebilir; eski tip `service_role`/JWT anahtarı önce kod değişikliği ister (C2c).
