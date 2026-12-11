@@ -1,3 +1,8 @@
+-- ALLOW-DESTRUCTIVE: göç kayıt silmez. Tek `delete from auth.mfa_factors`,
+-- platform_reset_second_factor fonksiyonunun gövdesindedir ve yalnız operatör
+-- bir kişinin iki adımlı girişini notla sıfırladığında, o kişinin TOTP
+-- kayıtlarını siler (işin tanımı budur); her çağrı denetim kaydına yazılır.
+--
 -- C2b — ORBIT destek iki adımlı girişi sıfırlar (2026-12-12).
 -- Karar: DECISION_LOG "İki adımlı giriş herkes için isteğe bağlı", madde 6.
 --
