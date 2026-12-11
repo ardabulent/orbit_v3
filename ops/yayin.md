@@ -63,6 +63,8 @@ gh pr create --base canli --head main \
 sonra ya da sabah 08:00'den önce). Göç içeren yayında bir öğretmen o sırada
 kayıt yapıyor olabilir.
 
+> **Sonradan ek (2026-12-12, ilk yayın):** `canli`'ya push'tan sonra GitHub "canli had recent pushes — Compare & pull request" önerir. **Bu PR açılmaz** (açıldıysa kapatılır): `canli` → `main` yönü yoktur. `canli`'daki yayın birleştirme commit'i `main`'de olmasa da içerik aynıdır ve bir sonraki yayın sorunsuz birleşir. İlk yayında böyle bir PR (#658) açıldı.
+
 ## Acil düzeltme
 
 Yol aynıdır, yalnız hızlıdır: düzeltme `main`'e PR → birleşir → demoda
