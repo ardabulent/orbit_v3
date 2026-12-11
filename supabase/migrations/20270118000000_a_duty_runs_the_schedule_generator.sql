@@ -8,6 +8,13 @@
 -- Ders saatleri (`set_lesson_timetable`), haftalık ders sayısı
 -- (`set_class_weekly_hours`) ve sınıfın dersliği (`set_class_default_room`)
 -- yöneticide kalır.
+--
+-- ALLOW-DESTRUCTIVE: göç kayıt silmez. `drop table pg_temp.yeni_dersler` ve
+-- `delete from public.class_weekly_hours`, değişmeden yeniden yazılan
+-- apply_generated_schedule gövdesindedir (20261226000000'daki gerekçe aynı:
+-- "haftalık saati yerleşen kadar azalt" seçilirse yerleşmeyen ders haftalık
+-- saat tablosundan kalkar, önceki değer uygulama kaydında saklanır, geri al
+-- onu geri yazar). Bu göç yalnız yetki denetimini değiştirir.
 
 create function public.internal_may_generate_schedule(target_organization_id uuid)
 returns boolean
