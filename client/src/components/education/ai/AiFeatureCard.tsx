@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
-import { AI_UNAVAILABLE_TEXT } from "./aiUnavailable";
+import { AI_UNAVAILABLE_TEXT, aiPreviewVisible } from "./aiUnavailable";
 
 /**
  * Yapay zekâ özelliklerinin yalnız arayüzü (GH4 = eski YZ0, kurum sahibi
@@ -49,6 +49,8 @@ export function AiFeatureCard({
 }) {
   const [asked, setAsked] = useState(false);
   const content = CONTENT[kind];
+  // Gerçek kurumda çizilmez (2026-12-11 envanteri); bkz. aiPreviewVisible.
+  if (!aiPreviewVisible()) return null;
   return (
     <section
       className={`rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-blue-50 p-4 ${className}`}

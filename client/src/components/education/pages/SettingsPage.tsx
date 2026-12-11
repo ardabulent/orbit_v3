@@ -19,7 +19,6 @@ import { TeacherImportSection } from "./TeacherImportSection";
 import { SetupWizardSection } from "./SetupWizardSection";
 import type { SetupTarget } from "@/education/setupWizard";
 import { SettingsSecuritySection } from "./SettingsSecuritySection";
-import { SettingsSystemSection } from "./SettingsSystemSection";
 import { SettingsThemeSection } from "./SettingsThemeSection";
 import {
   SETTINGS_CATEGORIES,
@@ -82,8 +81,6 @@ export function SettingsPage({
         return <SettingsTimetableSection />;
       case "roller":
         return <SettingsAccessMatrix />;
-      case "sistem":
-        return <SettingsSystemSection />;
       case "guvenlik":
         return <SettingsSecuritySection />;
       case "tema":

@@ -26,7 +26,6 @@ describe("settingsCategories role visibility", () => {
       "cevrim-ici",
       "ders-saatleri",
       "roller",
-      "sistem",
       "guvenlik",
       "tema",
       "arsiv",
@@ -34,7 +33,7 @@ describe("settingsCategories role visibility", () => {
       "veri-ice-aktarma",
       "optik-okuyucu",
     ]);
-    expect(adminCategories).toHaveLength(17);
+    expect(adminCategories).toHaveLength(16);
   });
 
   it("teacher rolü için 4 kişisel kategoriyi ve çevrim içi ders odasını gösterir (yönetim kategorileri gizli)", () => {

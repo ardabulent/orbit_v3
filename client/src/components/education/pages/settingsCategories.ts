@@ -11,7 +11,6 @@ import {
   ScanLine,
   School,
   ShieldCheck,
-  SlidersHorizontal,
   UploadCloud,
   User,
   Users,
@@ -31,7 +30,6 @@ export type SettingsCategoryId =
   | "cevrim-ici"
   | "ders-saatleri"
   | "roller"
-  | "sistem"
   | "guvenlik"
   | "tema"
   | "arsiv"
@@ -139,17 +137,9 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
     roles: ADMIN_ONLY,
   },
   {
-    id: "sistem",
-    title: "Sistem",
-    subtitle: "Genel çalışma varsayımları",
-    icon: SlidersHorizontal,
-    eyebrow: "Sistem varsayımları",
-    roles: ADMIN_ONLY,
-  },
-  {
     id: "guvenlik",
     title: "Güvenlik",
-    subtitle: "Oturum ve erişim tercihleri",
+    subtitle: "Şifre, oturum ve hesaplar arası geçiş",
     icon: Lock,
     eyebrow: "Hesap güvenliği",
     roles: ALL_ROLES,
