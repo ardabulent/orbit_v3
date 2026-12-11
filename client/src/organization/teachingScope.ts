@@ -60,3 +60,57 @@ export async function loadMyTeachingScope(
     studentIds: new Set(row?.student_ids ?? []),
   };
 }
+
+/**
+ * Y3b (2026-12-11): ders programı görevlisinin programını yazabildiği sınıflar
+ * (bütün kurum ya da şube + şubesiz sınıflar). Yalnız deneyim; karar
+ * kurallarda. Görevsiz öğretmende okunmaz.
+ */
+export const myScheduleScopeKey = (organizationId: string) =>
+  ["organization", "myScheduleScope", { organizationId }] as const;
+
+export async function loadMyScheduleScope(
+  organizationId: string
+): Promise<ReadonlySet<string>> {
+  const { data, error } = await supabase.rpc("my_schedule_scope", {
+    target_organization_id: organizationId,
+  });
+  if (error) {
+    throw new Error("Programını düzenleyebildiğiniz sınıflar okunamadı.", {
+      cause: error,
+    });
+  }
+  return new Set((data ?? []) as string[]);
+}
+
+/** Program formunun öğretmen listesi (görevli öğretmen başka üyelikleri okuyamaz). */
+export type ScheduleTeacherOption = {
+  membershipId: string;
+  displayName: string | null;
+  role: "admin" | "teacher";
+};
+
+export const scheduleTeacherOptionsKey = (organizationId: string) =>
+  ["organization", "scheduleTeacherOptions", { organizationId }] as const;
+
+export async function loadScheduleTeacherOptions(
+  organizationId: string
+): Promise<ScheduleTeacherOption[]> {
+  const { data, error } = await supabase.rpc("schedule_teacher_options", {
+    target_organization_id: organizationId,
+  });
+  if (error) {
+    throw new Error("Öğretmen listesi okunamadı.", { cause: error });
+  }
+  return (
+    (data ?? []) as {
+      membership_id: string;
+      display_name: string | null;
+      role: "admin" | "teacher";
+    }[]
+  ).map(row => ({
+    membershipId: row.membership_id,
+    displayName: row.display_name,
+    role: row.role,
+  }));
+}

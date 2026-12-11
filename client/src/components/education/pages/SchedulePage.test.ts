@@ -59,6 +59,37 @@ const render = (role: "admin" | "teacher") =>
   );
 
 describe("SchedulePage — haftalık tablo (2026-09-28)", () => {
+  it("Y3b: program görevli öğretmen yalnız kapsamındaki sınıfın dersini düzenler; şablonları atar ama yazamaz", () => {
+    const html = renderToStaticMarkup(
+      createElement(SchedulePage, {
+        role: "teacher",
+        schedule: rows,
+        organizationId: "org-1",
+        classes: [
+          { id: "c1", name: "12-A Sayısal" },
+          { id: "c2", name: "12-B" },
+        ],
+        scheduleScope: new Set(["c1"]),
+      })
+    );
+    // c1 dersi kaldırılabilir, c2 dersi kaldırılamaz
+    expect(html).toContain("Matematik dersini programdan kaldır");
+    expect(html).not.toContain("Fizik dersini programdan kaldır");
+    // Ders ekle, öğretmen süzgeci ve Şablonlar sekmesi var; yönetici sekmeleri yok
+    expect(html).toContain("Ders ekle");
+    expect(html).toContain(">Öğretmen<");
+    expect(html).toContain("Şablonlar");
+    expect(html).not.toContain("Vekiller");
+    expect(html).not.toContain("Oluşturucu");
+    expect(html).not.toContain(">Dersler<");
+  });
+
+  it("Y3b: görevsiz öğretmende düzenleme yok", () => {
+    const html = render("teacher");
+    expect(html).not.toContain("dersini programdan kaldır");
+    expect(html).not.toContain("Şablonlar");
+  });
+
   it("yöneticide sınıf ve öğretmen süzgeci, öğretmensiz ders sayısı çizilir", () => {
     const html = render("admin");
     expect(html).toContain(">Sınıf<");
