@@ -37,11 +37,15 @@ export async function panelHazir(page: Page) {
   // menüyü erişilemez kılar; önce o kapatılır (okundu işaretlemeden).
   const gelismeler = page.getByRole("dialog", { name: "Gelişmeler" });
   await expect(cikis.or(gelismeler)).toBeVisible({ timeout: 20_000 });
-  if (await gelismeler.isVisible()) {
-    await page.keyboard.press("Escape");
-    await expect(gelismeler).toBeHidden();
-  }
-  await expect(cikis).toBeVisible();
+  // Pencere panel göründükten bir an sonra da açılabilir ve düğmeyi örter
+  // (2026-12-12, CI'da yakalandı); açıksa kapatılıp yeniden bakılır.
+  await expect(async () => {
+    if (await gelismeler.isVisible()) {
+      await page.keyboard.press("Escape");
+      await expect(gelismeler).toBeHidden();
+    }
+    await expect(cikis).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 /** Kenar çubuğundaki bir sekmeye geçer. */

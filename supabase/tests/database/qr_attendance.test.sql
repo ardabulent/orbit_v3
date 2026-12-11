@@ -161,8 +161,12 @@ select pg_temp.olarak('fd100002-0000-0000-0000-000000000000', extract(epoch from
 select throws_ok($$select * from public.check_in_with_qr((select deger from kod where tur = 'cokeski'))$$,
   'P0001', null, 'a code older than 2 minutes is refused even after signing in');
 
--- 11 · ⛔ İmzası bozulmuş kod
-select throws_ok($$select * from public.check_in_with_qr(left((select deger from kod where tur = 'q'), -1) || 'x')$$,
+-- 11 · ⛔ İmzası bozulmuş kod. Son harf her zaman DEĞİŞİR: imza base64url,
+-- son harf zaten `x` olabiliyordu (1/64) ve "bozulmuş" kod aslında geçerliydi
+-- (2026-12-12, `canli` push'unda yakalandı).
+select throws_ok($$select * from public.check_in_with_qr(
+    left((select deger from kod where tur = 'q'), -1)
+    || case when right((select deger from kod where tur = 'q'), 1) = 'x' then 'y' else 'x' end)$$,
   'P0001', null, 'a tampered code is refused');
 reset role;
 
