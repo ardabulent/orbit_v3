@@ -9,6 +9,7 @@ import {
   PlatformShell,
   PlatformTabs,
 } from "@/platform/PlatformShell";
+import { PlatformSupport } from "@/platform/PlatformSupport";
 import type { PlatformTab } from "@/platform/tabs";
 import { PlatformAuditLog } from "@/platform/PlatformAuditLog";
 import { PlatformErrorReports } from "@/platform/PlatformErrorReports";
@@ -200,6 +201,9 @@ export default function Platform() {
             limit={DEFAULT_OPERATOR_LIMIT}
           />
         )
+      ) : tab === "support" ? (
+        // C2b: iki adımlı girişi sıfırlama; kendi durumunu yönetir.
+        <PlatformSupport />
       ) : tab === "errors" ? (
         // Sekme kendi sorgularını yönetir (A3c-2): süre süzgeci ve açılır
         // gruplar ekranın içinde.
