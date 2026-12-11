@@ -118,6 +118,9 @@ export const educationKeys = {
   },
   paymentOverview: (organizationId: string) =>
     ["education", "paymentOverview", { organizationId }] as const,
+  /** Y1: ödeme görevlisinin kapsamındaki öğrencilerin adları. */
+  paymentDutyStudents: (organizationId: string) =>
+    ["education", "paymentDutyStudents", { organizationId }] as const,
   adminOverview: (organizationId: string) =>
     ["education", "adminOverview", { organizationId }] as const,
   todayLessons: (organizationId: string) =>

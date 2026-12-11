@@ -78,8 +78,10 @@ export function PaymentsPage({
             ? "Kayıt paketleri ve yaklaşan taksit detaylarını takip edin."
             : "Kayıt paketleri, taksit planları ve takip gerektiren ödemeler."
         }
+        // Y1 (2026-12-11): yönetme görevli öğretmene de `onAddPlan` verilir;
+        // görüntüleyene verilmez. Demo yalnız yöneticide.
         action={
-          role === "admin"
+          role === "admin" || (role === "teacher" && !activeDemo)
             ? activeDemo
               ? "Yeni kayıt"
               : onAddPlan
@@ -88,7 +90,7 @@ export function PaymentsPage({
             : undefined
         }
         onAction={
-          role === "admin"
+          role === "admin" || (role === "teacher" && !activeDemo)
             ? activeDemo
               ? () =>
                   toast.info("Yeni kayıt", {

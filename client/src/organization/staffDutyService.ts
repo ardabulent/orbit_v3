@@ -1,9 +1,9 @@
 import { supabase } from "@/lib/supabaseClient";
 
 /**
- * Görevlendirme (GH5, 2026-12-07). Görev KAYDEDİLİR, YETKİ VERMEZ: hiçbir
- * sunucu kuralı bu kaydı okumaz; yetkiye dönüşmesi Y'nin işi. Ekran bunu
- * açıkça söyler.
+ * Görevlendirme (GH5, 2026-12-07). Y1'den (2026-12-11) beri ödeme görevleri
+ * sunucuda yetki verir (`current_user_valid_duties`); diğer görevler Y2/Y3'e
+ * kadar yalnız kayıttır. Ekran bunu açıkça söyler.
  */
 export const DUTIES = [
   ["payments_view", "Ödemeleri görür"],
@@ -98,4 +98,32 @@ export async function removeStaffDuty(dutyId: string): Promise<void> {
     target_duty_id: dutyId,
   });
   if (error) throw fail(error, "Görev geri alınamadı.");
+}
+
+/** Y1: çağıranın kendi geçerli görevleri. Yalnız menü ve düğme içindir; karar sunucuda. */
+export type MyDuty = {
+  duty: Duty;
+  branchId: string | null;
+  endsOn: string | null;
+};
+
+export const myDutiesKey = (organizationId: string) =>
+  ["organization", "myDuties", { organizationId }] as const;
+
+export async function loadMyDuties(organizationId: string): Promise<MyDuty[]> {
+  const { data, error } = await supabase.rpc("my_staff_duties", {
+    target_organization_id: organizationId,
+  });
+  if (error) throw fail(error, "Görevleriniz okunamadı.");
+  return (
+    (data ?? []) as {
+      duty: Duty;
+      branch_id: string | null;
+      ends_on: string | null;
+    }[]
+  ).map(row => ({
+    duty: row.duty,
+    branchId: row.branch_id,
+    endsOn: row.ends_on,
+  }));
 }

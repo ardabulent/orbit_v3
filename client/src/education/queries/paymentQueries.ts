@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/auth/useAuth";
 import {
+  loadPaymentDutyStudents,
   loadPaymentOverviewCounts,
   loadPayments,
   loadPlanInstallments,
@@ -10,6 +11,7 @@ import {
   type PaymentListResult,
   type PaymentOverviewCounts,
   type Installment,
+  type PaymentDutyStudent,
 } from "../paymentService";
 import { educationKeys } from "./educationKeys";
 
@@ -124,5 +126,16 @@ export function usePlanInstallments(options?: UsePlanInstallmentsOptions) {
         : (["education", "planInstallments", { organizationId: "" }] as const),
     queryFn: () => loadPlanInstallments(organizationId!, planId!),
     enabled: isEnabled,
+  });
+}
+
+/** Y1: ödeme görevlisinin kapsamındaki öğrencilerin adları (yalnız görevli öğretmende). */
+export function usePaymentDutyStudents(options: { enabled: boolean }) {
+  const { identity } = useAuth();
+  const organizationId = identity?.membership?.organizationId ?? "";
+  return useQuery<PaymentDutyStudent[], Error>({
+    queryKey: educationKeys.paymentDutyStudents(organizationId),
+    queryFn: () => loadPaymentDutyStudents(organizationId),
+    enabled: options.enabled && Boolean(organizationId),
   });
 }

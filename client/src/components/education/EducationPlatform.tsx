@@ -24,6 +24,8 @@ import { toast } from "sonner";
 import { clearDemoData, readDemoData, writeDemoData } from "@/lib/demoStorage";
 import { isDemoMode } from "@/auth/runtime";
 import { availableEducationSections } from "@/components/educationAccess";
+import { paymentAccessFor } from "@/organization/dutyAccess";
+import { useMyDuties } from "@/organization/useMyDuties";
 import { shouldConfirmLeaving } from "./navigationGuards";
 import { AdminDashboard } from "./dashboards/AdminDashboard";
 import { ClassDetail } from "./ClassDetail";
@@ -176,9 +178,6 @@ export function EducationPlatform({
     readDemoData("homework", initialHomework)
   );
   const currentDisplayName = displayName ?? "";
-  const navItems = allNav.filter(item =>
-    availableEducationSections(role).includes(item.label)
-  );
   // Koyu tema yalnız kurum panelinde uygulanır (2026-10-15, #135).
   useApplyOrbitTheme(true);
   // Öğrenci ve veliye telefonda alt gezinme çubuğu (2026-10-15).
@@ -186,6 +185,18 @@ export function EducationPlatform({
   const hasBottomNav = bottomNavSections(role).length > 0;
 
   const organizationId = identity?.membership?.organizationId ?? "";
+  // Y1 (2026-12-11): öğretmenin görevleri menüye sekme ekler (ör. ödeme
+  // görevi → Kayıt ve Ödemeler). Yalnız deneyim; yetki SQL'de.
+  const myDuties = useMyDuties({
+    organizationId,
+    enabled: role === "teacher" && !isDemoMode,
+  });
+  const paymentAccess = paymentAccessFor(role, myDuties);
+  const canManagePayments =
+    paymentAccess === "admin" || paymentAccess === "manage";
+  const navItems = allNav.filter(item =>
+    availableEducationSections(role, myDuties).includes(item.label)
+  );
   // Velinin seçili çocuğu: üst çubukta seçilir, bütün veli sekmeleri okur
   // (karar 2026-09-27, uygulama 2026-10-02).
   const guardianChild = useGuardianChildState({
@@ -288,6 +299,7 @@ export function EducationPlatform({
     scheduleCovers,
     parentInstallmentsQuery,
     activePayments,
+    paymentDutyStudents,
     activePaymentOverviewStats,
     activeHomework,
     activeGuardians,
@@ -302,6 +314,7 @@ export function EducationPlatform({
     hasSelectedClass: Boolean(selectedClassId),
     guardianChild,
     demoHomework: homework,
+    duties: myDuties,
   });
 
   // Kurum kanalı (v1.3-05) ve kişiye özel kanal (2026-10-12) tek yerde;
@@ -790,10 +803,15 @@ export function EducationPlatform({
           limit={PAYMENT_TOTAL_CAP}
           installments={parentInstallmentsQuery.data}
           installmentsError={parentInstallmentsQuery.isError}
-          onAddPlan={() => {
-            setPaymentPlanForEdit(null);
-            setPaymentPlanFormOpen(true);
-          }}
+          onAddPlan={
+            // Y1: yönetici ya da ödeme yönetme görevli öğretmen
+            canManagePayments
+              ? () => {
+                  setPaymentPlanForEdit(null);
+                  setPaymentPlanFormOpen(true);
+                }
+              : undefined
+          }
           onSelectPlan={item => {
             setSelectedPaymentPlan({
               id: item.id || "",
@@ -1078,7 +1096,13 @@ export function EducationPlatform({
               open={paymentPlanFormOpen}
               onOpenChange={setPaymentPlanFormOpen}
               organizationId={organizationId}
-              students={activeStudents.map(s => ({ id: s.id, name: s.name }))}
+              students={
+                // Y1: görevli öğretmen öğrencileri görev kapsamından seçer
+                // (öğrenci tablosu ona açılmaz).
+                role === "teacher"
+                  ? (paymentDutyStudents ?? [])
+                  : activeStudents.map(s => ({ id: s.id, name: s.name }))
+              }
               plan={paymentPlanForEdit}
               onDone={() => setPaymentPlanForEdit(null)}
             />
@@ -1088,6 +1112,8 @@ export function EducationPlatform({
                 onOpenChange={setPaymentPlanDetailOpen}
                 organizationId={organizationId}
                 role={role}
+                canManage={canManagePayments}
+                canArchive={paymentAccess === "admin"}
                 plan={selectedPaymentPlan}
                 onEditPlan={plan => {
                   setPaymentPlanForEdit(plan);

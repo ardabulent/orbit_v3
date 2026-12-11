@@ -43,6 +43,13 @@ export type PaymentPlanDetailDialogProps = {
     totalAmount: number;
   }) => void;
   onPlanArchived?: () => void;
+  /**
+   * Y1 (2026-12-11): plan ve taksit düzenleme / ödendi işaretleme. Verilmezse
+   * yönetici. Ödeme yönetme görevli öğretmende true. Yalnız deneyim; yetki SQL'de.
+   */
+  canManage?: boolean;
+  /** Planı arşivleme — yalnız yönetici (görevliye kapalı). Verilmezse yönetici. */
+  canArchive?: boolean;
 };
 
 export function PaymentPlanDetailDialog({
@@ -53,9 +60,10 @@ export function PaymentPlanDetailDialog({
   plan,
   onEditPlan,
   onPlanArchived,
+  canManage = role === "admin",
+  canArchive = role === "admin",
 }: PaymentPlanDetailDialogProps) {
   const queryClient = useQueryClient();
-  const isAdmin = role === "admin";
 
   const installmentsQuery = usePlanInstallments({
     organizationId,
@@ -74,7 +82,7 @@ export function PaymentPlanDetailDialog({
   const discrepancyAmount = Math.abs(planTotal - installmentsTotal);
 
   const handleArchivePlan = async () => {
-    if (!plan || !organizationId || !isAdmin) return;
+    if (!plan || !organizationId || !canArchive) return;
 
     const planId = plan.id;
     const planName = plan.name;
@@ -130,7 +138,7 @@ export function PaymentPlanDetailDialog({
   };
 
   const handleMarkPaid = async (inst: Installment) => {
-    if (!plan || !organizationId || !isAdmin) return;
+    if (!plan || !organizationId || !canManage) return;
 
     try {
       await markInstallmentPaid(organizationId, inst.id);
@@ -189,7 +197,7 @@ export function PaymentPlanDetailDialog({
   };
 
   const handleUnmarkPaid = async (inst: Installment) => {
-    if (!plan || !organizationId || !isAdmin) return;
+    if (!plan || !organizationId || !canManage) return;
 
     const previousPaidAt = inst.paidAt;
 
@@ -300,11 +308,12 @@ export function PaymentPlanDetailDialog({
             </div>
           )}
 
-          {/* Admin eylemleri: plan ve taksitler tek ekranda düzenlenir (2026-09-30) */}
-          {isAdmin && (
+          {/* Plan eylemleri: plan ve taksitler tek ekranda düzenlenir (2026-09-30);
+              Y1: düzenleme yönetme görevlisinde de, arşivleme yalnız yöneticide */}
+          {(canManage || canArchive) && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 pt-1">
               <div className="flex flex-wrap items-center gap-2">
-                {onEditPlan && plan?.studentId && (
+                {canManage && onEditPlan && plan?.studentId && (
                   <button
                     type="button"
                     onClick={() => {
@@ -320,13 +329,15 @@ export function PaymentPlanDetailDialog({
                     Planı ve taksitleri düzenle
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => void handleArchivePlan()}
-                  className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                >
-                  Planı Arşivle
-                </button>
+                {canArchive && (
+                  <button
+                    type="button"
+                    onClick={() => void handleArchivePlan()}
+                    className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                  >
+                    Planı Arşivle
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -345,7 +356,7 @@ export function PaymentPlanDetailDialog({
               <EmptyState
                 title="Henüz taksit eklenmemiş"
                 description={
-                  isAdmin
+                  canManage
                     ? "Ödeme planına taksit eklemek için yukarıdaki '+ Taksit Ekle' butonunu kullanabilirsiniz."
                     : "Bu plana ait girilmiş bir taksit bulunmuyor."
                 }
@@ -361,7 +372,7 @@ export function PaymentPlanDetailDialog({
                       <th className="px-2 py-2.5 sm:px-3">Vade Tarihi</th>
                       <th className="px-2 py-2.5 sm:px-3">Tutar</th>
                       <th className="px-2 py-2.5 sm:px-3">Durum</th>
-                      {isAdmin && (
+                      {canManage && (
                         <th className="px-2 py-2.5 sm:px-3 text-right">
                           İşlemler
                         </th>
@@ -397,7 +408,7 @@ export function PaymentPlanDetailDialog({
                               <Badge tone="amber">Bekliyor</Badge>
                             )}
                           </td>
-                          {isAdmin && (
+                          {canManage && (
                             <td className="px-2 py-2.5 sm:px-3 text-right">
                               <div className="flex items-center justify-end gap-1.5">
                                 {isPaid ? (

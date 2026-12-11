@@ -87,7 +87,7 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
     roles: ADMIN_ONLY,
   },
   {
-    // GH5 (2026-12-07): öğretmene görev; henüz yetki vermez (Y'de).
+    // GH5 (2026-12-07): öğretmene görev; Y1 (2026-12-11) ödeme görevleri yetki verir.
     id: "gorevler",
     title: "Görevlendirme",
     subtitle: "Öğretmene ek görev verin",

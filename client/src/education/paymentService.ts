@@ -746,3 +746,39 @@ export async function unmarkInstallmentPaid(
     throw new Error("Taksit bulunamadı veya ödeme işareti kaldırılamadı.");
   }
 }
+
+/**
+ * Y1 (2026-12-11): ödeme görevli öğretmenin kapsamındaki öğrenciler — yalnız
+ * kimlik ve ad. Öğrenci tablosu görevliye açılmadığı için plan listesindeki
+ * gömülü ad boş gelir; ad ve plan formunun öğrenci seçimi buradan.
+ */
+export type PaymentDutyStudent = { id: string; name: string };
+
+export async function loadPaymentDutyStudents(
+  organizationId: string
+): Promise<PaymentDutyStudent[]> {
+  const { data, error } = await supabase.rpc("payment_duty_students", {
+    target_organization_id: organizationId,
+  });
+  if (error) {
+    throw new Error("Öğrenci adları yüklenemedi.", { cause: error });
+  }
+  return ((data ?? []) as { id: string; full_name: string }[]).map(row => ({
+    id: row.id,
+    name: row.full_name,
+  }));
+}
+
+/** Adı boş gelen satırlara (görevli öğretmen) öğrencinin adını yazar. */
+export function fillPaymentStudentNames(
+  rows: PaymentRow[],
+  students: readonly PaymentDutyStudent[]
+): PaymentRow[] {
+  if (students.length === 0) return rows;
+  const names = new Map(students.map(s => [s.id, s.name]));
+  return rows.map(row =>
+    row.student || !row.studentId || !names.has(row.studentId)
+      ? row
+      : { ...row, student: names.get(row.studentId)! }
+  );
+}

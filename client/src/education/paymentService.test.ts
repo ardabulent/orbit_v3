@@ -9,6 +9,7 @@ import {
   loadPayments,
   loadStudentPaymentStatuses,
   mapPaymentRow,
+  fillPaymentStudentNames,
   archivePaymentPlan,
   restorePaymentPlan,
   loadPlanInstallments,
@@ -871,5 +872,20 @@ describe("paymentService (v1.3-01 · E parçası)", () => {
         );
       });
     });
+  });
+});
+
+describe("fillPaymentStudentNames (Y1)", () => {
+  it("adı boş satıra görevlinin öğrenci listesinden ad yazar; dolu adı ve bilinmeyeni bırakır", () => {
+    const rows = [
+      { id: "p1", studentId: "s1", student: "", plan: "A" },
+      { id: "p2", studentId: "s2", student: "Var Olan", plan: "B" },
+      { id: "p3", studentId: "s3", student: "", plan: "C" },
+    ] as PaymentRow[];
+    const out = fillPaymentStudentNames(rows, [
+      { id: "s1", name: "Ayşe" },
+      { id: "s2", name: "Başka" },
+    ]);
+    expect(out.map(r => r.student)).toEqual(["Ayşe", "Var Olan", ""]);
   });
 });

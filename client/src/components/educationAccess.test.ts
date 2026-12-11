@@ -82,3 +82,28 @@ describe("education role access", () => {
     expect(canAccessEducationSection("parent", "Ayarlar")).toBe(true);
   });
 });
+
+describe("görevle açılan sekmeler (Y1)", () => {
+  const view = [{ duty: "payments_view" }];
+  it("ödeme görevli öğretmene Kayıt ve Ödemeler açılır, Raporlar'dan önce", () => {
+    const sections = availableEducationSections("teacher", view);
+    expect(sections).toContain("Kayıt ve Ödemeler");
+    expect(sections.indexOf("Kayıt ve Ödemeler")).toBe(
+      sections.indexOf("Raporlar") - 1
+    );
+    expect(
+      canAccessEducationSection("teacher", "Kayıt ve Ödemeler", view)
+    ).toBe(true);
+  });
+  it("görevsiz öğretmende yok; başka görev açmaz; yöneticinin listesi değişmez", () => {
+    expect(canAccessEducationSection("teacher", "Kayıt ve Ödemeler")).toBe(
+      false
+    );
+    expect(
+      canAccessEducationSection("teacher", "Kayıt ve Ödemeler", [
+        { duty: "all_classes" },
+      ])
+    ).toBe(false);
+    expect(availableEducationSections("admin", view)).toHaveLength(14);
+  });
+});

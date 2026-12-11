@@ -1,4 +1,5 @@
--- GH5: görevlendirme ekranı (2026-12-07). Görev kaydedilir, YETKİ VERMEZ.
+-- GH5: görevlendirme ekranı (2026-12-07). Y1'den (2026-12-11) beri ödeme görevleri yetki verir;
+-- yetki testleri staff_duty_payments.test.sql'de.
 --
 -- Kurum K (7931): 01 yönetici, 02 öğretmen, 03 öğretmen (askıda), 04 veli.
 -- Kurum L (7932): 05 yönetici.
@@ -81,12 +82,14 @@ select throws_ok($$select * from public.staff_duties_of('cad20001-0000-0000-0000
   '42501', null, 'another institution''s administrator cannot list them');
 
 reset role;
--- 12 · Görev yetki vermez: hiçbir RLS kuralı ve başka hiçbir fonksiyon tabloyu okumaz
+-- 12 · Y1'den beri: tabloyu yalnız görev çekirdeği okur; hiçbir kural doğrudan okumaz
 select is((select count(*)::int from pg_policies where qual ilike '%staff_duties%' or with_check ilike '%staff_duties%')
           + (select count(*)::int from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
              where n.nspname = 'public' and p.prosrc ilike '%staff_duties%'
-               and p.proname not in ('staff_duties_of', 'assign_staff_duty', 'remove_staff_duty', 'internal_organization_content_tables', 'internal_delete_organization')),
-  0, 'no policy or other function reads duties: they grant nothing yet');
+               and p.proname not in ('staff_duties_of', 'assign_staff_duty', 'remove_staff_duty',
+                                     'internal_organization_content_tables', 'internal_delete_organization',
+                                     'current_user_valid_duties', 'my_staff_duties')),
+  0, 'only the duty core reads duties; no policy reads the table directly');
 
 select * from finish();
 rollback;

@@ -28,8 +28,9 @@ import { formatTrDate } from "@/education/trDate";
  * Ayarlar → Görevlendirme (GH5 = Y'nin görünen yüzü, 2026-12-07). Yönetici
  * öğretmene görev verir: ödemeleri görür / yönetir, tüm sınıfları görür,
  * kurum geneline duyuru, ders programını düzenler; kurum ya da şube; bitiş
- * tarihi. Görev kaydedilir ve denetim kaydına düşer ama HENÜZ YETKİ VERMEZ;
- * ekranın başındaki not bunu söyler. Yetki kararı sunucuda (Y).
+ * tarihi. Görev kaydedilir ve denetim kaydına düşer. Y1'den (2026-12-11) beri
+ * ödeme görevleri yetki verir; diğerleri Y2/Y3'e kadar yalnız kayıttır.
+ * Ekranın başındaki not bunu söyler. Yetki kararı sunucuda.
  */
 export function SettingsDutiesSection() {
   const { identity } = useAuth();
@@ -61,9 +62,11 @@ export function SettingsDutiesSection() {
       <div className="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[12px] leading-5 text-amber-900">
         <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         <p>
-          Görevler kaydedilir ve denetim kaydına yazılır. Öğretmenin ek
-          ekranlara erişmesi, görevlendirmenin yetki altyapısı tamamlanınca
-          açılacak; o güne kadar görev öğretmene ek yetki vermez.
+          Ödeme görevleri yetki verir: öğretmen kapsamındaki öğrencilerin
+          ödemelerini Kayıt ve Ödemeler sekmesinde görür; yönetme görevinde plan
+          açar, düzenler ve ödendi işaretler. Plan arşivleme ve hatırlatma ayarı
+          yöneticidedir. Diğer görevler henüz yalnız kayıttır; yetkiye dönüşünce
+          bu not güncellenecek.
         </p>
       </div>
 
