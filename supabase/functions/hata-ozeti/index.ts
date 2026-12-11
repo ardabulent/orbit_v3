@@ -3,6 +3,7 @@ import { digestMail, sameSecret } from "../_shared/errorDigestMail.ts";
 import { weeklyQueryMail } from "../_shared/weeklyQueryMail.ts";
 import { isSafeAddress } from "../_shared/mailMessage.ts";
 import { sendMail, smtpConfig } from "../_shared/mailer.ts";
+import { pickApiKey } from "../_shared/apiKeys.ts";
 
 /**
  * Saatlik hata özeti (A3c, 2026-12-05).
@@ -162,7 +163,10 @@ Deno.serve(async request => {
   const alici = Deno.env.get("HATA_OZETI_ALICI")?.trim() ?? "";
   const mail = smtpConfig();
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceRoleKey = pickApiKey(
+    Deno.env.get("SUPABASE_SECRET_KEYS"),
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+  );
   if (!isSafeAddress(alici) || !mail || !supabaseUrl || !serviceRoleKey) {
     console.error(`${LOG} alıcı, SMTP ya da Supabase ayarı eksik`);
     return yanit(503);

@@ -222,6 +222,7 @@
 - Uçtan uca testler Playwright ile, yerel Supabase üzerinde; her testin arkasında anormallik nöbetçisi
 - Pilot öncesi kapsam genişler: altı iş öne alınır, önce envanter ve yarım kalanlar
 - İki adımlı giriş herkes için isteğe bağlı; açanın kodsuz oturumu ortak kilitten kilitli
+- Sunucu fonksiyonları yeni tip anahtarı okur ve platformun jeton denetimine yaslanmaz
 
 ---
 
@@ -5974,3 +5975,43 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Alternatifler:** yalnız yönetici zorunlu (önerilmişti; reddedildi) · SMS (ücret, sağlayıcı yok) · e-posta kodu (hesapların çoğunda gerçek e-posta yok) · yedek kodlar (iş büyür; destek sıfırlaması seçildi).
 
 > **Sonradan ek (2026-12-12, C2b):** madde 6 uygulandı. Operatör panelinde "Destek" sekmesi: giriş numarasıyla hesap bulunur, önizleme yalnız kurum adı, rol ve "açık/kapalı" gösterir (kişinin adı değil: operatör kurum içeriğine erişmez), sıfırlama zorunlu notla yapılır ve `platform.second_factor_reset` olarak denetim kaydına düşer. Fonksiyonlar `platform_second_factor_lookup` / `platform_reset_second_factor`; yalnız kilitsiz operatör (kendi ikinci adımını açmış operatör önce kodunu girmeli). Kimlik teyidi **kurum yöneticisinin kayıtlı telefonundan** yapılır, e-postayı yazanın sözü yetmez (`ops/destek/iki-adimli-giris.md`). Ölçüm: pgTAP `second_factor_support_reset.test.sql` 10 iddia; uçtan uca senaryo 16. Anahtar yenileme tarifi `ops/anahtar-yenileme.md`: yedi gizli değer bugün kesintisiz yenilenebilir; eski tip `service_role`/JWT anahtarı önce kod değişikliği ister (C2c).
+
+---
+
+### Karar: Sunucu fonksiyonları yeni tip anahtarı okur ve platformun jeton denetimine yaslanmaz
+
+**Durum:** Kabul edildi · C2c
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent (C2 kapsamı — "anahtar yenileme"; bu PR'ın birleştirilmesi)
+
+**Bağlam:** C2'nin "anahtar yenileme" maddesi tarif yazılırken (#653, `ops/anahtar-yenileme.md`) bir engele çıktı. Eski tip `service_role` ve `anon` anahtarları projenin JWT gizli anahtarından türüyor; onları yenilemek bütün oturumları düşürür. 17 sunucu fonksiyonu da `SUPABASE_SERVICE_ROLE_KEY` okuyordu. Ayrıca 12 fonksiyonda platformun jeton denetimi (`verify_jwt`) açıktı. Supabase belgesine göre bu denetim yalnız eski gizli anahtarı tanıyor; imza anahtarı yenilenince fonksiyonları kırar.
+
+**Karar:**
+
+1. **Anahtar seçimi tek yerde:** `supabase/functions/_shared/apiKeys.ts` → `pickApiKey`. Yeni tip anahtar (`SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` içindeki `default`) varsa o kullanılır; yoksa, bozuksa ya da adı yoksa eski anahtar. Bozuk değer yetkiyi genişletmez, çünkü yedek de geçerli bir sunucu anahtarıdır.
+2. **`verify_jwt = false`, 17 fonksiyonun hepsinde.** Güvenlik sınırı fonksiyonun içindedir ve öyleydi: önce jeton (`Authorization` yoksa 401), sonra `auth.getUser` (geçersizse 403), yönetici istemcisi ancak ondan sonra kurulur. Platform denetimi bunun önünde ikinci bir duvardı; kaldırılan o duvardır.
+3. **Zorlama:** `functionAuth.test.ts` her fonksiyon için üç şeyi denetler:
+   - anahtarı `pickApiKey`'den okuyor;
+   - `config.toml`'da `verify_jwt = false`;
+   - oturumlu olanlarda sıra 401 → `auth.getUser` → yönetici istemcisi.
+
+   Oturumsuz beşi (`form-public`, `request-password-reset`, `first-login`, `saglik`, `hata-ozeti`) gerekçeleriyle listelidir. Uçtan uca senaryo 17, on iki oturumlu fonksiyonun hepsini jetonsuz ve sahte jetonla çağırır.
+
+**Ölçüm (2026-12-12, yerel):**
+
+- supabase-js 2.119.2 yeni tip anahtarla REST'te `service_role`'e açık RPC'yi, Auth yönetim çağrısını ve `getUser`'ı doğru yürüttü. Kütüphane `sb_` anahtarlarını tanıyor; yalnız `apikey` başlığında gönderiyor.
+- Sahte jeton önce ağ geçidinde 401 alıyordu, şimdi fonksiyonun kendisinden 403 alıyor.
+- Uçtan uca testler 23/23 geçti; gerçek jetonla fonksiyon çağıran senaryolar da çalıştı.
+
+**Bilinen:**
+
+- Yerel Supabase CLI (3.6.0) fonksiyonlara `SUPABASE_SECRET_KEYS`'i vermiyor; yerelde ve CI'da yedek (eski) yol koşuyor. Yeni yol, birleşmeden sonra canlıda kullanılmaya başlar. Kanıt: yerelde supabase-js ile aynı anahtar denemesi + birim test.
+- Canlıda ilk doğrulama: Platform → Kurumlar, yöneticinin üye eklemesi, "Şifremi unuttum".
+
+**Bedel:** jetonsuz istek artık fonksiyonun içine kadar girer: CORS, yöntem ve ortam kontrolü, ardından 401. İş yapılmaz, veritabanına dokunulmaz.
+
+**Alternatifler:**
+
+- `@supabase/server` paketine geçmek: yeni bağımlılık ve 17 dosyada yeniden yazım; fayda aynı.
+- `verify_jwt`'yi açık bırakıp imza anahtarını hiç yenilememek: C2'nin anahtar yenileme maddesi kapanmazdı.
+- Eski anahtarı hemen panelden kapatmak: önce canlıda yeni yolun çalıştığı görülmeli; tarif 4. adımı bir hafta sonraya koyar.

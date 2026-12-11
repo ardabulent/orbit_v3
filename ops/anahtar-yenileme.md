@@ -76,6 +76,17 @@ kapatılabilir.
    yüzden ayar kapatılıp bu doğrulamanın her fonksiyonda olduğu bir testle
    zorlanır. Yerelde ve CI'da sınanır. _Henüz yapılmadı — ROADMAP C2'nin
    kalanı (C2c)._
+
+   > **Sonradan düzeltme (2026-12-12, C2c):** yapıldı. Sayı 13 değil
+   > **12**ti. Fonksiyonlar anahtarı `_shared/apiKeys.ts` ile seçer (yeni tip
+   > `default` varsa o, yoksa eski); 17'sinin hepsinde `verify_jwt = false`.
+   > Jeton denetiminin yönetici istemcisinden önce geldiğini
+   > `functionAuth.test.ts` zorlar; uçtan uca senaryo 17 on iki fonksiyonu
+   > jetonsuz (401) ve sahte jetonla (403) dener. Birleşince ve canlıya
+   > çıkınca 2–4. adımlar yapılabilir. Canlıda eski anahtara bağlı başka bir
+   > şey yok: zamanlanmış işler parolayla, site ve demo sıfırlaması yeni tip
+   > anahtarla çalışıyor; eski anahtarı okuyan betikler yalnız yerelde.
+
 2. **Panel (kurum sahibi):** Settings → API Keys'te `sb_secret_…` anahtarı
    olduğunu ve Edge Functions → Secrets'ta `SUPABASE_SECRET_KEYS`'in
    göründüğünü kontrol edin.
@@ -83,7 +94,9 @@ kapatılabilir.
    anahtarı yeni sisteme aktarın; Supabase bir **bekleme (standby)** anahtarı
    üretir. "Rotate keys" ile ona geçin. Belgeye göre bu yolda **kimsenin
    oturumu düşmez**. **1. adım birleşip canlıya çıkmadan yapılmaz**
-   ("Verify JWT" açık fonksiyonlar kırılabilir).
+   ("Verify JWT" açık fonksiyonlar kırılabilir). Önce birleşmeden sonraki
+   ilk canlı denemeyi bekleyin: Platform → Kurumlar açılıyor, yönetici bir
+   üye ekleyebiliyor.
 4. **Eski anahtarları kapatma (kurum sahibi, en son):** her şey bir hafta
    sorunsuz çalıştıktan sonra Settings → API Keys → Legacy → devre dışı.
    Geri alınması pahalıdır; acele edilmez.

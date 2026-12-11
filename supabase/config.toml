@@ -414,29 +414,35 @@ deno_version = 2
 # bir liste, eksiğin görülmesini zorlaştırır (`reset-member-password` bir süre
 # dosyanın sonuna, `[experimental]` bloklarının arasına düşmüştü).
 
+# C2c (2026-12-12): oturumla çağrılan fonksiyonlarda da `verify_jwt = false`.
+# Platformun jeton denetimi yalnız eski JWT gizli anahtarını tanıyor; imza
+# anahtarı yenilenince (ops/anahtar-yenileme.md §3) fonksiyonları kırar. Jeton
+# her fonksiyonun içinde, yönetici istemcisinden önce `auth.getUser` ile
+# doğrulanır: jetonsuz 401, geçersiz 403. Sıra `functionAuth.test.ts`'te
+# zorlanır; uçtan uca senaryo 17 her fonksiyonu jetonsuz ve sahte jetonla dener.
 [functions.bootstrap-organization]
-verify_jwt = true
+verify_jwt = false
 
 [functions.reset-admin-password]
-verify_jwt = true
+verify_jwt = false
 
 [functions.reset-member-password]
-verify_jwt = true
+verify_jwt = false
 
 [functions.create-member]
-verify_jwt = true
+verify_jwt = false
 
 # Toplu hesap açma (2026-10-23, ana plan 1.8).
 [functions.create-members-bulk]
-verify_jwt = true
+verify_jwt = false
 
 # Veli hesabı oluştur (G1b-1, 2026-12-06): öğrenci ya da yönetici oturumuyla.
 [functions.create-guardian-account]
-verify_jwt = true
+verify_jwt = false
 
 # Kurum kurulum erişimi (K2b, 2026-12-07): yalnız platform operatörü.
 [functions.setup-access]
-verify_jwt = true
+verify_jwt = false
 
 # Girişsiz form (U5a, 2026-12-07): kurumun paylaştığı bağlantıdan oturumsuz;
 # robot doğrulaması ve hız sınırı fonksiyonun içinde.
@@ -444,19 +450,19 @@ verify_jwt = true
 verify_jwt = false
 
 [functions.delete-organization]
-verify_jwt = true
+verify_jwt = false
 
 [functions.change-member-role]
-verify_jwt = true
+verify_jwt = false
 
 [functions.remove-member]
-verify_jwt = true
+verify_jwt = false
 
 [functions.switch-account]
-verify_jwt = true
+verify_jwt = false
 
 [functions.recovery-email]
-verify_jwt = true
+verify_jwt = false
 
 # Şifremi unuttum: oturum yokken çağrılır (2026-10-13, #118). Yanıt hesabın
 # varlığını sızdırmaz; hız sınırı SQL'de (`internal_claim_password_reset`).

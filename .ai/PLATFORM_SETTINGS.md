@@ -205,7 +205,9 @@ Olayın tamamı üç göçte saklı — `20260928000000` varsayım, `20260929000
 >
 > ✅ **Bölüm 3'ün doğrulanan kısmı (2026-09-19, salt okunur):** sekiz fonksiyonun sekizi de `ACTIVE` ve `verify_jwt = true`; **72/72 migration** depodaki dosyalarla birebir aynı (son damga `20260927000000`). **Doğrulanmayan kısım:** panel ayarlarının kendisi (Auth sağlayıcıları, oturum ayarları, `Require current password`) — bunlar API'den okunamıyor ve panel erişimi ekipte. Yani "uçtan uca tur" borcu **kapanmadı**, yalnız API'den okunabilen yarısı tazelendi.
 
-> `ALLOWED_ORIGINS` bir güvenlik sınırı **değildir**, yalnızca CORS hijyenidir. Fonksiyon kodundaki kontrol `if (origin && ...)` biçiminde olduğu için `Origin` başlığı göndermeyen istemcilerde (curl, sunucu tarafı script) tamamen atlanır. Gerçek kapı operatör kontrolü ve `verify_jwt`'dir.
+> **Sonradan düzeltme (2026-12-12, C2c):** yukarıdaki tabloda `verify_jwt = true` yazan on iki fonksiyonun hepsi artık **`verify_jwt = false`**. Platformun jeton denetimi yalnız eski JWT gizli anahtarını tanıyor; imza anahtarı yenilenince fonksiyonları kırardı (`ops/anahtar-yenileme.md` §3). Jeton her fonksiyonun içinde, yönetici istemcisinden önce `auth.getUser` ile doğrulanıyor: jetonsuz 401, geçersiz 403. Sırayı `supabase/tests/deployment/functionAuth.test.ts` zorlar; uçtan uca senaryo 17 dener. Fonksiyonlar sunucu anahtarını `_shared/apiKeys.ts` ile seçer: `SUPABASE_SECRET_KEYS`'teki `default` varsa o, yoksa `SUPABASE_SERVICE_ROLE_KEY`. Ayar birleşmeyle uygulanır (`config.toml`); panelde iş yok.
+
+> `ALLOWED_ORIGINS` bir güvenlik sınırı **değildir**, yalnızca CORS hijyenidir. Fonksiyon kodundaki kontrol `if (origin && ...)` biçiminde olduğu için `Origin` başlığı göndermeyen istemcilerde (curl, sunucu tarafı script) tamamen atlanır. Gerçek kapı operatör kontrolü ve `verify_jwt`'dir. **Sonradan düzeltme (2026-12-12):** `verify_jwt` artık kapalı; gerçek kapı fonksiyon içindeki `auth.getUser` ve operatör/rol kontrolüdür (yukarıdaki not).
 >
 > Yerelde panel geliştirilirken (v1.1.2) bu değerin geçici olarak genişletilmesi gerekebilir.
 
@@ -712,6 +714,8 @@ Aşağıdaki ayarlar "eksik" görünür ama **kapalı olmaları kasıtlıdır.**
 - Değişken Vercel'de `sb_publishable__JuT64…` ile değiştirildi ve Production yeniden deploy edildi.
 - Canlı paket tarandı: yeni anahtar **1 kez var**, eski `eyJhbGciOiJIUzI1NiI` **0 kez** — eski anahtar production'dan tamamen çıktı.
 - Gerçek hesapla giriş ve panel erişimi doğrulandı.
+
+> **Sonradan düzeltme (2026-12-12, C2c):** JWT ve `service_role` rotasyonu artık oturum düşürmeden yapılabilir: fonksiyonlar yeni tip anahtarı okuyor ve `verify_jwt`'ye yaslanmıyor. Adımlar ve sıra `ops/anahtar-yenileme.md` §3'te (kurum sahibinin işi).
 
 **Bu iki rotasyonu artık bloke eden bir şart yok**, ancak ikisi de hâlâ **karar** gerektiriyor: rotasyon açık oturumları düşürür ve `service_role` anahtarını okuyan Edge Function ortamı da yeniden yapılandırılmalıdır. Ayrıca **legacy `anon` anahtarı bilinçli olarak aktif bırakıldı** — geri dönüş yolu olarak. Devre dışı bırakmak ayrı ve geri alınması pahalı bir adımdır.
 

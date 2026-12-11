@@ -34,15 +34,16 @@ bağlantıyı yeniden kullanması) testi düşürmez, rapora **uyarı** olarak y
 
 ## Senaryolar
 
-| No    | Dosya                 | Akış                                                                                                |
-| ----- | --------------------- | --------------------------------------------------------------------------------------------------- |
-| 1–2   | `giris.e2e.ts`        | Giriş, yanlış şifre, çıkış                                                                          |
-| 3–6   | `yonetici.e2e.ts`     | Öğrenci ekleme · duyuru → öğrenci · taksit → veli · program → öğretmen                              |
-| 7–9   | `ogretmen.e2e.ts`     | Yoklama → öğrenci · ödev → öğrenci · sınav puanı → öğrenci                                          |
-| 10–13 | `ogrenci-veli.e2e.ts` | Yanlış defteri · haftalık rapor · veli çocuk geçişi · veli ödeme planı                              |
-| 14    | `guvenlik.e2e.ts`     | Öğrenci ve veli yönetici bölümlerine menüden, sekme belleğinden ve doğrudan veritabanından erişemez |
-| 15    | `iki-adim.e2e.ts`     | İki adımlı giriş: aç, girişte kod, kodsuz oturum veritabanı ve sunucu fonksiyonunda kilitli, kapat  |
-| 16    | `destek.e2e.ts`       | Destek sıfırlaması: öğrenci açar, operatör notsuz sıfırlayamaz, notla sıfırlar, kişi kodsuz girer   |
+| No    | Dosya                     | Akış                                                                                                |
+| ----- | ------------------------- | --------------------------------------------------------------------------------------------------- |
+| 1–2   | `giris.e2e.ts`            | Giriş, yanlış şifre, çıkış                                                                          |
+| 3–6   | `yonetici.e2e.ts`         | Öğrenci ekleme · duyuru → öğrenci · taksit → veli · program → öğretmen                              |
+| 7–9   | `ogretmen.e2e.ts`         | Yoklama → öğrenci · ödev → öğrenci · sınav puanı → öğrenci                                          |
+| 10–13 | `ogrenci-veli.e2e.ts`     | Yanlış defteri · haftalık rapor · veli çocuk geçişi · veli ödeme planı                              |
+| 14    | `guvenlik.e2e.ts`         | Öğrenci ve veli yönetici bölümlerine menüden, sekme belleğinden ve doğrudan veritabanından erişemez |
+| 15    | `iki-adim.e2e.ts`         | İki adımlı giriş: aç, girişte kod, kodsuz oturum veritabanı ve sunucu fonksiyonunda kilitli, kapat  |
+| 16    | `destek.e2e.ts`           | Destek sıfırlaması: öğrenci açar, operatör notsuz sıfırlayamaz, notla sıfırlar, kişi kodsuz girer   |
+| 17    | `fonksiyon-kapisi.e2e.ts` | Oturumlu 12 sunucu fonksiyonu jetonsuz isteğe 401, sahte jetona 403 verir (`verify_jwt` kapalı)     |
 
 ## Yerelde koşmak
 
