@@ -3,8 +3,8 @@ import { supabase } from "@/lib/supabaseClient";
 /**
  * Görevlendirme (GH5, 2026-12-07). Sunucuda yetki veren görevler
  * (`current_user_valid_duties`): ödemeler (Y1), tüm sınıflar — yalnız okuma
- * (Y2) ve kurum geneli duyuru — yalnız bütün kurum kapsamıyla (Y3a). Ders
- * programı Y3b'ye kadar yalnız kayıt. Ekran bunu söyler.
+ * (Y2), kurum geneli duyuru — yalnız bütün kurum kapsamıyla (Y3a) ve ders
+ * programı — kapsamdaki sınıflar, şablon atama (Y3b). Ekran bunu söyler.
  */
 export const DUTIES = [
   ["payments_view", "Ödemeleri görür"],

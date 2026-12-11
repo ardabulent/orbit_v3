@@ -36,11 +36,14 @@ export function ScheduleTemplatesTab({
   classes,
   addOpen,
   onAddOpenChange,
+  applyOnly = false,
 }: {
   organizationId: string;
   classes: { id: string; name: string }[];
   addOpen: boolean;
   onAddOpenChange: (open: boolean) => void;
+  /** Y3b: ders programı görevlisi şablonu yalnız kapsamındaki sınıflara atar; yazmak yöneticide. */
+  applyOnly?: boolean;
 }) {
   const templatesQuery = useScheduleTemplates({ organizationId });
   const [editing, setEditing] = useState<ScheduleTemplate | null>(null);
@@ -51,9 +54,9 @@ export function ScheduleTemplatesTab({
   return (
     <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,.025)]">
       <p className="mb-4 border-b border-slate-100 pb-4 text-[12px] text-slate-500">
-        Haftayı bir kez çizin, sonra birden çok sınıfa atayın. Atama bir
-        kopyadır: sınıfın programını sonra Program sekmesinden tek tek
-        düzeltebilirsiniz.
+        {applyOnly
+          ? "Kurumun şablonlarını programını düzenlediğiniz sınıflara atayabilirsiniz. Atama bir kopyadır: sınıfın programını sonra Program sekmesinden tek tek düzeltebilirsiniz."
+          : "Haftayı bir kez çizin, sonra birden çok sınıfa atayın. Atama bir kopyadır: sınıfın programını sonra Program sekmesinden tek tek düzeltebilirsiniz."}
       </p>
 
       {templatesQuery.isLoading ? (
@@ -67,7 +70,11 @@ export function ScheduleTemplatesTab({
       ) : templates.length === 0 ? (
         <EmptyState
           title="Henüz şablon yok"
-          description="“Yeni şablon” ile ilk haftalık programı çizin."
+          description={
+            applyOnly
+              ? "Kurum yöneticisi şablon çizdiğinde burada görünür."
+              : "“Yeni şablon” ile ilk haftalık programı çizin."
+          }
         />
       ) : (
         <ul className="divide-y divide-slate-100">
@@ -93,20 +100,24 @@ export function ScheduleTemplatesTab({
                 >
                   Sınıflara ata
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setEditing(template)}
-                  className={ACTION}
-                >
-                  Düzenle
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRemoving(template)}
-                  className={`${ACTION} text-rose-600 hover:bg-rose-50`}
-                >
-                  Sil
-                </button>
+                {applyOnly ? null : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(template)}
+                      className={ACTION}
+                    >
+                      Düzenle
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRemoving(template)}
+                      className={`${ACTION} text-rose-600 hover:bg-rose-50`}
+                    >
+                      Sil
+                    </button>
+                  </>
+                )}
               </div>
             </li>
           ))}

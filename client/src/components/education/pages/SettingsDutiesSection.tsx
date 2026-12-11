@@ -30,7 +30,8 @@ import { formatTrDate } from "@/education/trDate";
  * kurum geneline duyuru, ders programını düzenler; kurum ya da şube; bitiş
  * tarihi. Görev kaydedilir ve denetim kaydına düşer. Y1'den (2026-12-11) beri
  * ödeme görevleri, Y2'den beri tüm sınıflar görevi, Y3a'dan beri kurum geneli
- * duyuru görevi yetki verir; ders programı görevi Y3b'ye kadar yalnız kayıttır.
+ * duyuru görevi, Y3b'den beri ders programı görevi yetki verir (program
+ * oluşturucu Y3c'de).
  * Duyuru görevi şubeye ayrılmaz: seçilince kapsam "Bütün kurum"a kilitlenir.
  * Ekranın başındaki not bunu söyler. Yetki kararı sunucuda.
  */
@@ -71,8 +72,9 @@ export function SettingsDutiesSection() {
           öğrencilerini, yoklamasını, ödevlerini, sınavlarını, programını ve
           takip notlarını gösterir; yalnız görür, yazamaz. Duyuru görevi kurum
           geneline duyuru yazdırır; öğretmen yalnız kendi duyurusunu düzenler.
-          Ders programı görevi henüz yalnız kayıttır; yetkiye dönüşünce bu not
-          güncellenecek.
+          Ders programı görevi kapsamdaki sınıfların programını düzenletir ve
+          şablon atatır; şablon çizmek, dersler, derslikler ve vekiller
+          yöneticidedir.
         </p>
       </div>
 

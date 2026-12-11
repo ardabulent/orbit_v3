@@ -244,8 +244,8 @@ client/src/
 │   ├── staffDutyService.ts # Görevlendirme (GH5): yöneticinin öğretmene verdiği görevler (`staff_duties_of`, `assign_staff_duty`, `remove_staff_duty`); Y1'den (2026-12-11) beri ödeme görevleri, Y2'den beri tüm sınıflar görevi (yalnız okuma) yetki verir; duyuru ve program Y3'e kadar kayıt. Kendi görevleri: `my_staff_duties` (`loadMyDuties`). Ekranı `pages/SettingsDutiesSection.tsx`
 │   ├── dutyAccess.ts       # Y1: görevin arayüz karşılığı (`paymentAccessFor`: none/view/manage/admin). Yalnız deneyim; yetki SQL'de
 │   ├── useMyDuties.ts      # Y1: öğretmenin kendi geçerli görevleri (React Query); okunamazsa boş liste, menü açılmaz
-│   ├── teachingScope.ts    # Y2: öğretmenin YAZABİLDİĞİ kapsam (`my_teaching_scope`: okuttuğu sınıf ve öğrenciler); `canWriteClass` / `canWriteStudent`. Bağlamı `components/education/teachingScopeContext.ts`
-│   └── useMyTeachingScope.ts # Y2: kapsamı yalnız tüm sınıflar görevli öğretmende okur; diğerlerinde `null` (sınır yok), okunurken boş (düğmeler kapalı)
+│   ├── teachingScope.ts    # Y2: öğretmenin YAZABİLDİĞİ kapsam (`my_teaching_scope`: okuttuğu sınıf ve öğrenciler); `canWriteClass` / `canWriteStudent`. Bağlamı `components/education/teachingScopeContext.ts`. Y3b: program görevlisinin sınıfları (`my_schedule_scope`) ve program formunun öğretmen listesi (`schedule_teacher_options`)
+│   └── useMyTeachingScope.ts # Y2: kapsamı yalnız tüm sınıflar görevli öğretmende okur; diğerlerinde `null` (sınır yok), okunurken boş (düğmeler kapalı). Y3b: `useMyScheduleScope` aynı kalıpla
 ├── platform/               # Platform operatörü paneli — dershane ağacından ayrı
 │   ├── PlatformShell.tsx   # Kabuk, sekmeler, boş durum
 │   ├── tabs.ts             # Sekme tanımları

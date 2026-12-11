@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { QueryLoadAlert } from "./QueryLoadAlert";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -23,6 +23,11 @@ import {
   useSubjects,
 } from "@/education/educationQueries";
 import { useSettingsMembers } from "@/settings/settingsQueries";
+import type { OrganizationMember } from "@/organization/memberService";
+import {
+  loadScheduleTeacherOptions,
+  scheduleTeacherOptionsKey,
+} from "@/organization/teachingScope";
 import {
   createScheduleEntry,
   updateScheduleEntry,
@@ -45,6 +50,8 @@ export type ScheduleEntryFormDialogProps = {
   defaultStartsAt?: string;
   /** Sınıf süzgeci seçiliyken yeni satır o sınıfla açılır. */
   defaultClassId?: string;
+  /** Y3b: ders programı görevli öğretmen — öğretmen listesi görevli kaynağından. */
+  dutyTeacherList?: boolean;
   onDone?: () => void;
 };
 
@@ -57,6 +64,7 @@ export function ScheduleEntryFormDialog({
   defaultDay = "Pazartesi",
   defaultStartsAt,
   defaultClassId,
+  dutyTeacherList = false,
   onDone,
 }: ScheduleEntryFormDialogProps) {
   const queryClient = useQueryClient();
@@ -95,12 +103,28 @@ export function ScheduleEntryFormDialog({
   const rawSubjects = subjectsQuery.data?.rows;
   const subjects = useMemo(() => rawSubjects ?? [], [rawSubjects]);
 
-  // Kurum öğretmenleri (yalnızca admin ve teacher)
+  // Kurum öğretmenleri (yalnızca admin ve teacher). Y3b: görevli öğretmen
+  // başka üyelikleri okuyamaz; listesi `schedule_teacher_options`'tan gelir.
   const membersQuery = useSettingsMembers({
     organizationId,
-    enabled: open,
+    enabled: open && !dutyTeacherList,
   });
-  const eligibleMembers = eligibleTeachers(membersQuery.data ?? []);
+  const dutyTeachersQuery = useQuery({
+    queryKey: scheduleTeacherOptionsKey(organizationId),
+    queryFn: () => loadScheduleTeacherOptions(organizationId),
+    enabled: open && dutyTeacherList && Boolean(organizationId),
+  });
+  const eligibleMembers: OrganizationMember[] = dutyTeacherList
+    ? (dutyTeachersQuery.data ?? []).map(option => ({
+        membershipId: option.membershipId,
+        displayName: option.displayName,
+        loginNumber: null,
+        role: option.role,
+        branchName: null,
+        status: "active" as const,
+      }))
+    : eligibleTeachers(membersQuery.data ?? []);
+  const teachersQuery = dutyTeacherList ? dutyTeachersQuery : membersQuery;
 
   // Derslikler (v1.5-15): serbest metin yerine kurumun derslik kaydı.
   // Kapatılmış bir dersliği kullanan eski satır düzenlenirken o derslik de
@@ -400,7 +424,7 @@ export function ScheduleEntryFormDialog({
                   id="schedule-teacher"
                   value={membershipId}
                   onChange={e => setMembershipId(e.target.value)}
-                  disabled={loading || membersQuery.isLoading}
+                  disabled={loading || teachersQuery.isLoading}
                   className={FORM_INPUT}
                 >
                   <option value="">Öğretmensiz</option>
@@ -459,10 +483,10 @@ export function ScheduleEntryFormDialog({
               onRetry={() => void roomsQuery.refetch()}
             />
           ) : null}
-          {membersQuery.isError ? (
+          {teachersQuery.isError ? (
             <QueryLoadAlert
               what="Öğretmen listesi"
-              onRetry={() => void membersQuery.refetch()}
+              onRetry={() => void teachersQuery.refetch()}
             />
           ) : null}
 
@@ -477,7 +501,7 @@ export function ScheduleEntryFormDialog({
               disabled={
                 loading ||
                 subjectsQuery.isError ||
-                membersQuery.isError ||
+                teachersQuery.isError ||
                 roomsQuery.isError
               }
               className={PRIMARY_BUTTON}

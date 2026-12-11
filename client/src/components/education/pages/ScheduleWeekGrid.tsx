@@ -21,6 +21,7 @@ export function ScheduleWeekGrid({
   onEdit,
   onRemove,
   onAddAt,
+  canEditItem,
   covers,
   online,
   outside,
@@ -42,6 +43,8 @@ export function ScheduleWeekGrid({
   onEdit?: (item: ScheduleItem) => void;
   onRemove?: (item: ScheduleItem) => void;
   onAddAt?: (day: WeekDay, time: string) => void;
+  /** Y3b: görevli öğretmen yalnız kapsamındaki sınıfın dersini düzenler. */
+  canEditItem?: (item: ScheduleItem) => boolean;
 }) {
   const grid = buildWeekGrid(items);
 
@@ -96,8 +99,16 @@ export function ScheduleWeekGrid({
                               ? covers?.get(item.membershipId)
                               : undefined
                           }
-                          onEdit={onEdit}
-                          onRemove={onRemove}
+                          onEdit={
+                            !canEditItem || canEditItem(item)
+                              ? onEdit
+                              : undefined
+                          }
+                          onRemove={
+                            !canEditItem || canEditItem(item)
+                              ? onRemove
+                              : undefined
+                          }
                           online={item.id ? online?.get(item.id) : undefined}
                           isToday={day === today}
                           isOutside={Boolean(item.id && outside?.has(item.id))}

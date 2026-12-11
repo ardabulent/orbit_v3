@@ -52,6 +52,8 @@ import { useTeacherUnavailability } from "../availability/useTeacherUnavailabili
  * Yazma eylemleri yalnız yöneticide ve canlı modda verilir; bu bir kullanıcı
  * deneyimi kararıdır, yetki sınırı RLS'tedir.
  */
+const NO_SCOPE: ReadonlySet<string> = new Set();
+
 export function SchedulePage({
   role,
   schedule: scheduleList = defaultSchedule,
@@ -64,6 +66,7 @@ export function SchedulePage({
   classes = [],
   covers,
   subjectUsage,
+  scheduleScope = NO_SCOPE,
 }: {
   role: Role;
   schedule?: ScheduleItem[];
@@ -79,9 +82,28 @@ export function SchedulePage({
   covers?: Map<string, ScheduleCover>;
   /** Dersler sekmesinde her dersin programdaki yeri (`buildSubjectUsage`). */
   subjectUsage?: Map<string, SubjectUsage>;
+  /**
+   * Y3b: ders programı görevli öğretmenin programını yazabildiği sınıflar
+   * (`my_schedule_scope`). Boşsa görev yok. Yalnız deneyim; karar kurallarda.
+   */
+  scheduleScope?: ReadonlySet<string>;
 }) {
   const today = getTodayWeekDay();
   const canWrite = role === "admin" && !isDemoMode;
+  // Y3b: görevli öğretmen kapsamındaki sınıfların programını düzenler ve şablon
+  // atar; dersler, derslikler, vekiller, oluşturucu yöneticide kalır.
+  const isScheduleDuty =
+    role === "teacher" && !isDemoMode && scheduleScope.size > 0;
+  const canEditSchedule = canWrite || isScheduleDuty;
+  const canEditClass = (classId: string | null | undefined) =>
+    canWrite ||
+    (isScheduleDuty &&
+      Boolean(classId) &&
+      scheduleScope.has(classId as string));
+  const canEditItem = (item: ScheduleItem) => canEditClass(item.classId);
+  const editableClasses = canWrite
+    ? classes
+    : classes.filter(c => scheduleScope.has(c.id));
   const [tab, setTab] = useState<
     | "program"
     | "subjects"
@@ -100,7 +122,7 @@ export function SchedulePage({
   const [templateAddOpen, setTemplateAddOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const onSubstitutes = canWrite && tab === "substitutes";
-  const onTemplates = canWrite && tab === "templates";
+  const onTemplates = canEditSchedule && tab === "templates";
   const onRooms = canWrite && tab === "rooms";
   // U3 (2026-12-06): ders programı oluşturucu (hazırlık ve öneriler).
   const onGenerator = canWrite && tab === "generator";
@@ -156,12 +178,12 @@ export function SchedulePage({
         ])
     ),
   ].sort((a, b) => a[1].localeCompare(b[1], "tr"));
-  const teachers = role === "admin" ? teacherOptions(roleFiltered) : [];
+  const teachers = canEditSchedule ? teacherOptions(roleFiltered) : [];
   const unassigned = roleFiltered.filter(item => !item.membershipId).length;
   // Yönetici tek sınıf olsa da süzgeci görür: programı temizleme düğmesi
   // seçili sınıfa bağlıdır.
   const showClassFilter =
-    classOptions.length > 1 || (canWrite && classOptions.length === 1);
+    classOptions.length > 1 || (canEditSchedule && classOptions.length === 1);
   const selectedClassName =
     filter.classId === ALL
       ? null
@@ -220,26 +242,30 @@ export function SchedulePage({
                       : "Haftanın derslerini, öğretmenlerini ve saatlerini tek tabloda izleyin."
         }
         action={
-          canWrite && !onRooms && !onAvailability && !onGenerator
-            ? onSubjects
-              ? "Yeni ders"
-              : onSubstitutes
-                ? "Yeni vekil"
-                : onTemplates
-                  ? "Yeni şablon"
-                  : "Ders ekle"
-            : undefined
+          isScheduleDuty && tab === "program"
+            ? "Ders ekle"
+            : canWrite && !onRooms && !onAvailability && !onGenerator
+              ? onSubjects
+                ? "Yeni ders"
+                : onSubstitutes
+                  ? "Yeni vekil"
+                  : onTemplates
+                    ? "Yeni şablon"
+                    : "Ders ekle"
+              : undefined
         }
         onAction={
-          canWrite && !onRooms && !onAvailability && !onGenerator
-            ? onSubjects
-              ? () => setSubjectAddOpen(true)
-              : onSubstitutes
-                ? () => setSubstituteAddOpen(true)
-                : onTemplates
-                  ? () => setTemplateAddOpen(true)
-                  : () => openAdd()
-            : undefined
+          isScheduleDuty && tab === "program"
+            ? () => openAdd()
+            : canWrite && !onRooms && !onAvailability && !onGenerator
+              ? onSubjects
+                ? () => setSubjectAddOpen(true)
+                : onSubstitutes
+                  ? () => setSubstituteAddOpen(true)
+                  : onTemplates
+                    ? () => setTemplateAddOpen(true)
+                    : () => openAdd()
+              : undefined
         }
       />
       {canWrite ? (
@@ -288,6 +314,14 @@ export function SchedulePage({
           <SubTab active={tab === "program"} onClick={() => setTab("program")}>
             Program
           </SubTab>
+          {isScheduleDuty ? (
+            <SubTab
+              active={tab === "templates"}
+              onClick={() => setTab("templates")}
+            >
+              Şablonlar
+            </SubTab>
+          ) : null}
           <SubTab
             active={tab === "availability"}
             onClick={() => setTab("availability")}
@@ -321,7 +355,8 @@ export function SchedulePage({
       ) : onTemplates ? (
         <ScheduleTemplatesTab
           organizationId={organizationId}
-          classes={classes}
+          classes={editableClasses}
+          applyOnly={!canWrite}
           addOpen={templateAddOpen}
           onAddOpenChange={setTemplateAddOpen}
         />
@@ -356,7 +391,8 @@ export function SchedulePage({
                     options={teachers}
                   />
                 ) : null}
-                {canWrite && selectedClassName ? (
+                {canEditClass(filter.classId === ALL ? null : filter.classId) &&
+                selectedClassName ? (
                   <button
                     type="button"
                     onClick={() => setClearOpen(true)}
@@ -365,7 +401,7 @@ export function SchedulePage({
                     Bu sınıfın programını temizle
                   </button>
                 ) : null}
-                {role === "admin" && unassigned > 0 ? (
+                {canEditSchedule && unassigned > 0 ? (
                   <button
                     type="button"
                     onClick={() =>
@@ -424,9 +460,10 @@ export function SchedulePage({
                       filter.classId === ALL && classOptions.length > 1
                     }
                     today={today}
-                    onEdit={canWrite ? openEdit : undefined}
-                    onRemove={canWrite ? setEntryToArchive : undefined}
-                    onAddAt={canWrite ? openAdd : undefined}
+                    onEdit={canEditSchedule ? openEdit : undefined}
+                    onRemove={canEditSchedule ? setEntryToArchive : undefined}
+                    onAddAt={canEditSchedule ? openAdd : undefined}
+                    canEditItem={canWrite ? undefined : canEditItem}
                     covers={covers}
                     online={onlineQuery.data}
                     outside={outside}
@@ -439,8 +476,9 @@ export function SchedulePage({
                   <ScheduleDayList
                     items={visible}
                     today={today}
-                    onEdit={canWrite ? openEdit : undefined}
-                    onRemove={canWrite ? setEntryToArchive : undefined}
+                    onEdit={canEditSchedule ? openEdit : undefined}
+                    onRemove={canEditSchedule ? setEntryToArchive : undefined}
+                    canEditItem={canWrite ? undefined : canEditItem}
                     online={onlineQuery.data}
                     outside={outside}
                   />
@@ -456,11 +494,16 @@ export function SchedulePage({
           open={formOpen}
           onOpenChange={setFormOpen}
           organizationId={organizationId}
-          classes={classes}
+          classes={editableClasses}
+          dutyTeacherList={!canWrite}
           entry={editingEntry}
           defaultDay={addAt.day}
           defaultStartsAt={addAt.time}
-          defaultClassId={filter.classId === ALL ? undefined : filter.classId}
+          defaultClassId={
+            filter.classId !== ALL && canEditClass(filter.classId)
+              ? filter.classId
+              : undefined
+          }
           onDone={() => setEditingEntry(null)}
         />
       ) : null}

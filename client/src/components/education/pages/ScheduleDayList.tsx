@@ -21,6 +21,7 @@ export function ScheduleDayList({
   today,
   onEdit,
   onRemove,
+  canEditItem,
   online,
   outside,
   initialDay,
@@ -35,6 +36,8 @@ export function ScheduleDayList({
   online?: Map<string, OnlineLesson>;
   onEdit?: (item: ScheduleItem) => void;
   onRemove?: (item: ScheduleItem) => void;
+  /** Y3b: görevli öğretmen yalnız kapsamındaki sınıfın dersini düzenler. */
+  canEditItem?: (item: ScheduleItem) => boolean;
 }) {
   const [selectedDay, setSelectedDay] = useState<WeekDay>(
     () => initialDay ?? getDefaultScheduleDay()
@@ -127,7 +130,10 @@ export function ScheduleDayList({
                 ) : null}
 
                 {/* Yönetici eylemleri — sayfa yalnız yönetici ve canlı modda verir */}
-                {onEdit && onRemove && item.id ? (
+                {onEdit &&
+                onRemove &&
+                item.id &&
+                (!canEditItem || canEditItem(item)) ? (
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"

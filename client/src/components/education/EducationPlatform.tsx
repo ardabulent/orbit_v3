@@ -26,7 +26,10 @@ import { isDemoMode } from "@/auth/runtime";
 import { availableEducationSections } from "@/components/educationAccess";
 import { paymentAccessFor } from "@/organization/dutyAccess";
 import { useMyDuties } from "@/organization/useMyDuties";
-import { useMyTeachingScope } from "@/organization/useMyTeachingScope";
+import {
+  useMyScheduleScope,
+  useMyTeachingScope,
+} from "@/organization/useMyTeachingScope";
 import { TeachingScopeContext } from "./teachingScopeContext";
 import { shouldConfirmLeaving } from "./navigationGuards";
 import { AdminDashboard } from "./dashboards/AdminDashboard";
@@ -201,6 +204,12 @@ export function EducationPlatform({
   );
   // Y2 (2026-12-11): "tüm sınıflar" görevli öğretmen okutmadığı sınıfları da
   // görür; yazma düğmeleri yalnız okuttuğu kapsamda (`teachingScopeContext`).
+  // Y3b: ders programı görevlisinin programını yazabildiği sınıflar.
+  const scheduleScope = useMyScheduleScope({
+    organizationId,
+    enabled:
+      role === "teacher" && myDuties.some(d => d.duty === "schedule_edit"),
+  });
   const teachingScope = useMyTeachingScope({
     organizationId,
     enabled: role === "teacher" && myDuties.some(d => d.duty === "all_classes"),
@@ -649,6 +658,7 @@ export function EducationPlatform({
           classes={activeClasses}
           covers={scheduleCovers}
           subjectUsage={subjectUsage}
+          scheduleScope={scheduleScope}
         />
       );
     if (active === "Yoklama")
