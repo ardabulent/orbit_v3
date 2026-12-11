@@ -12,10 +12,16 @@ name: Yayın Denetimi
 #
 # Dakika bütçesi: gizli depoda Actions dakikası sayılır; erken çıkış sayesinde
 # birleştirme başına tipik 3–6 dakika.
+#
+# Sonradan düzeltme (2026-12-12, C6a): kademeli yayınla iki dal var. `main`'e
+# push'ta yalnız demo (ve tanıtım sayfası), `canli`'ya push'ta yalnız canlı
+# beklenir. Tarif: `ops/yayin.md`.
 
 on:
   push:
-    branches: [main]
+    # C6a (2026-12-12): `main` demoya gider, `canli` canlıya. Hangi sitenin
+    # bekleneceği dala göre seçilir (aşağıda `SITELER`).
+    branches: [main, canli]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +29,7 @@ permissions:
 
 concurrency:
   # Art arda iki birleştirmede yalnız sonuncusu beklenir.
-  group: yayin-denetimi
+  group: yayin-denetimi-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,9 +38,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Canlı ve demo bu commit'e geçti mi
+      - name: Bu dalın sitesi bu commit'e geçti mi
         env:
-          SITELER: https://app.orbitk12.com https://demo.orbitk12.com
+          # main → demo, canli → canlı. Elle koşuda (workflow_dispatch) seçilen
+          # dal belirler.
+          SITELER: ${{ github.ref == 'refs/heads/canli' && 'https://app.orbitk12.com' || 'https://demo.orbitk12.com' }}
         run: |
           set -uo pipefail
           beklenen="${GITHUB_SHA::7}"
@@ -47,7 +55,7 @@ jobs:
               [ "$surum" = "$beklenen" ] || eksik="$eksik $site(${surum:-okunamadı})"
             done
             if [ -z "$eksik" ]; then
-              echo "$dakika. dakikada ikisi de $beklenen sürümünde."
+              echo "$dakika. dakikada $SITELER $beklenen sürümünde."
               exit 0
             fi
             echo "$dakika. dakika, henüz değil:$eksik"
@@ -56,6 +64,8 @@ jobs:
           exit 1
 
       - name: Tanıtım sayfası açılıyor mu
+        # Tanıtım Worker'ı `main`'i izler (veri taşımaz, kademeli yayına girmez).
+        if: github.ref == 'refs/heads/main'
         run: |
           for deneme in 1 2 3; do
             kod=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://orbitk12.com/ || echo 000)

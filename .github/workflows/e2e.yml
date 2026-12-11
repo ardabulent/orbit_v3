@@ -14,14 +14,15 @@ name: Uçtan Uca Testler
 on:
   pull_request:
   push:
-    branches: [main]
+    # C6a (2026-12-12): `canli` yayın dalıdır; ona giren her commit de sınanır.
+    branches: [main, canli]
 
 permissions:
   contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/canli' }}
 
 jobs:
   e2e:
