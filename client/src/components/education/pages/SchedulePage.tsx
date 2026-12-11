@@ -67,6 +67,7 @@ export function SchedulePage({
   covers,
   subjectUsage,
   scheduleScope = NO_SCOPE,
+  canGenerate = false,
 }: {
   role: Role;
   schedule?: ScheduleItem[];
@@ -87,6 +88,8 @@ export function SchedulePage({
    * (`my_schedule_scope`). Boşsa görev yok. Yalnız deneyim; karar kurallarda.
    */
   scheduleScope?: ReadonlySet<string>;
+  /** Y3c: bütün kurum ders programı görevi — oluşturucu açık, kurulum ayarları kilitli. */
+  canGenerate?: boolean;
 }) {
   const today = getTodayWeekDay();
   const canWrite = role === "admin" && !isDemoMode;
@@ -125,7 +128,8 @@ export function SchedulePage({
   const onTemplates = canEditSchedule && tab === "templates";
   const onRooms = canWrite && tab === "rooms";
   // U3 (2026-12-06): ders programı oluşturucu (hazırlık ve öneriler).
-  const onGenerator = canWrite && tab === "generator";
+  const generatorDuty = isScheduleDuty && canGenerate;
+  const onGenerator = (canWrite || generatorDuty) && tab === "generator";
   // Dersler 2026-12-01'de Sınıflar sayfasından buraya taşındı (4.15).
   const onSubjects = canWrite && tab === "subjects";
 
@@ -226,7 +230,9 @@ export function SchedulePage({
         }
         description={
           onGenerator
-            ? "Ders saatlerini ve sınıfların haftalık ders saatlerini girin; program önerileri buradan hazırlanır."
+            ? canWrite
+              ? "Ders saatlerini ve sınıfların haftalık ders saatlerini girin; program önerileri buradan hazırlanır."
+              : "Program önerilerini hazırlayın ve uygulayın; ders saatlerini ve haftalık ders sayılarını kurum yöneticisi girer."
             : onAvailability
               ? role === "admin"
                 ? "Öğretmenlerin ders veremeyeceği saatler; ders programı hazırlanırken uyarı olarak çıkar."
@@ -322,6 +328,14 @@ export function SchedulePage({
               Şablonlar
             </SubTab>
           ) : null}
+          {generatorDuty ? (
+            <SubTab
+              active={tab === "generator"}
+              onClick={() => setTab("generator")}
+            >
+              Oluşturucu
+            </SubTab>
+          ) : null}
           <SubTab
             active={tab === "availability"}
             onClick={() => setTab("availability")}
@@ -336,6 +350,7 @@ export function SchedulePage({
         <GeneratorSetupTab
           schedule={scheduleList}
           scheduleTruncated={truncated}
+          setupLocked={!canWrite}
         />
       ) : onSubjects ? (
         <SubjectsTab

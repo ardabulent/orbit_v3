@@ -659,6 +659,9 @@ export function EducationPlatform({
           covers={scheduleCovers}
           subjectUsage={subjectUsage}
           scheduleScope={scheduleScope}
+          canGenerate={myDuties.some(
+            d => d.duty === "schedule_edit" && d.branchId === null
+          )}
         />
       );
     if (active === "Yoklama")

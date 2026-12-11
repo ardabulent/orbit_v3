@@ -84,6 +84,22 @@ describe("SchedulePage — haftalık tablo (2026-09-28)", () => {
     expect(html).not.toContain(">Dersler<");
   });
 
+  it("Y3c: bütün kurum program görevlisinde Oluşturucu sekmesi var; şube görevlisinde yok", () => {
+    const draw = (canGenerate: boolean) =>
+      renderToStaticMarkup(
+        createElement(SchedulePage, {
+          role: "teacher",
+          schedule: rows,
+          organizationId: "org-1",
+          classes: [{ id: "c1", name: "12-A Sayısal" }],
+          scheduleScope: new Set(["c1"]),
+          canGenerate,
+        })
+      );
+    expect(draw(true)).toContain("Oluşturucu");
+    expect(draw(false)).not.toContain("Oluşturucu");
+  });
+
   it("Y3b: görevsiz öğretmende düzenleme yok", () => {
     const html = render("teacher");
     expect(html).not.toContain("dersini programdan kaldır");

@@ -53,10 +53,16 @@ function groupByClass(lessons: GeneratorLesson[]): ClassGroup[] {
 export function GeneratorSetupTab({
   schedule,
   scheduleTruncated,
+  setupLocked = false,
 }: {
   /** Kurumun var olan programı (oluşturulmayan sınıflar meşgul sayılır). */
   schedule: readonly ScheduleItem[];
   scheduleTruncated: boolean;
+  /**
+   * Y3c: bütün kurum ders programı görevlisi oluşturucuyu kullanır ama haftalık
+   * ders sayısını ve sınıfın dersliğini yönetici girer (sunucu da reddeder).
+   */
+  setupLocked?: boolean;
 }) {
   const { identity } = useAuth();
   const organizationId = identity?.membership?.organizationId ?? "";
@@ -125,11 +131,12 @@ export function GeneratorSetupTab({
             </p>
             {!timetable.data.isSaved ? (
               <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 font-semibold text-amber-800">
-                Varsayılan saatler gösteriliyor. Kurumunuzun saatlerini Ayarlar
-                → Ders Saatleri'nden girin.
+                {setupLocked
+                  ? "Varsayılan saatler gösteriliyor. Kurumun saatlerini kurum yöneticisi Ayarlar → Ders Saatleri'nden girer."
+                  : "Varsayılan saatler gösteriliyor. Kurumunuzun saatlerini Ayarlar → Ders Saatleri'nden girin."}
               </p>
             ) : null}
-            {timetable.data.isSaved ? (
+            {timetable.data.isSaved && !setupLocked ? (
               <p className="mt-1 text-[11px] text-slate-500">
                 Değiştirmek için: Ayarlar → Ders Saatleri.
               </p>
@@ -143,9 +150,9 @@ export function GeneratorSetupTab({
           2. Sınıfların haftalık ders saatleri
         </h3>
         <p className="mt-1 text-[12px] leading-5 text-slate-500">
-          Listede sınıfa öğretmeni atanmış dersler görünür; yeni bir ders
-          eklemek için önce Sınıflar'dan öğretmen atayın. Saati 0 olan ders
-          programa konmaz.
+          {setupLocked
+            ? "Haftalık ders saatlerini ve sınıfın dersliğini kurum yöneticisi girer; burada görürsünüz. Saati 0 olan ders programa konmaz."
+            : "Listede sınıfa öğretmeni atanmış dersler görünür; yeni bir ders eklemek için önce Sınıflar'dan öğretmen atayın. Saati 0 olan ders programa konmaz."}
         </p>
 
         <div className="mt-4">
@@ -193,7 +200,7 @@ export function GeneratorSetupTab({
                       Derslik
                       <select
                         value={group.defaultRoomId ?? ""}
-                        disabled={busyKey !== null}
+                        disabled={setupLocked || busyKey !== null}
                         onChange={e =>
                           void run(`room:${group.classId}`, () =>
                             setClassDefaultRoom({
@@ -238,7 +245,7 @@ export function GeneratorSetupTab({
                             <select
                               aria-label={`${group.className} ${lesson.subjectName} haftalık saat`}
                               value={lesson.weeklyHours}
-                              disabled={busyKey !== null}
+                              disabled={setupLocked || busyKey !== null}
                               onChange={e =>
                                 void run(key, () =>
                                   setClassWeeklyHours({
