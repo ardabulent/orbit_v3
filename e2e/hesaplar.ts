@@ -4,7 +4,8 @@
  * değişirse oturum kurulumu (`oturumlar.setup.ts`) hangi hesabın
  * giremediğini söyleyerek düşer.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { expect, type Browser, type Page } from "@playwright/test";
 import type { Nobetci } from "./nobetci";
 import { SIFRE, UYGULAMA_ADRESI } from "./ortam";
@@ -60,6 +61,8 @@ export async function oturumuKaydet(page: Page, rol: Rol) {
   const degerler = await page.evaluate(() =>
     Object.fromEntries(Object.entries(window.sessionStorage))
   );
+  // Klasör git'e girmez; temiz bir kopyada (CI) yoktur.
+  mkdirSync(dirname(oturumDosyasi(rol)), { recursive: true });
   writeFileSync(oturumDosyasi(rol), JSON.stringify(degerler));
 }
 
