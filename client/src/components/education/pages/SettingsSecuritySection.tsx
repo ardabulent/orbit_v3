@@ -22,6 +22,7 @@ import {
 } from "@/auth/accountLinkService";
 import { roleMeta } from "@/components/education/roleMeta";
 import { ChangePasswordCard } from "./ChangePasswordCard";
+import { TwoFactorCard } from "./TwoFactorCard";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
@@ -169,8 +170,8 @@ export function SettingsSecuritySection() {
 
       {/* 2026-12-11 envanter: burada işlemeyen oturum süresi seçicisi, iki
           aşamalı doğrulama ve yeni cihaz bildirimi anahtarları vardı; ekranda
-          yalnız çalışan şey kalsın diye kaldırıldı. İki aşamalı giriş C2'de
-          gerçek olarak gelir. */}
+          yalnız çalışan şey kalsın diye kaldırıldı. İki adımlı giriş C2a'da
+          gerçek olarak geldi (aşağıda, şifre kartından sonra). */}
       <p className="mt-5 flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[12px] leading-5 text-slate-600">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
         <span>
@@ -181,6 +182,12 @@ export function SettingsSecuritySection() {
 
       {/* Şifremi değiştir (2026-09-29) */}
       <ChangePasswordCard disabled={isDemoMode || isDemoSite} />
+
+      {/* İki adımlı giriş (C2a, 2026-12-11; herkes için isteğe bağlı) */}
+      <TwoFactorCard
+        userId={identity?.userId}
+        disabled={isDemoMode || isDemoSite}
+      />
 
       {/* Hesaplarım arasında geçiş (v1.4-17; ad 2026-09-30) */}
       <div className="mt-8 border-t border-slate-200 pt-6">

@@ -89,7 +89,8 @@ Deno.serve(async request => {
     "change-member-role",
     userData.user.id,
     idempotencyKeyFrom(request),
-    "[change-member-role]"
+    "[change-member-role]",
+    authorization
   );
 
   if (guard.kind === "replay") {

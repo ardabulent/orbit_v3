@@ -40,6 +40,8 @@ function withAuth(children: React.ReactNode) {
     completeRequiredPasswordChange: vi.fn(),
     refreshIdentity: vi.fn(),
     serviceUnavailable: false,
+    secondFactorPending: false,
+    verifySecondFactor: vi.fn(),
   };
   return createElement(AuthContext.Provider, { value: dummyAuth }, children);
 }

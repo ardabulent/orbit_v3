@@ -92,7 +92,8 @@ Deno.serve(async request => {
     "setup-access",
     operatorId,
     idempotencyKeyFrom(request),
-    "[setup-access]"
+    "[setup-access]",
+    authorization
   );
   if (guard.kind === "replay") {
     return jsonResponse(

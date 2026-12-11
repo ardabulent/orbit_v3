@@ -114,7 +114,8 @@ Deno.serve(async request => {
     "recovery-email",
     userData.user.id,
     idempotencyKeyFrom(request),
-    LOG
+    LOG,
+    authorization
   );
 
   if (guard.kind === "replay") {

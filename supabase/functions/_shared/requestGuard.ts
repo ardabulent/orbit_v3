@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "./deps.ts";
+import { assuranceLevelOf } from "./assurance.ts";
 
 /**
  * Hız sınırı ve idempotency kapısı — tek kaynak (v1.2-17).
@@ -25,7 +26,10 @@ export type GuardDecision =
   | { kind: "replay"; outcome: Record<string, unknown> | null }
   | { kind: "in_progress" }
   | { kind: "rate_limited"; limit: number }
-  /** Çağıranın şifresi kilitli (2026-10-03, v1.5-20): önce şifre değişir. */
+  /**
+   * Çağıran kilitli (2026-10-03, v1.5-20): şifresini değiştirmeli, kurumu
+   * kapalı ya da iki adımlı girişin kodunu girmemiş (C2a, 2026-12-11).
+   */
   | { kind: "password_locked" }
   | { kind: "unavailable" };
 
@@ -67,8 +71,32 @@ export async function beginFunctionCall(
   functionSlug: string,
   callerUserId: string,
   idempotencyKey: string | null,
-  logPrefix: string
+  logPrefix: string,
+  /**
+   * Çağıranın `Authorization` başlığı (C2a, 2026-12-11). Zorunlu: yeni bir
+   * fonksiyon ikinci adım denetimini unutamasın diye. Jeton bu noktada
+   * `auth.getUser` ile zaten doğrulanmış olmalı.
+   */
+  callerAuthorization: string
 ): Promise<GuardDecision> {
+  // 🔴 İki adımlı giriş (C2a). İkinci adımı açık ama kodu girmemiş (aal1)
+  // çağıran, kapalı kurum ve şifre kilidiyle aynı cevabı alır. service_role
+  // jetonun `aal`'ını göremediği için burada okunur. Soru cevaplanamazsa
+  // kapı kapalı kalır (K-04).
+  if (assuranceLevelOf(callerAuthorization) !== "aal2") {
+    const { data: hasFactor, error: factorError } = await adminClient.rpc(
+      "internal_user_has_second_factor",
+      { target_user_id: callerUserId }
+    );
+    if (factorError || typeof hasFactor !== "boolean") {
+      console.error(`${logPrefix} second factor check unavailable`);
+      return { kind: "unavailable" };
+    }
+    if (hasFactor) {
+      return { kind: "password_locked" };
+    }
+  }
+
   const { data, error } = await adminClient.rpc(
     "internal_begin_function_call",
     {

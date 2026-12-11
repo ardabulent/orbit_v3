@@ -4,7 +4,7 @@ import { OrbitMark } from "@/components/OrbitMark";
 import { Link } from "wouter";
 import { ChevronRight, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
-import type { LoginInput } from "@/auth/types";
+import type { LoginInput, SignInOutcome } from "@/auth/types";
 import { resolveLoginIdentifier } from "@/auth/loginIdentifier";
 import {
   LoginFailedError,
@@ -37,7 +37,7 @@ import {
 export function EducationLoginScreen({
   onLogin,
 }: {
-  onLogin: (input: LoginInput) => Promise<void>;
+  onLogin: (input: LoginInput) => Promise<SignInOutcome | void>;
 }) {
   const [identifier, setIdentifier] = useState("");
   // G1b: veli, velisi olduğu öğrencinin numarasıyla girer.
@@ -85,7 +85,7 @@ export function EducationLoginScreen({
         asGuardian ? identifier.replace(/\s/g, "") : identifier
       );
 
-      await onLogin({
+      const sonuc = await onLogin({
         email: resolved ? resolved.email : identifier.trim(),
         password,
         loginNumber:
@@ -93,7 +93,8 @@ export function EducationLoginScreen({
         captchaToken: humanCheck.token,
         asGuardian,
       });
-      toast.success("Hoş geldiniz");
+      // İki adımlı girişte (C2a) kod henüz girilmedi; karşılama kodla gelir.
+      if (sonuc !== "second-factor") toast.success("Hoş geldiniz");
     } catch (error) {
       // Hata formun içinde, kullanıcı düzeltene kadar durur (Y5). Giriş
       // sonrası kimlik okuma hataları (`authService`) kendi Türkçe

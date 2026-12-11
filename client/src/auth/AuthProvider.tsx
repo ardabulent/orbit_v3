@@ -16,7 +16,12 @@ import { loadAuthenticatedIdentity } from "./authService";
 import { resolveSessionEvent } from "./sessionEvents";
 import { isDemoMode } from "./runtime";
 import { revokeParkedSession } from "./accountLinkService";
-import type { AuthIdentity, AuthProviderProps, LoginInput } from "./types";
+import type {
+  AuthIdentity,
+  AuthProviderProps,
+  LoginInput,
+  SignInOutcome,
+} from "./types";
 import { recordOwnPasswordChange } from "./passwordChange";
 import { requestPasswordResetLink } from "./recoveryService";
 import { LoginFailedError, loginFailureKind } from "./loginErrors";
@@ -27,6 +32,10 @@ import {
   signInWithFirstLoginCode,
 } from "./firstLoginService";
 import { classifyQueryError } from "@/lib/queryRetry";
+import {
+  sessionNeedsSecondFactor,
+  verifySignInCode,
+} from "./secondFactorService";
 
 /**
  * Kimlik okunamadığında sebep sunucunun geçici yokluğu mu (R1, 2026-12-04).
@@ -123,6 +132,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // sırada oturum açık kalır, ekran "sistem yanıt vermiyor" der ve okuma
   // arka planda rastgele aralıkla yinelenir.
   const [serviceUnavailable, setServiceUnavailable] = useState(false);
+
+  // İki adımlı giriş (C2a): şifre doğru, kod bekleniyor. Kimlik bu sırada
+  // okunmaz — veritabanı da kodsuz oturumu kilitli sayıyor.
+  const [secondFactorPending, setSecondFactorPending] = useState(false);
   const identityRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
@@ -139,6 +152,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
       pendingTokenRef.current = session.access_token;
 
       try {
+        // C2a: kod girilmeden kimlik okunmaz. Jeton "çözülmüş" işaretlenir;
+        // kod doğrulanınca oturum yeni (aal2) jetonla döner ve yeniden okunur.
+        if (sessionNeedsSecondFactor(session)) {
+          if (requestId !== identityRequestIdRef.current) return;
+          if (currentUserIdRef.current !== session.user.id) {
+            queryClient.clear();
+          }
+          currentUserIdRef.current = session.user.id;
+          setIdentity(null);
+          setSecondFactorPending(true);
+          resolvedTokenRef.current = session.access_token;
+          cancelIdentityRetry();
+          setServiceUnavailable(false);
+          return;
+        }
+
         const nextIdentity = await loadAuthenticatedIdentity(session.user);
 
         // Çözüm sürerken kullanıcı çıkış yapmış veya yeni bir oturum başlamışsa
@@ -161,6 +190,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         currentUserIdRef.current = nextIdentity.userId;
 
         setIdentity(nextIdentity);
+        setSecondFactorPending(false);
         resolvedTokenRef.current = session.access_token;
         cancelIdentityRetry();
         setServiceUnavailable(false);
@@ -187,6 +217,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     pendingTokenRef.current = null;
     currentUserIdRef.current = null;
     setIdentity(null);
+    setSecondFactorPending(false);
     cancelIdentityRetry();
     setServiceUnavailable(false);
 
@@ -350,7 +381,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       captchaToken,
       loginNumber,
       asGuardian,
-    }: LoginInput) => {
+    }: LoginInput): Promise<SignInOutcome> => {
       // Demo derlemesinde form yok; giriş rol kartıyla `switchDemoRole`
       // üzerinden yapılır (A2, 2026-12-04, `DemoLoginScreen`).
       if (isDemoMode) {
@@ -390,7 +421,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
           await supabase.auth.signOut();
           throw identityError;
         }
-        return;
+        return sessionNeedsSecondFactor(session)
+          ? "second-factor"
+          : "signed-in";
       }
 
       const loginEmail =
@@ -435,6 +468,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         await supabase.auth.signOut();
         throw identityError;
       }
+      return sessionNeedsSecondFactor(data.session)
+        ? "second-factor"
+        : "signed-in";
     },
     [applyIdentity]
   );
@@ -677,6 +713,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     await applyIdentity(data.session);
   }, [applyIdentity]);
 
+  const verifySecondFactor = useCallback(
+    async (code: string) => {
+      await verifySignInCode(code);
+      // Olay (MFA_CHALLENGE_VERIFIED) de gelir; burada beklemek hatayı
+      // çağırana ulaştırmak için. Aynı jeton olay yolunda atlanır.
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session) {
+        throw new Error("Oturum doğrulanamadı. Lütfen tekrar giriş yapın.");
+      }
+      await applyIdentity(data.session);
+    },
+    [applyIdentity]
+  );
+
   const value = useMemo(
     () => ({
       identity,
@@ -692,6 +742,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       completeRequiredPasswordChange,
       refreshIdentity,
       serviceUnavailable,
+      secondFactorPending,
+      verifySecondFactor,
     }),
     [
       identity,
@@ -706,6 +758,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       completeRequiredPasswordChange,
       refreshIdentity,
       serviceUnavailable,
+      secondFactorPending,
+      verifySecondFactor,
     ]
   );
 

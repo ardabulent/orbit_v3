@@ -126,7 +126,8 @@ Deno.serve(async request => {
     "create-members-bulk",
     userData.user.id,
     idempotencyKeyFrom(request),
-    "[create-members-bulk]"
+    "[create-members-bulk]",
+    authorization
   );
   if (guard.kind === "replay") {
     // Tekrarlanan toplu istek: hesaplar zaten açıldı, şifreler dönemez.

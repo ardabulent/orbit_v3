@@ -95,7 +95,8 @@ Deno.serve(async request => {
     "create-guardian-account",
     userData.user.id,
     idempotencyKeyFrom(request),
-    "[create-guardian-account]"
+    "[create-guardian-account]",
+    authorization
   );
   if (guard.kind === "replay") {
     return jsonResponse(

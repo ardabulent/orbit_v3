@@ -221,6 +221,7 @@
 - Y görevlendirme yetkiye bağlanır: tek denetim fonksiyonu, rehber salt okur, ödemede günlük işler, duyuru kurum geneli, oluşturucu yalnız kurum kapsamında
 - Uçtan uca testler Playwright ile, yerel Supabase üzerinde; her testin arkasında anormallik nöbetçisi
 - Pilot öncesi kapsam genişler: altı iş öne alınır, önce envanter ve yarım kalanlar
+- İki adımlı giriş herkes için isteğe bağlı; açanın kodsuz oturumu ortak kilitten kilitli
 
 ---
 
@@ -5946,3 +5947,28 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Bedel:** 8 haftalık hedef uzar; Faz 3'ün ölçüm işleri (yük testi, optimizasyon) sona kayar. Kapsam bir kez daha genişlemedikçe yeni istek pilot sonrasına yazılır (2026-12-06 dondurma kararı geçerli).
 
 **Alternatifler:** altı işi pilot sonrasında bırakmak (pilot dar olurdu, kurum sahibi istemedi) · önce Faz 3 (sağlamlık ölçümleri değişecek ekranlar üzerinde yapılmış olurdu).
+
+---
+
+### Karar: İki adımlı giriş herkes için isteğe bağlı; açanın kodsuz oturumu ortak kilitten kilitli
+
+**Durum:** Kabul edildi · C2a uygulandı (C2b: operatör sıfırlaması)
+**Tarih:** 2026-12-11
+**Onaylayan:** Arda Bülent (iki soruya: "Herkes için isteğe bağlı", "ORBIT destek sıfırlar")
+
+**Bağlam:** C2 "yöneticilerde iki adımlı giriş" diyordu. Önerim yalnız yönetici için zorunluydu; kurum sahibi pilotta kimseyi zorlamamayı seçti. SMS sağlayıcısı yok (ücret), giriş numarasıyla açılan hesapların çoğunda gerçek e-posta yok.
+
+**Karar:**
+
+1. **Yöntem: TOTP** (Authenticator uygulamasının 6 haneli kodu), Supabase Auth'un standart MFA'sı. Ücretsiz, yeni paket yok; standart olduğu için sunucu taşınırsa da çalışır (`AGENTS.md` kısıt 6).
+2. **Herkes için isteğe bağlı.** Ayarlar → Güvenlik'te açılır (QR + elle anahtar + "bu telefondaki uygulamaya ekle" bağlantısı, ilk kodla onay). Kapatmak o anki kodu ister.
+3. **Sınır sunucuda.** Doğrulanmış faktörü olan ve oturumu `aal2` olmayan kullanıcı `current_user_must_change_password()` üzerinden kilitlidir — politikaların ve RPC'lerin ortak kilit sorusu; kapalı kurumla aynı yol, kurallar tek tek değişmedi. Edge fonksiyonları service_role ile çalıştığı için istek kapısı (`beginFunctionCall`) çağıranın jetonunu okur ve `aal2` değilse `internal_user_has_second_factor`'a sorar; jeton parametresi zorunlu, yeni fonksiyon unutamaz.
+4. **İstemci** kodsuz oturumda kimliği okumaz, kod ekranını gösterir; giriş "Hoş geldiniz" demez.
+5. **Demo sitesinde kapalı:** ekranda düğme yok, demo projesinde panelden TOTP kapalı (ortak örnek hesaplar kilitlenmesin).
+6. **Kurtarma:** telefon kaybında kişi destek@orbitk12.com'a yazar; platform operatörü kimliği teyit edip sıfırlar, işlem denetim kaydına düşer (C2b).
+
+**Ölçüm (2026-12-11):** pgTAP `second_factor_lock.test.sql` 10 iddia; uçtan uca senaryo 15 (aç → yeniden giriş → kodsuz oturumla REST sıfır sınıf ve Edge 403 → yanlış kod reddi → doğru kodla panel → kapat).
+
+**Bilinen:** canlı panel ayarı ajan tarafından doğrudan okunamadı (uyarı listesi iki projeyi ayırt etmiyor); kesin sınama birleşmeden sonra kurum sahibinin kendi hesabında. Açanların sayısı izlenmiyor; pilotta yöneticilere önerilir.
+
+**Alternatifler:** yalnız yönetici zorunlu (önerilmişti; reddedildi) · SMS (ücret, sağlayıcı yok) · e-posta kodu (hesapların çoğunda gerçek e-posta yok) · yedek kodlar (iş büyür; destek sıfırlaması seçildi).

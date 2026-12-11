@@ -32,6 +32,7 @@ function demoSiteNames(): Record<EducationRole, string> {
   ) as Record<EducationRole, string>;
 }
 import { lazy, useEffect } from "react";
+import { SecondFactorScreen } from "@/components/auth/SecondFactorScreen";
 import { ForcePasswordChangeScreen } from "@/components/auth/ForcePasswordChangeScreen";
 import { ProfileUnavailableScreen } from "@/components/auth/ProfileUnavailableScreen";
 import { useAuth } from "@/auth/useAuth";
@@ -59,6 +60,8 @@ export default function Home() {
     completeRequiredPasswordChange,
     refreshIdentity,
     serviceUnavailable,
+    secondFactorPending,
+    verifySecondFactor,
   } = useAuth();
 
   // Panelin parçası açılışta önden indirilir (2026-12-06 ölçümü: kimlik
@@ -113,6 +116,17 @@ export default function Home() {
       <ProfileUnavailableScreen
         reason="service"
         onRetry={refreshIdentity}
+        onSignOut={() => void handleLogout()}
+      />
+    );
+  }
+
+  // İki adımlı giriş (C2a): şifre doğru, kod bekleniyor. Giriş formundan
+  // önce: oturum açık, kişiye "çıkış yaptınız" denmez.
+  if (!identity && secondFactorPending) {
+    return (
+      <SecondFactorScreen
+        onSubmit={verifySecondFactor}
         onSignOut={() => void handleLogout()}
       />
     );

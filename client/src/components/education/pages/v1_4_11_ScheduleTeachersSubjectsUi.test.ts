@@ -106,6 +106,8 @@ function renderWithAuth(
     completeRequiredPasswordChange: vi.fn(),
     refreshIdentity: vi.fn(),
     serviceUnavailable: false,
+    secondFactorPending: false,
+    verifySecondFactor: vi.fn(),
   };
 
   return renderToStaticMarkup(

@@ -85,7 +85,8 @@ Deno.serve(async request => {
     "switch-account",
     userData.user.id,
     idempotencyKeyFrom(request),
-    "[switch-account]"
+    "[switch-account]",
+    authorization
   );
 
   if (guard.kind === "replay") {
