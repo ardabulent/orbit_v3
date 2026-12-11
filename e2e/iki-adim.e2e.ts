@@ -118,15 +118,14 @@ test("15 · iki adımlı giriş açılır, girişte kod istenir, kodsuz oturum v
       const siniflar = await fetch(`${apiUrl}/rest/v1/classes?select=id`, {
         headers: basliklar,
       });
+      // Kapıdan önce yalnız girdi biçimi denetlenir; e-posta ya da başka
+      // ortam ayarına bağlı değil (recovery-email CI'da kapıdan önce 503 verir).
       const gecis = await fetch(`${apiUrl}/functions/v1/switch-account`, {
         method: "POST",
         headers: { ...basliklar, "Content-Type": "application/json" },
-        // Kapıdan önce yalnız girdi biçimi denetlenir; e-posta ya da
-        body:
-          // başka ortam ayarına bağlı değil (recovery-email CI'da 503 verir).
-          JSON.stringify({
-            targetUserId: "00000000-0000-4000-8000-000000000000",
-          }),
+        body: JSON.stringify({
+          targetUserId: "00000000-0000-4000-8000-000000000000",
+        }),
       });
       return {
         sinifSayisi: ((await siniflar.json()) as unknown[]).length,
