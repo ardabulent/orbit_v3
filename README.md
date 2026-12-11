@@ -170,6 +170,7 @@ git update-index --skip-worktree supabase/config.toml   # git artık bu dosyadak
 | `pnpm check`             | TypeScript tip kontrollerini çalıştırır (`tsc --noEmit`)                                          |
 | `pnpm lint`              | ESLint ile kod kalitesi kontrollerini çalıştırır                                                  |
 | `pnpm test`              | Vitest ile birim testlerini çalıştırır                                                            |
+| `pnpm e2e`               | Playwright uçtan uca testleri; yerel Supabase + tohum gerekir (`e2e/README.md`)                   |
 | `pnpm format`            | Prettier ile tüm kodları formatlar                                                                |
 | `pnpm yerel:tohum`       | Boş yerel veritabanına örnek kurumu kurar (yalnız yerel adreste çalışır)                          |
 | `pnpm yerel:tohum:coklu` | Boş yerel veritabanına 4 kurumlu örnek veriyi kurar (ana plan 5.6)                                |

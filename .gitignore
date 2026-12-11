@@ -124,3 +124,8 @@ supabase/perf/k6/jetonlar.json
 
 # Cloudflare'in yerel aracının (`wrangler dev`) durum klasörü (C1b).
 .wrangler/
+
+# Uçtan uca testler (T1): oturum dosyaları ve koşu çıktıları
+e2e/.oturumlar/
+test-results/
+playwright-report/
