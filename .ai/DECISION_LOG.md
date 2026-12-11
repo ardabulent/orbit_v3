@@ -5828,7 +5828,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: Y görevlendirme yetkiye bağlanır: tek denetim fonksiyonu, rehber salt okur, ödemede günlük işler, duyuru kurum geneli, oluşturucu yalnız kurum kapsamında
 
-**Durum:** Kabul edildi · tasarım (uygulama Y1–Y3 PR'larında)
+**Durum:** Kabul edildi · tasarım (uygulama Y1–Y3 PR'larında) · **uygulandı** (Y1 #643, Y2 #644, Y3a #645, Y3b #646, Y3c #647; 2026-12-11)
 **Tarih:** 2026-12-11
 **Onaylayan:** Arda Bülent (dört soruda önerilen seçenekler; tasarıma _"uygun, devam et"_)
 
