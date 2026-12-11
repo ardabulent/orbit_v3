@@ -1,5 +1,12 @@
 {
-  "include": ["client/src/**/*", "supabase/tests/**/*", "cloudflare/**/*"],
+  "include": [
+    "client/src/**/*",
+    "supabase/tests/**/*",
+    "cloudflare/**/*",
+    // T1 (2026-12-11): uçtan uca testler de tip denetimine girer.
+    "e2e/**/*",
+    "playwright.config.ts"
+  ],
   // Test dosyaları BİLEREK dışlanmıyor (#243). Dışlandıkları sürece
   // `pnpm check` — beş kapı komutundan biri ve zorunlu `quality-gate`'in
   // içinde — depodaki test kodunu hiç okumuyordu; vitest de tip denetlemiyor,

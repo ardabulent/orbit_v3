@@ -219,6 +219,7 @@
 - G1 giriş ve hesap açma — kesin: herkese numara, kurumun sabit 6 karakterlik ilk giriş kodu (numara + kod → şifre belirleme), "İlk girişe döndür" oturumları da kapatır, telefon doğrulaması/kilit yok, tek veli hesabı
 - ORBIT e-postası: destek@orbitk12.com, gönderim Resend, gelen posta Cloudflare
 - Y görevlendirme yetkiye bağlanır: tek denetim fonksiyonu, rehber salt okur, ödemede günlük işler, duyuru kurum geneli, oluşturucu yalnız kurum kapsamında
+- Uçtan uca testler Playwright ile, yerel Supabase üzerinde; her testin arkasında anormallik nöbetçisi
 
 ---
 
@@ -5893,3 +5894,30 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - **Yöneticide kalan:** ders saatleri (`set_lesson_timetable`), haftalık ders sayısı (`set_class_weekly_hours`) ve sınıfın dersliği (`set_class_default_room`). Ekranda bu seçimler görevliye kilitli. Tek ayrım: uygularken "haftalık saati yerleşen kadar azalt" seçeneği haftalık sayıyı düşürebilir — bu, oluşturucunun kendi adımı olduğu için açık bırakıldı.
 - **Denetim:** altı fonksiyondaki (`lesson_timetable`, `schedule_generator_lessons`, `generator_unavailability`, `last_generated_schedule`, `apply_generated_schedule`, `undo_generated_schedule`) "yalnız yönetici" denetimi tek yardımcıya bağlandı: `internal_may_generate_schedule` = yönetici ya da `current_user_duty_org_ids(['schedule_edit'])` (Y3a'nın şubesiz görev fonksiyonu). Yardımcı istemciye kapalı.
 - **Ölçüm:** pgTAP `staff_duty_generator.test.sql` (16 iddia: görevli okur, uygular, son uygulamayı görür ve geri alır; üç ayar yöneticide; şubeli görev, görevsiz ve şifre kilitli görev oluşturucuyu açmaz; şube görevlisi uygulayamaz, geri alamaz; yardımcı istemciye kapalı). Bütün paket: 152 dosya, 2239 iddia. Yerelde görevli öğretmenle tarayıcıdan öneri hazırlandı, uygulandı (4 ders yazıldı, 9 ders arşive) ve geri alındı.
+
+---
+
+### Karar: Uçtan uca testler Playwright ile, yerel Supabase üzerinde; her testin arkasında anormallik nöbetçisi
+
+**Durum:** Kabul edildi · uygulandı (T1)
+**Tarih:** 2026-12-11
+**Onaylayan:** Arda Bülent (_"playwright kullanmak mantıklıymış kullanalım"_; 14 senaryoya _"uygun"_; anormallik sorusu üzerine nöbetçi)
+
+**Bağlam:** pgTAP veritabanının izin verip vermediğini, Vitest bir bileşenin doğru çizilip çizilmediğini ölçüyor; ikisini birlikte, yani "düğmeye basınca veri kaydedilip karşı tarafın ekranına geliyor mu" sorusunu hiçbir test sormuyordu. Son haftalarda çok özellik eklendi ve pilot öncesi düzeltme turunda ekranlara yine dokunulacak. Yeni bağımlılık kural gereği onay istedi.
+
+**Karar:**
+
+1. **Araç: `@playwright/test`** (geliştirme bağımlılığı, yalnız Chromium). Kullanıcıya giden pakete girmez.
+2. **Ortam: boş yerel Supabase + `scripts/yerel-tohum.mjs`.** Uygulama gerçek kipte yerel veritabanına bağlanır (port 5173, yerel Edge fonksiyonlarının izinli kökeni). Adres yerel değilse testler başlamaz (`e2e/ortam.ts`); açık bir geliştirme sunucusu yeniden kullanılmaz, çünkü `.env` canlı adresi taşıyor.
+3. **Nöbetçi (`e2e/nobetci.ts`):** her testin arkasında kendiliğinden yerel olmayan isteği engeller, konsol hatası, yakalanmamış hata, 400+ cevap, 10 saniyede kaybolmayan yükleme iskeleti ve yatay taşmada testi düşürür. Beklenen hata (`izinVer`) açıkça yazılır. Üç bilinçli anormallikle sınandı: dış adres, olmayan tablo, yakalanmamış hata — üçü de yakalandı.
+4. **Senaryolar: 14, dört rol** — çoğu iki rollü (biri yazar, öteki görür). Güvenlik sınırı menüden, sekme belleği kurcalanarak ve oturum jetonuyla doğrudan veritabanından sınanır.
+5. **CI: ayrı iş akışı** `Uçtan Uca Testler`, her PR ve `main`; kırmızıda ekran görüntüsü ve adım kaydı yedi gün saklanır.
+6. **Oturum:** uygulama oturumu sekmeye özel `sessionStorage`'da tuttuğu için (her sekme kendi oturumu) Playwright'ın `storageState`'i kullanılamadı; oturum `hesaplar.ts`'te elle kaydedilip sayfa açılmadan yüklenir.
+
+**Gerekçe:** Kritik akışlar bozulduğunda bunu bir kullanıcı değil CI söylemeli. Nöbetçi, senaryonun konusu dışındaki sessiz hataları da (ör. ekran düzgün görünürken reddedilen bir istek) yakalar: ilk koşularda aynı saatte ikinci dersi reddeden veritabanı cevabını senaryodan önce o gördü.
+
+**Ölçüm (2026-12-11):** temiz veritabanında 14 senaryo + 5 oturum kurulumu, 45 saniye.
+
+**Bilinen ve kabul edilen:** yerel Supabase'te Kong, veritabanı servisinin kapattığı boştaki bir bağlantıyı yeniden kullanınca ara sıra **502** veriyor (`upstream prematurely closed connection`; 10 dakikada üç kez, farklı isteklerde). Uygulama isteği tekrarlayıp toparlıyor. Nöbetçi bunu testi düşürmeden **uyarı** olarak yazar; canlıda aynı şeyin olup olmadığı hata raporlarından izlenir.
+
+**Alternatifler:** Cypress (tek tarayıcı sekmesi modeli iki rollü senaryoları zorlaştırır) · görsel karşılaştırma (tarih ve sayılar her gün değiştiği için ilk etapta çok yanlış alarm; ilk set oturunca seçili ekranlarda) · erişilebilirlik taraması (ek araç; 4.6 ile) · telefon genişliğinde koşu (ikinci PR).

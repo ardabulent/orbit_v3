@@ -1,0 +1,81 @@
+# Uçtan uca testler (T1, 2026-12-11; kurum sahibi onayı). Ayrıntı: e2e/README.md.
+#
+# Boş bir yerel Supabase açılır, örnek dershane tohumlanır, uygulama gerçek
+# kipte bu yerel veritabanına bağlanır ve Playwright dört rolün kritik
+# akışlarını görünmez bir Chrome'da oynatır. Canlıya ve demoya dokunulmaz:
+# adres yerel değilse testler başlamaz (e2e/ortam.ts) ve tarayıcıdan yerel
+# olmayan her istek engellenip testi düşürür (e2e/nobetci.ts).
+#
+# ⚠️ SHA yanındaki sürüm yorumunu Dependabot günceller — o alana insan notu
+# yazılmaz (K-21).
+
+name: Uçtan Uca Testler
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  e2e:
+    name: Uçtan uca testler
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: pnpm kurulumu
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+
+      - name: Bağımlılıkları yükle
+        run: pnpm install --frozen-lockfile
+
+      - name: Supabase CLI kurulumu
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.115.0
+
+      - name: Yerel Supabase'i başlat
+        run: supabase start
+
+      - name: Örnek dershaneyi tohumla
+        env:
+          SUPABASE_CLI: supabase
+        run: node scripts/yerel-tohum.mjs
+
+      - name: Playwright tarayıcısını kur
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Uçtan uca testleri koştur
+        env:
+          SUPABASE_CLI: supabase
+        run: pnpm exec playwright test
+
+      # Kırmızıda ne olduğu görülsün: ekran görüntüsü, adım adım kayıt (trace)
+      # ve HTML rapor. Yalnız yerel tohum verisi içerir; gerçek kişi verisi yok.
+      - name: Test raporunu sakla
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-raporu
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+      - name: Test ortamını kapat
+        if: always()
+        run: supabase stop --no-backup

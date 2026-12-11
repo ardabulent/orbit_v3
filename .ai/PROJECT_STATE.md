@@ -64,6 +64,7 @@
 - **Sunucu State:** `@tanstack/react-query` v5
 - **Veri Saklama:** Supabase Postgres (eu-central-1, Frankfurt — karar: `DECISION_LOG.md` "Veri şimdilik Supabase'de (Frankfurt) kalır"), yetki RLS'te; demo kipi yerel örnek veriyle çalışır
 - **Test:** Vitest 5.1 — 158 dosya, **1540 test** + pgTAP **116 dosya, 1623 iddia** (2026-12-04'te koşuldu; önceki ölçüm 2026-10-25: 134/1399 + 100/1451) + HTTP zincir testleri (`create_member_chain.sh`, `bulk_accounts_chain.mjs`)
+- **Uçtan uca test:** `@playwright/test` 1.66 (geliştirme bağımlılığı; yalnız Chromium) — `e2e/`, dört rolün 14 senaryosu ve her testin arkasında anormallik nöbetçisi; her PR'da `Uçtan Uca Testler` iş akışı, yerel Supabase + tohumla (T1, 2026-12-11, kurum sahibi onayı; ayrıntı `e2e/README.md`)
 - **Edge Functions:** ~~12~~ ~~13~~ ~~15~~ ~~16~~ 17 (Deno; 2026-12-07 U5a: `form-public` · K2b: `setup-access` · **sonradan düzeltme 2026-12-06:** G1a-1 `first-login` sayılmamıştı, G1b-1 `create-guardian-account` eklendi) — kimlik ve hesap işleri, bir de oturumsuz sağlık adresi `saglik` (A3, 2026-12-05: dışarıdaki bekçi veritabanının cevap verip vermediğine bakar); liste `supabase/functions/` · **2026-12-05 (A3c):** zamanlayıcının parolayla çağırdığı `hata-ozeti` (saatlik hata özeti e-postası; metni `_shared/errorDigestMail.ts`)
 - **Göçler:** 143 (2026-12-04; 2026-10-25'te 128; birleşince canlıyla eşit, sayıyı `migrationOrderIsMonotonic.test.ts` tutar)
 - **Kod Kalitesi:** ESLint 10 (flat config) + typescript-eslint + eslint-plugin-react-hooks **v7** (üç yeni kural `error` seviyesinde etkin, 2026-09-09'da açıldı) + eslint-plugin-react-refresh
@@ -74,6 +75,8 @@
 ---
 
 ## 5. Klasör Yapısı
+
+> `e2e/` (T1, 2026-12-11): Playwright uçtan uca testleri — `ortam.ts` (yalnız yerel Supabase), `nobetci.ts` (her testte anormallik denetimi), `hesaplar.ts` (tohum hesapları, oturum yükleme), `oturumlar.setup.ts` ve rol dosyaları (`*.e2e.ts`). Yapılandırma kökte `playwright.config.ts`. Kılavuz: `e2e/README.md`.
 
 > `cloudflare/` (GH7, 2026-12-07): demo sitesinin kapısı — `demo-kapisi.ts` (`orbit-demo` Worker'ının girişi, `wrangler.demo.json` `main`) ve `demoGate.ts` (ortak ad/şifre, imzalı çerez, kapı sayfası; testi yanında). Sırlar (`DEMO_KAPI_AD`, `DEMO_KAPI_SIFRE`, `DEMO_KAPI_IMZA`) Cloudflare panelinde; biri eksikse kapı kapalı kalır.
 

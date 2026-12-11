@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "e2e": "playwright test",
     "yerel:tohum": "node scripts/yerel-tohum.mjs",
     "yerel:tohum:coklu": "node scripts/yerel-tohum-coklu.mjs",
     "yerel:dogrula": "node scripts/yerel-dogrula.mjs",
@@ -50,6 +51,7 @@
   "devDependencies": {
     "@builder.io/vite-plugin-jsx-loc": "^0.1.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@supabase/supabase-js": "^2.119.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.11",

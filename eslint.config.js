@@ -89,5 +89,14 @@ export default tseslint.config(
     languageOptions: {
       globals: globals.node,
     },
+  },
+  {
+    // T1 (2026-12-11): uçtan uca testler. Node'da koşar; `page.evaluate`
+    // içindeki kod tarayıcıda koştuğu için iki ortamın genelleri birlikte.
+    files: ["e2e/**/*.ts"],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
   }
 );
