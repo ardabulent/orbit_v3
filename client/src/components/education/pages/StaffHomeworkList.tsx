@@ -18,6 +18,7 @@ export function StaffHomeworkList({
   onManageSubmissions,
   onEdit,
   onArchive,
+  canWrite = () => true,
 }: {
   items: Homework[];
   today: string;
@@ -26,6 +27,8 @@ export function StaffHomeworkList({
   onManageSubmissions: (item: Homework) => void;
   onEdit: (item: Homework) => void;
   onArchive: (item: Homework) => void;
+  /** Y2: görevle görünen ama okutulmayan sınıfta yazma düğmesi yok (yalnız deneyim; karar kurallarda). */
+  canWrite?: (item: Homework) => boolean;
 }) {
   const [classFilter, setClassFilter] = useState("");
   const shown = classFilter
@@ -46,26 +49,30 @@ export function StaffHomeworkList({
         }`}
       >
         <span className="text-[11px] font-bold">
-          {primary ? "Teslimleri işaretle" : "Teslimler"}
+          {primary && canWrite(item) ? "Teslimleri işaretle" : "Teslimler"}
         </span>
       </button>
-      <button
-        type="button"
-        onClick={() => onEdit(item)}
-        className="text-slate-500 hover:text-slate-800"
-      >
-        <span className="text-[11px] font-semibold">Düzenle</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => onArchive(item)}
-        disabled={archivingId === item.id}
-        className="text-rose-600 hover:text-rose-800 disabled:opacity-50"
-      >
-        <span className="text-[11px] font-semibold">
-          {archivingId === item.id ? "Arşivleniyor…" : "Arşivle"}
-        </span>
-      </button>
+      {canWrite(item) ? (
+        <>
+          <button
+            type="button"
+            onClick={() => onEdit(item)}
+            className="text-slate-500 hover:text-slate-800"
+          >
+            <span className="text-[11px] font-semibold">Düzenle</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onArchive(item)}
+            disabled={archivingId === item.id}
+            className="text-rose-600 hover:text-rose-800 disabled:opacity-50"
+          >
+            <span className="text-[11px] font-semibold">
+              {archivingId === item.id ? "Arşivleniyor…" : "Arşivle"}
+            </span>
+          </button>
+        </>
+      ) : null}
     </>
   );
 

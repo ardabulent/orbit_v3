@@ -20,7 +20,14 @@ import { FollowupNoteForm } from "./FollowupNoteForm";
  * göre görünür — yetkinin kendisi RLS'te. Arşivleme tarayıcı penceresi
  * açmadan, satır içinde onaylanır.
  */
-export function FollowupNotes({ studentId }: { studentId: string }) {
+export function FollowupNotes({
+  studentId,
+  canAdd = true,
+}: {
+  studentId: string;
+  /** Y2: görevle görünen ama okutulmayan sınıfta yazma düğmesi yok (yalnız deneyim; karar kurallarda). */
+  canAdd?: boolean;
+}) {
   const { identity } = useAuth();
   const organizationId = identity?.membership?.organizationId ?? "";
   const queryClient = useQueryClient();
@@ -51,15 +58,17 @@ export function FollowupNotes({ studentId }: { studentId: string }) {
         <NotebookPen className="h-3.5 w-3.5" aria-hidden /> Notlar ve görüşmeler
       </p>
 
-      <div className="mt-2">
-        <FollowupNoteForm
-          submitLabel="Not ekle"
-          onSubmit={async input => {
-            await createFollowupNote(organizationId, studentId, input);
-            await refresh();
-          }}
-        />
-      </div>
+      {canAdd ? (
+        <div className="mt-2">
+          <FollowupNoteForm
+            submitLabel="Not ekle"
+            onSubmit={async input => {
+              await createFollowupNote(organizationId, studentId, input);
+              await refresh();
+            }}
+          />
+        </div>
+      ) : null}
 
       {query.isPending ? (
         <p role="status" className="mt-3 text-[12px] text-slate-400">

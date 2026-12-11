@@ -1,9 +1,9 @@
 import { supabase } from "@/lib/supabaseClient";
 
 /**
- * Görevlendirme (GH5, 2026-12-07). Y1'den (2026-12-11) beri ödeme görevleri
- * sunucuda yetki verir (`current_user_valid_duties`); diğer görevler Y2/Y3'e
- * kadar yalnız kayıttır. Ekran bunu açıkça söyler.
+ * Görevlendirme (GH5, 2026-12-07). Sunucuda yetki veren görevler
+ * (`current_user_valid_duties`): ödemeler (Y1) ve tüm sınıflar — yalnız okuma
+ * (Y2). Duyuru ve ders programı Y3'e kadar yalnız kayıt. Ekran bunu söyler.
  */
 export const DUTIES = [
   ["payments_view", "Ödemeleri görür"],

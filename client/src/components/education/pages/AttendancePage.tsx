@@ -17,6 +17,7 @@ import { AttendanceHistory } from "./AttendanceHistory";
 import { AttendanceSheetView } from "./AttendanceSheetView";
 import { AttendanceToday } from "./AttendanceToday";
 import { targetFromLesson, type AttendanceTarget } from "./attendanceSheet";
+import { useWritableClasses } from "../teachingScopeContext";
 
 /**
  * Yoklama (karar 2026-09-28): ders başına yoklama.
@@ -70,6 +71,8 @@ export function AttendancePage({
   // Güvenlik kapısı: isDemo prop'u üretimde (isDemoMode === false) demoyu
   // AÇAMAZ; yalnız test ya da demo modunda demoyu kapatmak için kullanılır.
   const activeDemo = isDemoMode && isDemo;
+  // Y2: görevle görünen ama okutulmayan sınıfta yazma düğmesi yok (yalnız deneyim; karar kurallarda). Görevli öğretmen yoklamayı raporlardan ve öğrenci panelinden görür.
+  const writableClasses = useWritableClasses(classes);
   const today = getOrbitToday();
   const [tab, setTab] = useState<"today" | "history">("today");
   const [target, setTarget] = useState<AttendanceTarget | null>(null);
@@ -135,7 +138,7 @@ export function AttendancePage({
             ) : (
               <AttendanceHistory
                 today={today}
-                classes={classes.map(c => ({ id: c.id, name: c.name }))}
+                classes={writableClasses.map(c => ({ id: c.id, name: c.name }))}
                 schedule={schedule}
                 onOpen={setTarget}
               />

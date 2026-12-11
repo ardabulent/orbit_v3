@@ -40,6 +40,7 @@ import { HomeworkAttachmentChips } from "./HomeworkAttachmentChips";
 import { formatTrDate, getOrbitToday } from "@/education/trDate";
 import { classes as demoClasses } from "../educationData";
 import type { Homework, ClassGroup } from "../types";
+import { useWritableClasses } from "../teachingScopeContext";
 
 export type HomeworkCreateDialogProps = {
   open: boolean;
@@ -59,7 +60,7 @@ export function HomeworkCreateDialog({
   onUpdate,
   onSaved,
   organizationId = "",
-  classes = [],
+  classes: allClasses = [],
   homework = null,
 }: HomeworkCreateDialogProps) {
   const isEditMode = Boolean(homework);
@@ -67,6 +68,8 @@ export function HomeworkCreateDialog({
   const teacherName = identity?.displayName?.trim() ?? "";
   const role = identity?.membership?.role;
 
+  // Y2: görevle görünen ama okutulmayan sınıfta yazma düğmesi yok (yalnız deneyim; karar kurallarda).
+  const classes = useWritableClasses(allClasses);
   const availableClasses = useMemo(() => {
     if (isDemoMode) {
       return teacherName

@@ -39,6 +39,7 @@ import {
   type ScoringChoice,
 } from "./examSections";
 import { isNetExam } from "@/education/examScoring";
+import { useWritableClasses } from "../teachingScopeContext";
 
 export type ExamFormDialogProps = {
   open: boolean;
@@ -80,11 +81,13 @@ export function ExamFormDialog({
   onOpenChange,
   onDone,
   organizationId,
-  classes = [],
+  classes: allClasses = [],
   exam = null,
   canChooseWide = false,
   defaultScoring = "score",
 }: ExamFormDialogProps) {
+  // Y2: sınıf seçimi yalnız yazabildiği sınıflardan (yalnız deneyim; karar kurallarda).
+  const classes = useWritableClasses(allClasses);
   const [name, setName] = useState("");
   // Kapsam (1.5, 2026-10-23): "class:<id>", "branch:<id>" ya da "org".
   // Şube ve kurum geneli yalnız yöneticiye; asıl sınır RLS'te (öğretmen

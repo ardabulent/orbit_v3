@@ -22,6 +22,8 @@ import {
 } from "@/education/homeworkService";
 import type { Homework, Role } from "../types";
 import { matchesSearch } from "@/education/turkishSearch";
+import { useTeachingScope } from "../teachingScopeContext";
+import { canWriteClass } from "@/organization/teachingScope";
 
 export type HomeworkSubmissionsDialogProps = {
   open: boolean;
@@ -80,7 +82,11 @@ export function HomeworkSubmissionsDialog({
   );
   const [recordingLoading, setRecordingLoading] = useState(false);
 
-  const canMark = role === "admin" || role === "teacher";
+  // Y2: görevle görünen ama okutulmayan sınıfta yazma düğmesi yok (yalnız deneyim; karar kurallarda).
+  const teachingScope = useTeachingScope();
+  const canMark =
+    (role === "admin" || role === "teacher") &&
+    canWriteClass(teachingScope, homework.classId);
 
   useEffect(() => {
     if (!open || !organizationId || !homework.id || initialStudents) return;

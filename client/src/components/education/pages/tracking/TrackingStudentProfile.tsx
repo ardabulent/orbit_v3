@@ -12,6 +12,8 @@ import { BandBadge } from "./BandBadge";
 import { FollowupNotes } from "./FollowupNotes";
 import { StudentTargetsEditor } from "./StudentTargetsEditor";
 import { formatMetricValue, formatNumber } from "./trackingFormat";
+import { useTeachingScope } from "../../teachingScopeContext";
+import { canWriteStudent } from "@/organization/teachingScope";
 
 /**
  * Öğrenci profili (Takip içinde): her ölçüt kendi bandıyla, ders ders net
@@ -33,6 +35,8 @@ export function TrackingStudentProfile({
   canEditTargets?: boolean;
 }) {
   const overall = evaluateOverall(row, limits);
+  // Y2: görevle görünen ama okutulmayan sınıfta yazma düğmesi yok (yalnız deneyim; karar kurallarda).
+  const canWrite = canWriteStudent(useTeachingScope(), row.studentId);
   return (
     <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_4px_16px_rgba(15,23,42,.025)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -137,8 +141,10 @@ export function TrackingStudentProfile({
           Bu aralıkta ders ders sonucu girilmiş deneme yok.
         </p>
       )}
-      {canEditTargets ? <StudentTargetsEditor row={row} /> : null}
-      {canEditTargets ? <FollowupNotes studentId={row.studentId} /> : null}
+      {canEditTargets && canWrite ? <StudentTargetsEditor row={row} /> : null}
+      {canEditTargets ? (
+        <FollowupNotes studentId={row.studentId} canAdd={canWrite} />
+      ) : null}
       {/* GH8: öğrencinin yazdığı "Sınavım" (salt okunur). */}
       <ExamGoalCard
         studentId={row.studentId}
