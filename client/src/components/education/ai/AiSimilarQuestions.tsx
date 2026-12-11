@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
-import { AI_UNAVAILABLE_TEXT } from "./aiUnavailable";
+import { AI_UNAVAILABLE_TEXT, aiPreviewVisible } from "./aiUnavailable";
 
 /**
  * Yanlış defterindeki soruya benzer soru üretme (GH4 = eski YZ0): en çok
@@ -8,6 +8,8 @@ import { AI_UNAVAILABLE_TEXT } from "./aiUnavailable";
  */
 export function AiSimilarQuestions() {
   const [asked, setAsked] = useState(false);
+  // Gerçek kurumda çizilmez (2026-12-11 envanteri); bkz. aiPreviewVisible.
+  if (!aiPreviewVisible()) return null;
   return (
     <div className="mt-2">
       <button

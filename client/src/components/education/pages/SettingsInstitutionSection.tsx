@@ -79,12 +79,6 @@ export function SettingsInstitutionSection() {
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [settingDefaultId, setSettingDefaultId] = useState<string | null>(null);
 
-  const savePreferences = () =>
-    toast.info("Kurum tercihleri salt okunur", {
-      description:
-        "Kurum ve şube bilgileri organizasyon üyeliğinizden okunmaktadır; panelden düzenleme sonraki sürümdedir.",
-    });
-
   const invalidateBranchQueries = async () => {
     if (!organizationId) return;
     await Promise.all([
@@ -240,18 +234,17 @@ export function SettingsInstitutionSection() {
         <h2 className="font-display text-[18px] font-extrabold text-slate-900">
           Kurum Tercihleri
         </h2>
-        <button
-          onClick={savePreferences}
-          className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-slate-900 px-4 text-[11px] font-bold text-white shadow-[0_8px_16px_rgba(15,23,42,.12)] transition hover:bg-slate-800 active:scale-[.98]"
-        >
-          Değişiklikleri Kaydet
-        </button>
       </div>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <SettingsFormField label="Kurum adı" value={name} disabled />
         <SettingsFormField label="Şube" value={branch} disabled />
       </div>
+      {/* Kurum adını platform operatörü değiştirir (OrganizationProfileDialog);
+          2026-12-11 envanteri: buradaki işlemeyen "Kaydet" düğmesi kaldırıldı. */}
+      <p className="mt-2 text-[11px] leading-5 text-slate-500">
+        Kurum adını değiştirmek için destek@orbitk12.com adresine yazın.
+      </p>
 
       {/* Şube Yönetimi Bölümü (v1.4-09 · #284) */}
       <div className="mt-10 border-t border-slate-200/80 pt-8">
