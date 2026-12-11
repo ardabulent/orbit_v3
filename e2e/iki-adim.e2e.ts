@@ -72,7 +72,7 @@ test("15 · iki adımlı giriş açılır, girişte kod istenir, kodsuz oturum v
 
   // Kodsuz oturumun okuyamaması ve yanlış kod beklenen cevaplardır.
   nobetci.izinVer(/^4\d\d POST \/auth\/v1\/factors\/[^/]+\/verify$/);
-  nobetci.izinVer(/^403 POST \/functions\/v1\/recovery-email$/);
+  nobetci.izinVer(/^403 POST \/functions\/v1\/switch-account$/);
 
   // 1 · Aç
   await girisYap(page, hesap.no);
@@ -118,16 +118,21 @@ test("15 · iki adımlı giriş açılır, girişte kod istenir, kodsuz oturum v
       const siniflar = await fetch(`${apiUrl}/rest/v1/classes?select=id`, {
         headers: basliklar,
       });
-      const kurtarma = await fetch(`${apiUrl}/functions/v1/recovery-email`, {
+      const gecis = await fetch(`${apiUrl}/functions/v1/switch-account`, {
         method: "POST",
         headers: { ...basliklar, "Content-Type": "application/json" },
-        body: JSON.stringify({ email: "deneme@example.test" }),
+        // Kapıdan önce yalnız girdi biçimi denetlenir; e-posta ya da
+        body:
+          // başka ortam ayarına bağlı değil (recovery-email CI'da 503 verir).
+          JSON.stringify({
+            targetUserId: "00000000-0000-4000-8000-000000000000",
+          }),
       });
       return {
         sinifSayisi: ((await siniflar.json()) as unknown[]).length,
         fonksiyon: {
-          durum: kurtarma.status,
-          govde: (await kurtarma.json()) as { error?: string },
+          durum: gecis.status,
+          govde: (await gecis.json()) as { error?: string },
         },
       };
     },
