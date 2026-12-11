@@ -91,12 +91,14 @@ describe("görevle açılan sekmeler (Y1)", () => {
     expect(sections.indexOf("Kayıt ve Ödemeler")).toBe(
       sections.indexOf("Raporlar") - 1
     );
-    expect(canAccessEducationSection("teacher", "Kayıt ve Ödemeler", view)).toBe(
-      true
-    );
+    expect(
+      canAccessEducationSection("teacher", "Kayıt ve Ödemeler", view)
+    ).toBe(true);
   });
   it("görevsiz öğretmende yok; başka görev açmaz; yöneticinin listesi değişmez", () => {
-    expect(canAccessEducationSection("teacher", "Kayıt ve Ödemeler")).toBe(false);
+    expect(canAccessEducationSection("teacher", "Kayıt ve Ödemeler")).toBe(
+      false
+    );
     expect(
       canAccessEducationSection("teacher", "Kayıt ve Ödemeler", [
         { duty: "all_classes" },
