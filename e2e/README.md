@@ -41,6 +41,7 @@ bağlantıyı yeniden kullanması) testi düşürmez, rapora **uyarı** olarak y
 | 7–9   | `ogretmen.e2e.ts`     | Yoklama → öğrenci · ödev → öğrenci · sınav puanı → öğrenci                                          |
 | 10–13 | `ogrenci-veli.e2e.ts` | Yanlış defteri · haftalık rapor · veli çocuk geçişi · veli ödeme planı                              |
 | 14    | `guvenlik.e2e.ts`     | Öğrenci ve veli yönetici bölümlerine menüden, sekme belleğinden ve doğrudan veritabanından erişemez |
+| 15    | `iki-adim.e2e.ts`     | İki adımlı giriş: aç, girişte kod, kodsuz oturum veritabanı ve sunucu fonksiyonunda kilitli, kapat  |
 
 ## Yerelde koşmak
 

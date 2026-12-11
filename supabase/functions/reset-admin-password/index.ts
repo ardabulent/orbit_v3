@@ -80,7 +80,8 @@ Deno.serve(async request => {
     "reset-admin-password",
     userData.user.id,
     idempotencyKeyFrom(request),
-    "[reset-admin-password]"
+    "[reset-admin-password]",
+    authorization
   );
 
   if (guard.kind === "replay") {

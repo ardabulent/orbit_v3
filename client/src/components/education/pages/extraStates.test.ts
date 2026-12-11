@@ -301,6 +301,8 @@ function renderWithProviders(component: React.ReactElement, demoMode = false) {
     completeRequiredPasswordChange: vi.fn(),
     refreshIdentity: vi.fn(),
     serviceUnavailable: false,
+    secondFactorPending: false,
+    verifySecondFactor: vi.fn(),
   };
   const queryClient = new QueryClient();
   return renderToStaticMarkup(
@@ -1227,6 +1229,8 @@ describe("EducationPlatform yoklama ayrılma koruması (v1.4-03 R1 & R2 Regresyo
       completeRequiredPasswordChange: vi.fn(),
       refreshIdentity: vi.fn(),
       serviceUnavailable: false,
+      secondFactorPending: false,
+      verifySecondFactor: vi.fn(),
     };
 
     React.act(() => {
@@ -1335,6 +1339,8 @@ describe("EducationPlatform yoklama ayrılma koruması (v1.4-03 R1 & R2 Regresyo
       completeRequiredPasswordChange: vi.fn(),
       refreshIdentity: vi.fn(),
       serviceUnavailable: false,
+      secondFactorPending: false,
+      verifySecondFactor: vi.fn(),
     };
 
     React.act(() => {
@@ -1411,6 +1417,8 @@ describe("EducationPlatform yoklama ayrılma koruması (v1.4-03 R1 & R2 Regresyo
       completeRequiredPasswordChange: vi.fn(),
       refreshIdentity: vi.fn(),
       serviceUnavailable: false,
+      secondFactorPending: false,
+      verifySecondFactor: vi.fn(),
     };
 
     React.act(() => {

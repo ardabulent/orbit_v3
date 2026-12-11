@@ -90,7 +90,8 @@ Deno.serve(async request => {
     "create-member",
     userData.user.id,
     idempotencyKeyFrom(request),
-    "[create-member]"
+    "[create-member]",
+    authorization
   );
 
   if (guard.kind === "replay") {

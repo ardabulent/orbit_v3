@@ -133,6 +133,7 @@ client/src/
 │   ├── loginErrors.ts      # Giriş hatasının sebebi ve Türkçe mesajı, biçim denetimi; kayıtlı olmayan numara ayrı mesaj almaz (Y5)
 │   ├── passwordPolicy.ts   # Şifre kuralları, Türkçe harflerle uyumlu
 │   ├── passwordChange.ts   # Kişinin kendi isteğiyle şifre değiştirmesi ve denetim kaydı (2026-09-29)
+│   ├── secondFactorService.ts # İki adımlı giriş (TOTP): aç, kapat, girişte kod; kodsuz oturum tespiti (C2a, 2026-12-11)
 │   ├── idleTimeout.ts / useIdleTimeout.ts  # 30 dk hareketsizlik sayacı
 │   ├── sessionEvents.ts    # Supabase auth olaylarının ayrıştırılması
 │   ├── profileContactService.ts  # İletişim bilgisi ve kurtarma kanalı (E4)

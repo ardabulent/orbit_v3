@@ -84,6 +84,8 @@ export type AuthIdentity = {
   platformOperator: PlatformOperatorIdentity | null;
 };
 
+export type SignInOutcome = "signed-in" | "second-factor";
+
 export type LoginInput = {
   email: string;
   password: string;
@@ -114,7 +116,11 @@ export type AuthContextValue = {
    * alınmaz; aksi halde şifresini hiç belirleyemeden içeri girerdi.
    */
   passwordRecovery: boolean;
-  signIn: (input: LoginInput) => Promise<void>;
+  /**
+   * Giriş yapar. `"second-factor"`: şifre doğru ama kişi iki adımlı girişi
+   * açmış; ekran kod isteyecek (C2a). Giriş ekranı "Hoş geldiniz" demez.
+   */
+  signIn: (input: LoginInput) => Promise<SignInOutcome>;
   signOut: () => Promise<void>;
   switchDemoRole: (role: EducationRole) => void;
   /**
@@ -146,6 +152,13 @@ export type AuthContextValue = {
    * giriş formu yerine "sistem yanıt vermiyor" gösterir.
    */
   serviceUnavailable: boolean;
+  /**
+   * Şifre doğru, ama kişi iki adımlı girişi açmış ve kodu henüz girmedi
+   * (C2a, 2026-12-11). Oturum açıktır, kimlik okunmaz; ekran kod ister.
+   */
+  secondFactorPending: boolean;
+  /** Girişteki 6 haneli kodu doğrular; başarıda kimlik okunur. */
+  verifySecondFactor: (code: string) => Promise<void>;
 };
 
 export type AuthProviderProps = {

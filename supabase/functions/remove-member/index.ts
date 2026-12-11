@@ -88,7 +88,8 @@ Deno.serve(async request => {
     "remove-member",
     userData.user.id,
     idempotencyKeyFrom(request),
-    "[remove-member]"
+    "[remove-member]",
+    authorization
   );
 
   if (guard.kind === "replay") {

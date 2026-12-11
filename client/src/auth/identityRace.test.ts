@@ -687,7 +687,7 @@ describe("v1.3-07: Kimlik çözümü sürerken yapılan çıkış (#213)", () =>
     });
 
     // signIn çağrılır ve uçuştayken (query beklerken) setTimeout çalışıp SIGNED_IN applyIdentity'yi başlatır
-    let signInPromise: Promise<void>;
+    let signInPromise: Promise<unknown>;
     await React.act(async () => {
       signInPromise = seen.context!.signIn({
         email: "pilot@dershane.com",
@@ -873,7 +873,7 @@ describe("v1.3-07: Kimlik çözümü sürerken yapılan çıkış (#213)", () =>
     });
 
     // 1. Giriş başlar; üyelik sorgusu uçuşta kalır.
-    let signInPromise: Promise<void>;
+    let signInPromise: Promise<unknown>;
     await React.act(async () => {
       signInPromise = seen.context!.signIn({
         email: "pilot@dershane.com",

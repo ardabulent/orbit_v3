@@ -129,7 +129,8 @@ Deno.serve(async request => {
     "bootstrap-organization",
     userData.user.id,
     null,
-    "[bootstrap-organization]"
+    "[bootstrap-organization]",
+    authorization
   );
 
   if (guard.kind === "password_locked") {

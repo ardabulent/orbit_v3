@@ -76,7 +76,8 @@ Deno.serve(async request => {
     "delete-organization",
     userData.user.id,
     null,
-    "[delete-organization]"
+    "[delete-organization]",
+    authorization
   );
 
   if (guard.kind === "password_locked") {

@@ -46,10 +46,17 @@ export async function panelHazir(page: Page) {
 
 /** Kenar çubuğundaki bir sekmeye geçer. */
 export async function sekmeyeGit(page: Page, sekme: string) {
-  await page
-    .getByRole("complementary")
-    .getByRole("button", { name: sekme, exact: true })
-    .click();
+  // "Gelişmeler" penceresi bildirimler yüklenince açılır; bu, panel
+  // göründükten sonra da olabilir ve menüyü örter. Açıksa kapatılıp yeniden
+  // denenir (okundu işaretlenmez).
+  const gelismeler = page.getByRole("dialog", { name: "Gelişmeler" });
+  await expect(async () => {
+    if (await gelismeler.isVisible()) await page.keyboard.press("Escape");
+    await page
+      .getByRole("complementary")
+      .getByRole("button", { name: sekme, exact: true })
+      .click({ timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
 }
 
 /**
