@@ -695,6 +695,20 @@ Resend'in **gelen posta** (MX `inbound`) kaydı bilinçli olarak eklenmedi: gele
 
 **Geri almak:** Auth SMTP ve `SMTP_*` değerlerini Gmail'e döndürmek yeter (uygulama şifresi kurum sahibinde); kodda değişiklik yok. Resend API anahtarı sızarsa Resend → API Keys'ten silinip yenisi iki yere girilir.
 
+### 3.16 Kademeli yayın — `canli` dalı (C6a, 2026-12-12)
+
+Karar: DECISION_LOG "Kademeli yayın: `main` demoya, `canli` canlıya". Tarif: `ops/yayin.md`.
+
+| Ayar                                                                  | Hedef değer                                | Durum                                                    |
+| --------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------- |
+| GitHub dalı `canli`                                                   | Açık; canlıdaki sürümle aynı yerden başlar | ✅ 2026-12-12 ajan açtı, `c9d828a` (#654) = o anki canlı |
+| GitHub → Rulesets → `main-koruma` → hedefler                          | `~DEFAULT_BRANCH` **ve** `canli`           | ⏳ kurum sahibi (tarif 1. adım)                          |
+| Supabase (canlı) → Integrations → GitHub → Production branch          | **`canli`** (önceden `main`)               | ⏳ kurum sahibi (tarif 2. adım)                          |
+| Cloudflare → `orbit-v3` → Builds → Branch control → Production branch | **`canli`** (önceden `main`)               | ⏳ kurum sahibi (tarif 3. adım)                          |
+| Supabase (demo), Cloudflare `orbit-demo` ve `orbit-tanitim`           | `main` — değişmez                          | —                                                        |
+
+Bu üç panel ayarı yapılana kadar canlı `main`'i izlemeye devam eder. Yukarıdaki §3.2 "GitHub" satırı ve §3.11 "Depo" satırındaki `main`, ayarlar değişince `canli` okunur.
+
 ## 4. ⛔ Bilinçli olarak KAPALI bırakılan ayarlar — açmadan önce oku
 
 Aşağıdaki ayarlar "eksik" görünür ama **kapalı olmaları kasıtlıdır.** Şartı sağlanmadan açılırsa **ekibin tamamı sistemden kilitlenir.**

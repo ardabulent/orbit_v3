@@ -27,6 +27,8 @@
                    │ Birleşince göçler canlıya kendiliğinden uygulanır                           │
                    │ Gece Yedeği (pg_dump → şifreli → 90 gün ek) · Sağlık Kontrolü (zamanlanmış)  │
                    └─────────────────────────────────────────────────────────────────────────────┘
+                   Sonradan düzeltme (2026-12-12, C6a): main → demo; canlıya yalnız `canli`
+                   dalına "Yayın" PR'ı birleşince (ops/yayin.md).
                    Kurum sahibinin masaüstü: yedeği açan TEK gizli anahtar (ajanlar dokunmaz)
 ```
 

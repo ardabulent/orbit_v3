@@ -223,6 +223,7 @@
 - Pilot öncesi kapsam genişler: altı iş öne alınır, önce envanter ve yarım kalanlar
 - İki adımlı giriş herkes için isteğe bağlı; açanın kodsuz oturumu ortak kilitten kilitli
 - Sunucu fonksiyonları yeni tip anahtarı okur ve platformun jeton denetimine yaslanmaz
+- Kademeli yayın: `main` demoya, `canli` canlıya; her yeni göç geri alma notu taşır
 
 ---
 
@@ -6015,3 +6016,41 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - `@supabase/server` paketine geçmek: yeni bağımlılık ve 17 dosyada yeniden yazım; fayda aynı.
 - `verify_jwt`'yi açık bırakıp imza anahtarını hiç yenilememek: C2'nin anahtar yenileme maddesi kapanmazdı.
 - Eski anahtarı hemen panelden kapatmak: önce canlıda yeni yolun çalıştığı görülmeli; tarif 4. adımı bir hafta sonraya koyar.
+
+---
+
+### Karar: Kademeli yayın: `main` demoya, `canli` canlıya; her yeni göç geri alma notu taşır
+
+**Durum:** Kabul edildi · C6a (panel ayarları kurum sahibinde) · kurum bazında özellik açma C6b
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent (iki soruya: "Ayrı 'canli' dalı", "Şimdi kur")
+
+**Bağlam:** "Dağıtım modeli" kararı (2026-12-06) kademeli yayını C6'ya yazdı: birleştirme canlıyı anında değiştiriyordu, tek bozulma bütün kurumlara gidiyordu. Bugün aynı `main` beş yere yayın alıyordu: canlı veritabanı ve fonksiyonlar, canlı site, demo veritabanı, demo site, tanıtım sayfası.
+
+**Karar:**
+
+1. **İki dal.**
+   - `main` → demo veritabanı, demo sitesi, tanıtım sayfası.
+   - `canli` → canlı veritabanı (Supabase GitHub entegrasyonunun production dalı) ve canlı site (Cloudflare `orbit-v3`'ün production dalı).
+   - Yeni gizli anahtar, yeni hizmet ve Actions'tan dağıtım yok: iki sağlayıcının kendi entegrasyonu yalnız başka dalı izler.
+2. **Yayın = `main` → `canli` PR'ı.** Ajan açar; açıklamayı `scripts/yayin-notu.mjs` yazar (PR'lar, göçler, fonksiyonlar). Kurum sahibi demoya bakıp **merge commit** ile birleştirir. `canli`'ya yalnız `main`'den girilir; acil düzeltme de aynı yoldan gider.
+3. **Koruma ve ölçüm.**
+   - `canli`, `main` ile aynı kural setinde: PR zorunlu, üç denetim, silme ve zorla yazma yasak.
+   - CI, uçtan uca ve Supabase CI `canli`'ya push'ta da koşar.
+   - Yayın Denetimi dala göre bekler: `main` → demo (ve tanıtım), `canli` → canlı.
+4. **Geri alınabilir göç.** `20270120000000` sonrası her göç başta `-- GERİ ALMA:` bölümü taşır (`migrationRollback.test.ts`). Göçler önce ekler, sonraki yayında siler. Geri alma yolları `ops/yayin.md`'de:
+   - ekran → Cloudflare'de bir önceki sürüm;
+   - fonksiyon → `main`'de revert, ardından yayın;
+   - göç → geri alma SQL'i yeni göç olarak.
+
+**Bilinen:**
+
+- **Geçiş anı:** kurum sahibi üç panel ayarını yapana kadar canlı `main`'i izler. Bu arada Yayın Denetimi `main`'de yalnız demoya bakar; canlıyı sabah sağlık kontrolü görür.
+- **Ayrışma:** `canli` doğrudan değiştirilirse `main` ile ayrışır. Kural seti doğrudan push'u engeller; başka daldan PR'ı engellemez, bu kural tarifte yazılı.
+- **Ders saati:** yayın saati önerisi ders dışıdır, zorlanmaz.
+
+**Alternatifler:**
+
+- GitHub Actions'tan onaylı "Yayınla" işi: Supabase ve Cloudflare için güçlü yeni jetonlar GitHub'a girer, sağlayıcı entegrasyonları kapanır, her yayın dakika harcar. Reddedildi.
+- Etiketle yayın: sağlayıcılar etiketi izlemiyor.
+- Göçler için geri alma dosyası (`down.sql`): Supabase uygulamıyor; not + yeni göç daha dürüst.

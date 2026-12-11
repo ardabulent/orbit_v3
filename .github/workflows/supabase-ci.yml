@@ -13,7 +13,8 @@ on:
   # kırık bir pgTAP plan sayısıyla merge edildi.
   pull_request:
   push:
-    branches: [main]
+    # C6a (2026-12-12): `canli` yayın dalıdır; ona giren her commit de sınanır.
+    branches: [main, canli]
 
 permissions:
   contents: read
@@ -24,7 +25,7 @@ permissions:
 # bırakır.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/canli' }}
 
 jobs:
   # Supabase GitHub entegrasyonu, main'e merge edilen her migration'ı production
