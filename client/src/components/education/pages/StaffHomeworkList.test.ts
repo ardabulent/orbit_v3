@@ -61,3 +61,37 @@ describe("StaffHomeworkList (2026-09-29)", () => {
     expect(html.match(/teslim<\/span>/g)?.length).toBe(1);
   });
 });
+
+describe("StaffHomeworkList — görevle görünen sınıf (Y2)", () => {
+  it("yazamadığı sınıfın ödevinde Düzenle/Arşivle yok, teslimler yalnız görüntülenir", () => {
+    const html = renderToStaticMarkup(
+      createElement(StaffHomeworkList, {
+        items: [
+          hw({
+            id: "benim",
+            classId: "c1",
+            title: "Benim",
+            rawDueDate: "2026-09-25",
+          }),
+          hw({
+            id: "gorev",
+            classId: "c2",
+            title: "Görev",
+            rawDueDate: "2026-09-25",
+          }),
+        ],
+        today: "2026-09-29",
+        classes: [],
+        archivingId: null,
+        onManageSubmissions: vi.fn(),
+        onEdit: vi.fn(),
+        onArchive: vi.fn(),
+        canWrite: item => item.classId === "c1",
+      })
+    );
+    expect(html.match(/Düzenle/g)?.length).toBe(1);
+    expect(html.match(/>Arşivle</g)?.length).toBe(1);
+    expect(html.match(/Teslimleri işaretle/g)?.length).toBe(1);
+    expect(html.match(/>Teslimler</g)?.length).toBe(1);
+  });
+});

@@ -185,6 +185,9 @@ describe("PaymentsPage UI Davranışları (v1.4-06 · #277)", () => {
       })
     );
     expect(viewerHtml).not.toContain("Yeni plan");
+    // Görevli öğretmene veliye yazılmış not gösterilmez.
+    expect(teacherHtml).not.toContain("öğrencinizin");
+    expect(teacherHtml).toContain("tahsilat operasyonunu");
 
     const nonAdminRoles: Role[] = ["student", "parent"];
     for (const role of nonAdminRoles) {

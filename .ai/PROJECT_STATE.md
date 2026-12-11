@@ -241,9 +241,11 @@ client/src/
 │   ├── guardianAccountService.ts # Veli hesabı (G1b-1): öğrenci ya da yönetici açar (`create-guardian-account`), durum okuma; kartı `components/education/GuardianAccountCard.tsx`
 │   ├── memberService.ts    # Kurum üyeleri: listeleme, şifre sıfırlama ve "İlk girişe döndür" (G1a), üye oluşturma, şubeler.
 │                           #   Giriş numarası kurulumu ve sıralama saf fonksiyonlarda
-│   ├── staffDutyService.ts # Görevlendirme (GH5): yöneticinin öğretmene verdiği görevler (`staff_duties_of`, `assign_staff_duty`, `remove_staff_duty`); Y1'den (2026-12-11) beri ödeme görevleri yetki verir; diğerleri Y2/Y3'e kadar kayıt. Kendi görevleri: `my_staff_duties` (`loadMyDuties`). Ekranı `pages/SettingsDutiesSection.tsx`
+│   ├── staffDutyService.ts # Görevlendirme (GH5): yöneticinin öğretmene verdiği görevler (`staff_duties_of`, `assign_staff_duty`, `remove_staff_duty`); Y1'den (2026-12-11) beri ödeme görevleri, Y2'den beri tüm sınıflar görevi (yalnız okuma) yetki verir; duyuru ve program Y3'e kadar kayıt. Kendi görevleri: `my_staff_duties` (`loadMyDuties`). Ekranı `pages/SettingsDutiesSection.tsx`
 │   ├── dutyAccess.ts       # Y1: görevin arayüz karşılığı (`paymentAccessFor`: none/view/manage/admin). Yalnız deneyim; yetki SQL'de
-│   └── useMyDuties.ts      # Y1: öğretmenin kendi geçerli görevleri (React Query); okunamazsa boş liste, menü açılmaz
+│   ├── useMyDuties.ts      # Y1: öğretmenin kendi geçerli görevleri (React Query); okunamazsa boş liste, menü açılmaz
+│   ├── teachingScope.ts    # Y2: öğretmenin YAZABİLDİĞİ kapsam (`my_teaching_scope`: okuttuğu sınıf ve öğrenciler); `canWriteClass` / `canWriteStudent`. Bağlamı `components/education/teachingScopeContext.ts`
+│   └── useMyTeachingScope.ts # Y2: kapsamı yalnız tüm sınıflar görevli öğretmende okur; diğerlerinde `null` (sınır yok), okunurken boş (düğmeler kapalı)
 ├── platform/               # Platform operatörü paneli — dershane ağacından ayrı
 │   ├── PlatformShell.tsx   # Kabuk, sekmeler, boş durum
 │   ├── tabs.ts             # Sekme tanımları

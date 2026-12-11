@@ -38,6 +38,8 @@ import {
   type ExamAbsence,
 } from "@/education/examAbsenceService";
 import { isNetExam } from "@/education/examScoring";
+import { useTeachingScope } from "../teachingScopeContext";
+import { canWriteClass } from "@/organization/teachingScope";
 
 export type ExamDetailViewProps = {
   role: Role;
@@ -97,6 +99,7 @@ export function ExamDetailView({
   const activeDemo = isDemoMode && isDemo;
   const isPersonal = role === "student" || role === "parent";
   const canManageExams = role === "admin" || role === "teacher";
+  const teachingScope = useTeachingScope();
 
   // Sınıfsız (şube/kurum geneli) sınavda liste uzun: sınıfa göre süzme (1.5).
   // Yalnız çizimi süzer; girilen değerler ve kayıt bütün listeyle çalışır.
@@ -174,6 +177,10 @@ export function ExamDetailView({
         : [],
     [activeExam, sheet?.students]
   );
+  // Y2: görevle görünen ama okutulmayan sınıfın sınavında düzenleme, sonuç ve
+  // "girmedi" düğmesi yok (yalnız deneyim; karar kurallarda).
+  const canEditActiveExam =
+    canManageExams && canWriteClass(teachingScope, activeExam?.classId);
   const visibleStudents = useMemo(
     () =>
       (sheet?.students ?? []).filter(
@@ -589,7 +596,7 @@ export function ExamDetailView({
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="slate">{examScopeLabel(activeExam)}</Badge>
                 <Badge tone="blue">Kayıtlı Sınav</Badge>
-                {canManageExams ? (
+                {canEditActiveExam ? (
                   <>
                     <button
                       type="button"
@@ -659,7 +666,7 @@ export function ExamDetailView({
                   </label>
                 ) : null}
               </div>
-              {canManageExams &&
+              {canEditActiveExam &&
               !isPersonal &&
               !isNetExam(activeExam.netPenalty) ? (
                 <button
@@ -720,7 +727,7 @@ export function ExamDetailView({
                     : null
                 }
                 averageLabel={examAverageLabel(activeExam)}
-                canEdit={canManageExams && !isPersonal}
+                canEdit={canEditActiveExam && !isPersonal}
                 onSaved={onSaved}
                 onDirtyChange={onDirtyChange}
                 organizationId={organizationId}
@@ -757,7 +764,7 @@ export function ExamDetailView({
                                 studentId={student.studentId}
                                 studentName={student.studentName}
                                 absence={absences.get(student.studentId)}
-                                canEdit={canManageExams && !isPersonal}
+                                canEdit={canEditActiveExam && !isPersonal}
                                 hasResult={
                                   (
                                     initialScores[student.studentId] ?? ""
@@ -775,7 +782,7 @@ export function ExamDetailView({
                               <span className="text-xs font-bold text-amber-700">
                                 Girmedi
                               </span>
-                            ) : canManageExams && !isPersonal ? (
+                            ) : canEditActiveExam && !isPersonal ? (
                               <div className="flex items-center justify-end gap-1.5">
                                 <input
                                   type="number"

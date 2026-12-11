@@ -28,6 +28,7 @@ import {
   type FeedKind,
 } from "@/education/feedService";
 import type { Role } from "../types";
+import { useWritableClasses } from "../teachingScopeContext";
 
 export type FeedPostFormDialogProps = {
   open: boolean;
@@ -44,10 +45,12 @@ export function FeedPostFormDialog({
   onOpenChange,
   organizationId,
   role,
-  classes,
+  classes: allClasses,
   post,
   onDone,
 }: FeedPostFormDialogProps) {
+  // Y2: görevle görünen ama okutulmayan sınıfta yazma düğmesi yok (yalnız deneyim; karar kurallarda).
+  const classes = useWritableClasses(allClasses);
   const queryClient = useQueryClient();
   const isEditing = Boolean(post?.id);
 

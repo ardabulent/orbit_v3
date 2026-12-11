@@ -15,6 +15,8 @@ import { HomeworkCreateDialog } from "./HomeworkCreateDialog";
 import { HomeworkSubmissionsDialog } from "./HomeworkSubmissionsDialog";
 import { StaffHomeworkList } from "./StaffHomeworkList";
 import { StudentHomeworkView } from "./StudentHomeworkView";
+import { useTeachingScope } from "../teachingScopeContext";
+import { canWriteClass } from "@/organization/teachingScope";
 
 export type HomeworkPageProps = {
   role: Role;
@@ -61,6 +63,7 @@ export function HomeworkPage({
 
   const visible = filterHomeworkForRole(homework, role, activeDemo);
   const canManage = role === "teacher" || role === "admin";
+  const teachingScope = useTeachingScope();
 
   const handleEdit = (item: Homework) => {
     if (onEdit) {
@@ -182,6 +185,7 @@ export function HomeworkPage({
           onManageSubmissions={setSubmissionsHomework}
           onEdit={handleEdit}
           onArchive={item => void handleArchive(item)}
+          canWrite={item => canWriteClass(teachingScope, item.classId)}
         />
       ) : !activeDemo ? (
         // Öğrenci/veli: her ödevde kendi durumu.

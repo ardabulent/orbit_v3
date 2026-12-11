@@ -29,7 +29,8 @@ import { formatTrDate } from "@/education/trDate";
  * öğretmene görev verir: ödemeleri görür / yönetir, tüm sınıfları görür,
  * kurum geneline duyuru, ders programını düzenler; kurum ya da şube; bitiş
  * tarihi. Görev kaydedilir ve denetim kaydına düşer. Y1'den (2026-12-11) beri
- * ödeme görevleri yetki verir; diğerleri Y2/Y3'e kadar yalnız kayıttır.
+ * ödeme görevleri, Y2'den beri tüm sınıflar görevi yetki verir; duyuru ve ders
+ * programı görevleri Y3'e kadar yalnız kayıttır.
  * Ekranın başındaki not bunu söyler. Yetki kararı sunucuda.
  */
 export function SettingsDutiesSection() {
@@ -65,8 +66,11 @@ export function SettingsDutiesSection() {
           Ödeme görevleri yetki verir: öğretmen kapsamındaki öğrencilerin
           ödemelerini Kayıt ve Ödemeler sekmesinde görür; yönetme görevinde plan
           açar, düzenler ve ödendi işaretler. Plan arşivleme ve hatırlatma ayarı
-          yöneticidedir. Diğer görevler henüz yalnız kayıttır; yetkiye dönüşünce
-          bu not güncellenecek.
+          yöneticidedir. Tüm sınıflar görevi, kapsamdaki bütün sınıfların
+          öğrencilerini, yoklamasını, ödevlerini, sınavlarını, programını ve
+          takip notlarını gösterir; yalnız görür, yazamaz. Duyuru ve ders
+          programı görevleri henüz yalnız kayıttır; yetkiye dönüşünce bu not
+          güncellenecek.
         </p>
       </div>
 

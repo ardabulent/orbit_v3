@@ -253,7 +253,8 @@ export function PaymentsPage({
 
       <p className="mt-4 rounded-xl border border-blue-100 bg-blue-50/50 px-4 py-3 text-[10px] leading-5 text-blue-800">
         <strong>Not:</strong>{" "}
-        {role === "admin"
+        {/* Y1: ödeme görevli öğretmen kurum tarafındadır; veliye yazılmış not ona gösterilmez. */}
+        {role === "admin" || role === "teacher"
           ? "Bu alan eğitim kurumu tahsilat operasyonunu takip eder; resmi muhasebe veya e-Fatura kaydı oluşturmaz."
           : "Bu alan öğrencinizin kayıt ve taksit ödeme planını gösterir; ödemeleriniz kurum muhasebesi tarafından işlenir."}
       </p>
