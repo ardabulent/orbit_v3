@@ -73,6 +73,9 @@ export const educationKeys = {
     ["education", "answerSheet", { examId, studentId }] as const,
   answerSheetStudents: (examId: string) =>
     ["education", "answerSheetStudents", { examId }] as const,
+  /** Konu dağılımı (KB1): sınavın bütün bölüm/kitapçık dağılımları. */
+  examTopicMaps: (examId: string) =>
+    ["education", "examTopicMaps", { examId }] as const,
   examsWithSheet: (studentId: string) =>
     ["education", "examsWithSheet", { studentId }] as const,
   mistakeEntries: (studentId: string) =>
