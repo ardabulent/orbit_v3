@@ -88,6 +88,8 @@ export const educationKeys = {
     ["education", "aiInsightsEnabled", { organizationId }] as const,
   institutionAiInsight: (organizationId: string) =>
     ["education", "institutionAiInsight", { organizationId }] as const,
+  similarQuestions: (entryId: string) =>
+    ["education", "similarQuestions", { entryId }] as const,
   /** Konu tablosu (KB3): denemede konu konu toplam; süzgeç öğrenci listesi. */
   examTopicSuccess: (examId: string, studentIds: readonly string[] | null) =>
     ["education", "examTopicSuccess", { examId, studentIds }] as const,

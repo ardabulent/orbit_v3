@@ -66,8 +66,12 @@ export function MistakeEntryCard({
           {entry.note}
         </p>
       ) : null}
-      {/* GH4: yapay zekâyla benzer soru (yalnız arayüz). */}
-      <AiSimilarQuestions />
+      {/* 6.6 / YZ3: yapay zekâyla benzer soru; üretmek yalnız sahibine. */}
+      <AiSimilarQuestions
+        entryId={entry.id}
+        hasPhoto={entry.photoPath !== null}
+        canGenerate={canEdit}
+      />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-[10px] text-slate-400">
           {formatTrDate(orbitLocalDate(entry.createdAt))}

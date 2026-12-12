@@ -466,6 +466,10 @@ verify_jwt = false
 [functions.ai-institution-insight]
 verify_jwt = false
 
+# 6.6 / YZ3 (2026-12-13): YZ benzer soru; kimliği içeride doğrular (C2c kalıbı).
+[functions.ai-similar-questions]
+verify_jwt = false
+
 [functions.remove-member]
 verify_jwt = false
 
