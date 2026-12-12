@@ -18,3 +18,6 @@ export {
   type SupabaseClient,
 } from "npm:@supabase/supabase-js@2.119.2";
 export { z } from "npm:zod@4.6.7";
+// 6.6 (2026-12-12, kurum sahibi onayı): Claude'a giden istekler için resmî
+// kütüphane. Yalnız `ai-*` fonksiyonları kullanır.
+export { default as Anthropic } from "npm:@anthropic-ai/sdk@1.20.0";

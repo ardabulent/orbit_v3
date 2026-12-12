@@ -229,6 +229,7 @@
 - Bir soru bir konuya aittir: dağılım bölüm ve kitapçık başına, konu adı serbest
 - Gelişim özeti kural cümleleriyle yazılır; kurum ortalaması öğretmene en az 5 sonuçla
 - İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar
+- Yapay zekâ: Claude, kurum başına aylık tavan, dışarıya adsız veri
 
 ---
 
@@ -6222,3 +6223,38 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - **Kubernetes:** 500 kullanıcı tek sunucuya sığar; tek kişilik ekibe bakım yükü getirir. Reddedildi; onlarca ayrı kurulum olursa yeniden konuşulur.
 - **Gitea:** CI dakika sorunu kendi çalıştırıcıyla çözülüyor; Gitea'yı işletmek ayrı bir bakım yükü. Reddedildi.
 - **Yalnız aydınlatma metninde yurt dışını yazmak:** KVKK md. 9'un aktarım şartının yerine geçmez. Veri Türkiye'de tutulur.
+
+---
+
+### Karar: Yapay zekâ: Claude, kurum başına aylık tavan, dışarıya adsız veri
+
+**Durum:** Kabul edildi · YZ1 öğrenci profil analizi (bu PR; anahtar bağlanana kadar yer tutucu). Sırada YZ2 kurum analizi, YZ3 benzer soru.
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent (beş soruda; dördünde önerilen seçenek)
+
+**Bağlam:** 6.6 pilot öncesine alınmıştı (2026-12-11). GH4 ile üç yapay zekâ kartı yalnız demoda arayüz olarak duruyordu. Başlamadan kurum sahibinin üç kararı gerekiyordu: sağlayıcı, aylık bütçe, KVKK (öğrenci verisinin dış hizmete gitmesi).
+
+**Karar (kurum sahibi):**
+
+1. **Sağlayıcı Anthropic Claude.** Resmî kütüphane `@anthropic-ai/sdk` eklendi (yalnız sunucu fonksiyonu kullanır).
+2. **Kurum başına aylık tavan 10 $** (ayrılma öncesi). Tavan dolunca Claude çağrılmaz, ay başında yeniden açılır.
+3. **Benzer soruyu yapay zekâ yazar,** en çok 3 (YZ3).
+4. **Soru fotoğrafı uyarıyla gönderilir:** kullanıcı onaylar; uyarı fotoğrafta ad olmaması gerektiğini söyler (YZ3). Aydınlatma metnine ayrıca satır eklenir (kurum sahibinin işi).
+5. **Öğrenci profil analizini öğrenci ve veli de görür,** yalnız öğretmen değil. Öğretmen (okuma kapsamı) ve yönetici analizi öğrenci ve veliden gizleyebilir.
+6. **API anahtarı en son bağlanır.** O güne kadar fonksiyon kuralla yazılmış bir yer tutucu analiz üretir ve ekranda "yer tutucu" yazar.
+
+**Teknik karar (ajan):**
+
+- **Dışarıya yalnız sayılar gider.** Fonksiyon veriyi çağıranın kendi yetkisiyle `student_progress_facts` ve `student_topic_success` üzerinden toplar; `buildInsightPayload` (`_shared/aiInsight.ts`) izin listesiyle kopyalar: deneme adı, tarih, net, ortalama, son 4 haftanın devam ve ödev sayıları, hedef net, en az 5 sorulu konuların doğru yüzdesi. Ad, numara, telefon, e-posta ve kimlik (uuid) yükte yoktur; birim testi bunu kilitler.
+- **Cevap gösterilmeden denetlenir** (`checkInsight`): biçim ve uzunluk (özet ≤400, en çok 3 güçlü yan, 3 konu, 5 plan maddesi), yargı ve teşhis sözcükleri yok (tembel, başarısız, dikkat eksikliği…), özet ve konu metinlerindeki her sayı yükte var (planda yalnız ≤100 tam sayı serbest). Geçmeyen analiz kaydedilmez; maliyeti yine yazılır.
+- **Model Haiku 5.5, düşük çaba, JSON şeması** (`output_config.format`). Gönderilen ve gelen metin loga ve veritabanına (harcama kaydına) yazılmaz; `ai_usage` yalnız token ve maliyet tutar.
+- **Önbellek 7 gün; yenileme yalnız personel, günde bir.** Gizlenmiş analiz varken yenisi yazılmaz (öğrenci yeniden üreterek gizlemeyi aşamasın).
+- **Kapı iki yerde:** özellik anahtarı `ai_insights` (C6b; kapalıyken kimse görmez, fonksiyon çalışmaz) ve RLS (görme kapsamı + gizleme + şifre kilidi). Saatlik sınır 30 (`internal_begin_function_call`).
+- **Tavan yapısaldır:** `organization_ai_budgets` kurum içeriği sayılmaz; satır yoksa 10 $.
+
+**Alternatifler:**
+
+- Analizi yalnız öğretmene göstermek (önerilendi): kurum sahibi öğrenci ve velinin de görmesini seçti; karşılığında gizleme düğmesi ve sıkı çıktı denetimi eklendi.
+- Fotoğrafı hiç göndermemek: "dışarıya yalnız adsız veri" ilkesine daha uygundu; kurum sahibi uyarı ve onayla göndermeyi seçti (YZ3).
+- Her istekte yeni analiz: maliyet ve tutarsızlık; 7 günlük önbellek seçildi.
+- Analizi Batch API ile gece toplu üretmek (yarı fiyat): kullanıcı düğmeye basınca beklemesin diye şimdilik anlık; hacim büyürse yeniden bakılır.

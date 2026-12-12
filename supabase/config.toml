@@ -458,6 +458,10 @@ verify_jwt = false
 [functions.erase-person]
 verify_jwt = false
 
+# 6.6 (2026-12-12): YZ öğrenci analizi; kimliği içeride doğrular (C2c kalıbı).
+[functions.ai-student-insight]
+verify_jwt = false
+
 [functions.remove-member]
 verify_jwt = false
 
