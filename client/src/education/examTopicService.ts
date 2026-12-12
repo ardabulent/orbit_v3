@@ -119,3 +119,75 @@ export async function loadTopicSuggestions(
     .map(row => String(row.topic ?? ""))
     .filter(Boolean);
 }
+
+// ---------------------------------------------------------------------------
+// KB2: öğrencinin konu konu başarısı (`student_topic_success`, invoker —
+// görünürlük cevap kâğıdının kuralı).
+// ---------------------------------------------------------------------------
+
+export type TopicSuccess = {
+  subject: string;
+  topic: string;
+  questions: number;
+  correct: number;
+  wrong: number;
+  blank: number;
+  exams: number;
+};
+
+export type StudentTopicSuccess = {
+  topics: TopicSuccess[];
+  /** Konu hesabına giren deneme sayısı. */
+  examsCounted: number;
+  /** Cevap kâğıdı olup konu dağılımı girilmemiş deneme sayısı. */
+  examsWithoutMap: number;
+};
+
+export function readTopicSuccess(value: unknown): StudentTopicSuccess {
+  const row = (value ?? {}) as Record<string, unknown>;
+  const topics = Array.isArray(row.topics) ? row.topics : [];
+  return {
+    topics: topics.map(item => {
+      const t = (item ?? {}) as Record<string, unknown>;
+      return {
+        subject: String(t.subject ?? ""),
+        topic: String(t.topic ?? ""),
+        questions: Number(t.questions ?? 0),
+        correct: Number(t.correct ?? 0),
+        wrong: Number(t.wrong ?? 0),
+        blank: Number(t.blank ?? 0),
+        exams: Number(t.exams ?? 0),
+      };
+    }),
+    examsCounted: Number(row.exams_counted ?? 0),
+    examsWithoutMap: Number(row.exams_without_map ?? 0),
+  };
+}
+
+/** Doğru oranı, yüzde, tam sayı. Soru yoksa 0. */
+export function successRate(topic: TopicSuccess): number {
+  return topic.questions > 0
+    ? Math.round((topic.correct / topic.questions) * 100)
+    : 0;
+}
+
+/** En zayıf konu önce; eşitlikte daha çok soru soran (daha güvenilir) önce. */
+export function weakestFirst(topics: readonly TopicSuccess[]): TopicSuccess[] {
+  return [...topics].sort(
+    (a, b) =>
+      a.correct / Math.max(a.questions, 1) -
+        b.correct / Math.max(b.questions, 1) ||
+      b.questions - a.questions ||
+      a.topic.localeCompare(b.topic, "tr")
+  );
+}
+
+export async function loadStudentTopicSuccess(
+  studentId: string
+): Promise<StudentTopicSuccess> {
+  const { data, error } = await supabase.rpc("student_topic_success", {
+    target_student_id: studentId,
+  });
+  if (error) throw new Error(translateExamError(error), { cause: error });
+  return readTopicSuccess(data);
+}

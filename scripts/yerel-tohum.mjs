@@ -359,6 +359,40 @@ async function tohumla() {
     ]),
   });
 
+  // KB2 (2026-12-12): Türkçe bölümünün optik kâğıtları (A kitapçığı,
+  // netlerle tutarlı: önce doğrular, sonra yanlışlar, kalan boş) ve tek
+  // kitapçık konu dağılımı. Hatalar sona yığıldığı için "Dil Bilgisi" en
+  // zayıf konu çıkar.
+  const anahtarTur = "ABCDE".repeat(8);
+  const yanlisi = harf =>
+    "ABCDE"["ABCDE".indexOf(harf) === 4 ? 0 : "ABCDE".indexOf(harf) + 1];
+  const kagit = (dogru, yanlis) =>
+    Array.from(anahtarTur, (harf, i) =>
+      i < dogru ? harf : i < dogru + yanlis ? yanlisi(harf) : " "
+    ).join("");
+  await rpc("deneme cevap kâğıtları", ADM, "record_exam_answer_sheets", {
+    target_exam_id: deneme.id,
+    answer_keys: [
+      { section_id: bolumTur.id, booklet: "A", answers: anahtarTur },
+    ],
+    sheets: netler.map(([no, , , td, ty]) => ({
+      section_id: bolumTur.id,
+      student_id: ogr[no],
+      booklet: "A",
+      answers: kagit(td, ty),
+    })),
+  });
+  await rpc("deneme konu dağılımı", ADM, "save_exam_topic_map", {
+    target_section_id: bolumTur.id,
+    target_booklet: "",
+    new_ranges: [
+      { first: 1, last: 10, topic: "Sözcükte Anlam" },
+      { first: 11, last: 20, topic: "Cümlede Anlam" },
+      { first: 21, last: 30, topic: "Paragraf" },
+      { first: 31, last: 40, topic: "Dil Bilgisi" },
+    ],
+  });
+
   // Ödeme: Deniz için üç taksit, ilki ödenmiş.
   const plan = await rpc("ödeme planı", ADM, "save_payment_plan", {
     p_organization_id: org,

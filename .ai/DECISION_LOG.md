@@ -6124,7 +6124,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: Bir soru bir konuya aittir: dağılım bölüm ve kitapçık başına, konu adı serbest
 
-**Durum:** Kabul edildi · KB1 konu dağılımı girişi; KB2 öğrencinin konu başarısı ve KB3 sınıfın konu tablosu sırada
+**Durum:** Kabul edildi · KB1 #665 konu dağılımı girişi; KB2 öğrencinin konu başarısı (öğrenci/veli sınav ekranı, Takip profili); KB3 sınıfın konu tablosu sırada
 **Tarih:** 2026-12-12
 **Onaylayan:** Arda Bülent (beş soruda önerilen seçenekler)
 
@@ -6142,6 +6142,8 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 - **Bölüm ve kitapçık başına tek satır** (`exam_topic_maps.ranges`, aralık listesi). Kaydetmek satırı değiştirir, boşaltmak boş liste yazar; göçte veri silen komut yoktur. Aralıklar artan sırada, örtüşmeden ve soru sayısı içinde olmalı (`save_exam_topic_map` denetler); her soruya konu yazmak şart değildir.
 - **Yetki sonuç girişiyle aynı** (yönetici ya da sınavın sınıfını okutan öğretmen). Okuma: yönetici, sınıfın öğretmeni ve sınavda görebildiği bir cevap kâğıdı olan herkes (kâğıdın kendi kuralıyla).
+- **Hesap çağıranın yetkisiyle çalışır** (`student_topic_success`, invoker): kâğıt, anahtar ve dağılım kendi okuma kurallarıyla süzülür; ayrı yetki kuralı yok, kimse görmediği öğrencinin sonucunu bu yoldan okuyamaz.
+- **Tek kitapçıklı bölümde "tek kitapçık" dağılımı kullanılır** (anahtar en çok bir kitapçıklıysa): dağılım optik aktarımdan önce girilmiş olabilir, tek kitapçıkta sıra belirsiz değildir. Birden çok kitapçıkta her kâğıt yalnız kendi kitapçığının dağılımıyla sayılır.
 - **Konu başarısı yalnız optikten soru soru cevaplı denemelerde çıkar;** netleri elle girilmiş denemede soru bilgisi yoktur, ekran bunu açıkça söyler.
 
 **Alternatifler:**
