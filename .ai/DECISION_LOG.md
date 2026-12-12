@@ -228,6 +228,7 @@
 - Kişinin verisi silinir, kaydı adsız kalır
 - Bir soru bir konuya aittir: dağılım bölüm ve kitapçık başına, konu adı serbest
 - Gelişim özeti kural cümleleriyle yazılır; kurum ortalaması öğretmene en az 5 sonuçla
+- İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar
 
 ---
 
@@ -4344,6 +4345,8 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 
 **Karar:** Şimdilik Supabase / Frankfurt ile devam edilir. Bu madde ajanlar tarafından tekrar karar sorusu olarak açılmaz.
 
+> **Sonradan düzeltme (2026-12-12):** tetikleyicilerden biri gerçekleşti. İlk müşterinin sistemi Türkiye'de, kendi sunucusunda kurulacak ("İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar"). ORBIT'in kendi canlısı ve demosu için bu karar değişmedi.
+
 **Yeniden açan tetikleyiciler:** avukat görüşünün yurt dışı aktarımı engellemesi, bir müşterinin yurt içi barındırma şartı, ya da kendi sunucuya (Hetzner) taşınma kararı (`AGENTS.md` kısıt 6). KVKK aydınlatma metni ve envanter işi ayrıca sürer; bu karar onun yerine geçmez.
 
 ---
@@ -6189,3 +6192,33 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - Yapay zekâyla yazılmış özet: maliyet, KVKK (çocuk verisi) ve veliye açıklanabilirlik kurallı yoldan yana (analiz 2026-11-30); 6.6 ayrıca konuşulacak.
 - **Kurum ortalaması yalnız kurum ya da şube geneli denemede** (`report_institution_exam_averages`, `security definer`). Sınıfa özel denemenin bütün sonuçları zaten o sınıfındır; ikinci sayı yeni bilgi taşımaz ve "kurum" diye etiketlenmesi yanıltır, bu yüzden listelenmez. Denemeyi görebilen öğretmen ve yönetici çağırır, öğrenci ve veli satır almaz. Ekranda yalnız öğretmene gösterilir (yönetici zaten kurumun tamamını görüyor).
 - Cümleleri SQL'de üretmek: metin ve sıra değişikliği her seferinde göç ister; sayılar sunucuda, metin istemcide daha ucuz.
+
+---
+
+### Karar: İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar
+
+**Durum:** Kabul edildi · uygulama ROADMAP §4.27 "Sıra kararı (2026-12-12) — ilk müşteri" (M0–M5)
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent (_"Mülkiyette C mantıklı"_; ayrı sunucu: _"bu tamamen onların sistemi olacağı için benim ileride abonelik vereceğim sistemden farklı olmalı"_)
+
+**Bağlam:** İlk müşteriyle doğrudan satış anlaşması yapıldı: tek seferlik bedel ve aylık bakım; sistem müşterinin olacak, kurum sahibi bakımını yapacak. Müşteri ~300 öğrencili (sınavda 500) çevrim içi bir kurum; teslimde telefon uygulaması ve yapay zekâ istiyor. Müşterinin adı, bedeller ve sözleşme maddeleri depoya yazılmaz (`AGENTS.md` kısıt 1). Kurum sahibinin ilk önerisi geliştirmenin müşteriye özel bir dalda yapılmasıydı; ayrıca Kubernetes, Gitea ve Türkiye'de sunucu soruldu.
+
+**Karar (kurum sahibi):**
+
+1. **Mülkiyet "C modeli":** ORBIT kurum sahibinindir ve abonelik ürünü olarak gelişmeye devam eder. Belirli bir tarihte ("ayrılma") ORBIT'in o günkü sürümü müşteriye süresiz kullanım ve değiştirme lisansıyla geçer; ayrılmadan sonra müşteri için müşterinin deposunda yazılanlar müşterinindir. Hata ve güvenlik düzeltmeleri iki yönde taşınabilir. Müşterinin ürünü kendi adıyla çıkar; "ORBIT" adı kullanılmaz.
+2. **Ayrı depo, ayrı kurulum:** müşterinin kodu müşterinin GitHub hesabındaki gizli bir depoda, sistemi Türkiye'de müşterinin sunucusunda çalışır. Masrafları müşteri öder.
+3. **Ortak sunucu (kurum sahibi ve ailesinden biri):** CI çalıştırıcısı, Coolify, prova ve otomasyonlar için. **Hiçbir kurumun verisi ve yedeği bu sunucuda tutulmaz.**
+
+**Teknik karar (ajan):**
+
+- **Kişisel veri Türkiye'de.** Müşterinin veritabanı ve dosyaları Türkiye'de, Supabase'in kendi kurulan sürümüyle çalışır; yetki SQL'de olduğu için kod değişmez (kısıt 6). Yurt dışındaki yardımcı hizmetlere (e-posta, robot doğrulama, anlık bildirim) en az veri gider. Yapay zekâya kimlik bilgisi gitmez, yalnız adsızlaştırılmış sonuçlar gider. API alan adı Cloudflare vekilinden geçmez; statik arayüz geçebilir.
+- **Ortak sunucunun sınırı:** ağır test işleri orada koşar, gizli anahtar kullanan dağıtım işleri GitHub'ın kendi sunucularında kalır (sunucuda root yetkisi iki kişide). Kendi çalıştırıcı herkese açık bir depoya bağlanmaz: dışarıdan açılan bir PR sunucuda kod çalıştırabilir; depo çalıştırıcıyla aynı gün gizliye alınır. Ortak sunucudaki Coolify müşterinin canlı sunucusunu yönetmez (root anahtarı taşımaz).
+- **Telefon uygulaması** web uygulamasının sarmalanmasıyla yapılır (Capacitor; yeni bağımlılık olduğu için zamanı gelince ayrıca onay). Apple'ın şartı olarak uygulama içinden hesap silme talebi ve anlık bildirim eklenir.
+
+**Alternatifler:**
+
+- **Müşteriye özel dal, kod tek depoda:** dal zamanla ikinci bir ürüne dönüşür; her düzeltme iki yere taşınır. Asıl engel hukuki: müşteriye ait kodla ORBIT aynı depoda karışır. Reddedildi; ayrı depo bu bedeli bilinçli ve sözleşmeli hale getirir.
+- **Müşteriyi bugünkü canlıya bir kurum olarak eklemek:** en ucuzu, ama "sistem onların" ve KVKK ayrımıyla çelişiyor; veri Frankfurt'ta kalır. Reddedildi.
+- **Kubernetes:** 500 kullanıcı tek sunucuya sığar; tek kişilik ekibe bakım yükü getirir. Reddedildi; onlarca ayrı kurulum olursa yeniden konuşulur.
+- **Gitea:** CI dakika sorunu kendi çalıştırıcıyla çözülüyor; Gitea'yı işletmek ayrı bir bakım yükü. Reddedildi.
+- **Yalnız aydınlatma metninde yurt dışını yazmak:** KVKK md. 9'un aktarım şartının yerine geçmez. Veri Türkiye'de tutulur.

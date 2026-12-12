@@ -147,6 +147,8 @@ Kurum sahibi Hetzner'e Coolify ile şimdiden geçmeyi sordu. Karar: **canlı Sup
 - **Geçiş şartları prova sonunda rakamla yazılır.** Örnek biçim: Supabase aylık faturası X'i geçerse, kurum sayısı N'yi geçerse ya da Pro'nun bağlantı sınırı ek ücretle bile yetmezse.
 - **Arayüz Cloudflare'de kalır** (C1b). Sunucu düşse de sayfa açılır.
 
+> **Sonradan düzeltme (2026-12-12):** H1 provası kurum sahibinin ortak sunucusunda yapılacak (ROADMAP §4.27 "Sıra kararı (2026-12-12) — ilk müşteri", M1). Kendi kurulan Supabase artık yalnız bir prova değil: ilk müşterinin canlısı Türkiye'de bu yolla çalışacak (M3). Bu yüzden yukarıda Supabase'in "görünmeden yaptığı işler" diye sayılanlar (noktasal yedek, dosya yedeği, sürüm güncellemesi, fonksiyon dağıtımı, göç uygulama) o kurulum için bakım işi olarak yazılır. Ortak sunucuda hiçbir kurumun verisi ve yedeği tutulmaz.
+
 ### 5.2 İzleme ve hata kaydı: neyin nerede tutulduğu (A3, 2026-12-05)
 
 Kurum sahibi istedi (2026-12-05): sistem bir gün başka bir yere taşınırsa izleme ve hata kaydı eksiksiz götürülebilsin. Her parçanın **yeri**, **ne tuttuğu**, **kimin kurduğu** ve **taşınırken ne yapılacağı** aşağıda. Panel ayarlarının adım adım hâli `PLATFORM_SETTINGS.md` §3.8'de, kararlar `DECISION_LOG.md`'de ("A3 izleme", "A3c hata özeti", "A3c-3 hatanın sebebi").
