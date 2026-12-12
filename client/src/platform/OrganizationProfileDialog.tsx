@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { CredentialsPanel } from "@/components/credentials/CredentialsPanel";
 import { OrganizationClosureSection } from "./OrganizationClosureSection";
 import { SetupAccessSection } from "./SetupAccessSection";
+import { OrganizationFeaturesSection } from "./OrganizationFeaturesSection";
 import { describeContent, totalContentRows } from "./organizationContent";
 import { useOrganizationStats } from "./platformQueries";
 import {
@@ -423,6 +424,9 @@ export function OrganizationProfileDialog({
               </p>
             </div>
           </section>
+
+          {/* C6b: yeni özellik önce bu kurumda açılır. */}
+          <OrganizationFeaturesSection organizationId={organization.id} />
 
           {/* K2b: süreli, denetlenen, kurumun gördüğü kurulum erişimi. */}
           <SetupAccessSection

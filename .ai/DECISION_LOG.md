@@ -224,6 +224,7 @@
 - İki adımlı giriş herkes için isteğe bağlı; açanın kodsuz oturumu ortak kilitten kilitli
 - Sunucu fonksiyonları yeni tip anahtarı okur ve platformun jeton denetimine yaslanmaz
 - Kademeli yayın: `main` demoya, `canli` canlıya; her yeni göç geri alma notu taşır
+- Kurum bazında özellik anahtarı: katalog yalnız göçle dolar, açan platform operatörü, kapı SQL'de
 
 ---
 
@@ -6054,3 +6055,33 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - GitHub Actions'tan onaylı "Yayınla" işi: Supabase ve Cloudflare için güçlü yeni jetonlar GitHub'a girer, sağlayıcı entegrasyonları kapanır, her yayın dakika harcar. Reddedildi.
 - Etiketle yayın: sağlayıcılar etiketi izlemiyor.
 - Göçler için geri alma dosyası (`down.sql`): Supabase uygulamıyor; not + yeni göç daha dürüst.
+
+---
+
+### Karar: Kurum bazında özellik anahtarı: katalog yalnız göçle dolar, açan platform operatörü, kapı SQL'de
+
+**Durum:** Kabul edildi · C6b
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent ("Şimdi kur", aynı günün kademeli yayın kararıyla)
+
+**Bağlam:** Kademeli yayın kodu canlıya kontrollü götürür ama canlıya giden kod bütün kurumlarda aynı anda çalışır. Yeni bir özelliğin (4.22, konu bazlı başarı, yapay zekâ) önce pilot kurumda denenmesi için kodun canlıda olup özelliğin yalnız seçilen kurumda açık olması gerekiyor.
+
+**Karar:**
+
+1. **Katalog göçle dolar.** `features` tablosunu yalnız göçler yazar; her yeni özellik kendi göçünde kendi satırını ekler. Panel özellik uyduramaz, yalnız var olanı açıp kapatır. Örnek satır (`yerel_ornek`) yalnız yerel tohumda vardır; canlı ve demo katalogları bugün boştur.
+2. **Varsayılan kapalı.** `organization_features`'ta satır varsa özellik o kurumda açıktır, yoksa kapalı. Bilinmeyen durumda kilitli tarafta kalınır.
+3. **Kapı SQL'de.** Özelliğin sunucu fonksiyonları `organization_feature_enabled(kurum, anahtar)` sorar. Çağıran o kurumun etkin üyesi değilse cevap her zaman `false`: başka kurumun hangi özelliği kullandığı sızmaz. İstemcide gizleme yalnız deneyimdir.
+4. **Açan platform operatörü.** Aç/kapa yalnız kilitsiz platform operatörünün işidir: platform paneli → kurum profili → "Özellikler". Her değişiklik platform denetim kaydına yazılır (`platform.feature_enabled` / `platform.feature_disabled`); zaten istenen durumdaysa kayıt yazılmaz. Kurum kendi özelliğini açamaz.
+5. **Yapısal kayıt.** Özellik kaydı kurum içeriği sayılmaz: kurum boşaltılırken engel olmaz, kurum silinince birlikte gider.
+6. **İstemci kancası ilk özellikle gelir.** Bugün kullanan bir ekran yok; ekranın özelliği sorduğu kanca, ilk özellikle aynı PR'da yazılır (kopuk kod yazılmaz).
+
+**Bilinen:**
+
+- Bir özellik herkese açılınca katalog satırı ve kapı kalkar. Bu, ayrı bir göçle ve ayrı bir yayında yapılır.
+- Demo veritabanının katalogu da göçle dolar. Demoda bir özelliği göstermek için demo operatörü onu orada açar.
+
+**Alternatifler:**
+
+- Hazır özellik anahtarı hizmeti (LaunchDarkly, Vercel Flags vb.): yeni sağlayıcı ve dış istek; yetki SQL'de kalmaz. Reddedildi (kısıt 6).
+- Kurum ayarları JSON'unda bayrak: kimin ne zaman açtığı kaydı tutulmaz, katalog denetlenmez.
+- Ortam değişkeniyle açma: kurum bazında değil, bütün canlı için.

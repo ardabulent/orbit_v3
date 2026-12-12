@@ -259,6 +259,7 @@ client/src/
 │   ├── PlatformOrganizations.tsx / OrganizationCreateDialog.tsx
 │   ├── OrganizationProfileDialog.tsx # Kurum profili ve şifre sıfırlama
 │   ├── SetupAccessSection.tsx / setupAccessService.ts # Kurulum erişimi (K2b): başlat (sözleşme bilgisi), kuruma geç, 7 gün uzat, teslim et
+│   ├── OrganizationFeaturesSection.tsx / organizationFeaturesService.ts # Kurum profilinde "Özellikler": katalogdaki özelliği bu kurumda aç/kapa, denetim kaydına (C6b, 2026-12-12)
 │   ├── OrganizationClosureSection.tsx # Kurumu kapatma, yeniden açma, 30 gün sonra boşaltma (ana plan 2.5, 2026-10-25)
 │   ├── organizationContent.ts # İçerik tablolarının Türkçe adları; sayaç, boşaltma onayı ve denetim kaydı ayrıntısı
 │   ├── PlatformOperators.tsx / PlatformAuditLog.tsx

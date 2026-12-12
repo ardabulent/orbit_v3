@@ -81,6 +81,18 @@ denenir → hemen Yayın PR'ı. `canli`'ya doğrudan düzeltme yapılmaz.
 Ekran geri alınıp veritabanı yeni kalırsa ikisi uyuşmayabilir. Göç içeren bir
 yayında Cloudflare geri alması yerine yukarıdaki üçüncü satır izlenir.
 
+## Yeni özelliği önce bir kurumda açmak (C6b)
+
+Kod canlıya gider ama özellik kapalı kalır; platform operatörü seçilen kurumda açar.
+
+1. Özelliğin göçü katalog satırını ekler:
+   `insert into public.features (key, label, description) values ('konu_basarisi', 'Konu bazlı başarı', '...');`
+2. Özelliğin sunucu fonksiyonları kapıyı sorar:
+   `if not public.organization_feature_enabled(kurum, 'konu_basarisi') then raise exception ... using errcode = '42501'; end if;`
+3. Ekran aynı soruyu sorup özelliği gizler (yalnız deneyim; sınır sunucudadır).
+4. Yayından sonra: platform paneli → kurum profili → **Özellikler** → pilot kurumda aç. Denetim kaydına düşer.
+5. Herkese açılınca katalog satırı ve kapı ayrı bir göçle ve ayrı bir yayında kalkar.
+
 ## Göç yazma kuralı
 
 Her yeni göç (`20270120000000` sonrası) başında bir **`-- GERİ ALMA:`**

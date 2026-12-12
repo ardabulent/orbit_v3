@@ -47,6 +47,19 @@ export function platformActionDetail(
     const not = typeof metadata.note === "string" ? metadata.note : "";
     return [numara, not].filter(Boolean).join(" · ") || null;
   }
+  if (
+    action === "platform.feature_enabled" ||
+    action === "platform.feature_disabled"
+  ) {
+    // C6b: özelliğin adı ve kurum.
+    const ozellik =
+      typeof metadata.feature_label === "string" ? metadata.feature_label : "";
+    const kurum =
+      typeof metadata.organization_name === "string"
+        ? metadata.organization_name
+        : "";
+    return [ozellik, kurum].filter(Boolean).join(" · ") || null;
+  }
   if (action !== "platform.retention_purged") return null;
   const parts: [string, string][] = [
     ["messages", "mesaj"],
@@ -83,4 +96,6 @@ export const PLATFORM_ACTION_LABELS: Record<string, string> = {
   "platform.setup_access_closed": "Kurulum erişimi kapandı",
   "platform.organization_purged": "Kurum boşaltıldı (içerik kalıcı silindi)",
   "platform.second_factor_reset": "İki adımlı giriş sıfırlandı (destek)",
+  "platform.feature_enabled": "Kurumda özellik açıldı",
+  "platform.feature_disabled": "Kurumda özellik kapatıldı",
 };

@@ -244,6 +244,23 @@ export async function operatoruHazirla() {
 }
 
 /**
+ * Kurum bazında özellik anahtarının (C6b) denenebilmesi için katalogda tek
+ * bir örnek özellik. Katalog canlıda ve demoda yalnız göçle dolar; bu satır
+ * yalnız yerel tohumda (ve e2e'de) yazılır, hiçbir kurumda açık değildir.
+ */
+export async function yerelOrnekOzellik() {
+  await cagir("örnek özellik", `${API_URL}/rest/v1/features?on_conflict=key`, {
+    method: "POST",
+    headers: { ...servis(), Prefer: "resolution=ignore-duplicates" },
+    body: JSON.stringify({
+      key: "yerel_ornek",
+      label: "Yerel örnek özellik",
+      description: "Yalnız yerel tohumda: kurum bazında aç/kapa denemesi için.",
+    }),
+  });
+}
+
+/**
  * Demo veritabanında (A2) operatör hesabının şifresini rastgele yapar.
  * Kart hesaplarının şifresi herkese açık; operatör bütün kurumları
  * yönetebildiği için onunki açık kalmamalı. Yerelde çağrılmaz.
