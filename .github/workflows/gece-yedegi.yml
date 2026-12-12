@@ -28,6 +28,15 @@ name: Gece Yedeği
 # kurum sahibine e-posta atar. Sinyal adresi ikinci sır:
 # HEALTHCHECKS_YEDEK_URL (https://hc-ping.com/<uuid>). Yoksa yedek yine alınır,
 # yalnız uyarı yazılır. Sinyal veri taşımaz; yalnız adrese boş istek.
+#
+# Dosyalar (T4 alt işi, 2026-12-13, kurum sahibi: "gece yedeğine ekle"):
+# ödev ekleri, defter fotoğrafları ve sınıf belgeleri de aynı şifreli arşive
+# girer. Liste veritabanından (storage.objects) okunur, dosyalar Supabase'in
+# gizli anahtarıyla (sb_secret_…, yalnız bu iş için açılan) indirilir:
+# üçüncü sır SUPABASE_SECRET_KEY.
+# Proje adresi pooler kullanıcı adından çıkarılır (postgres.<ref>). Depoda
+# dosya varken sır yoksa görev DÜŞER (yarım yedek başarılı görünmesin);
+# dosya yoksa yalnız uyarı yazılır.
 
 on:
   schedule:
@@ -136,8 +145,45 @@ jobs:
               exit 1
             fi
           done
-          sha256sum roles.sql schema.sql data.sql > SHA256SUMS
           echo "Boyutlar: $(du -h roles.sql schema.sql data.sql | tr '\n' ' ')"
+
+      - name: Dosyaları al
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          DEPO_ANAHTARI: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP/yedek"
+          psql "$DB_URL" -At -F $'\t' -v ON_ERROR_STOP=1 \
+            -c "select bucket_id, name, coalesce(metadata->>'mimetype', '') from storage.objects order by bucket_id, name" \
+            > dosya-listesi.tsv
+          adet=$(grep -c . dosya-listesi.tsv || true)
+          if [ "$adet" = "0" ]; then
+            echo "Depoda dosya yok."
+            mkdir -p files && : > files/LISTE.tsv
+            rm dosya-listesi.tsv
+            exit 0
+          fi
+          if [ -z "$DEPO_ANAHTARI" ]; then
+            echo "::error::Depoda $adet dosya var ama SUPABASE_SECRET_KEY sırrı tanımlı değil; dosyalar yedeklenemiyor (ops/yedek/README.md, 2b)."
+            exit 1
+          fi
+          ref=$(python3 -c 'import os; from urllib.parse import urlsplit; print((urlsplit(os.environ["DB_URL"]).username or "").partition(".")[2])')
+          if [ -z "$ref" ]; then
+            echo "::error::Proje kodu pooler kullanıcı adından çıkarılamadı (postgres.<proje-kodu> bekleniyor)."
+            exit 1
+          fi
+          DEPO_URL="https://$ref.supabase.co" DEPO_ANAHTARI="$DEPO_ANAHTARI" \
+            python3 "$GITHUB_WORKSPACE/ops/yedek/dosyalar.py" indir dosya-listesi.tsv files
+          rm dosya-listesi.tsv
+
+      - name: Bütünlük listesi
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/yedek"
+          { sha256sum roles.sql schema.sql data.sql; find files -type f -print0 | sort -z | xargs -0 -r sha256sum; } > SHA256SUMS
+          echo "Arşivdeki dosya sayısı: $(wc -l < SHA256SUMS)"
 
       - name: Şifrele
         id: sifrele
