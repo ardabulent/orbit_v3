@@ -46,7 +46,7 @@ bash ops/yedek/anahtar-uret.sh
 
 Dosyaları (ödev ekleri, defter fotoğrafları, sınıf belgeleri) indirmek için Supabase'in gizli anahtarı gerekir. Yalnız bu iş için ayrı bir anahtar açılır, böylece tek başına yenilenebilir ya da silinebilir.
 
-1. Supabase paneli → canlı proje (`orbit`) → **Project Settings → API Keys** → Secret keys → **New secret key**. Adı: `gece-yedegi`.
+1. Supabase paneli → canlı proje (`orbit`) → **Project Settings → API Keys** → Secret keys → **New secret key**. Adı: `gece_yedegi` (Supabase ad olarak yalnız küçük harf, rakam ve alt çizgi kabul ediyor). Sayfa adresi: `supabase.com/dashboard/project/<ref>/settings/api-keys`. ⚠️ Açıklama alanı boş bırakılabilir; 2026-12-13'te tarayıcı uzantısıyla o alana yazılan harfler panelin klavye kısayolu sayıldı ve sayfa değişti.
 2. GitHub → repo → **Settings → Secrets and variables → Actions → New repository secret**:
    - Name: `SUPABASE_SECRET_KEY`
    - Secret: kopyalanan `sb_secret_…` değeri

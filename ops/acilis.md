@@ -16,7 +16,7 @@ hatırlatır ve tarif eder.
 | --- | ------------------------------------------------------------------------------------ | -------------------------------------------- | ------------------ |
 | 1   | Hukuk metinleri hukukçu onayından geçti ve uygulamaya konuldu                        | `ops/hukuk/eksikler.md`                      | ⬜ Taslak hazır    |
 | 2   | Yedek gizli anahtarı masaüstünden güvenli yere (iki kopya)                           | `ops/yedek/README.md` "Bilinen sınırlar"     | ⬜                 |
-| 3   | Dosya yedeği sırrı `SUPABASE_SECRET_KEY` girildi, ilk koşu "Dosyalar" satırını yazdı | `ops/yedek/README.md` 2b                     | ⬜                 |
+| 3   | Dosya yedeği sırrı `SUPABASE_SECRET_KEY` girildi, ilk koşu "Dosyalar" satırını yazdı | `ops/yedek/README.md` 2b                     | ✅ 2026-12-13      |
 | 4   | Yedekten geri dönüş tatbikatı (veri + dosya) yapıldı                                 | `ops/kurtarma.md`, H1 prova sunucusu         | ⬜ H1 bekliyor     |
 | 5   | İkinci yetkili ya da kapalı zarfta erişim bilgisi                                    | `ops/kurtarma.md` §4                         | ⬜ Karar bekliyor  |
 | 6   | Yapay zekâ kullanılacaksa: anahtar, harcama sınırı, aydınlatma satırı                | Hafıza: YZ insan işleri; `PLATFORM_SETTINGS` | ⬜ Sırası gelince  |
