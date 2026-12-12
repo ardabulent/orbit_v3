@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import { ExamGoalCard } from "../../examGoal/ExamGoalCard";
 import { TopicSuccessCard } from "../TopicSuccessCard";
 import { ProgressSummaryCard } from "../ProgressSummaryCard";
-import { AiFeatureCard } from "../../ai/AiFeatureCard";
+import { AiStudentInsightCard } from "../../ai/AiStudentInsightCard";
 import { bandFor, evaluateOverall } from "@/education/tracking/trackingBands";
 import {
   METRIC_KEYS,
@@ -158,8 +158,8 @@ export function TrackingStudentProfile({
         canEdit={false}
         className="mt-4"
       />
-      {/* GH4: yapay zekâ öğrenci analizi (yalnız arayüz). */}
-      <AiFeatureCard kind="student" className="mt-4" />
+      {/* 6.6 YZ1: yapay zekâ öğrenci analizi (öğretmen gizler/yeniler). */}
+      <AiStudentInsightCard studentId={row.studentId} className="mt-4" />
     </section>
   );
 }
