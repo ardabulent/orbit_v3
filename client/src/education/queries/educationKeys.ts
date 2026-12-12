@@ -77,6 +77,9 @@ export const educationKeys = {
   examTopicMaps: (examId: string) =>
     ["education", "examTopicMaps", { examId }] as const,
   /** Konu başarısı (KB2): öğrencinin konu konu doğru/yanlış/boş sayıları. */
+  /** Gelişim özetinin ham sayıları (4.8 R1). */
+  studentProgressFacts: (studentId: string) =>
+    ["education", "studentProgressFacts", { studentId }] as const,
   studentTopicSuccess: (studentId: string) =>
     ["education", "studentTopicSuccess", { studentId }] as const,
   /** Konu tablosu (KB3): denemede konu konu toplam; süzgeç öğrenci listesi. */

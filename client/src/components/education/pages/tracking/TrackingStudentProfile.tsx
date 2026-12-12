@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { ExamGoalCard } from "../../examGoal/ExamGoalCard";
 import { TopicSuccessCard } from "../TopicSuccessCard";
+import { ProgressSummaryCard } from "../ProgressSummaryCard";
 import { AiFeatureCard } from "../../ai/AiFeatureCard";
 import { bandFor, evaluateOverall } from "@/education/tracking/trackingBands";
 import {
@@ -67,6 +68,9 @@ export function TrackingStudentProfile({
           </button>
         ) : null}
       </div>
+
+      {/* 4.8 R1: kural cümleleriyle gelişim özeti. */}
+      <ProgressSummaryCard studentId={row.studentId} className="mt-4" />
 
       <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {METRIC_KEYS.filter(key => {
