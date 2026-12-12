@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArchiveRestore, Search } from "lucide-react";
+import { ArchiveRestore, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/auth/useAuth";
 import { isDemoMode } from "@/auth/runtime";
@@ -13,6 +13,7 @@ import {
 } from "@/education/archiveService";
 import { orbitLocalDate, formatTrDate } from "@/education/trDate";
 import { CardSkeleton, EmptyState, ErrorState } from "../shared";
+import { ErasePersonDialog } from "./ErasePersonDialog";
 
 const KINDS: { kind: ArchiveKind; label: string; restoredNote: string }[] = [
   {
@@ -39,6 +40,7 @@ export function SettingsArchiveSection() {
   const [kind, setKind] = useState<ArchiveKind>("student");
   const [search, setSearch] = useState("");
   const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [eraseTarget, setEraseTarget] = useState<ArchivedItem | null>(null);
 
   const rows = useMemo(() => {
     const all = archive.data?.[kind] ?? [];
@@ -180,21 +182,59 @@ export function SettingsArchiveSection() {
                       {formatTrDate(orbitLocalDate(item.archivedAt))}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleRestore(item)}
-                    disabled={restoringId !== null}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-[12px] font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-                  >
-                    <ArchiveRestore className="h-3.5 w-3.5" aria-hidden />
-                    {restoringId === item.id ? "Geri alınıyor…" : "Geri al"}
-                  </button>
+                  {item.erased ? (
+                    // 7.3: verisi silinen kayıt geri alınamaz (sunucu kısıtı).
+                    <span className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-500">
+                      Verisi silindi
+                    </span>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => void handleRestore(item)}
+                        disabled={restoringId !== null}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-[12px] font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                      >
+                        <ArchiveRestore className="h-3.5 w-3.5" aria-hidden />
+                        {restoringId === item.id ? "Geri alınıyor…" : "Geri al"}
+                      </button>
+                      {item.kind === "student" || item.kind === "guardian" ? (
+                        <button
+                          type="button"
+                          onClick={() => setEraseTarget(item)}
+                          disabled={restoringId !== null}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-[12px] font-bold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                          Verilerini sil
+                        </button>
+                      ) : null}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
           )}
         </div>
       )}
+      {eraseTarget &&
+      (eraseTarget.kind === "student" || eraseTarget.kind === "guardian") ? (
+        <ErasePersonDialog
+          kind={eraseTarget.kind}
+          id={eraseTarget.id}
+          onClose={() => setEraseTarget(null)}
+          onErased={result => {
+            setEraseTarget(null);
+            toast.success("Kişisel veri kalıcı olarak silindi", {
+              description:
+                result.guardiansErased > 0
+                  ? "Başka çocuğu olmayan veli de silindi. Kayıtlar adsız kaldı."
+                  : "Kayıtlar adsız kaldı.",
+            });
+            void queryClient.invalidateQueries({ queryKey: ["education"] });
+          }}
+        />
+      ) : null}
     </>
   );
 }

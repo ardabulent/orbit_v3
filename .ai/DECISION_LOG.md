@@ -6091,7 +6091,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: Kişinin verisi silinir, kaydı adsız kalır
 
-**Durum:** Kabul edildi · 7.3a (veritabanı + `erase-person`), 7.3b (ekran)
+**Durum:** Kabul edildi · 7.3a #662 (veritabanı + `erase-person`), 7.3b (ekran: Ayarlar → Arşiv ve Üyeler)
 **Tarih:** 2026-12-12
 **Onaylayan:** Arda Bülent (dört soruda önerilen seçenekler)
 

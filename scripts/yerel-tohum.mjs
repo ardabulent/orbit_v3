@@ -412,6 +412,43 @@ async function tohumla() {
       "Merhaba, Deniz bu hafta ödevini teslim edecek; ek süre gerekir mi?",
   });
 
+  // 7.3: verisi silinecek, zaten arşivlenmiş bir öğrenci ve tek çocuklu
+  // velisi. Hiçbir sınıfta değil; diğer senaryoların sayılarına girmez.
+  const [silinecek] = await tablo(
+    "silinecek öğrenci",
+    ADM,
+    "POST",
+    "students",
+    {
+      organization_id: org,
+      full_name: "Silinecek Öğrenci",
+      student_number: "1099",
+    }
+  );
+  const [silinecekVeli] = await tablo(
+    "silinecek veli",
+    ADM,
+    "POST",
+    "guardians",
+    {
+      organization_id: org,
+      full_name: "Silinecek Veli",
+      phone: "05000000099",
+    }
+  );
+  await tablo("silinecek bağ", ADM, "POST", "student_guardians", {
+    organization_id: org,
+    student_id: silinecek.id,
+    guardian_id: silinecekVeli.id,
+  });
+  await tablo(
+    "silinecek arşiv",
+    ADM,
+    "PATCH",
+    `students?id=eq.${silinecek.id}`,
+    { archived_at: new Date().toISOString() }
+  );
+
   // C6b: platform panelinde açılıp kapatılacak örnek özellik (yalnız yerel).
   await yerelOrnekOzellik();
 

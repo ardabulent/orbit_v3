@@ -15,6 +15,7 @@ import { CredentialsPanel } from "@/components/credentials/CredentialsPanel";
 import type { IssuedCredentials } from "@/components/credentials/IssuedCredentials";
 import { DEMO_TEMPORARY_PASSWORD } from "@/components/credentials/IssuedCredentials";
 import { MemberCreateDialog } from "./MemberCreateDialog";
+import { ErasePersonDialog } from "./ErasePersonDialog";
 import {
   settingsKeys,
   useMemberMailStatus,
@@ -150,6 +151,9 @@ export function SettingsMembersSection() {
 
   const [changeRoleTarget, setChangeRoleTarget] =
     useState<OrganizationMember | null>(null);
+  const [eraseTarget, setEraseTarget] = useState<OrganizationMember | null>(
+    null
+  );
   const [removeTarget, setRemoveTarget] = useState<OrganizationMember | null>(
     null
   );
@@ -432,13 +436,32 @@ export function SettingsMembersSection() {
                           >
                             Rol değiştir
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => setRemoveTarget(member)}
-                            className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
-                          >
-                            Kurumdan çıkar
-                          </button>
+                          {member.erased ? (
+                            <span className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-500">
+                              Verisi silindi
+                            </span>
+                          ) : member.status === "suspended" &&
+                            (member.role === "teacher" ||
+                              member.role === "admin") &&
+                            !demoMode ? (
+                            // 7.3: çıkarılmış personelin verisi buradan;
+                            // öğrenci ve velininki Arşiv'den silinir.
+                            <button
+                              type="button"
+                              onClick={() => setEraseTarget(member)}
+                              className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
+                            >
+                              Verilerini sil
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setRemoveTarget(member)}
+                              className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
+                            >
+                              Kurumdan çıkar
+                            </button>
+                          )}
                         </>
                       ) : null}
                     </div>
@@ -554,6 +577,25 @@ export function SettingsMembersSection() {
           changeRoleTarget?.membershipId === identity?.membership?.membershipId
         }
       />
+
+      {eraseTarget ? (
+        <ErasePersonDialog
+          kind="member"
+          id={eraseTarget.membershipId}
+          onClose={() => setEraseTarget(null)}
+          onErased={() => {
+            setEraseTarget(null);
+            toast.success("Kişisel veri kalıcı olarak silindi", {
+              description: "Yazdığı kayıtlar adsız kaldı.",
+            });
+            void queryClient.invalidateQueries({
+              queryKey: organizationId
+                ? settingsKeys.members(organizationId)
+                : settingsKeys.all,
+            });
+          }}
+        />
+      ) : null}
 
       <RemoveMemberDialog
         key={removeTarget?.membershipId}
