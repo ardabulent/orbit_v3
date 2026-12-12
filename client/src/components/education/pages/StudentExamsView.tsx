@@ -23,6 +23,7 @@ import {
 import type { Role } from "../types";
 import { StudentTargetsCard } from "./StudentTargetsCard";
 import { TopicSuccessCard } from "./TopicSuccessCard";
+import { ProgressSummaryCard } from "./ProgressSummaryCard";
 import { isNetExam, netKindLabel } from "@/education/examScoring";
 
 /** Türkçe ondalık: 28,5 — 28.5 değil. */
@@ -115,6 +116,7 @@ function StudentExamsBody({
   const { upcoming, results } = query.data;
   return (
     <div className="mt-6 space-y-6">
+      <ProgressSummaryCard studentId={studentId} />
       <StudentTargetsCard studentId={studentId} />
       <TopicSuccessCard studentId={studentId} />
       <section>

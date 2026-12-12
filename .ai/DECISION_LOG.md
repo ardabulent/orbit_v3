@@ -227,6 +227,7 @@
 - Kurum bazında özellik anahtarı: katalog yalnız göçle dolar, açan platform operatörü, kapı SQL'de
 - Kişinin verisi silinir, kaydı adsız kalır
 - Bir soru bir konuya aittir: dağılım bölüm ve kitapçık başına, konu adı serbest
+- Gelişim özeti kural cümleleriyle yazılır; kurum ortalaması öğretmene en az 5 sonuçla
 
 ---
 
@@ -6151,3 +6152,39 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - Her soruya tek tek konu kutusu: 120 soruluk denemede yorucu; aralık satırları aynı bilgiyi taşır.
 - Hazır MEB konu listesi: kurumlar arası tutarlı, ama listeyi hazırlamak ve güncel tutmak ayrı bir iş; serbest yazı ve öneri şimdilik yeterli.
 - Tek dağılım, bütün kitapçıklara: B kitapçığı farklı sıradaysa B'li öğrencilerin konu sonuçları yanlış çıkar; reddedildi.
+
+---
+
+### Karar: Gelişim özeti kural cümleleriyle yazılır; kurum ortalaması öğretmene en az 5 sonuçla
+
+**Durum:** Kabul edildi · R1 gelişim özeti (öğrenci/veli "Akademik gelişim" ekranı, Takip profili); R2 öğretmene kurum ortalaması (sırada)
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent (üç soruda önerilen seçenekler)
+
+**Bağlam:** 4.8 raporlama derinliği pilot öncesine alınmıştı (2026-12-11). Filtre, grafik ve CSV Raporlar ile Takip'te zaten vardı (4.10). Kalan iki parça şunlardı: öğrencinin gelişimini anlatan cümleler ve öğretmenin kurum ortalamasını isimsiz görmesi (2026-08-29 kararı).
+
+**Karar (kurum sahibi):**
+
+1. **Gelişim özetini öğrenci, veli, öğretmen ve yönetici görür,** sınav sonucunu görebilen herkes. Cümleler aynı veriden aynı kuralla yazılır.
+2. **Dört cümle türü:**
+   - deneme eğilimi (üç denemedir düşüş/yükseliş, son denemede ±5 net, ortalamaya göre fark);
+   - son 4 haftanın devamı ve ödevi;
+   - en zayıf konu (konu başarısından);
+   - olumlu cümleler (son denemelerin en iyisi, hedef nete yakınlık, devamsızlık yok, bütün ödevler teslim).
+
+   Eşikler dikkat listesiyle aynıdır: devam %80 (en az 5 ders), ödev %60 (en az 3 ödev), −5 net, ortalamanın 10 net altı.
+
+3. **Kurum ortalaması yalnız öğretmene,** Raporlar'da kendi sınıflarının yanında, isimsiz. 5'ten az sonuç varsa gösterilmez. Öğrenci ve veli görmez; sınavdaki ortalama kuralı (en az 3 sonuç) değişmez.
+
+**Teknik karar (ajan):**
+
+- **Sayıları sunucu verir, cümleleri istemci yazar.** `student_progress_facts` (`security definer`, şifre kilidi içeride) son 6 net denemeyi ve her birinin ortalamasını (en az 3 sonuç), son 4 takvim haftasının devamını ve teslimi işlenmiş ödevlerini, toplam hedef neti döndürür. Pencere ve sayım Takip'le aynıdır.
+  - Kim çağırabilir: yönetici, öğrencinin kendisi, velisi ve okuma kapsamındaki öğretmen ("tüm sınıflar" görevi dahil). Başkasına `null` döner.
+  - Cümle kuralları `progressSummary.ts`'te durur ve birim testiyle kilitlidir. Yöntem `attentionReasons.ts`'teki gibidir.
+- **Ortalama sınavın bütün sonuçlarından hesaplanır;** sınıf, şube ya da kurum geneli deneme olduğu cümlede yazar.
+- **Renk tek başına anlam taşımaz:** her cümlenin bir simgesi ve ekran okuyucu için yazılı türü (Dikkat/Bilgi/Olumlu) vardır.
+
+**Alternatifler:**
+
+- Yapay zekâyla yazılmış özet: maliyet, KVKK (çocuk verisi) ve veliye açıklanabilirlik kurallı yoldan yana (analiz 2026-11-30); 6.6 ayrıca konuşulacak.
+- Cümleleri SQL'de üretmek: metin ve sıra değişikliği her seferinde göç ister; sayılar sunucuda, metin istemcide daha ucuz.
