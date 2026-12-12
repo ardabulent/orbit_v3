@@ -23,6 +23,8 @@ export type ArchivedItem = {
   /** İkinci satır: öğrenci numarası, sınav tarihi ve sınıfı gibi. */
   detail: string | null;
   archivedAt: string;
+  /** 7.3: kişisel verisi silindi; geri alınamaz, yeniden silinemez. */
+  erased?: boolean;
 };
 
 export type ArchiveListing = Record<ArchiveKind, ArchivedItem[]>;
@@ -61,6 +63,7 @@ export function mapArchivedRow(kind: ArchiveKind, row: Row): ArchivedItem {
         title: String(row.full_name ?? ""),
         detail: row.student_number ? `No: ${String(row.student_number)}` : null,
         archivedAt: row.archived_at,
+        erased: Boolean(row.erased_at),
       };
     case "class":
       return {
@@ -77,6 +80,7 @@ export function mapArchivedRow(kind: ArchiveKind, row: Row): ArchivedItem {
         title: String(row.full_name ?? ""),
         detail: null,
         archivedAt: row.archived_at,
+        erased: Boolean(row.erased_at),
       };
     case "exam": {
       const className = relationName(row.classes);
@@ -95,9 +99,9 @@ export function mapArchivedRow(kind: ArchiveKind, row: Row): ArchivedItem {
 }
 
 const SELECT: Record<ArchiveKind, string> = {
-  student: "id, full_name, student_number, archived_at",
+  student: "id, full_name, student_number, archived_at, erased_at",
   class: "id, name, archived_at",
-  guardian: "id, full_name, archived_at",
+  guardian: "id, full_name, archived_at, erased_at",
   exam: "id, name, exam_date, archived_at, classes(name)",
 };
 
