@@ -191,3 +191,59 @@ export async function loadStudentTopicSuccess(
   if (error) throw new Error(translateExamError(error), { cause: error });
   return readTopicSuccess(data);
 }
+
+// ---------------------------------------------------------------------------
+// KB3: bir denemede sınıfın konu konu toplamı (`exam_topic_success`,
+// invoker — öğretmen yalnız okuttuğu öğrencileri toplar).
+// ---------------------------------------------------------------------------
+
+export type ExamTopicRow = {
+  subject: string;
+  topic: string;
+  /** Toplam cevap (öğrenci × soru). */
+  answers: number;
+  correct: number;
+  wrong: number;
+  blank: number;
+  students: number;
+};
+
+export type ExamTopicSummary = {
+  topics: ExamTopicRow[];
+  studentsCounted: number;
+  /** Kitapçığının dağılımı girilmediği için toplanmayan kâğıt sayısı. */
+  sheetsWithoutMap: number;
+};
+
+export function readExamTopicSummary(value: unknown): ExamTopicSummary {
+  const row = (value ?? {}) as Record<string, unknown>;
+  const topics = Array.isArray(row.topics) ? row.topics : [];
+  return {
+    topics: topics.map(item => {
+      const t = (item ?? {}) as Record<string, unknown>;
+      return {
+        subject: String(t.subject ?? ""),
+        topic: String(t.topic ?? ""),
+        answers: Number(t.answers ?? 0),
+        correct: Number(t.correct ?? 0),
+        wrong: Number(t.wrong ?? 0),
+        blank: Number(t.blank ?? 0),
+        students: Number(t.students ?? 0),
+      };
+    }),
+    studentsCounted: Number(row.students_counted ?? 0),
+    sheetsWithoutMap: Number(row.sheets_without_map ?? 0),
+  };
+}
+
+export async function loadExamTopicSummary(
+  examId: string,
+  studentIds: readonly string[] | null
+): Promise<ExamTopicSummary> {
+  const { data, error } = await supabase.rpc("exam_topic_success", {
+    target_exam_id: examId,
+    target_student_ids: studentIds ? [...studentIds] : null,
+  });
+  if (error) throw new Error(translateExamError(error), { cause: error });
+  return readExamTopicSummary(data);
+}
