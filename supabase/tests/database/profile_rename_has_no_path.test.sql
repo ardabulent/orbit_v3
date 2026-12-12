@@ -156,8 +156,10 @@ select is(
   -- İddia değişmedi: kimse başkasının adını uygulamadan değiştiremez.
   -- 2026-12-07 (K2b): dördüncüsü `internal_start_setup_access` — kurulum
   -- hesabına "ORBIT Kurulum (operatör)" adını verir; yalnız service_role.
-  '4/0',
-  'exactly four functions write display_name and none is callable by authenticated'
+  -- 2026-12-12 (7.3): beşincisi `internal_erase_account` — silinen kişinin
+  -- adını "Silinmiş kişi" yapar; yalnız erase-person (service_role) çağırır.
+  '5/0',
+  'exactly five functions write display_name and none is callable by authenticated'
 );
 
 select * from finish();

@@ -225,6 +225,7 @@
 - Sunucu fonksiyonları yeni tip anahtarı okur ve platformun jeton denetimine yaslanmaz
 - Kademeli yayın: `main` demoya, `canli` canlıya; her yeni göç geri alma notu taşır
 - Kurum bazında özellik anahtarı: katalog yalnız göçle dolar, açan platform operatörü, kapı SQL'de
+- Kişinin verisi silinir, kaydı adsız kalır
 
 ---
 
@@ -6085,3 +6086,35 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - Hazır özellik anahtarı hizmeti (LaunchDarkly, Vercel Flags vb.): yeni sağlayıcı ve dış istek; yetki SQL'de kalmaz. Reddedildi (kısıt 6).
 - Kurum ayarları JSON'unda bayrak: kimin ne zaman açtığı kaydı tutulmaz, katalog denetlenmez.
 - Ortam değişkeniyle açma: kurum bazında değil, bütün canlı için.
+
+---
+
+### Karar: Kişinin verisi silinir, kaydı adsız kalır
+
+**Durum:** Kabul edildi · 7.3a (veritabanı + `erase-person`), 7.3b (ekran)
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent (dört soruda önerilen seçenekler)
+
+**Bağlam:** "Kurumdan çıkar" üyeliği askıya alıp hesabı kayıttan koparıyordu; ad, telefon, giriş hesabı, fotoğraflar, serbest notlar ve denetim kaydındaki ad olduğu gibi kalıyordu. KVKK silme talebine verilecek bir cevap yoktu (v2.0-01). KVKK'da veri sorumlusu kurumdur, ORBIT veri işleyendir; talep kuruma gelir.
+
+**Karar (kurum sahibi):**
+
+1. **Kimlik silinir, kayıt kalır.** Ad, telefon, giriş hesabı, yanlış defteri (fotoğraflarıyla), hakkında yazılmış serbest takip notları, başvuru formu, sorduğu sorular, gönderdiği mesajlar ve adı geçen bildirimler silinir. Yoklama, sınav, ödev ve ödeme satırları "Silinmiş öğrenci" / "Silinmiş veli" / "Silinmiş kişi" adıyla kalır; ortalamalar ve toplamlar bozulmaz.
+2. **Kurum yöneticisi, kişi kurumdan çıkarıldıktan sonra** yapar: öğrenci ve veli arşivde, personel üyeliği askıda. Onay için kişinin adı yazılır. Bekleme süresi yok, geri alınamaz; silme denetim kaydına adsız yazılır.
+3. **Ödeme planı ve tutarlar kalır,** plan adındaki öğrenci adı gider. Ekran silmeden önce ödeme dökümünü indirmeyi önerir; yasal saklama kurumun sorumluluğudur.
+4. **Veli:** kurumda başka çocuğu yoksa öğrenciyle birlikte silinir; varsa yalnız bu çocukla bağı kopar. Onay penceresi bunu adıyla söyler.
+
+**Teknik karar (ajan):**
+
+- **Giriş hesabı silinmez, boşaltılır.** Hesaba bakan yabancı anahtarlar (yoklamayı kim aldı, ödevi kim verdi) RESTRICT'tir ve doğru olarak öyledir. E-posta, telefon, şifre, kimlikler, oturumlar ve ikinci adım silinir; hesap süresiz yasaklanır. Kişinin başka kurumda etkin üyeliği varsa hesaba ve profile dokunulmaz.
+- **Denetim kaydı satırları kalır,** içlerinden ad, öğrenci numarası, giriş numarası ve telefon çıkarılır; adın başka bir metnin içinde geçtiği yerde ad "[silindi]" olur.
+- **Fotoğraflar önce silinir.** Depo dosyaları SQL'den silinemez; `erase-person` önce bütün kuralları denetler, fotoğrafları siler, biri bile silinemezse veritabanına dokunmaz.
+- Silinen kayıt arşivden geri alınamaz (`erased_at` + arşiv kısıtı).
+
+**Bilinen sınır:** kurumun kendi yazdığı serbest metinlerde (duyuru, takvim başlığı, günlük akış) geçen ad aranmaz. GoTrue'nun kendi giriş günlüğünde yalnız giriş numarası durur, ad durmaz. Yedekler kendi saklama süresiyle (ops/yedek) silinir.
+
+**Alternatifler:**
+
+- Her şeyi tamamen silmek: geçmiş sınav ortalamaları ve devam oranları değişir; reddedildi.
+- 30 gün bekleme: kurum kapatmadaki gibi; kurum sahibi hemen uygulanmasını seçti, ad yazarak onay yeterli.
+- Giriş hesabını gerçekten silmek: personelin yazdığı kayıtlar RESTRICT ile engeller; boşaltmak aynı korumayı sağlıyor.
