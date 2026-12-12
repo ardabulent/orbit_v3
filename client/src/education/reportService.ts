@@ -55,7 +55,7 @@ export type HomeworkWeek = {
 /**
  * Rapor işlemlerinde oluşan veritabanı / RPC hatalarını kullanıcı dostu Türkçe mesajlara dönüştürür.
  */
-function translateReportError(error: unknown): string {
+export function translateReportError(error: unknown): string {
   if (!error) {
     return "Rapor verileri yüklenirken beklenmeyen bir hata oluştu.";
   }

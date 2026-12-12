@@ -393,6 +393,59 @@ async function tohumla() {
     ],
   });
 
+  // 4.8 R2 (2026-12-12): iki sınıfın birlikte girdiği kurum geneli deneme,
+  // TYT Deneme 1'den önce. Öğretmen Murat yalnız 12-A'yı okutur; Raporlar'da
+  // kendi sınıflarının ortalamasını (47,8) kurumunkiyle (52,69, 8 sonuç)
+  // karşılaştırır. Deniz'in neti (57) son denemesine yakın: gelişim özeti
+  // yeni bir cümle yazmaz.
+  const [kurumDeneme] = await tablo("kurum denemesi", ADM, "POST", "exams", {
+    organization_id: org,
+    name: "Kurum Geneli Deneme",
+    exam_date: gun(-14),
+    net_penalty: 4,
+  });
+  const [kurumMat, kurumTur] = await tablo(
+    "kurum denemesi bölümleri",
+    ADM,
+    "POST",
+    "exam_sections",
+    [
+      {
+        organization_id: org,
+        exam_id: kurumDeneme.id,
+        subject_id: mat,
+        name: "Matematik",
+        question_count: 40,
+        position: 1,
+      },
+      {
+        organization_id: org,
+        exam_id: kurumDeneme.id,
+        subject_id: tur,
+        name: "Türkçe",
+        question_count: 40,
+        position: 2,
+      },
+    ]
+  );
+  const kurumNetleri = [
+    ["1001", 28, 8, 32, 4],
+    ["1002", 20, 8, 30, 6],
+    ["1003", 16, 12, 26, 8],
+    ["1004", 33, 4, 34, 2],
+    ["1005", 14, 12, 24, 8],
+    ["1006", 30, 4, 35, 2],
+    ["1007", 25, 6, 30, 4],
+    ["1008", 32, 4, 36, 2],
+  ];
+  await rpc("kurum denemesi netleri", ADM, "record_exam_section_results", {
+    target_exam_id: kurumDeneme.id,
+    entries: kurumNetleri.flatMap(([no, md, my, td, ty]) => [
+      { student_id: ogr[no], section_id: kurumMat.id, correct: md, wrong: my },
+      { student_id: ogr[no], section_id: kurumTur.id, correct: td, wrong: ty },
+    ]),
+  });
+
   // Ödeme: Deniz için üç taksit, ilki ödenmiş.
   const plan = await rpc("ödeme planı", ADM, "save_payment_plan", {
     p_organization_id: org,
