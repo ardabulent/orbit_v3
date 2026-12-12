@@ -475,6 +475,9 @@ end;
 $$;
 
 revoke all on function public.internal_erasure_check(uuid, text, uuid, text) from public, anon, authenticated;
+-- `erase-person` service_role ile çağırır; yerel Supabase bu yetkiyi kendiliğinden
+-- veriyor, CI'daki sürüm vermiyor (C6b'deki tablo farkının aynısı).
+grant execute on function public.internal_erasure_check(uuid, text, uuid, text) to service_role;
 
 -- Ekranın onay penceresi için: fotoğraf yolları olmadan aynı ön kontrol.
 create function public.erasure_preview(target_kind text, target_id uuid)
@@ -637,6 +640,9 @@ end;
 $$;
 
 revoke all on function public.internal_erase_person(uuid, text, uuid, text) from public, anon, authenticated;
+-- `erase-person` service_role ile çağırır; yerel Supabase bu yetkiyi kendiliğinden
+-- veriyor, CI'daki sürüm vermiyor (C6b'deki tablo farkının aynısı).
+grant execute on function public.internal_erase_person(uuid, text, uuid, text) to service_role;
 
 comment on function public.internal_erase_person(uuid, text, uuid, text) is
   '7.3: kurum yöneticisi çıkarılmış bir kişinin kişisel verisini kalıcı siler; kayıtlar adsız kalır. Yalnız erase-person sunucu fonksiyonu çağırır (fotoğrafları önce o siler).';

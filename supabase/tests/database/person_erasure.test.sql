@@ -24,7 +24,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(21);
 
 insert into auth.users (
   id, instance_id, aud, role, email, encrypted_password, created_at, updated_at
@@ -233,6 +233,14 @@ select is(
   public.internal_erase_person('e7310000-0000-0000-0000-0000000e7301', 'member',
     'e73e0000-0000-0000-0000-0000000e7305', 'İki Kurumlu') ->> 'accounts_emptied',
   '0', 'an account active in another institution is left alone');
+
+-- 21. `erase-person` iki iç fonksiyonu service_role ile çağırır. Yerel
+-- Supabase bu yetkiyi kendiliğinden verir, CI'daki vermez; açıkça yazılmalı.
+select ok(
+  has_function_privilege('service_role', 'public.internal_erasure_check(uuid, text, uuid, text)', 'execute')
+  and has_function_privilege('service_role', 'public.internal_erase_person(uuid, text, uuid, text)', 'execute'),
+  'service_role iki silme fonksiyonunu çalıştırabilir'
+);
 
 select * from finish();
 rollback;
