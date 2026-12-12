@@ -462,6 +462,10 @@ verify_jwt = false
 [functions.ai-student-insight]
 verify_jwt = false
 
+# 6.6 / YZ2 (2026-12-13): YZ kurum analizi; kimliği içeride doğrular (C2c kalıbı).
+[functions.ai-institution-insight]
+verify_jwt = false
+
 [functions.remove-member]
 verify_jwt = false
 

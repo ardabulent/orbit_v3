@@ -108,14 +108,16 @@ export const AI_INSIGHT_ERROR_TEXT: Record<string, string> = {
   forbidden: "Oturumunuz düşmüş görünüyor. Tekrar giriş yapın.",
 };
 
-export async function requestStudentInsight(
-  studentId: string,
-  refresh = false
+/**
+ * YZ sunucu fonksiyonunu çağırır; hata kodunu verilen Türkçe metne çevirir.
+ * Öğrenci (YZ1) ve kurum (YZ2) analizi aynı yolu kullanır.
+ */
+export async function invokeAiFunction(
+  name: string,
+  body: Record<string, unknown>,
+  texts: Record<string, string>
 ): Promise<"created" | "cached"> {
-  const { data, error } = await supabase.functions.invoke(
-    "ai-student-insight",
-    { body: { studentId, refresh } }
-  );
+  const { data, error } = await supabase.functions.invoke(name, { body });
   if (error) {
     let payload: { error?: string } | undefined;
     try {
@@ -126,12 +128,23 @@ export async function requestStudentInsight(
       payload = undefined;
     }
     const text =
-      (payload?.error ? AI_INSIGHT_ERROR_TEXT[payload.error] : undefined) ??
+      (payload?.error ? texts[payload.error] : undefined) ??
       "Analiz hazırlanamadı. Lütfen yeniden deneyin.";
     throw new Error(text, { cause: error });
   }
   const status = (data as { data?: { status?: unknown } } | null)?.data?.status;
   return status === "cached" ? "cached" : "created";
+}
+
+export function requestStudentInsight(
+  studentId: string,
+  refresh = false
+): Promise<"created" | "cached"> {
+  return invokeAiFunction(
+    "ai-student-insight",
+    { studentId, refresh },
+    AI_INSIGHT_ERROR_TEXT
+  );
 }
 
 export async function setStudentInsightHidden(
