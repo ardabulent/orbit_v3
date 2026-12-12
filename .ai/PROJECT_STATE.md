@@ -160,6 +160,7 @@ client/src/
 │   ├── roomService.ts      # Derslikler: liste, ekleme, paylaşım, kapatma (v1.5-15, 2026-10-12); ekranı `pages/RoomsTab.tsx`, doluluk `pages/roomOccupancy.ts`
 │   ├── netImport.ts        # Deneme sonucu dosyadan: başlık/sütun tahmini, numarayla eşleşme (v1.5-16, 2026-10-12); ekranı `pages/NetImportDialog.tsx`
 │   ├── archiveService.ts   # Arşivdeki öğrenci/sınıf/veli/sınav listesi ve geri alma (B20, 2026-10-12); ekranı `pages/SettingsArchiveSection.tsx`
+│   ├── erasureService.ts   # Kişinin verisini kalıcı silme (7.3, 2026-12-12): önizleme (`erasure_preview`), silme (`erase-person`); onay penceresi `pages/ErasePersonDialog.tsx` (Arşiv ve Üyeler'den açılır)
 │   ├── examService.ts / paymentService.ts / reportService.ts
 │   ├── homeworkService.ts / homeworkSubmission (v1.4-05, v1.4-15)
 │   ├── homeworkAttachmentService.ts # Ödev ekleri: tür/boyut denetimi, yükle–kaydet, kaldır, süreli bağlantı (ana plan 4.19)

@@ -21,6 +21,8 @@ export type OrganizationMember = {
   branchName: string | null;
   status: MemberStatus;
   linkedPerson?: LinkedPersonInfo | null;
+  /** 7.3: kişinin bu kurumdaki verisi kalıcı silindi. */
+  erased?: boolean;
 };
 
 const educationRoles = new Set<EducationRole>([
@@ -112,6 +114,7 @@ type MembershipQueryRow = {
   person_code: number | null;
   role: string;
   status: string;
+  erased_at?: string | null;
 };
 
 /**
@@ -129,7 +132,7 @@ export async function loadOrganizationMembers(
 ): Promise<OrganizationMember[]> {
   const { data: memberships, error: membershipsError } = await supabase
     .from("organization_memberships")
-    .select("id, user_id, branch_id, person_code, role, status")
+    .select("id, user_id, branch_id, person_code, role, status, erased_at")
     .eq("organization_id", organizationId);
 
   if (membershipsError) {
@@ -271,6 +274,7 @@ export async function loadOrganizationMembers(
       branchName,
       status: row.status,
       linkedPerson,
+      erased: Boolean(row.erased_at),
     };
   });
 
