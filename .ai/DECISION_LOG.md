@@ -230,6 +230,7 @@
 - Gelişim özeti kural cümleleriyle yazılır; kurum ortalaması öğretmene en az 5 sonuçla
 - İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar
 - Yapay zekâ: Claude, kurum başına aylık tavan, dışarıya adsız veri
+- Kötü gün ve açılış: dosyalar yedeğe, tatbikat prova sunucusunda, hukuk metni hukukçuda
 
 ---
 
@@ -6269,3 +6270,33 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - **Model Claude Sonnet 5.5,** orta çaba, JSON şeması; reddederse sunucu tarafı yedek model (`fallbacks: "default"`); maliyet cevabı yazan modelin fiyatıyla yazılır. Sayılar serbesttir (matematik sorusu yeni sayı içerir); denetim biçim, beş farklı seçenek, tek doğru harf, uzunluk ve yasak sözcüklere bakar.
 - **Cevap gizli başlar:** öğrenci önce çözsün diye doğru şık ve çözüm "Cevabı göster" ile açılır.
 - Defter kaydı silinince (öğrenci ya da 7.3 hesap silme) üretilen sorular da silinir.
+
+---
+
+### Karar: Kötü gün ve açılış: dosyalar yedeğe, tatbikat prova sunucusunda, hukuk metni hukukçuda
+
+**Durum:** Kabul edildi · dosya yedeği #675; tarifler bu PR
+**Tarih:** 2026-12-13
+**Onaylayan:** Arda Bülent (dört soruda; üçünde önerilen seçenek)
+
+**Bağlam:** Sıra tablosunun 8. adımı: 7.4 yazılı kurtarma tarifi, T4 kötü gün tatbikatı, C3 açılış tarifi. Başlarken üç açık vardı: dosyalar (ödev eki, defter fotoğrafı, sınıf belgesi) gece yedeğinde yoktu (ALTYAPI §c); gerçek yedeği açan anahtar yalnız kurum sahibinde olduğu için tatbikatın yeri belirsizdi; C3'ün KVKK ve sözleşme metinleri hukukçu onayı istiyordu.
+
+**Karar (kurum sahibi):**
+
+1. **Dosyalar gece yedeğine eklenir.** Aynı şifreli arşivin `files/` klasörü; liste veritabanından, dosyalar ayrı bir `sb_secret_…` anahtarıyla (`SUPABASE_SECRET_KEY`) iner. Depoda dosya varken sır yoksa görev düşer.
+2. **Yedekten geri dönüş tatbikatı H1 prova sunucusu kurulunca** yapılır, yerelde değil. O güne kadar 7.4 ve T4 🟡 kalır; tarif "prova edilmedi" diye yazar.
+3. **C3 bugünkü sistem için** yazılır. İlk müşterinin ayrı kurulumunun tarifi o kurulumla, kendi deposunda.
+4. **Hukuk metinleri için ajan eksik listesi ve taslak hazırlar,** onayı hukukçu verir. Taslaklar `ops/hukuk/` altında, kurum adı olmadan; onaydan önce uygulamaya ya da siteye konmaz.
+
+**Ajanın uygulama kararları:**
+
+- Kurtarma tarifi belirtiden başlar (9 senaryo) ve her olay GitHub'da bir issue olarak kaydedilir; son satırı "bu tarifte eksik olan"dır, tarif olaydan sonra düzeltilir.
+- Yedekten veri kurtarma **canlının üzerine geri yükleme değildir:** yedek ayrı bir veritabanına açılır, kaybolan satırlar oradan seçilip eklenir (o geceden sonra girilen veri silinmesin).
+- Açılıştan önce kapanması gereken sekiz iş `ops/acilis.md` §1'de tek tabloda; ilk gerçek kurum bunlar kapanmadan alınmaz.
+- Kayda geçen açık: toplu içe aktarmanın "son aktarımı geri al" yolu yok; T4 tatbikatında denenecek.
+
+**Alternatifler:**
+
+- **Tatbikatı şimdi yerelde, ajanın kendi deneme anahtarıyla yapmak:** önerilen buydu; kurum sahibi gerçek makinede yapılmasını seçti.
+- **Dosyaları bilinen sınır olarak bırakmak:** canlıda 0 dosya varken ucuz görünüyor, ama ilk ödev ekiyle sessizce gerçek bir açığa dönüşürdü.
+- **Hukuk metnini ajanın son hâliyle yazması:** reddedildi; KVKK md. 9 aktarım dayanağı, çocukların verisi ve saklama süreleri hukuki görüş ister.
