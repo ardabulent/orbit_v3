@@ -1,0 +1,314 @@
+import { Anthropic, createClient, z } from "../_shared/deps.ts";
+import {
+  isAllowedOrigin,
+  jsonResponse,
+  preflightResponse,
+} from "../_shared/http.ts";
+import {
+  beginFunctionCall,
+  finishFunctionCall,
+} from "../_shared/requestGuard.ts";
+import { pickApiKey } from "../_shared/apiKeys.ts";
+import { costMicroUsd, PLACEHOLDER_MODEL } from "../_shared/aiInsight.ts";
+import {
+  buildInstitutionPayload,
+  checkInstitutionInsight,
+  INSTITUTION_JSON_SCHEMA,
+  INSTITUTION_SYSTEM_PROMPT,
+  institutionPayloadHasData,
+  institutionUserMessage,
+  placeholderInstitutionInsight,
+  type InstitutionInsight,
+  type InstitutionPayload,
+} from "../_shared/aiInstitutionInsight.ts";
+
+/**
+ * Kurum profil analizi (6.6 / YZ2, 2026-12-13).
+ *
+ * Kurum sahibinin kararları: dışarıya akademik ve devam toplamları gider
+ * (ödeme verisi gitmez), sınıf adları gider, öğrenci adı gitmez; analizi
+ * yalnız yönetici hazırlar ve görür. Bütçe, önbellek ve yer tutucu YZ1 ile
+ * aynıdır (`ai-student-insight`).
+ *
+ * Sıra:
+ *   1. Kimlik, şifre kilidi ve saatlik sınır (`beginFunctionCall`).
+ *   2. Çağıranın KENDİ yetkisiyle: özellik açık mı, `ai_institution_facts`
+ *      (yönetici değilse 42501 → 403).
+ *   3. Önbellek: son analiz 7 günden yeniyse yenisi yazılmaz; "yenile" ancak
+ *      24 saat sonra.
+ *   4. Kurumun bu ayki bütçesi bitmişse Claude çağrılmaz.
+ *   5. `ANTHROPIC_API_KEY` yoksa yer tutucu; varsa Claude Haiku 5.5, JSON.
+ *   6. Cevap `checkInstitutionInsight`'tan geçmezse kaydedilmez.
+ * Gönderilen ve gelen metin loga YAZILMAZ; yalnız kod ve sebep.
+ */
+
+const requestSchema = z.object({
+  organizationId: z.string().uuid(),
+  refresh: z.boolean().optional().default(false),
+});
+
+const TAG = "[ai-institution-insight]";
+const MODEL = "claude-haiku-5-5";
+const CACHE_DAYS = 7;
+const REFRESH_HOURS = 24;
+const HOUR = 60 * 60 * 1000;
+
+type Generated = {
+  model: string;
+  insight: unknown;
+  inputTokens: number;
+  outputTokens: number;
+};
+
+async function generate(
+  apiKey: string | undefined,
+  payload: InstitutionPayload
+): Promise<Generated> {
+  if (!apiKey) {
+    return {
+      model: PLACEHOLDER_MODEL,
+      insight: placeholderInstitutionInsight(payload),
+      inputTokens: 0,
+      outputTokens: 0,
+    };
+  }
+  const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 45_000 });
+  const response = await client.messages.create({
+    model: MODEL,
+    max_tokens: 4000,
+    system: INSTITUTION_SYSTEM_PROMPT,
+    messages: [{ role: "user", content: institutionUserMessage(payload) }],
+    output_config: {
+      effort: "low",
+      format: { type: "json_schema", schema: INSTITUTION_JSON_SCHEMA },
+    },
+  });
+  const usage = {
+    inputTokens: response.usage.input_tokens,
+    outputTokens: response.usage.output_tokens,
+  };
+  if (response.stop_reason !== "end_turn") {
+    // `refusal` ya da `max_tokens`: metin yok sayılır, maliyet yazılır.
+    return { model: MODEL, insight: null, ...usage };
+  }
+  let insight: unknown = null;
+  for (const block of response.content) {
+    if (block.type === "text") {
+      try {
+        insight = JSON.parse(block.text);
+      } catch {
+        insight = null;
+      }
+    }
+  }
+  return { model: MODEL, insight, ...usage };
+}
+
+Deno.serve(async request => {
+  const origin = request.headers.get("origin");
+
+  if (!isAllowedOrigin(origin)) {
+    return jsonResponse({ error: "origin_not_allowed" }, 403, null);
+  }
+  if (request.method === "OPTIONS") {
+    return preflightResponse(origin);
+  }
+  if (request.method !== "POST") {
+    return jsonResponse({ error: "method_not_allowed" }, 405, origin);
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = pickApiKey(
+    Deno.env.get("SUPABASE_PUBLISHABLE_KEYS"),
+    Deno.env.get("SUPABASE_ANON_KEY")
+  );
+  const serviceRoleKey = pickApiKey(
+    Deno.env.get("SUPABASE_SECRET_KEYS"),
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+  );
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+    return jsonResponse({ error: "service_unavailable" }, 503, origin);
+  }
+
+  const authorization = request.headers.get("authorization");
+  if (!authorization?.startsWith("Bearer ")) {
+    return jsonResponse({ error: "unauthorized" }, 401, origin);
+  }
+
+  const authClient = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: userData, error: userError } = await authClient.auth.getUser(
+    authorization.slice("Bearer ".length)
+  );
+  if (userError || !userData.user) {
+    return jsonResponse({ error: "forbidden" }, 403, origin);
+  }
+
+  let input: z.infer<typeof requestSchema>;
+  try {
+    input = requestSchema.parse(await request.json());
+  } catch {
+    return jsonResponse({ error: "invalid_input" }, 400, origin);
+  }
+
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const guard = await beginFunctionCall(
+    adminClient,
+    "ai-institution-insight",
+    userData.user.id,
+    null,
+    TAG,
+    authorization
+  );
+  if (guard.kind === "password_locked") {
+    return jsonResponse({ error: "password_change_required" }, 403, origin);
+  }
+  if (guard.kind === "rate_limited") {
+    return jsonResponse(
+      { error: "rate_limited", limit: guard.limit },
+      429,
+      origin
+    );
+  }
+  if (guard.kind !== "proceed") {
+    return jsonResponse({ error: "service_unavailable" }, 503, origin);
+  }
+  const finish = async (
+    status: number,
+    body: Record<string, unknown>
+  ): Promise<Response> => {
+    await finishFunctionCall(adminClient, guard.callId, body, TAG);
+    return jsonResponse(status === 200 ? { data: body } : body, status, origin);
+  };
+
+  // 2. Çağıranın kendi yetkisiyle
+  const userClient = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: authorization } },
+  });
+  const organizationId = input.organizationId;
+
+  const { data: enabled, error: featureError } = await userClient.rpc(
+    "organization_feature_enabled",
+    {
+      target_organization_id: organizationId,
+      target_feature_key: "ai_insights",
+    }
+  );
+  if (featureError) {
+    console.error(`${TAG} feature check failed`, featureError.code);
+    return finish(500, { error: "insight_failed" });
+  }
+  if (enabled !== true) {
+    return finish(403, { error: "feature_off" });
+  }
+
+  const { data: facts, error: factsError } = await userClient.rpc(
+    "ai_institution_facts",
+    { target_organization_id: organizationId }
+  );
+  if (factsError) {
+    if (factsError.code === "42501") {
+      return finish(403, { error: "not_admin" });
+    }
+    console.error(`${TAG} facts failed`, factsError.code);
+    return finish(500, { error: "insight_failed" });
+  }
+
+  // 3. Önbellek
+  const { data: latest, error: latestError } = await adminClient
+    .from("ai_institution_insights")
+    .select("created_at")
+    .eq("organization_id", organizationId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (latestError) {
+    console.error(`${TAG} latest read failed`, latestError.code);
+    return finish(500, { error: "insight_failed" });
+  }
+  if (latest) {
+    const age = Date.now() - new Date(latest.created_at as string).getTime();
+    if (!input.refresh && age < CACHE_DAYS * 24 * HOUR) {
+      return finish(200, { status: "cached" });
+    }
+    if (input.refresh && age < REFRESH_HOURS * HOUR) {
+      return finish(429, { error: "refresh_too_soon" });
+    }
+  }
+
+  const payload = buildInstitutionPayload(facts);
+  if (!institutionPayloadHasData(payload)) {
+    return finish(422, { error: "not_enough_data" });
+  }
+
+  // 4. Bütçe
+  const { data: left, error: budgetError } = await adminClient.rpc(
+    "internal_ai_budget_left",
+    { target_organization_id: organizationId }
+  );
+  if (budgetError) {
+    console.error(`${TAG} budget check failed`, budgetError.code);
+    return finish(500, { error: "insight_failed" });
+  }
+  if (typeof left !== "number" || left <= 0) {
+    return finish(429, { error: "budget_exhausted" });
+  }
+
+  // 5. Üretim
+  let generated: Generated;
+  try {
+    generated = await generate(Deno.env.get("ANTHROPIC_API_KEY"), payload);
+  } catch (error) {
+    const status = error instanceof Anthropic.APIError ? error.status : null;
+    console.error(`${TAG} model call failed`, status ?? "network");
+    return finish(502, { error: "ai_unavailable" });
+  }
+
+  if (generated.model !== PLACEHOLDER_MODEL) {
+    const { error: usageError } = await adminClient.from("ai_usage").insert({
+      organization_id: organizationId,
+      feature: "institution_insight",
+      model: generated.model,
+      input_tokens: generated.inputTokens,
+      output_tokens: generated.outputTokens,
+      cost_micro_usd: costMicroUsd(
+        generated.model,
+        generated.inputTokens,
+        generated.outputTokens
+      ),
+    });
+    if (usageError) {
+      // Harcama yazılamadıysa analiz de kaydedilmez: tavan sayılamayan
+      // çağrıyla aşılmasın.
+      console.error(`${TAG} usage write failed`, usageError.code);
+      return finish(500, { error: "insight_failed" });
+    }
+  }
+
+  // 6. Denetim ve kayıt
+  const check = checkInstitutionInsight(generated.insight, payload);
+  if (!check.ok) {
+    console.error(`${TAG} output rejected`, check.reason);
+    return finish(502, { error: "insight_rejected" });
+  }
+  const content: InstitutionInsight = check.insight;
+
+  const { error: insertError } = await adminClient
+    .from("ai_institution_insights")
+    .insert({
+      organization_id: organizationId,
+      content,
+      model: generated.model,
+    });
+  if (insertError) {
+    console.error(`${TAG} insight write failed`, insertError.code);
+    return finish(500, { error: "insight_failed" });
+  }
+
+  return finish(200, { status: "created" });
+});

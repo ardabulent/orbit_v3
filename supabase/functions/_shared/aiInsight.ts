@@ -228,7 +228,7 @@ export function numbersIn(text: string): number[] {
 }
 
 /** Yükteki bütün sayılar (yeni sayı uydurulmasın diye karşılaştırma kümesi). */
-export function payloadNumbers(payload: InsightPayload): Set<number> {
+export function payloadNumbers(payload: unknown): Set<number> {
   const set = new Set<number>();
   const add = (value: unknown) => {
     if (typeof value === "number" && Number.isFinite(value)) {
