@@ -20,8 +20,10 @@
 --   * `features`: açılıp kapatılabilen özelliklerin kataloğu. YALNIZ göçle
 --     dolar — her yeni özellik kendi göçünde kendi satırını ekler. Panelden
 --     özellik uydurulamaz.
---   * `organization_features`: satır varsa özellik o kurumda AÇIK. Varsayılan
---     kapalı (satır yok) — bilinmeyen durumda kilitli tarafta kalınır.
+--   * `organization_features`: kurumda özelliğin son durumu (`enabled`) ve
+--     onu kimin ne zaman değiştirdiği. Satır yoksa ya da `enabled = false`
+--     ise KAPALI — bilinmeyen durumda kilitli tarafta kalınır. Kapatma satırı
+--     silmez, `enabled = false` yapar (göçte silme yok, iz kalır).
 --   * Kapı SQL'dedir: `organization_feature_enabled(kurum, anahtar)`. Özelliğin
 --     sunucu fonksiyonları bunu sorar; istemcideki gizleme yalnız deneyimdir.
 --   * Aç/kapa yalnız kilitsiz platform operatörünün işidir ve platform denetim
@@ -46,6 +48,9 @@ create table public.features (
 
 alter table public.features enable row level security;
 revoke all on table public.features from public, anon, authenticated;
+-- Sunucu tarafı (tohum, yönetim betikleri) için açık yetki: yeni Supabase
+-- sürümleri yeni tabloya service_role yetkisini kendiliğinden vermiyor.
+grant select, insert, update on table public.features to service_role;
 
 comment on table public.features is
   'C6b: kurum bazında açılıp kapatılabilen özelliklerin kataloğu. Yalnız göçle dolar; her yeni özellik kendi satırını kendi göçünde ekler.';
@@ -59,22 +64,24 @@ create table public.organization_features (
     references public.organizations (id) on delete cascade,
   feature_key text not null
     references public.features (key) on delete cascade,
-  enabled_at timestamptz not null default now(),
-  enabled_by uuid
+  enabled boolean not null,
+  changed_at timestamptz not null default now(),
+  changed_by uuid
     references auth.users (id) on delete set null,
   primary key (organization_id, feature_key)
 );
 
 create index organization_features_feature_key_idx
   on public.organization_features (feature_key);
-create index organization_features_enabled_by_idx
-  on public.organization_features (enabled_by);
+create index organization_features_changed_by_idx
+  on public.organization_features (changed_by);
 
 alter table public.organization_features enable row level security;
 revoke all on table public.organization_features from public, anon, authenticated;
+grant select on table public.organization_features to service_role;
 
 comment on table public.organization_features is
-  'C6b: satır varsa özellik o kurumda açık; yoksa kapalı (varsayılan). Yazan yalnız platform_set_organization_feature.';
+  'C6b: özelliğin kurumdaki son durumu ve kimin değiştirdiği. Satır yoksa ya da enabled=false ise kapalı (varsayılan). Yazan yalnız platform_set_organization_feature.';
 
 -- Özellik kaydı kurum içeriği değil, yapısaldır: kurum kapatılıp
 -- boşaltılırken sayılmaz, kurum silinince birlikte gider (on delete cascade).
@@ -135,6 +142,7 @@ as $$
       from public.organization_features as acik
       where acik.organization_id = target_organization_id
         and acik.feature_key = target_feature_key
+        and acik.enabled
     ),
     false
   );
@@ -172,7 +180,8 @@ begin
 
   return query
   select ozellik.key, ozellik.label, ozellik.description,
-         acik.organization_id is not null, acik.enabled_at
+         coalesce(acik.enabled, false),
+         case when acik.enabled then acik.changed_at end
   from public.features as ozellik
   left join public.organization_features as acik
     on acik.feature_key = ozellik.key
@@ -231,16 +240,25 @@ begin
     raise exception 'Bu özellik katalogda yok.' using errcode = '23503';
   end if;
 
-  if turn_on then
-    insert into public.organization_features (organization_id, feature_key, enabled_by)
-    values (target_organization_id, target_feature_key, (select auth.uid()))
-    on conflict (organization_id, feature_key) do nothing;
-  else
-    delete from public.organization_features as acik
+  -- Hiç açılmamış özelliği kapatmak bir şey yazmaz; yoksa son durum
+  -- güncellenir. Durum zaten istenen gibiyse satır dokunulmaz (row_count 0).
+  if turn_on or exists (
+    select 1 from public.organization_features as acik
     where acik.organization_id = target_organization_id
-      and acik.feature_key = target_feature_key;
+      and acik.feature_key = target_feature_key
+  ) then
+    insert into public.organization_features as acik
+      (organization_id, feature_key, enabled, changed_by)
+    values (target_organization_id, target_feature_key, turn_on, (select auth.uid()))
+    on conflict (organization_id, feature_key) do update
+      set enabled = excluded.enabled,
+          changed_at = now(),
+          changed_by = excluded.changed_by
+      where acik.enabled is distinct from excluded.enabled;
+    get diagnostics degisen = row_count;
+  else
+    degisen := 0;
   end if;
-  get diagnostics degisen = row_count;
 
   -- Zaten istenen durumdaysa kayıt yazılmaz (iki kez basmak iki olay değil).
   if degisen > 0 then

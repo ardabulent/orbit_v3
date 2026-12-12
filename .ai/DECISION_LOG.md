@@ -6069,7 +6069,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Karar:**
 
 1. **Katalog göçle dolar.** `features` tablosunu yalnız göçler yazar; her yeni özellik kendi göçünde kendi satırını ekler. Panel özellik uyduramaz, yalnız var olanı açıp kapatır. Örnek satır (`yerel_ornek`) yalnız yerel tohumda vardır; canlı ve demo katalogları bugün boştur.
-2. **Varsayılan kapalı.** `organization_features`'ta satır varsa özellik o kurumda açıktır, yoksa kapalı. Bilinmeyen durumda kilitli tarafta kalınır.
+2. **Varsayılan kapalı.** `organization_features` özelliğin kurumdaki son durumunu (`enabled`) ve kimin ne zaman değiştirdiğini tutar. Satır yoksa ya da `enabled = false` ise kapalıdır; bilinmeyen durumda kilitli tarafta kalınır. Kapatma satırı silmez, `enabled = false` yapar: göçte silme ifadesi yoktur, son değiştiren kayıtta kalır.
 3. **Kapı SQL'de.** Özelliğin sunucu fonksiyonları `organization_feature_enabled(kurum, anahtar)` sorar. Çağıran o kurumun etkin üyesi değilse cevap her zaman `false`: başka kurumun hangi özelliği kullandığı sızmaz. İstemcide gizleme yalnız deneyimdir.
 4. **Açan platform operatörü.** Aç/kapa yalnız kilitsiz platform operatörünün işidir: platform paneli → kurum profili → "Özellikler". Her değişiklik platform denetim kaydına yazılır (`platform.feature_enabled` / `platform.feature_disabled`); zaten istenen durumdaysa kayıt yazılmaz. Kurum kendi özelliğini açamaz.
 5. **Yapısal kayıt.** Özellik kaydı kurum içeriği sayılmaz: kurum boşaltılırken engel olmaz, kurum silinince birlikte gider.

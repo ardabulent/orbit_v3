@@ -16,11 +16,12 @@
 --  14. ⛔ Katalogda olmayan özellik açılamaz.
 --  15. ⛔ Kilitli (kodunu girmemiş) operatör açamaz.
 --  16. Özellik kaydı kurum içeriği sayılmaz (kurum boşaltmayı engellemez).
+--  17. Kapatma satırı silmez: enabled=false, kapatan operatör kayıtta.
 
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(17);
 
 insert into auth.users (
   id, instance_id, aud, role, email, encrypted_password, created_at, updated_at
@@ -169,6 +170,14 @@ reset role;
 select ok(
   'organization_features' <> all (array(select public.internal_organization_content_tables())),
   'a feature record is not institution content');
+
+-- 17 · Kapatma silmez
+select results_eq(
+  $$ select enabled, changed_by from public.organization_features
+      where organization_id = 'c6ba0000-0000-0000-0000-00000000c6ba'
+        and feature_key = 'deneme_ozellik' $$,
+  $$ values (false, 'c6b30000-0000-0000-0000-00000000c6b3'::uuid) $$,
+  'turning it off keeps the row, marked off, with who turned it off');
 
 select * from finish();
 rollback;
