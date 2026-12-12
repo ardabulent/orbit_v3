@@ -9,6 +9,7 @@
 ## Nasıl çalışır
 
 1. `supabase db dump` üç dosya çıkarır: roller, şema ve veri. Veri `auth` ve `public` şemalarıyla sınırlıdır: kullanıcı hesapları (şifre özetleri dahil) ve bütün uygulama tabloları. Dosya deposu (`storage`) kullanılmadığı için alınmaz; kullanılmaya başlanırsa görev güncellenmelidir. **Sonradan düzeltme (2026-12-04, A1):** kullanılmaya başlandı (ödev eki 2026-12-02, defter fotoğrafı 2026-12-03) ve görev güncellenmedi — dosyalar bugün yedekte **yok**. Depolar henüz boş; kapsayan yedek ve prova ROADMAP T4'ün alt işi.
+   **Sonradan düzeltme (2026-12-13, T4):** dosyalar artık yedekte. Görev dosya listesini veritabanından (`storage.objects`) okur, dosyaları `ops/yedek/dosyalar.py` ile indirir ve arşivin `files/` klasörüne koyar; aynı açık anahtarla şifrelenir. Bunun için üçüncü bir sır gerekir (2b). Depoda dosya varken sır yoksa görev **düşer**: yarım yedek başarılı görünmesin.
 2. Üç dosya tek arşive konur ve repodaki **açık anahtarla** şifrelenir.
 3. Şifreli dosya, o gecenin GitHub Actions koşusuna ek (artifact) olarak konur ve 90 gün saklanır.
 
@@ -41,6 +42,18 @@ bash ops/yedek/anahtar-uret.sh
    - Name: `SUPABASE_DB_URL`
    - Secret: kopyalanan adres
 
+### 2b. Dosyalar için gizli anahtarı GitHub'a gir (2026-12-13)
+
+Dosyaları (ödev ekleri, defter fotoğrafları, sınıf belgeleri) indirmek için Supabase'in gizli anahtarı gerekir. Yalnız bu iş için ayrı bir anahtar açılır, böylece tek başına yenilenebilir ya da silinebilir.
+
+1. Supabase paneli → canlı proje (`orbit`) → **Project Settings → API Keys** → Secret keys → **New secret key**. Adı: `gece-yedegi`.
+2. GitHub → repo → **Settings → Secrets and variables → Actions → New repository secret**:
+   - Name: `SUPABASE_SECRET_KEY`
+   - Secret: kopyalanan `sb_secret_…` değeri
+3. Gece Yedeği'ni elle tetikleyin. Kayıtta "Dosyalar: N dosya" satırı görünmeli.
+
+⚠️ Bu anahtar bütün veriye erişir; yalnız GitHub sırrında durur, başka yere yazılmaz.
+
 ### 3. İlk yedeği elle tetikle
 
 GitHub → **Actions → Gece Yedeği → Run workflow**. Koşu yeşil biterse sayfanın altında `orbit-yedek-…` adlı ek görünür.
@@ -63,6 +76,14 @@ Prova 2026-10-07'de yerelde yapıldı. Sayılar birebir tuttu, kurum kodu sayac�
    - Hedefte kurum varsa durur; dolu bir veritabanının üzerine yanlışlıkla yazılmaz.
    - Yükleme tek işlemdir: ya hepsi yüklenir ya hiçbiri.
    - Bilgisayarda `psql` yoksa Docker'daki `psql`'i kullanır.
+5. **Dosyaları yükle (2026-12-13 ve sonrası yedekler):** 4. adıma şu iki değişken de verilirse dosyalar aynı komutla yüklenir:
+   ```bash
+   HEDEF_DEPO_URL='https://<yeni-ref>.supabase.co' HEDEF_DEPO_ANAHTARI='sb_secret_…' \
+   HEDEF_DB_URL='postgresql://…' bash ops/yedek/geri-yukle.sh …
+   ```
+   - Kovalar göçlerle kurulur (3. adım); betik dosyaları aynı kovaya, aynı ada ve aynı dosya türüyle koyar.
+   - Değişkenler verilmezse betik veriyi yine yükler, şifresi açılmış dosyaları bulunduğunuz klasöre bırakır ve yükleme komutunu yazar. **O klasörü işiniz bitince silin**: içinde öğrenci fotoğrafları var.
+   - 2026-12-13'ten önceki yedeklerde dosya bölümü yoktur; betik bunu söyler.
 
 ### Geri yüklemeden sonra
 
@@ -77,6 +98,7 @@ Prova 2026-10-07'de yerelde yapıldı. Sayılar birebir tuttu, kurum kodu sayac�
 ## Bilinen sınırlar
 
 - **Gizli anahtar bugün kurum sahibinin masaüstünde duruyor.** Bu, MVP aşaması için bilinçli bir karar (kurum sahibi, 2026-10-07). Risk: bilgisayar kaybolur ya da bozulursa yedekler açılamaz; başkası erişirse yedekler okunabilir, ve şifreli yedekleri herkes indirebiliyor. **İlk gerçek kurum verisinden önce yeniden bakılacak.** Önerilen yer: iki adımlı doğrulaması açık Google Drive, artı bir USB kopya. Ajanlar bu dosyayı hiçbir koşulda okumaz ve kullanmaz (AGENTS.md, kısıt 4).
+- **Dosya yedeği henüz gerçek bir geri dönüş tatbikatından geçmedi.** Betik yerelde denendi (indir → depodan sil → geri yükle → içerik birebir aynı). Tam tatbikat prova sunucusunda (ROADMAP H1) yapılacak; kurum sahibi kararı, 2026-12-13.
 - **Günde bir yedek.** Kötü günde en fazla bir günlük veri kaybolur. Saniyesi saniyesine dönüş (PITR) Supabase Pro ister.
 - **Yedeğin tek kopyası GitHub'da.** GitHub hesabı kaybedilirse yedekler de gider. İkinci bir kopya (ör. ayda bir bilgisayara indirmek) elle yapılır.
 - **Hata bildirimi:** gece görevi başarısız olursa GitHub, görevi son değiştirene e-posta atar.

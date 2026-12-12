@@ -110,6 +110,8 @@ Her satır: parça düşerse kullanıcı ne görür · bugünkü koruma · açı
 
 **c) Dosyalar yedeklenmiyor.** Gece yedeği yalnız `auth` ve `public` şemalarını alıyor; görev dosyası ve `ops/yedek/README.md` _"storage kullanılmaya başlanırsa güncellenmeli"_ diyordu ve 4.19 (ödev eki, 2026-12-02) ile 4.21 (defter fotoğrafı, 2026-12-03) bunu yapmadı (**K-11**: zemini değiştiren iş, kaydını da yapar). Bugün iki depo da boş (0 MB) — yani kayıp yok, açık gerçek veri gelmeden kapanmalı. T4'ün (kötü gün tatbikatları) içine alt iş olarak eklenir: dosyaları da kapsayan yedek + bir geri yükleme provası.
 
+> **Sonradan düzeltme (2026-12-13, T4):** dosyalar gece yedeğine girdi (`ops/yedek/dosyalar.py`, yeni sır `SUPABASE_SECRET_KEY`; sır girilene kadar dosya yoksa uyarı, dosya varsa görev düşer). Geri yükleme betiği dosyaları da yükler. Tam geri dönüş tatbikatı kurum sahibinin kararıyla prova sunucusuna (H1) bırakıldı; açık o zamana kadar "yedek var, tatbikatı yok" olarak durur.
+
 ---
 
 ## 5. Taşınabilirlik — bugünkü durum

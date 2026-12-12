@@ -12,6 +12,11 @@
 #
 # Hedefteki uygulama tabloları (public) BOŞALTILIR. Bu yüzden betik, hedefte
 # zaten kurum varsa durur; üzerine yazmak için GERI_YUKLE_UZERINE_YAZ=evet.
+#
+# Dosyalar (T4, 2026-12-13): yedekte `files/` varsa ve HEDEF_DEPO_URL ile
+# HEDEF_DEPO_ANAHTARI (hedef projenin gizli/servis anahtarı) verilmişse dosyalar
+# da yüklenir. Verilmemişse betik durmaz; veriyi yükler ve dosyalar için
+# çalıştırılacak komutu yazar.
 set -euo pipefail
 
 yedek="${1:?Kullanım: geri-yukle.sh <yedek.tar.gz.gpg> <gizli-anahtar.asc>}"
@@ -36,14 +41,14 @@ gnupg="$(mktemp -d)"
 trap 'rm -rf "$calisma" "$gnupg"' EXIT
 chmod 700 "$gnupg"
 
-echo "1/5 Şifre açılıyor"
+echo "1/6 Şifre açılıyor"
 GNUPGHOME="$gnupg" gpg --batch --quiet --import "$anahtar"
 GNUPGHOME="$gnupg" gpg --batch --quiet --decrypt "$yedek" | tar -xzf - -C "$calisma"
 
-echo "2/5 Bütünlük denetleniyor"
+echo "2/6 Bütünlük denetleniyor"
 ( cd "$calisma" && sha256sum -c --quiet SHA256SUMS )
 
-echo "3/5 Hedef denetleniyor"
+echo "3/6 Hedef denetleniyor"
 kurum=$(psql_calistir -tAc "select count(*) from public.organizations" 2>/dev/null || echo "yok")
 if [ "$kurum" = "yok" ]; then
   echo "DUR: hedefte public.organizations yok. Önce göçleri uygulayın (README, 3. adım)." >&2
@@ -54,7 +59,7 @@ if [ "$kurum" != "0" ] && [ "${GERI_YUKLE_UZERINE_YAZ:-}" != "evet" ]; then
   exit 1
 fi
 
-echo "4/5 Veri yükleniyor (tek işlem: ya hepsi ya hiçbiri)"
+echo "4/6 Veri yükleniyor (tek işlem: ya hepsi ya hiçbiri)"
 tablolar=$(grep -o '^COPY "public"\."[a-z_]*"' "$calisma/data.sql" | sed 's/^COPY //' | paste -sd, -)
 printf 'truncate %s cascade;\n' "$tablolar" > "$calisma/bosalt.sql"
 if command -v psql >/dev/null 2>&1; then
@@ -67,6 +72,22 @@ psql_calistir --single-transaction -v ON_ERROR_STOP=1 -q \
   -c 'SET session_replication_role = replica' \
   -f "$dizin/data.sql" >/dev/null
 
-echo "5/5 Sayım"
+echo "5/6 Sayım"
 psql_calistir -tAc "select 'kullanıcı ' || (select count(*) from auth.users) || ' · kurum ' || (select count(*) from public.organizations) || ' · öğrenci ' || (select count(*) from public.students) || ' · veli ' || (select count(*) from public.guardians)"
+echo "6/6 Dosyalar"
+betik_dizini="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ ! -f "$calisma/files/LISTE.tsv" ]; then
+  echo "Bu yedekte dosya bölümü yok (2026-12-13 öncesi yedek): ödev ekleri, defter fotoğrafları ve sınıf belgeleri geri gelmez."
+elif [ ! -s "$calisma/files/LISTE.tsv" ]; then
+  echo "Yedek alındığında depoda dosya yoktu."
+elif [ -n "${HEDEF_DEPO_URL:-}" ] && [ -n "${HEDEF_DEPO_ANAHTARI:-}" ]; then
+  DEPO_URL="$HEDEF_DEPO_URL" DEPO_ANAHTARI="$HEDEF_DEPO_ANAHTARI" \
+    python3 "$betik_dizini/dosyalar.py" yukle "$calisma/files"
+else
+  saklanan="$(pwd)/geri-yukle-dosyalar-$(date +%Y%m%d-%H%M)"
+  cp -r "$calisma/files" "$saklanan"
+  echo "UYARI: dosyalar yüklenmedi (HEDEF_DEPO_URL / HEDEF_DEPO_ANAHTARI yok). Şifresi açılmış dosyalar şurada: $saklanan"
+  echo "  Yüklemek için: DEPO_URL=... DEPO_ANAHTARI=... python3 ops/yedek/dosyalar.py yukle '$saklanan'"
+  echo "  Yükledikten sonra bu klasörü silin: içinde öğrenci fotoğrafları var."
+fi
 echo "Tamam. README'deki 'Geri yüklemeden sonra' adımlarına geçin."
