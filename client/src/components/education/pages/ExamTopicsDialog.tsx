@@ -149,6 +149,9 @@ export function ExamTopicsDialog({
       await queryClient.invalidateQueries({
         queryKey: ["education", "studentTopicSuccess"],
       });
+      await queryClient.invalidateQueries({
+        queryKey: ["education", "examTopicSuccess"],
+      });
       toast.success("Konu dağılımı kaydedildi");
     } catch (error) {
       toast.error(

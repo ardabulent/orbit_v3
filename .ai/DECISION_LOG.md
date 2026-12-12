@@ -6124,7 +6124,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: Bir soru bir konuya aittir: dağılım bölüm ve kitapçık başına, konu adı serbest
 
-**Durum:** Kabul edildi · KB1 #665 konu dağılımı girişi; KB2 öğrencinin konu başarısı (öğrenci/veli sınav ekranı, Takip profili); KB3 sınıfın konu tablosu sırada
+**Durum:** Kabul edildi · KB1 #665 konu dağılımı girişi; KB2 #666 öğrencinin konu başarısı (öğrenci/veli sınav ekranı, Takip profili); KB3 denemenin konu tablosu (sonuç tablosunun altında, en çok hata yapılan konu üstte, sınıf süzgecine uyar)
 **Tarih:** 2026-12-12
 **Onaylayan:** Arda Bülent (beş soruda önerilen seçenekler)
 

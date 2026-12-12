@@ -25,6 +25,7 @@ import { NetImportDialog } from "./NetImportDialog";
 import { OpticalImportDialog } from "./OpticalImportDialog";
 import { AnswerSheetDialog } from "./AnswerSheetDialog";
 import { ExamTopicsDialog } from "./ExamTopicsDialog";
+import { ExamTopicTable } from "./ExamTopicTable";
 import {
   loadSheetStudentIds,
   recordAnswerSheets,
@@ -105,6 +106,16 @@ export function NetResultsGrid({
   // Soru → konu dağılımı (KB1, 2026-12-12).
   const [topicsOpen, setTopicsOpen] = useState(false);
   const absentIds = useMemo(() => new Set(absences.keys()), [absences]);
+  // KB3: konu tablosu ekrandaki sınıf süzgecine uyar (süzgeç yoksa hepsi).
+  const topicStudentIds = useMemo(
+    () =>
+      visibleGroup === null
+        ? null
+        : students
+            .filter(student => (student.group ?? "") === visibleGroup)
+            .map(student => student.studentId),
+    [students, visibleGroup]
+  );
 
   // Sorgu olarak okunur ki ders sonucu, "girmedi" ve ders listesi
   // değişiklikleri (realtimeMapping → examSheet) bu tabloyu da yenilesin.
@@ -264,9 +275,12 @@ export function NetResultsGrid({
             description: `${sheetCount} ders kâğıdı soru soru saklandı.`,
           });
           await sheetStudents.refetch();
-          // KB2: yeni kâğıtlar konu başarısına girsin.
+          // KB2/KB3: yeni kâğıtlar konu başarısına ve konu tablosuna girsin.
           void queryClient.invalidateQueries({
             queryKey: ["education", "studentTopicSuccess"],
+          });
+          void queryClient.invalidateQueries({
+            queryKey: ["education", "examTopicSuccess"],
           });
         } catch (sheetError: unknown) {
           toast.error("Netler kaydedildi ama cevap kâğıtları kaydedilemedi", {
@@ -597,6 +611,11 @@ export function NetResultsGrid({
           </tfoot>
         </table>
       </div>
+      <ExamTopicTable
+        examId={examId}
+        studentIds={topicStudentIds}
+        canEdit={canEdit}
+      />
     </div>
   );
 }
