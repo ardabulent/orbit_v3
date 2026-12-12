@@ -287,6 +287,9 @@ export const educationKeys = {
       "reportExamAverages",
       { organizationId, weeks: range.weeks, classId: range.classId },
     ] as const,
+  /** Öğretmenin kurum ortalaması karşılaştırması (4.8 R2). */
+  reportInstitutionAverages: (examIds: readonly string[]) =>
+    ["education", "reportInstitutionAverages", { examIds }] as const,
   reportAttentionStudents: (organizationId: string, weeks: ReportWeeks) =>
     [
       "education",

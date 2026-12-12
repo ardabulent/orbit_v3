@@ -6157,7 +6157,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: Gelişim özeti kural cümleleriyle yazılır; kurum ortalaması öğretmene en az 5 sonuçla
 
-**Durum:** Kabul edildi · R1 gelişim özeti (öğrenci/veli "Akademik gelişim" ekranı, Takip profili); R2 öğretmene kurum ortalaması (sırada)
+**Durum:** Kabul edildi · R1 #668 gelişim özeti (öğrenci/veli "Akademik gelişim" ekranı, Takip profili); R2 öğretmene kurum ortalaması (Raporlar, "Kurum ortalamasıyla karşılaştırma")
 **Tarih:** 2026-12-12
 **Onaylayan:** Arda Bülent (üç soruda önerilen seçenekler)
 
@@ -6187,4 +6187,5 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Alternatifler:**
 
 - Yapay zekâyla yazılmış özet: maliyet, KVKK (çocuk verisi) ve veliye açıklanabilirlik kurallı yoldan yana (analiz 2026-11-30); 6.6 ayrıca konuşulacak.
+- **Kurum ortalaması yalnız kurum ya da şube geneli denemede** (`report_institution_exam_averages`, `security definer`). Sınıfa özel denemenin bütün sonuçları zaten o sınıfındır; ikinci sayı yeni bilgi taşımaz ve "kurum" diye etiketlenmesi yanıltır, bu yüzden listelenmez. Denemeyi görebilen öğretmen ve yönetici çağırır, öğrenci ve veli satır almaz. Ekranda yalnız öğretmene gösterilir (yönetici zaten kurumun tamamını görüyor).
 - Cümleleri SQL'de üretmek: metin ve sıra değişikliği her seferinde göç ister; sayılar sunucuda, metin istemcide daha ucuz.

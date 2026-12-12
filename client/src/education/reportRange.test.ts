@@ -9,6 +9,12 @@ import { supabase } from "@/lib/supabaseClient";
 import { ReportsPage } from "@/components/education/pages/ReportsPage";
 import { loadAttendanceWeeks, loadExamAverages } from "./reportService";
 
+// Kurum ortalaması tablosu (4.8 R2) kendi verisini çeker; bu statik
+// çizimlerde sorgu sağlayıcısı yok. Tablo e2e senaryo 24'te sınanır.
+vi.mock("@/components/education/pages/InstitutionAverageTable", () => ({
+  InstitutionAverageTable: () => null,
+}));
+
 vi.mock("@/lib/supabaseClient", () => ({
   supabase: { rpc: vi.fn() },
 }));
