@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FileSpreadsheet, Save, ScanLine } from "lucide-react";
+import { FileSpreadsheet, ListTree, Save, ScanLine } from "lucide-react";
 import { toast } from "sonner";
 import {
   loadExamAverages,
@@ -24,6 +24,7 @@ import { RemoteChangeNotice } from "./RemoteChangeNotice";
 import { NetImportDialog } from "./NetImportDialog";
 import { OpticalImportDialog } from "./OpticalImportDialog";
 import { AnswerSheetDialog } from "./AnswerSheetDialog";
+import { ExamTopicsDialog } from "./ExamTopicsDialog";
 import {
   loadSheetStudentIds,
   recordAnswerSheets,
@@ -100,6 +101,8 @@ export function NetResultsGrid({
   // Deneme sonucunu dosyadan aktarma (v1.5-16, 2026-10-12).
   const [importOpen, setImportOpen] = useState(false);
   const [opticalOpen, setOpticalOpen] = useState(false);
+  // Soru → konu dağılımı (KB1, 2026-12-12).
+  const [topicsOpen, setTopicsOpen] = useState(false);
   const absentIds = useMemo(() => new Set(absences.keys()), [absences]);
 
   // Sorgu olarak okunur ki ders sonucu, "girmedi" ve ders listesi
@@ -355,6 +358,14 @@ export function NetResultsGrid({
               studentName={sheetFor.studentName}
             />
           ) : null}
+          {sections && sections.length > 0 ? (
+            <ExamTopicsDialog
+              open={topicsOpen}
+              onOpenChange={setTopicsOpen}
+              examId={examId}
+              sections={sections}
+            />
+          ) : null}
           <OpticalImportDialog
             open={opticalOpen}
             onOpenChange={setOpticalOpen}
@@ -396,6 +407,15 @@ export function NetResultsGrid({
             >
               <ScanLine className="h-3.5 w-3.5" aria-hidden />
               <span className="text-xs font-bold">Optik okuyucudan</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTopicsOpen(true)}
+              disabled={isSaving}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              <ListTree className="h-3.5 w-3.5" aria-hidden />
+              <span className="text-xs font-bold">Konu dağılımı</span>
             </button>
             <button
               type="button"

@@ -226,6 +226,7 @@
 - Kademeli yayın: `main` demoya, `canli` canlıya; her yeni göç geri alma notu taşır
 - Kurum bazında özellik anahtarı: katalog yalnız göçle dolar, açan platform operatörü, kapı SQL'de
 - Kişinin verisi silinir, kaydı adsız kalır
+- Bir soru bir konuya aittir: dağılım bölüm ve kitapçık başına, konu adı serbest
 
 ---
 
@@ -6118,3 +6119,33 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - Her şeyi tamamen silmek: geçmiş sınav ortalamaları ve devam oranları değişir; reddedildi.
 - 30 gün bekleme: kurum kapatmadaki gibi; kurum sahibi hemen uygulanmasını seçti, ad yazarak onay yeterli.
 - Giriş hesabını gerçekten silmek: personelin yazdığı kayıtlar RESTRICT ile engeller; boşaltmak aynı korumayı sağlıyor.
+
+---
+
+### Karar: Bir soru bir konuya aittir: dağılım bölüm ve kitapçık başına, konu adı serbest
+
+**Durum:** Kabul edildi · KB1 konu dağılımı girişi; KB2 öğrencinin konu başarısı ve KB3 sınıfın konu tablosu sırada
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent (beş soruda önerilen seçenekler)
+
+**Bağlam:** Konu bazlı başarı (K12Net boşluğu) pilot öncesine alınmıştı (2026-12-11). Cevap anahtarı ve öğrenci cevapları soru soru saklanıyordu (4.20 C), ama "hangi soru hangi konudan" bilgisi hiçbir yerde yoktu. Aynı gün 4.22 süreç takibinin GH8 "Sınavım" kartıyla zaten karşılandığı görüldü.
+
+**Karar (kurum sahibi):**
+
+1. **4.22 GH8 ile kapanır;** ek kapsam yok.
+2. **Dağılım aralıklarla girilir** ("1–4 Sayılar"); yayınevinin tablosu Excel'den yapıştırılabilir, başka denemeden kopyalanabilir.
+3. **Konu adları serbesttir,** kurumda daha önce yazılmış konular öneri olarak çıkar (yanlış soru defterindeki gibi). Hazır MEB listesi yok.
+4. **Konu başarısını sınav sonucunu görenler görür:** öğretmen, yönetici, öğrencinin kendisi ve velisi.
+5. **Dağılım kitapçık başına tutulur:** A ve B kitapçığında sorular farklı sıradadır. Dağılımı girilmemiş kitapçığın öğrencisi konu hesabına katılmaz; ekran bunu söyler.
+
+**Teknik karar (ajan):**
+
+- **Bölüm ve kitapçık başına tek satır** (`exam_topic_maps.ranges`, aralık listesi). Kaydetmek satırı değiştirir, boşaltmak boş liste yazar; göçte veri silen komut yoktur. Aralıklar artan sırada, örtüşmeden ve soru sayısı içinde olmalı (`save_exam_topic_map` denetler); her soruya konu yazmak şart değildir.
+- **Yetki sonuç girişiyle aynı** (yönetici ya da sınavın sınıfını okutan öğretmen). Okuma: yönetici, sınıfın öğretmeni ve sınavda görebildiği bir cevap kâğıdı olan herkes (kâğıdın kendi kuralıyla).
+- **Konu başarısı yalnız optikten soru soru cevaplı denemelerde çıkar;** netleri elle girilmiş denemede soru bilgisi yoktur, ekran bunu açıkça söyler.
+
+**Alternatifler:**
+
+- Her soruya tek tek konu kutusu: 120 soruluk denemede yorucu; aralık satırları aynı bilgiyi taşır.
+- Hazır MEB konu listesi: kurumlar arası tutarlı, ama listeyi hazırlamak ve güncel tutmak ayrı bir iş; serbest yazı ve öneri şimdilik yeterli.
+- Tek dağılım, bütün kitapçıklara: B kitapçığı farklı sıradaysa B'li öğrencilerin konu sonuçları yanlış çıkar; reddedildi.
