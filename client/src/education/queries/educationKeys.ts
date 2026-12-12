@@ -73,6 +73,18 @@ export const educationKeys = {
     ["education", "answerSheet", { examId, studentId }] as const,
   answerSheetStudents: (examId: string) =>
     ["education", "answerSheetStudents", { examId }] as const,
+  /** Konu dağılımı (KB1): sınavın bütün bölüm/kitapçık dağılımları. */
+  examTopicMaps: (examId: string) =>
+    ["education", "examTopicMaps", { examId }] as const,
+  /** Konu başarısı (KB2): öğrencinin konu konu doğru/yanlış/boş sayıları. */
+  /** Gelişim özetinin ham sayıları (4.8 R1). */
+  studentProgressFacts: (studentId: string) =>
+    ["education", "studentProgressFacts", { studentId }] as const,
+  studentTopicSuccess: (studentId: string) =>
+    ["education", "studentTopicSuccess", { studentId }] as const,
+  /** Konu tablosu (KB3): denemede konu konu toplam; süzgeç öğrenci listesi. */
+  examTopicSuccess: (examId: string, studentIds: readonly string[] | null) =>
+    ["education", "examTopicSuccess", { examId, studentIds }] as const,
   examsWithSheet: (studentId: string) =>
     ["education", "examsWithSheet", { studentId }] as const,
   mistakeEntries: (studentId: string) =>
@@ -275,6 +287,9 @@ export const educationKeys = {
       "reportExamAverages",
       { organizationId, weeks: range.weeks, classId: range.classId },
     ] as const,
+  /** Öğretmenin kurum ortalaması karşılaştırması (4.8 R2). */
+  reportInstitutionAverages: (examIds: readonly string[]) =>
+    ["education", "reportInstitutionAverages", { examIds }] as const,
   reportAttentionStudents: (organizationId: string, weeks: ReportWeeks) =>
     [
       "education",

@@ -77,6 +77,10 @@ export function StudentTargetsEditor({ row }: { row: TrackingStudentRow }) {
         queryClient.invalidateQueries({
           queryKey: educationKeys.studentTargets(organizationId, row.studentId),
         }),
+        // Gelişim özetindeki hedef cümlesi (4.8 R1).
+        queryClient.invalidateQueries({
+          queryKey: educationKeys.studentProgressFacts(row.studentId),
+        }),
       ]);
       setState({ kind: "saved" });
     } catch (error) {

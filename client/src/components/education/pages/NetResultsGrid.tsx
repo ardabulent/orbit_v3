@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { FileSpreadsheet, Save, ScanLine } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileSpreadsheet, ListTree, Save, ScanLine } from "lucide-react";
 import { toast } from "sonner";
 import {
   loadExamAverages,
@@ -24,6 +24,8 @@ import { RemoteChangeNotice } from "./RemoteChangeNotice";
 import { NetImportDialog } from "./NetImportDialog";
 import { OpticalImportDialog } from "./OpticalImportDialog";
 import { AnswerSheetDialog } from "./AnswerSheetDialog";
+import { ExamTopicsDialog } from "./ExamTopicsDialog";
+import { ExamTopicTable } from "./ExamTopicTable";
 import {
   loadSheetStudentIds,
   recordAnswerSheets,
@@ -79,6 +81,7 @@ export function NetResultsGrid({
   onSaved?: () => Promise<void> | void;
   onDirtyChange?: (isDirty: boolean) => void;
 }) {
+  const queryClient = useQueryClient();
   const [sections, setSections] = useState<ExamSection[] | null>(null);
   // "Sınava girmedi" işaretleri (2026-10-05): o satırın hücreleri kapalıdır.
   // Sonuçlarla aynı yükleme adımında okunur.
@@ -100,7 +103,19 @@ export function NetResultsGrid({
   // Deneme sonucunu dosyadan aktarma (v1.5-16, 2026-10-12).
   const [importOpen, setImportOpen] = useState(false);
   const [opticalOpen, setOpticalOpen] = useState(false);
+  // Soru → konu dağılımı (KB1, 2026-12-12).
+  const [topicsOpen, setTopicsOpen] = useState(false);
   const absentIds = useMemo(() => new Set(absences.keys()), [absences]);
+  // KB3: konu tablosu ekrandaki sınıf süzgecine uyar (süzgeç yoksa hepsi).
+  const topicStudentIds = useMemo(
+    () =>
+      visibleGroup === null
+        ? null
+        : students
+            .filter(student => (student.group ?? "") === visibleGroup)
+            .map(student => student.studentId),
+    [students, visibleGroup]
+  );
 
   // Sorgu olarak okunur ki ders sonucu, "girmedi" ve ders listesi
   // değişiklikleri (realtimeMapping → examSheet) bu tabloyu da yenilesin.
@@ -260,6 +275,13 @@ export function NetResultsGrid({
             description: `${sheetCount} ders kâğıdı soru soru saklandı.`,
           });
           await sheetStudents.refetch();
+          // KB2/KB3: yeni kâğıtlar konu başarısına ve konu tablosuna girsin.
+          void queryClient.invalidateQueries({
+            queryKey: ["education", "studentTopicSuccess"],
+          });
+          void queryClient.invalidateQueries({
+            queryKey: ["education", "examTopicSuccess"],
+          });
         } catch (sheetError: unknown) {
           toast.error("Netler kaydedildi ama cevap kâğıtları kaydedilemedi", {
             description:
@@ -355,6 +377,14 @@ export function NetResultsGrid({
               studentName={sheetFor.studentName}
             />
           ) : null}
+          {sections && sections.length > 0 ? (
+            <ExamTopicsDialog
+              open={topicsOpen}
+              onOpenChange={setTopicsOpen}
+              examId={examId}
+              sections={sections}
+            />
+          ) : null}
           <OpticalImportDialog
             open={opticalOpen}
             onOpenChange={setOpticalOpen}
@@ -396,6 +426,15 @@ export function NetResultsGrid({
             >
               <ScanLine className="h-3.5 w-3.5" aria-hidden />
               <span className="text-xs font-bold">Optik okuyucudan</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTopicsOpen(true)}
+              disabled={isSaving}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              <ListTree className="h-3.5 w-3.5" aria-hidden />
+              <span className="text-xs font-bold">Konu dağılımı</span>
             </button>
             <button
               type="button"
@@ -572,6 +611,11 @@ export function NetResultsGrid({
           </tfoot>
         </table>
       </div>
+      <ExamTopicTable
+        examId={examId}
+        studentIds={topicStudentIds}
+        canEdit={canEdit}
+      />
     </div>
   );
 }

@@ -226,6 +226,9 @@
 - Kademeli yayın: `main` demoya, `canli` canlıya; her yeni göç geri alma notu taşır
 - Kurum bazında özellik anahtarı: katalog yalnız göçle dolar, açan platform operatörü, kapı SQL'de
 - Kişinin verisi silinir, kaydı adsız kalır
+- Bir soru bir konuya aittir: dağılım bölüm ve kitapçık başına, konu adı serbest
+- Gelişim özeti kural cümleleriyle yazılır; kurum ortalaması öğretmene en az 5 sonuçla
+- İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar
 
 ---
 
@@ -4342,6 +4345,8 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 
 **Karar:** Şimdilik Supabase / Frankfurt ile devam edilir. Bu madde ajanlar tarafından tekrar karar sorusu olarak açılmaz.
 
+> **Sonradan düzeltme (2026-12-12):** tetikleyicilerden biri gerçekleşti. İlk müşterinin sistemi Türkiye'de, kendi sunucusunda kurulacak ("İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar"). ORBIT'in kendi canlısı ve demosu için bu karar değişmedi.
+
 **Yeniden açan tetikleyiciler:** avukat görüşünün yurt dışı aktarımı engellemesi, bir müşterinin yurt içi barındırma şartı, ya da kendi sunucuya (Hetzner) taşınma kararı (`AGENTS.md` kısıt 6). KVKK aydınlatma metni ve envanter işi ayrıca sürer; bu karar onun yerine geçmez.
 
 ---
@@ -6118,3 +6123,102 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - Her şeyi tamamen silmek: geçmiş sınav ortalamaları ve devam oranları değişir; reddedildi.
 - 30 gün bekleme: kurum kapatmadaki gibi; kurum sahibi hemen uygulanmasını seçti, ad yazarak onay yeterli.
 - Giriş hesabını gerçekten silmek: personelin yazdığı kayıtlar RESTRICT ile engeller; boşaltmak aynı korumayı sağlıyor.
+
+---
+
+### Karar: Bir soru bir konuya aittir: dağılım bölüm ve kitapçık başına, konu adı serbest
+
+**Durum:** Kabul edildi · KB1 #665 konu dağılımı girişi; KB2 #666 öğrencinin konu başarısı (öğrenci/veli sınav ekranı, Takip profili); KB3 denemenin konu tablosu (sonuç tablosunun altında, en çok hata yapılan konu üstte, sınıf süzgecine uyar)
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent (beş soruda önerilen seçenekler)
+
+**Bağlam:** Konu bazlı başarı (K12Net boşluğu) pilot öncesine alınmıştı (2026-12-11). Cevap anahtarı ve öğrenci cevapları soru soru saklanıyordu (4.20 C), ama "hangi soru hangi konudan" bilgisi hiçbir yerde yoktu. Aynı gün 4.22 süreç takibinin GH8 "Sınavım" kartıyla zaten karşılandığı görüldü.
+
+**Karar (kurum sahibi):**
+
+1. **4.22 GH8 ile kapanır;** ek kapsam yok.
+2. **Dağılım aralıklarla girilir** ("1–4 Sayılar"); yayınevinin tablosu Excel'den yapıştırılabilir, başka denemeden kopyalanabilir.
+3. **Konu adları serbesttir,** kurumda daha önce yazılmış konular öneri olarak çıkar (yanlış soru defterindeki gibi). Hazır MEB listesi yok.
+4. **Konu başarısını sınav sonucunu görenler görür:** öğretmen, yönetici, öğrencinin kendisi ve velisi.
+5. **Dağılım kitapçık başına tutulur:** A ve B kitapçığında sorular farklı sıradadır. Dağılımı girilmemiş kitapçığın öğrencisi konu hesabına katılmaz; ekran bunu söyler.
+
+**Teknik karar (ajan):**
+
+- **Bölüm ve kitapçık başına tek satır** (`exam_topic_maps.ranges`, aralık listesi). Kaydetmek satırı değiştirir, boşaltmak boş liste yazar; göçte veri silen komut yoktur. Aralıklar artan sırada, örtüşmeden ve soru sayısı içinde olmalı (`save_exam_topic_map` denetler); her soruya konu yazmak şart değildir.
+- **Yetki sonuç girişiyle aynı** (yönetici ya da sınavın sınıfını okutan öğretmen). Okuma: yönetici, sınıfın öğretmeni ve sınavda görebildiği bir cevap kâğıdı olan herkes (kâğıdın kendi kuralıyla).
+- **Hesap çağıranın yetkisiyle çalışır** (`student_topic_success`, invoker): kâğıt, anahtar ve dağılım kendi okuma kurallarıyla süzülür; ayrı yetki kuralı yok, kimse görmediği öğrencinin sonucunu bu yoldan okuyamaz.
+- **Tek kitapçıklı bölümde "tek kitapçık" dağılımı kullanılır** (anahtar en çok bir kitapçıklıysa): dağılım optik aktarımdan önce girilmiş olabilir, tek kitapçıkta sıra belirsiz değildir. Birden çok kitapçıkta her kâğıt yalnız kendi kitapçığının dağılımıyla sayılır.
+- **Konu başarısı yalnız optikten soru soru cevaplı denemelerde çıkar;** netleri elle girilmiş denemede soru bilgisi yoktur, ekran bunu açıkça söyler.
+
+**Alternatifler:**
+
+- Her soruya tek tek konu kutusu: 120 soruluk denemede yorucu; aralık satırları aynı bilgiyi taşır.
+- Hazır MEB konu listesi: kurumlar arası tutarlı, ama listeyi hazırlamak ve güncel tutmak ayrı bir iş; serbest yazı ve öneri şimdilik yeterli.
+- Tek dağılım, bütün kitapçıklara: B kitapçığı farklı sıradaysa B'li öğrencilerin konu sonuçları yanlış çıkar; reddedildi.
+
+---
+
+### Karar: Gelişim özeti kural cümleleriyle yazılır; kurum ortalaması öğretmene en az 5 sonuçla
+
+**Durum:** Kabul edildi · R1 #668 gelişim özeti (öğrenci/veli "Akademik gelişim" ekranı, Takip profili); R2 öğretmene kurum ortalaması (Raporlar, "Kurum ortalamasıyla karşılaştırma")
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent (üç soruda önerilen seçenekler)
+
+**Bağlam:** 4.8 raporlama derinliği pilot öncesine alınmıştı (2026-12-11). Filtre, grafik ve CSV Raporlar ile Takip'te zaten vardı (4.10). Kalan iki parça şunlardı: öğrencinin gelişimini anlatan cümleler ve öğretmenin kurum ortalamasını isimsiz görmesi (2026-08-29 kararı).
+
+**Karar (kurum sahibi):**
+
+1. **Gelişim özetini öğrenci, veli, öğretmen ve yönetici görür,** sınav sonucunu görebilen herkes. Cümleler aynı veriden aynı kuralla yazılır.
+2. **Dört cümle türü:**
+   - deneme eğilimi (üç denemedir düşüş/yükseliş, son denemede ±5 net, ortalamaya göre fark);
+   - son 4 haftanın devamı ve ödevi;
+   - en zayıf konu (konu başarısından);
+   - olumlu cümleler (son denemelerin en iyisi, hedef nete yakınlık, devamsızlık yok, bütün ödevler teslim).
+
+   Eşikler dikkat listesiyle aynıdır: devam %80 (en az 5 ders), ödev %60 (en az 3 ödev), −5 net, ortalamanın 10 net altı.
+
+3. **Kurum ortalaması yalnız öğretmene,** Raporlar'da kendi sınıflarının yanında, isimsiz. 5'ten az sonuç varsa gösterilmez. Öğrenci ve veli görmez; sınavdaki ortalama kuralı (en az 3 sonuç) değişmez.
+
+**Teknik karar (ajan):**
+
+- **Sayıları sunucu verir, cümleleri istemci yazar.** `student_progress_facts` (`security definer`, şifre kilidi içeride) son 6 net denemeyi ve her birinin ortalamasını (en az 3 sonuç), son 4 takvim haftasının devamını ve teslimi işlenmiş ödevlerini, toplam hedef neti döndürür. Pencere ve sayım Takip'le aynıdır.
+  - Kim çağırabilir: yönetici, öğrencinin kendisi, velisi ve okuma kapsamındaki öğretmen ("tüm sınıflar" görevi dahil). Başkasına `null` döner.
+  - Cümle kuralları `progressSummary.ts`'te durur ve birim testiyle kilitlidir. Yöntem `attentionReasons.ts`'teki gibidir.
+- **Ortalama sınavın bütün sonuçlarından hesaplanır;** sınıf, şube ya da kurum geneli deneme olduğu cümlede yazar.
+- **Renk tek başına anlam taşımaz:** her cümlenin bir simgesi ve ekran okuyucu için yazılı türü (Dikkat/Bilgi/Olumlu) vardır.
+
+**Alternatifler:**
+
+- Yapay zekâyla yazılmış özet: maliyet, KVKK (çocuk verisi) ve veliye açıklanabilirlik kurallı yoldan yana (analiz 2026-11-30); 6.6 ayrıca konuşulacak.
+- **Kurum ortalaması yalnız kurum ya da şube geneli denemede** (`report_institution_exam_averages`, `security definer`). Sınıfa özel denemenin bütün sonuçları zaten o sınıfındır; ikinci sayı yeni bilgi taşımaz ve "kurum" diye etiketlenmesi yanıltır, bu yüzden listelenmez. Denemeyi görebilen öğretmen ve yönetici çağırır, öğrenci ve veli satır almaz. Ekranda yalnız öğretmene gösterilir (yönetici zaten kurumun tamamını görüyor).
+- Cümleleri SQL'de üretmek: metin ve sıra değişikliği her seferinde göç ister; sayılar sunucuda, metin istemcide daha ucuz.
+
+---
+
+### Karar: İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar
+
+**Durum:** Kabul edildi · uygulama ROADMAP §4.27 "Sıra kararı (2026-12-12) — ilk müşteri" (M0–M5)
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent (_"Mülkiyette C mantıklı"_; ayrı sunucu: _"bu tamamen onların sistemi olacağı için benim ileride abonelik vereceğim sistemden farklı olmalı"_)
+
+**Bağlam:** İlk müşteriyle doğrudan satış anlaşması yapıldı: tek seferlik bedel ve aylık bakım; sistem müşterinin olacak, kurum sahibi bakımını yapacak. Müşteri ~300 öğrencili (sınavda 500) çevrim içi bir kurum; teslimde telefon uygulaması ve yapay zekâ istiyor. Müşterinin adı, bedeller ve sözleşme maddeleri depoya yazılmaz (`AGENTS.md` kısıt 1). Kurum sahibinin ilk önerisi geliştirmenin müşteriye özel bir dalda yapılmasıydı; ayrıca Kubernetes, Gitea ve Türkiye'de sunucu soruldu.
+
+**Karar (kurum sahibi):**
+
+1. **Mülkiyet "C modeli":** ORBIT kurum sahibinindir ve abonelik ürünü olarak gelişmeye devam eder. Belirli bir tarihte ("ayrılma") ORBIT'in o günkü sürümü müşteriye süresiz kullanım ve değiştirme lisansıyla geçer; ayrılmadan sonra müşteri için müşterinin deposunda yazılanlar müşterinindir. Hata ve güvenlik düzeltmeleri iki yönde taşınabilir. Müşterinin ürünü kendi adıyla çıkar; "ORBIT" adı kullanılmaz.
+2. **Ayrı depo, ayrı kurulum:** müşterinin kodu müşterinin GitHub hesabındaki gizli bir depoda, sistemi Türkiye'de müşterinin sunucusunda çalışır. Masrafları müşteri öder.
+3. **Ortak sunucu (kurum sahibi ve ailesinden biri):** CI çalıştırıcısı, Coolify, prova ve otomasyonlar için. **Hiçbir kurumun verisi ve yedeği bu sunucuda tutulmaz.**
+
+**Teknik karar (ajan):**
+
+- **Kişisel veri Türkiye'de.** Müşterinin veritabanı ve dosyaları Türkiye'de, Supabase'in kendi kurulan sürümüyle çalışır; yetki SQL'de olduğu için kod değişmez (kısıt 6). Yurt dışındaki yardımcı hizmetlere (e-posta, robot doğrulama, anlık bildirim) en az veri gider. Yapay zekâya kimlik bilgisi gitmez, yalnız adsızlaştırılmış sonuçlar gider. API alan adı Cloudflare vekilinden geçmez; statik arayüz geçebilir.
+- **Ortak sunucunun sınırı:** ağır test işleri orada koşar, gizli anahtar kullanan dağıtım işleri GitHub'ın kendi sunucularında kalır (sunucuda root yetkisi iki kişide). Kendi çalıştırıcı herkese açık bir depoya bağlanmaz: dışarıdan açılan bir PR sunucuda kod çalıştırabilir; depo çalıştırıcıyla aynı gün gizliye alınır. Ortak sunucudaki Coolify müşterinin canlı sunucusunu yönetmez (root anahtarı taşımaz).
+- **Telefon uygulaması** web uygulamasının sarmalanmasıyla yapılır (Capacitor; yeni bağımlılık olduğu için zamanı gelince ayrıca onay). Apple'ın şartı olarak uygulama içinden hesap silme talebi ve anlık bildirim eklenir.
+
+**Alternatifler:**
+
+- **Müşteriye özel dal, kod tek depoda:** dal zamanla ikinci bir ürüne dönüşür; her düzeltme iki yere taşınır. Asıl engel hukuki: müşteriye ait kodla ORBIT aynı depoda karışır. Reddedildi; ayrı depo bu bedeli bilinçli ve sözleşmeli hale getirir.
+- **Müşteriyi bugünkü canlıya bir kurum olarak eklemek:** en ucuzu, ama "sistem onların" ve KVKK ayrımıyla çelişiyor; veri Frankfurt'ta kalır. Reddedildi.
+- **Kubernetes:** 500 kullanıcı tek sunucuya sığar; tek kişilik ekibe bakım yükü getirir. Reddedildi; onlarca ayrı kurulum olursa yeniden konuşulur.
+- **Gitea:** CI dakika sorunu kendi çalıştırıcıyla çözülüyor; Gitea'yı işletmek ayrı bir bakım yükü. Reddedildi.
+- **Yalnız aydınlatma metninde yurt dışını yazmak:** KVKK md. 9'un aktarım şartının yerine geçmez. Veri Türkiye'de tutulur.

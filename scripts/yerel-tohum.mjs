@@ -359,6 +359,93 @@ async function tohumla() {
     ]),
   });
 
+  // KB2 (2026-12-12): Türkçe bölümünün optik kâğıtları (A kitapçığı,
+  // netlerle tutarlı: önce doğrular, sonra yanlışlar, kalan boş) ve tek
+  // kitapçık konu dağılımı. Hatalar sona yığıldığı için "Dil Bilgisi" en
+  // zayıf konu çıkar.
+  const anahtarTur = "ABCDE".repeat(8);
+  const yanlisi = harf =>
+    "ABCDE"["ABCDE".indexOf(harf) === 4 ? 0 : "ABCDE".indexOf(harf) + 1];
+  const kagit = (dogru, yanlis) =>
+    Array.from(anahtarTur, (harf, i) =>
+      i < dogru ? harf : i < dogru + yanlis ? yanlisi(harf) : " "
+    ).join("");
+  await rpc("deneme cevap kâğıtları", ADM, "record_exam_answer_sheets", {
+    target_exam_id: deneme.id,
+    answer_keys: [
+      { section_id: bolumTur.id, booklet: "A", answers: anahtarTur },
+    ],
+    sheets: netler.map(([no, , , td, ty]) => ({
+      section_id: bolumTur.id,
+      student_id: ogr[no],
+      booklet: "A",
+      answers: kagit(td, ty),
+    })),
+  });
+  await rpc("deneme konu dağılımı", ADM, "save_exam_topic_map", {
+    target_section_id: bolumTur.id,
+    target_booklet: "",
+    new_ranges: [
+      { first: 1, last: 10, topic: "Sözcükte Anlam" },
+      { first: 11, last: 20, topic: "Cümlede Anlam" },
+      { first: 21, last: 30, topic: "Paragraf" },
+      { first: 31, last: 40, topic: "Dil Bilgisi" },
+    ],
+  });
+
+  // 4.8 R2 (2026-12-12): iki sınıfın birlikte girdiği kurum geneli deneme,
+  // TYT Deneme 1'den önce. Öğretmen Murat yalnız 12-A'yı okutur; Raporlar'da
+  // kendi sınıflarının ortalamasını (47,8) kurumunkiyle (52,69, 8 sonuç)
+  // karşılaştırır. Deniz'in neti (57) son denemesine yakın: gelişim özeti
+  // yeni bir cümle yazmaz.
+  const [kurumDeneme] = await tablo("kurum denemesi", ADM, "POST", "exams", {
+    organization_id: org,
+    name: "Kurum Geneli Deneme",
+    exam_date: gun(-14),
+    net_penalty: 4,
+  });
+  const [kurumMat, kurumTur] = await tablo(
+    "kurum denemesi bölümleri",
+    ADM,
+    "POST",
+    "exam_sections",
+    [
+      {
+        organization_id: org,
+        exam_id: kurumDeneme.id,
+        subject_id: mat,
+        name: "Matematik",
+        question_count: 40,
+        position: 1,
+      },
+      {
+        organization_id: org,
+        exam_id: kurumDeneme.id,
+        subject_id: tur,
+        name: "Türkçe",
+        question_count: 40,
+        position: 2,
+      },
+    ]
+  );
+  const kurumNetleri = [
+    ["1001", 28, 8, 32, 4],
+    ["1002", 20, 8, 30, 6],
+    ["1003", 16, 12, 26, 8],
+    ["1004", 33, 4, 34, 2],
+    ["1005", 14, 12, 24, 8],
+    ["1006", 30, 4, 35, 2],
+    ["1007", 25, 6, 30, 4],
+    ["1008", 32, 4, 36, 2],
+  ];
+  await rpc("kurum denemesi netleri", ADM, "record_exam_section_results", {
+    target_exam_id: kurumDeneme.id,
+    entries: kurumNetleri.flatMap(([no, md, my, td, ty]) => [
+      { student_id: ogr[no], section_id: kurumMat.id, correct: md, wrong: my },
+      { student_id: ogr[no], section_id: kurumTur.id, correct: td, wrong: ty },
+    ]),
+  });
+
   // Ödeme: Deniz için üç taksit, ilki ödenmiş.
   const plan = await rpc("ödeme planı", ADM, "save_payment_plan", {
     p_organization_id: org,

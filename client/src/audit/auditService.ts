@@ -220,6 +220,7 @@ const ACTION_LABELS: Record<string, string> = {
   "homework_attachment.removed": "Ödev eki kaldırıldı",
   // Göç 20261206000000 `record_exam_answer_sheets` yazar (yalnız sayılar).
   "exam.answer_sheets_recorded": "Optik cevap kâğıtları kaydedildi",
+  "exam.topics_saved": "Sınavın konu dağılımı kaydedildi",
   "organization.data_exported": "Kurum verisi dışa aktarıldı",
   "membership.created": "Üye eklendi",
   // K2b (2026-12-07): ORBIT kurulum erişimi.

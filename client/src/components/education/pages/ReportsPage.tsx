@@ -27,6 +27,7 @@ import {
   ReportCard,
 } from "../shared";
 import type { Role } from "../types";
+import { InstitutionAverageTable } from "./InstitutionAverageTable";
 import { AttentionList } from "./AttentionList";
 import { ClassComparisonTable } from "./ClassComparisonTable";
 import { ReportsToolbar } from "./ReportsToolbar";
@@ -310,6 +311,18 @@ export function ReportsPage({
               ) : null}
             </div>
           )}
+          {/* 4.8 R2: öğretmen kurum ortalamasını isimsiz görür. */}
+          {isTeacher && !activeDemo && !error && !isLoading ? (
+            <InstitutionAverageTable
+              exams={examAverages ?? []}
+              ownLabel={
+                range?.classId
+                  ? (classes.find(c => c.id === range.classId)?.name ??
+                    "Seçili sınıf")
+                  : "Sınıflarınız"
+              }
+            />
+          ) : null}
           {!activeDemo && range && attention && onOpenStudent && !error ? (
             <AttentionList
               rows={attention.rows}
