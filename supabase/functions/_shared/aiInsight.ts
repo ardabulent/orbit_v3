@@ -355,6 +355,10 @@ export function insightUserMessage(payload: InsightPayload): string {
 /** Milyon token başına dolar (2026-11 liste fiyatı, ≤100K girdi). */
 export const MODEL_PRICES: Record<string, { input: number; output: number }> = {
   "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+  // YZ3 benzer soru (2026-12-13); yedek model (`fallbacks: "default"`) için
+  // Sonnet 5 de listede. Bilinmeyen model en pahalı sayılır.
+  "claude-sonnet-5-5": { input: 2, output: 10 },
+  "claude-sonnet-5": { input: 2, output: 10 },
 };
 
 /** Maliyet, milyonda bir dolar (yukarı yuvarlanır). Bilinmeyen model en pahalı varsayılır. */
