@@ -28,6 +28,7 @@ import {
   ilkGiris,
   kurumVarMi,
   operatoruHazirla,
+  yerelOrnekOzellik,
   rpc,
   tablo,
 } from "./yerel/ortak.mjs";
@@ -410,6 +411,9 @@ async function tohumla() {
     question_body:
       "Merhaba, Deniz bu hafta ödevini teslim edecek; ek süre gerekir mi?",
   });
+
+  // C6b: platform panelinde açılıp kapatılacak örnek özellik (yalnız yerel).
+  await yerelOrnekOzellik();
 
   console.log("\n[tohum] Örnek Dershane kuruldu. Giriş bilgileri:\n");
   for (const [rol, giris] of hesaplar)
