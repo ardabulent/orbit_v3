@@ -711,6 +711,16 @@ Bu üç panel ayarı yapılana kadar canlı `main`'i izlemeye devam eder. Yukar�
 
 > **Sonradan düzeltme (2026-12-12):** üç panel ayarını kurum sahibinin isteğiyle ajan yaptı (_"panel ayarlarını sen yap"_). Bu, bu üç ayara özel, tek seferlik bir istisnadır; `AGENTS.md` kısıt 2 geçerli kalır. İlk Yayın PR'ı birleşip Yayın Denetimi'nin `canli` koşusu yeşil bitene kadar zincir ölçülmüş sayılmaz.
 
+### 3.17 Kurum bazında özellik anahtarı (C6b, 2026-12-12)
+
+Panel ayarı değil; platform panelinden yapılan bir işlemdir. Yeri burası, çünkü "bu kurumda neden şu özellik var" sorusu panel sorusu gibi sorulur.
+
+| Nerede                                                            | Ne                                                                                                                           | Kim                                                                   |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| ORBIT platform paneli → Kurumlar → Kurum profili → **Özellikler** | Katalogdaki her özellik için aç/kapa. Bugün canlı ve demo katalogları boş ("kurum bazında açılıp kapatılan bir özellik yok") | Kilitsiz platform operatörü; her değişiklik platform denetim kaydında |
+
+Katalog panelden değil göçle dolar. Bir kurumda neyin açık olduğunu salt okunur SQL ile görmek için: `select * from public.organization_features`.
+
 ## 4. ⛔ Bilinçli olarak KAPALI bırakılan ayarlar — açmadan önce oku
 
 Aşağıdaki ayarlar "eksik" görünür ama **kapalı olmaları kasıtlıdır.** Şartı sağlanmadan açılırsa **ekibin tamamı sistemden kilitlenir.**
