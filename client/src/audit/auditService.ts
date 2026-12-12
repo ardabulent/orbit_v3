@@ -228,6 +228,8 @@ const ACTION_LABELS: Record<string, string> = {
   "setup_access.extended": "ORBIT kurulum erişimi uzatıldı",
   "setup_access.closed": "ORBIT kurulum erişimi kapandı",
   "membership.removed": "Üyelik kaldırıldı",
+  // 7.3 (2026-12-12): `internal_erase_person` yazar (adsız, yalnız sayılar).
+  "person.erased": "Kişinin verisi kalıcı silindi",
   "membership.role_changed": "Üyenin rolü değişti",
   "membership.password_reset": "Şifre sıfırlandı",
   "account.password_changed": "Kişi kendi şifresini değiştirdi",

@@ -455,6 +455,9 @@ verify_jwt = false
 [functions.change-member-role]
 verify_jwt = false
 
+[functions.erase-person]
+verify_jwt = false
+
 [functions.remove-member]
 verify_jwt = false
 
