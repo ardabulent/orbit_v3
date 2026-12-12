@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileSpreadsheet, ListTree, Save, ScanLine } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -80,6 +80,7 @@ export function NetResultsGrid({
   onSaved?: () => Promise<void> | void;
   onDirtyChange?: (isDirty: boolean) => void;
 }) {
+  const queryClient = useQueryClient();
   const [sections, setSections] = useState<ExamSection[] | null>(null);
   // "Sınava girmedi" işaretleri (2026-10-05): o satırın hücreleri kapalıdır.
   // Sonuçlarla aynı yükleme adımında okunur.
@@ -263,6 +264,10 @@ export function NetResultsGrid({
             description: `${sheetCount} ders kâğıdı soru soru saklandı.`,
           });
           await sheetStudents.refetch();
+          // KB2: yeni kâğıtlar konu başarısına girsin.
+          void queryClient.invalidateQueries({
+            queryKey: ["education", "studentTopicSuccess"],
+          });
         } catch (sheetError: unknown) {
           toast.error("Netler kaydedildi ama cevap kâğıtları kaydedilemedi", {
             description:

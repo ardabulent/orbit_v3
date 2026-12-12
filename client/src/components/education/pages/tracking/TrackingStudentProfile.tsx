@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { ExamGoalCard } from "../../examGoal/ExamGoalCard";
+import { TopicSuccessCard } from "../TopicSuccessCard";
 import { AiFeatureCard } from "../../ai/AiFeatureCard";
 import { bandFor, evaluateOverall } from "@/education/tracking/trackingBands";
 import {
@@ -145,6 +146,8 @@ export function TrackingStudentProfile({
       {canEditTargets ? (
         <FollowupNotes studentId={row.studentId} canAdd={canWrite} />
       ) : null}
+      {/* KB2: konu konu başarı (optikten aktarılmış denemeler). */}
+      <TopicSuccessCard studentId={row.studentId} className="mt-4" />
       {/* GH8: öğrencinin yazdığı "Sınavım" (salt okunur). */}
       <ExamGoalCard
         studentId={row.studentId}

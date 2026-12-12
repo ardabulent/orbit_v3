@@ -61,13 +61,12 @@ export function ExamTopicsDialog({
   const [saving, setSaving] = useState(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
-  // Kitapçıklar optik anahtardan gelir; anahtar yoksa tek kitapçık. Daha
-  // önce kaydedilmiş bir kitapçığın dağılımı da listede kalır.
+  // Tek kitapçıklı denemede (anahtar en çok bir kitapçıklı) dağılım "tek
+  // kitapçık" olarak tutulur; konu hesabı (`student_topic_success`) onu o
+  // kitapçığa uygular. Birden çok kitapçık varsa her biri ayrı.
   const booklets = useMemo(() => {
-    const set = new Set(data.data?.booklets ?? []);
-    for (const map of data.data?.maps ?? []) set.add(map.booklet);
-    if (set.size === 0) set.add("");
-    return Array.from(set).sort();
+    const fromKeys = data.data?.booklets ?? [];
+    return fromKeys.length > 1 ? [...fromKeys].sort() : [""];
   }, [data.data]);
   const booklet =
     chosenBooklet !== null && booklets.includes(chosenBooklet)
@@ -145,6 +144,10 @@ export function ExamTopicsDialog({
       setDrafts({});
       await queryClient.invalidateQueries({
         queryKey: educationKeys.examTopicMaps(examId),
+      });
+      // KB2: konu başarısı kartları yeni dağılımla yeniden hesaplansın.
+      await queryClient.invalidateQueries({
+        queryKey: ["education", "studentTopicSuccess"],
       });
       toast.success("Konu dağılımı kaydedildi");
     } catch (error) {
