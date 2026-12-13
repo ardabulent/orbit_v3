@@ -44,10 +44,12 @@ Eşikler `scripts/runner/kurallar.mjs`'teki `ESIKLER`'dir. Biri değişirse bura
 
 1. `panel.orbitk12.com` açılıyor mu? Açılmıyorsa sunucunun kendisi düşmüştür: netcup panelinden sunucuyu yeniden başlat (insan işi).
 2. Panel açılıyor ama işler bekliyorsa: GitHub → Settings → Actions → Runners. Çalıştırıcı "Offline" ise sunucuda:
+
    ```bash
    systemctl status 'actions.runner.*'
    systemctl restart 'actions.runner.*'
    ```
+
 3. Hemen düzelmiyorsa **GitHub'a dön:** GitHub → Settings → Secrets and variables → Actions → Variables → `ORBIT_CALISTIRICI` = `github`. Sıradaki işleri iptal edip yeniden başlat; GitHub'ın makinelerinde koşarlar. Sunucu düzelince değişkeni sil.
 
 ### Disk dolarsa
