@@ -40,7 +40,7 @@ concurrency:
 jobs:
   analyze:
     name: Kod Taraması (CodeQL)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.ORBIT_CALISTIRICI == 'github' && 'ubuntu-latest' || 'orbit-genel' }}
     # Sonuç yüklenmediği için `security-events: write` gerekmiyor (2026-12-02).
     permissions:
       actions: read

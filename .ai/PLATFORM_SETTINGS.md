@@ -744,6 +744,18 @@ Karar: DECISION_LOG "Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki 
 | Coolify → Notifications → Email   | "Use system-wide settings"; yalnız hata olayları + "Server reachable"; başarı bildirimleri kapalı                | ✅ 2026-12-13, ajan                                                                   |
 | Coolify → Projects                | `ORBIT` (kurum sahibinin); ikinci kullanıcının projesi kendi adıyla, rolü Member                                 | 🟡 ikinci kullanıcının daveti bekliyor                                                |
 
+**Kendi çalıştırıcı (runner, M1).** Sunucuda iki GitHub Actions çalıştırıcısı, her biri kendi kullanıcısıyla: `gh-genel` ve `gh-supabase` (yazılım `~/runner`, iş klasörü `~/work`, systemd servisi `actions.runner.ardabulent-orbit_v3.orbit-*`). Ayrı kullanıcı şart: aynı ev klasörünü paylaşan iki çalıştırıcı pnpm kurulumunu birbirinin üstüne yazıyordu; iş klasörü GitHub'ınkiyle aynı derinlikte olmazsa GitHub önbelleğinden gelen araçlar (Supabase CLI'nin bun'ı) yanlış yere açılıyor. Sistemde Node.js (Debian paketi) kurulu; iş tanımlarındaki `pnpm/action-setup` Node'u hazır bekliyor. Ağır ve sır kullanmayan işler buraya gelir; sır taşıyan işler (gece yedeği, demo sıfırlama, sağlık kontrolü) GitHub'ın makinelerinde kalır.
+
+| İş                                                                                                              | Etiket           |
+| --------------------------------------------------------------------------------------------------------------- | ---------------- |
+| CI Pipeline (kalite kapısı, gizli anahtar taraması), CodeQL, Yayın Denetimi, Yıkıcı Migration Kontrolü          | `orbit-genel`    |
+| Tenant RLS (veritabanı testleri), Uçtan uca testler — aynı yerel Supabase kapılarını kullandıkları için sırayla | `orbit-supabase` |
+
+- **Yedek yol:** GitHub → Settings → Secrets and variables → Actions → **Variables** → `ORBIT_CALISTIRICI` = `github` yapılırsa bütün işler yeniden GitHub'ın makinelerinde koşar (sunucu düştüğünde). Değişken yoksa ya da başka bir değerse kendi çalıştırıcı kullanılır.
+- **Ön koşul:** depo gizli. Açık depoda dışarıdan açılan bir PR iş tanımını değiştirip sunucuda kod çalıştırabilir; depo yeniden açılırsa önce çalıştırıcılar durdurulur.
+- İki kullanıcı da Docker grubunda ve parolasız `sudo` sahibi (GitHub'ın makineleri gibi; Playwright kütüphane kurar). Pratikte root'tur; sunucuda kurum verisi olmadığı için kabul edildi.
+- Uçtan uca test raporu 3 gün saklanır (gizli depoda ek alanı sınırlı).
+
 **Panel internete açıktır (bilinçli).** Panelin korunması iki adımlı girişe bağlı; her üyede açık olmalı. Kurum sahibinin ev IP'si değişirse eski `:8000` kapısı kapanır, `panel.orbitk12.com` çalışmaya devam eder; betikteki `IZINLI` satırı güncellenir.
 
 ## 4. ⛔ Bilinçli olarak KAPALI bırakılan ayarlar — açmadan önce oku
