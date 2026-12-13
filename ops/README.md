@@ -15,8 +15,8 @@ Sistemi bir okul binası gibi düşün:
 
 - **GitHub** binanın arşivi ve nöbet defteri. Kod, iş tanımları ve yapılacaklar listesi (issue) burada durur.
 - **Çalıştırıcılar** işi yapan görevliler. Testleri koşar, demoyu sıfırlar.
-  - Kendi görevlilerimiz ortak sunucudadır (netcup): üç çalıştırıcı, `ops/runner.md`.
-  - Gerekirse GitHub'ın kiralık görevlileri kullanılır; ayda 2000 dakika ücretsiz.
+  - **Bugün (2026-12-13 akşamından beri) bütün işleri GitHub'ın görevlileri yapar.** Depo herkese açık olduğu için ücretsiz ve sınırsızdır; her iş ayrı makinede koşar.
+  - Ortak sunucudaki (netcup) kendi üç görevlimiz beklemede. Kurulumları duruyor, dönüş tarifi `ops/runner.md` başında.
 - **Supabase** binanın kasası. Veritabanı, giriş ve sunucu fonksiyonları buradadır. İki ayrı kasa vardır: **canlı** (kurumlar) ve **demo** (gösterim).
 - **Cloudflare** binanın kapısı. Siteyi kullanıcıya ulaştırır: `app.orbitk12.com`, `demo.orbitk12.com`, `orbitk12.com`.
 - **Bekçiler** dışarıdan bakar:
@@ -61,35 +61,37 @@ Sistemi bir okul binası gibi düşün:
 
 ### Her değişiklikte
 
-| İş                                          | Nerede koşar                         | Ne yapar                                                                                                                            |
-| ------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml` (CI Pipeline, `quality-gate`)      | Kendi çalıştırıcı (`orbit-genel`)    | Biçim, tür denetimi, birim testleri, derleme                                                                                        |
-| `supabase-ci.yml` (Supabase Database Tests) | Kendi çalıştırıcı (`orbit-supabase`) | Göçleri boş bir veritabanına kurar, veritabanı testlerini (RLS, yetki) koşar; yıkıcı göç kontrolü                                   |
-| `e2e.yml` (Uçtan Uca Testler)               | Kendi çalıştırıcı (`orbit-supabase`) | Gerçek tarayıcıyla giriş ve ana akışlar                                                                                             |
-| `codeql.yml` (CodeQL)                       | Kendi çalıştırıcı                    | Kod güvenliği taraması (sonuç yüklemesiz, `PLATFORM_SETTINGS.md` §3.6); pazartesi 08:23'te bir de zamanlı koşar                     |
-| `yayin-denetimi.yml` (Yayın Denetimi)       | Kendi çalıştırıcı                    | `main` ya da `canli`'ya her gönderimden sonra Cloudflare'in yeni sürümü gerçekten yayınladığını ölçer; 20 dakikada çıkmazsa kırmızı |
+| İş                                          | Nerede koşar     | Ne yapar                                                                                                                            |
+| ------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml` (CI Pipeline, `quality-gate`)      | GitHub makinesi¹ | Biçim, tür denetimi, birim testleri, derleme                                                                                        |
+| `supabase-ci.yml` (Supabase Database Tests) | GitHub makinesi¹ | Göçleri boş bir veritabanına kurar, veritabanı testlerini (RLS, yetki) koşar; yıkıcı göç kontrolü                                   |
+| `e2e.yml` (Uçtan Uca Testler)               | GitHub makinesi¹ | Gerçek tarayıcıyla giriş ve ana akışlar                                                                                             |
+| `codeql.yml` (CodeQL)                       | GitHub makinesi¹ | Kod güvenliği taraması (sonuç yüklemesiz, `PLATFORM_SETTINGS.md` §3.6); pazartesi 08:23'te bir de zamanlı koşar                     |
+| `yayin-denetimi.yml` (Yayın Denetimi)       | GitHub makinesi¹ | `main` ya da `canli`'ya her gönderimden sonra Cloudflare'in yeni sürümü gerçekten yayınladığını ölçer; 20 dakikada çıkmazsa kırmızı |
+
+¹ Kendi çalıştırıcılar beklemedeyken (`ORBIT_CALISTIRICI=github`). Değişken silinirse `orbit-genel` / `orbit-supabase` çalıştırıcılarına döner.
 
 ### Zamanlanmış işler
 
-| Ne zaman (TR)                | İş                                                | Nerede                          | Ne yapar                                                                                    | Sorun olursa nasıl duyarsın                |
-| ---------------------------- | ------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Her 5 dakika                 | UptimeRobot                                       | Dışarıda                        | Site, demo ve `saglik` adresine bakar                                                       | UptimeRobot e-postası                      |
-| Her saatin 17'si             | `orbit-kurulum-erisimi-suresi`                    | Canlı veritabanı (`pg_cron`)    | Süresi dolan ORBIT kurulum erişimlerini kapatır                                             | Hata özeti e-postası                       |
-| Her saatin 23'ü              | `orbit-hata-ozeti`                                | Canlı veritabanı (`pg_cron`)    | Kullanıcılarda yeni hata ya da yavaşlama varsa özet e-postası gönderir                      | O e-postanın kendisi                       |
-| 3 saatte bir                 | `runner-nobeti.yml` (Çalıştırıcı nöbeti)          | GitHub makinesi                 | Kendi çalıştırıcıyı 30 dakikadan uzun bekleyen iş var mı                                    | GitHub "iş düştü" e-postası                |
-| 03:00                        | `orbit-saklama-temizligi`                         | Canlı veritabanı (`pg_cron`)    | Saklama süresi dolan kayıtları siler (Ayarlar → Veri ve Saklama)                            | Hata özeti e-postası                       |
-| 03:17                        | `gece-yedegi.yml` (Gece Yedeği)                   | GitHub makinesi                 | Canlı veritabanını şifreli yedekler, GitHub'a koyar (bilgisayara inince en çok 3 gün kalır) | Healthchecks e-postası (36 saat sessizlik) |
-| 03:30                        | `demo-sifirla.yml` (Demo sıfırlama)               | Kendi çalıştırıcı               | Demo kasasını örnek veriye döndürür                                                         | GitHub "iş düştü" e-postası                |
-| 06:07                        | `saglik-kontrolu.yml` (Sağlık Kontrolü)           | GitHub makinesi                 | Site, sürüm, Supabase, veritabanı boyutu, yedeğin bilgisayara inişi, HTTPS sertifikaları    | GitHub "iş düştü" e-postası                |
-| 09:00                        | `orbit-odeme-hatirlatmasi`                        | Canlı veritabanı (`pg_cron`)    | Velilere ödeme hatırlatması (3 gün önce, vade günü, gecikme)                                | Hata özeti e-postası                       |
-| 10:00 ve bilgisayar açılınca | Görev Zamanlayıcı: "ORBIT yedek indirme"          | **Senin bilgisayarın**          | Yeni yedekleri `Belgeler\ORBIT-yedek`'e indirir, 3 günden eskiyi GitHub'dan siler           | Sağlık kontrolü (5 gün inmezse)            |
-| Pazartesi 06:00              | `orbit-haftalik-rapor-bildirimi`                  | Canlı veritabanı (`pg_cron`)    | Kurum üyelerine "Haftalık raporunuz hazır" bildirimi                                        | Hata özeti e-postası                       |
-| Pazartesi 08:30              | `veritabani-denetimi.yml` (Veritabanı denetimi)   | GitHub makinesi                 | Canlıda salt okunur güvenlik kuralları ve göç sapması                                       | GitHub "iş düştü" e-postası                |
-| Pazartesi 09:00              | `runner-raporu.yml` (Çalıştırıcı karnesi)         | Sunucu ölçümü + GitHub makinesi | Haftalık karne: çalıştırıcılar, sunucu, yayın farkı, bekleyen insan işleri                  | `runner-raporu` issue'su (her hafta)       |
-| Pazartesi 09:07              | `orbit-haftalik-sorgu`                            | Canlı veritabanı (`pg_cron`)    | En çok süre harcayan 10 sorgunun e-postası                                                  | O e-postanın kendisi                       |
-| Ayın 1'i 09:00               | `orbit-saklama-uyarisi`                           | Canlı veritabanı (`pg_cron`)    | Süresi yaklaşan kayıtlar için kurum yöneticisine uyarı                                      | Hata özeti e-postası                       |
-| Pazar 04:00                  | `orbit-bakim.timer`                               | Ortak sunucu                    | Docker ve çalıştırıcı artıklarını temizler                                                  | Karnedeki disk satırı                      |
-| Her gün                      | `unattended-upgrades`, Coolify kendini güncelleme | Ortak sunucu                    | Güvenlik güncellemeleri. Yeniden başlatma kendiliğinden **yapılmaz**                        | Karne: "yeniden başlatma bekliyor"         |
+| Ne zaman (TR)                | İş                                                | Nerede                                              | Ne yapar                                                                                    | Sorun olursa nasıl duyarsın                |
+| ---------------------------- | ------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Her 5 dakika                 | UptimeRobot                                       | Dışarıda                                            | Site, demo ve `saglik` adresine bakar                                                       | UptimeRobot e-postası                      |
+| Her saatin 17'si             | `orbit-kurulum-erisimi-suresi`                    | Canlı veritabanı (`pg_cron`)                        | Süresi dolan ORBIT kurulum erişimlerini kapatır                                             | Hata özeti e-postası                       |
+| Her saatin 23'ü              | `orbit-hata-ozeti`                                | Canlı veritabanı (`pg_cron`)                        | Kullanıcılarda yeni hata ya da yavaşlama varsa özet e-postası gönderir                      | O e-postanın kendisi                       |
+| 3 saatte bir                 | `runner-nobeti.yml` (Çalıştırıcı nöbeti)          | GitHub makinesi; **şu an atlanır**¹                 | Kendi çalıştırıcıyı 30 dakikadan uzun bekleyen iş var mı                                    | GitHub "iş düştü" e-postası                |
+| 03:00                        | `orbit-saklama-temizligi`                         | Canlı veritabanı (`pg_cron`)                        | Saklama süresi dolan kayıtları siler (Ayarlar → Veri ve Saklama)                            | Hata özeti e-postası                       |
+| 03:17                        | `gece-yedegi.yml` (Gece Yedeği)                   | GitHub makinesi                                     | Canlı veritabanını şifreli yedekler, GitHub'a koyar (bilgisayara inince en çok 3 gün kalır) | Healthchecks e-postası (36 saat sessizlik) |
+| 03:30                        | `demo-sifirla.yml` (Demo sıfırlama)               | GitHub makinesi¹                                    | Demo kasasını örnek veriye döndürür                                                         | GitHub "iş düştü" e-postası                |
+| 06:07                        | `saglik-kontrolu.yml` (Sağlık Kontrolü)           | GitHub makinesi                                     | Site, sürüm, Supabase, veritabanı boyutu, yedeğin bilgisayara inişi, HTTPS sertifikaları    | GitHub "iş düştü" e-postası                |
+| 09:00                        | `orbit-odeme-hatirlatmasi`                        | Canlı veritabanı (`pg_cron`)                        | Velilere ödeme hatırlatması (3 gün önce, vade günü, gecikme)                                | Hata özeti e-postası                       |
+| 10:00 ve bilgisayar açılınca | Görev Zamanlayıcı: "ORBIT yedek indirme"          | **Senin bilgisayarın**                              | Yeni yedekleri `Belgeler\ORBIT-yedek`'e indirir, 3 günden eskiyi GitHub'dan siler           | Sağlık kontrolü (5 gün inmezse)            |
+| Pazartesi 06:00              | `orbit-haftalik-rapor-bildirimi`                  | Canlı veritabanı (`pg_cron`)                        | Kurum üyelerine "Haftalık raporunuz hazır" bildirimi                                        | Hata özeti e-postası                       |
+| Pazartesi 08:30              | `veritabani-denetimi.yml` (Veritabanı denetimi)   | GitHub makinesi                                     | Canlıda salt okunur güvenlik kuralları ve göç sapması                                       | GitHub "iş düştü" e-postası                |
+| Pazartesi 09:00              | `runner-raporu.yml` (Çalıştırıcı karnesi)         | Sunucu ölçümü + GitHub makinesi; **şu an atlanır**¹ | Haftalık karne: çalıştırıcılar, sunucu, yayın farkı, bekleyen insan işleri                  | `runner-raporu` issue'su (her hafta)       |
+| Pazartesi 09:07              | `orbit-haftalik-sorgu`                            | Canlı veritabanı (`pg_cron`)                        | En çok süre harcayan 10 sorgunun e-postası                                                  | O e-postanın kendisi                       |
+| Ayın 1'i 09:00               | `orbit-saklama-uyarisi`                           | Canlı veritabanı (`pg_cron`)                        | Süresi yaklaşan kayıtlar için kurum yöneticisine uyarı                                      | Hata özeti e-postası                       |
+| Pazar 04:00                  | `orbit-bakim.timer`                               | Ortak sunucu                                        | Docker ve çalıştırıcı artıklarını temizler                                                  | Karnedeki disk satırı                      |
+| Her gün                      | `unattended-upgrades`, Coolify kendini güncelleme | Ortak sunucu                                        | Güvenlik güncellemeleri. Yeniden başlatma kendiliğinden **yapılmaz**                        | Karne: "yeniden başlatma bekliyor"         |
 
 `pg_cron` işlerinin ayrıntısı `PLATFORM_SETTINGS.md` §3.4'te, izleme parçaları `ALTYAPI.md` §5.2'dedir.
 
@@ -141,14 +143,14 @@ Ajan bunları yapamaz; `AGENTS.md` kısıt 2 ve 4.
 
 ## 6. Acil durum düğmeleri
 
-| Durum                                        | Düğme                                                                                                                                                                        | Belge                           |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Ortak sunucu düştü, testler koşmuyor         | GitHub → Settings → Secrets and variables → Actions → **Variables** → `ORBIT_CALISTIRICI` = `github`. Bütün işler GitHub'ın makinelerine döner. Sunucu dönünce değişkeni sil | `ops/runner.md`                 |
-| Canlıya çıkan sürüm ekranı bozdu             | Cloudflare → `orbit-v3` → Deployments → bir önceki sürüm → **Rollback**. Veritabanına dokunmaz                                                                               | `ops/yayin.md` — Geri alma      |
-| Canlıya çıkan göç sorun çıkardı              | Göç kendiliğinden geri dönmez. Göçün başındaki `-- GERİ ALMA:` bölümü yeni bir düzeltme göçüyle uygulanır                                                                    | `ops/yayin.md` — Geri alma      |
-| Veri kayboldu ya da bozuldu                  | Yedekten geri yükleme (insan işi)                                                                                                                                            | `ops/kurtarma.md`               |
-| Bir anahtar sızdı                            | Anahtarı yenile, eskisini iptal et                                                                                                                                           | `ops/anahtar-yenileme.md`       |
-| Ortak sunucuya ikinci kullanıcının işi taştı | Coolify'da onun projesini durdur; kurallar                                                                                                                                   | `ops/ortak-sunucu-yonergesi.md` |
+| Durum                                                                   | Düğme                                                                                                                                                                        | Belge                           |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| (Kendi çalıştırıcılara dönüldüyse) ortak sunucu düştü, testler koşmuyor | GitHub → Settings → Secrets and variables → Actions → **Variables** → `ORBIT_CALISTIRICI` = `github`. Bütün işler GitHub'ın makinelerine döner. Sunucu dönünce değişkeni sil | `ops/runner.md`                 |
+| Canlıya çıkan sürüm ekranı bozdu                                        | Cloudflare → `orbit-v3` → Deployments → bir önceki sürüm → **Rollback**. Veritabanına dokunmaz                                                                               | `ops/yayin.md` — Geri alma      |
+| Canlıya çıkan göç sorun çıkardı                                         | Göç kendiliğinden geri dönmez. Göçün başındaki `-- GERİ ALMA:` bölümü yeni bir düzeltme göçüyle uygulanır                                                                    | `ops/yayin.md` — Geri alma      |
+| Veri kayboldu ya da bozuldu                                             | Yedekten geri yükleme (insan işi)                                                                                                                                            | `ops/kurtarma.md`               |
+| Bir anahtar sızdı                                                       | Anahtarı yenile, eskisini iptal et                                                                                                                                           | `ops/anahtar-yenileme.md`       |
+| Ortak sunucuya ikinci kullanıcının işi taştı                            | Coolify'da onun projesini durdur; kurallar                                                                                                                                   | `ops/ortak-sunucu-yonergesi.md` |
 
 ---
 
@@ -159,7 +161,7 @@ Burada yalnız **adlar** yazar, değerler asla.
 | Yer                                  | Ne var                                                                                                                        | Kim değiştirir |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | -------------- |
 | GitHub → Actions secrets             | `SUPABASE_DB_URL`, `SUPABASE_SECRET_KEY`, `DEMO_SUPABASE_DB_URL`, `DEMO_SUPABASE_SECRET_KEY`, `HEALTHCHECKS_YEDEK_URL`        | Sen            |
-| GitHub → Actions variables           | `ORBIT_CALISTIRICI` (yalnız acil durumda, §6)                                                                                 | Sen            |
+| GitHub → Actions variables           | `ORBIT_CALISTIRICI` — bugün `github` (kendi çalıştırıcılar beklemede); kendi çalıştırıcılardayken yalnız acil durumda, §6     | Sen            |
 | Supabase → Edge Functions → Secrets  | E-posta (`SMTP_*`), hata özeti vb.; yapay zekâ anahtarı #691 ile girilecek (`PLATFORM_SETTINGS.md`)                           | Sen            |
 | Supabase Vault                       | Hata özetinin adresi ve parolası (`ALTYAPI.md` §5.2)                                                                          | Sen            |
 | Proje klasöründe `gizli/` (git dışı) | Sunucu ve e-posta şifre dosyaları. Ajan bu klasörü okumaz                                                                     | Sen            |
