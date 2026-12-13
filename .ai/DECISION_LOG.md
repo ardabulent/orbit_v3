@@ -6342,3 +6342,11 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 > - **K-00 kuralı:** "yüke id konmaz" kuralı bir sütun yetkisinin sonucuydu. Bu beş tablo için bilerek değişti. İstemci id göndermezse davranış eskisi gibidir.
 > - **İçerik değişirse yeni kimlik üretilir.** İlk deneme aslında yazılmışsa iki kayıt olur; aynı kimliği korumak düzeltmeyi sessizce kaybettirirdi.
 > - **Kapsam dışı (sırada ayrı iş):** RPC ile yazılanlar. Ödeme planı (`save_payment_plan`) ve soru (`ask_question`) sunucu fonksiyonunda değişiklik ister. Taksit "ödendi" işareti ve yoklama zaten tekrarlanabilir (güncelleme/upsert).
+
+> **Sonradan ek (2026-12-13, R1b-2b):** RPC ile yazılan iki kayıt da kapsandı (göç `20270201000000`). `save_payment_plan` son parametre olarak `p_new_plan_id` alır, `ask_question` da `question_id`; ikisinin de varsayılanı `null`, eski çağrılar aynen çalışır. Aynı kimlikle ikinci çağrı yeni kayıt açmaz, ilkini döndürür:
+>
+> - Plan ve taksitleri yeniden yazılmaz.
+> - Soru günlük 5 hakkından düşmez ve alıcıya ikinci bildirim gitmez.
+> - Kimlik başkasının kaydına aitse çağrı reddedilir.
+>
+> `save_payment_plan` çağıranın yetkisiyle çalıştığı için `payment_plans.id` sütununa ekleme izni verildi. Var olan planı düzenlemek zaten tekrarlanabilir: ödenmemiş taksitleri yeni listeyle değiştirir.

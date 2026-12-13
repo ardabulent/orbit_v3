@@ -13,6 +13,7 @@ import {
   type QuestionTarget,
 } from "@/communication/questionService";
 import { ErrorBox, LoadingText } from "./QuestionStates";
+import { useSubmissionKey } from "@/lib/submissionKey";
 
 /**
  * "Soru sor" (U6): sohbet değil, tek cevaplı soru. Kime: Kurum ya da
@@ -27,6 +28,8 @@ export function QuestionForm({
   onSent: () => void;
 }) {
   const queryClient = useQueryClient();
+  // Çift kayıt engeli (R1b-2b): aynı içerik yeniden gönderilirse aynı kimlik.
+  const submission = useSubmissionKey();
   const options = useQuestionOptions();
   const [target, setTarget] = useState<QuestionTarget | null>(null);
   const [teacherId, setTeacherId] = useState<string>("");
@@ -67,7 +70,18 @@ export function QuestionForm({
     setSending(true);
     setError(null);
     try {
-      await askQuestion(chosenTarget, chosenTeacher || null, body);
+      const content = {
+        target: chosenTarget,
+        teacher: chosenTeacher || null,
+        body: body.trim(),
+      };
+      await askQuestion(
+        chosenTarget,
+        chosenTeacher || null,
+        body,
+        submission.idFor(content)
+      );
+      submission.settle();
       toast.success("Sorunuz gönderildi", {
         description: "Cevap geldiğinde bildirim alacaksınız.",
       });
