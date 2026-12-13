@@ -13,7 +13,8 @@ import { userFacingErrorText } from "@/lib/userFacingError";
  *
  * Bildirimi veritabanı yazar (mesaj, duyuru, ödev, yeni sınav, sınav sonucu,
  * devamsızlık, pazartesi haftalık rapor); kullanıcı yalnız kendininkini görür ve okundu işaretler.
- * Okunmuş bildirim 90 gün sonra silinir.
+ * Okunmuş bildirim 90 gün, okunmamışı 1 yıl sonra silinir (D1; süreler
+ * `retention_rules` tablosunda).
  */
 
 export type NotificationKind =
@@ -31,7 +32,10 @@ export type NotificationKind =
   | "payment"
   // U2 (2026-12-06): öğretmen uygunluğunu dersleriyle çakışacak biçimde
   // değiştirdi; yöneticiye gider, Ders Programı açılır.
-  | "schedule";
+  | "schedule"
+  // D1 (2026-12-13): ayın 1'i, önümüzdeki ay süresi dolacak kayıtlar;
+  // kurum geneli yöneticiye gider, Ayarlar → Veri ve Saklama açılır.
+  | "retention";
 
 export type AppNotification = {
   id: string;

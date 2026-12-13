@@ -234,3 +234,29 @@ jobs:
           else
             echo "::warning::Healthchecks.io'ya sinyal gönderilemedi; alarm birazdan 'yedek yok' diyebilir."
           fi
+
+      # D1 (2026-12-13): makbuz. Ayarlar → Veri ve Saklama "son yedek"i ve
+      # saatlik hata özetinin sağlık denetimi (26 saat) buradan okur. Yalnız
+      # zaman, sonuç, boyut ve koşu adresi; içerik yok. Yazılamazsa yedeğin
+      # sonucu değişmez, yalnız uyarı (Healthchecks.io alarmı ayrıca çalışır).
+      - name: Yedek makbuzunu yaz
+        if: always()
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SONUC: ${{ job.status }}
+          DOSYA: ${{ steps.sifrele.outputs.dosya }}
+          KOSU: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::warning::SUPABASE_DB_URL yok; makbuz yazılmadı."
+            exit 0
+          fi
+          basarili=false; [ "$SONUC" = "success" ] && basarili=true
+          boyut=null
+          if [ -n "$DOSYA" ] && [ -f "$DOSYA" ]; then boyut=$(stat -c %s "$DOSYA"); fi
+          if psql "$DB_URL" -v ON_ERROR_STOP=1 -qAt \
+               -c "select public.record_backup_run($basarili, $boyut, '$KOSU')"; then
+            echo "Makbuz yazıldı: $SONUC"
+          else
+            echo "::warning::Yedek makbuzu yazılamadı; Ayarlar'daki 'son yedek' bilgisi eski kalır."
+          fi

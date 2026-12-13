@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DataExportPanel } from "./DataExportPanel";
+import { DataRetentionPanel } from "./DataRetentionPanel";
 
 export function SettingsDataManagementSection({
   onResetDemoData,
@@ -31,15 +32,21 @@ export function SettingsDataManagementSection({
   return (
     <>
       <h2 className="font-display text-[18px] font-extrabold text-slate-900">
-        Veri Yönetimi
+        {isDemoMode ? "Veri Yönetimi" : "Veri ve Saklama"}
       </h2>
       <p className="mt-1 text-[11px] text-slate-500">
         {isDemoMode
           ? "Dışa aktarma ve demo verilerini sıfırlama."
-          : "Kurum verisini Excel ya da CSV olarak indirin. Arşivlenen kayıtlar Ayarlar → Arşiv'de."}
+          : "Ne kadar süre saklandığı, yakında silinecekler, gece yedeği ve dışa aktarma. Arşivlenen kayıtlar Ayarlar → Arşiv'de."}
       </p>
+      {/* D1 (2026-12-13): süreler, yaklaşan silmeler, gece işleri, dosya alanı. */}
+      {isDemoMode ? null : (
+        <div className="mt-5 max-w-3xl">
+          <DataRetentionPanel />
+        </div>
+      )}
       <div
-        className={`mt-5 grid gap-4 ${isDemoMode ? "md:grid-cols-2" : "max-w-xl"}`}
+        className={`mt-5 grid gap-4 ${isDemoMode ? "md:grid-cols-2" : "max-w-3xl"}`}
       >
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex items-center gap-3">
@@ -53,7 +60,7 @@ export function SettingsDataManagementSection({
               <p className="mt-0.5 text-[10px] text-slate-500">
                 {isDemoMode
                   ? "Seçili biçimde bir dışa aktarma hazırlanır."
-                  : "Öğrenci, veli, yoklama, sınav sonuçları ve ödemeler."}
+                  : "Öğrenci, veli, yoklama, sınav sonuçları, ödemeler ve denetim kaydı."}
               </p>
             </div>
           </div>

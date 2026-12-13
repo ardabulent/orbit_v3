@@ -162,10 +162,12 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
   },
   {
     id: "veri-yonetimi",
-    title: "Veri Yönetimi",
-    subtitle: "Dışa aktarma ve sıfırlama",
+    // D1 (2026-12-13): saklama süreleri, yaklaşan silmeler ve gece yedeği de
+    // burada. Kimlik (`veri-yonetimi`) eski bağlantılar bozulmasın diye aynı.
+    title: "Veri ve Saklama",
+    subtitle: "Saklama süreleri, yedek, dışa aktarma",
     icon: RotateCcw,
-    eyebrow: "Dışa aktarma ve sıfırlama",
+    eyebrow: "Saklama, yedek, dışa aktarma",
     roles: ADMIN_ONLY,
   },
   {

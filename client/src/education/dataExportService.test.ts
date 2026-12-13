@@ -4,6 +4,7 @@ import {
   buildExportFiles,
   exportPhone,
   mapAttendance,
+  mapAuditEvents,
   mapExamResults,
   mapGuardians,
   mapPayments,
@@ -375,5 +376,43 @@ describe("dataExportService", () => {
       method: "is",
       args: ["payment_plans.archived_at", null],
     });
+  });
+
+  it("D1: denetim kaydı Türkiye saatiyle, adlarla ve değer olmadan çıkar", () => {
+    const table = mapAuditEvents([
+      {
+        id: 7,
+        actor: { kind: "member", name: "Ayşe Yönetici" },
+        action: "student.updated",
+        entityType: "student",
+        entityId: null,
+        createdAt: "2026-12-12T21:30:00Z",
+        label: "Ali Veli",
+        changed: ["phone"],
+      },
+      {
+        id: 6,
+        actor: { kind: "system" },
+        action: "bilinmeyen.islem",
+        entityType: "student",
+        entityId: null,
+        createdAt: "2026-12-01T09:00:00Z",
+        label: null,
+        changed: [],
+      },
+    ]);
+    expect(table.header).toEqual([
+      "Zaman",
+      "Kim",
+      "İşlem",
+      "Kayıt türü",
+      "Kayıt",
+      "Değişen alanlar",
+    ]);
+    expect(table.rows[0][0]).toBe("2026-12-13 00:30");
+    expect(table.rows[0][1]).toBe("Ayşe Yönetici");
+    expect(table.rows[0][4]).toBe("Ali Veli");
+    expect(table.rows[1][1]).toBe("Sistem");
+    expect(table.rows[1][5]).toBeNull();
   });
 });

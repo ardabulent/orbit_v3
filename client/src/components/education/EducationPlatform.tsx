@@ -434,6 +434,15 @@ export function EducationPlatform({
     pushSection(browserHistory(), section);
   };
 
+  // Zil ve Gelişmeler: bildirimden Ayarlar'a gelen tek tür saklama uyarısıdır
+  // (D1), o yüzden Ayarlar Veri ve Saklama bölümüyle açılır.
+  const navigateFromNotification = (section: Section) => {
+    if (section === "Ayarlar") {
+      setSettingsStart(prev => ({ category: "veri-yonetimi", n: prev.n + 1 }));
+    }
+    navigate(section);
+  };
+
   // Tarayıcının geri / ileri tuşu sekmeler arasında gezer (4.14, 2026-12-01).
   useSectionHistory({
     active,
@@ -951,13 +960,15 @@ export function EducationPlatform({
                 organizationName={organizationName}
                 branchName={branchName}
                 onOpenMobileNav={() => setMobileNav(true)}
-                onNavigate={navigate}
+                onNavigate={navigateFromNotification}
                 canSwitchRole={canSwitchRole}
                 onChangeRole={changeRole}
                 onOpenProfile={() => setProfileOpen(true)}
               />
               {/* Gelişmeler (4.11): okunmamış bildirim varsa oturumda bir kez. */}
-              {!isDemoMode ? <UpdatesDialog onNavigate={navigate} /> : null}
+              {!isDemoMode ? (
+                <UpdatesDialog onNavigate={navigateFromNotification} />
+              ) : null}
               {/* QR yoklama (U8): okutulan kodun sonucu, girişten sonra bir kez. */}
               {!isDemoMode ? <QrCheckInDialog role={role} /> : null}
               <div className="sm:hidden">

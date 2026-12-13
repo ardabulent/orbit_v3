@@ -17,6 +17,9 @@ export const NOTIFICATION_SECTIONS: readonly Section[] = [
   "Kayıt ve Ödemeler",
   // U2 (2026-12-06): öğretmenin uygunluk değişikliği yöneticide burayı açar.
   "Ders Programı",
+  // D1 (2026-12-13): ayın 1'indeki saklama uyarısı yöneticide Ayarlar →
+  // Veri ve Saklama'yı açar (kategori `EducationPlatform`'da seçilir).
+  "Ayarlar",
 ];
 
 export function notificationSection(section: string | null): Section | null {

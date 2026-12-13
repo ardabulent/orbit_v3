@@ -3,6 +3,7 @@ import { escapeHtml, type MailContent } from "./mailMessage.ts";
 /**
  * Saatlik hata özetinin e-postası (A3c, 2026-12-05) — ağ yok, yalnız metin.
  * A3d: yavaşlayan işlemler de ("Yavaşlayanlar" bölümü).
+ * D1 (2026-12-13): sistem sağlığı da (gece işi, yedek, depo); en üstte.
  *
  * `hata-ozeti` sunucu fonksiyonu veritabanından gruplu özeti alır, bu modül
  * onu okunur bir e-postaya çevirir. Deno'ya bağlı olmadığı için `pnpm test`
@@ -44,6 +45,11 @@ export type Digest = {
   until: string;
   groups: DigestGroup[];
   slow: DigestSlowOperation[];
+  /**
+   * D1: gece işi başarısız, temizlik ya da yedek 26 saattir yok, depo veya
+   * veritabanı %80'i geçti. Aynı sorun günde en çok bir kez gelir.
+   */
+  health: string[];
 };
 
 const SEVIYE: Record<DigestSeverity, { etiket: string; renk: string }> = {
@@ -87,6 +93,7 @@ export function digestSubject(digest: Digest): string {
     yeni > 0 ? `${yeni} yeni` : null,
   ].filter(Boolean);
   const parcalar = [
+    digest.health.length > 0 ? `${digest.health.length} sistem uyarısı` : null,
     digest.groups.length > 0
       ? `${digest.groups.length} hata grubu${ekler.length ? ` (${ekler.join(", ")})` : ""}`
       : null,
@@ -132,6 +139,9 @@ export function digestMail(to: string, digest: Digest): MailContent {
   const text = [
     `Hata özeti · ${aralik}`,
     "",
+    ...(digest.health.length
+      ? ["Sistem sağlığı:", ...digest.health.map(s => `- ${s}`), ""]
+      : []),
     ...gosterilen.flatMap(g => [...grupSatirlari(g), ""]),
     ...(kalanCumle ? [kalanCumle, ""] : []),
     ...(yavaslar.length
@@ -163,6 +173,17 @@ export function digestMail(to: string, digest: Digest): MailContent {
     `<div style="max-width:560px;margin:0 auto;padding:24px 16px">` +
     `<p style="margin:0 0 4px;font-size:18px;font-weight:800;color:#0f172a">ORBIT · Hata özeti</p>` +
     `<p style="margin:0 0 16px;font-size:12px;color:#64748b">${escapeHtml(aralik)}</p>` +
+    (digest.health.length
+      ? `<div style="border:1px solid #fecaca;border-left:4px solid #b91c1c;border-radius:8px;padding:10px 12px;margin:0 0 14px;background:#fef2f2">` +
+        `<p style="margin:0 0 6px;font-size:14px;font-weight:800;color:#b91c1c">⚠️ Sistem sağlığı</p>` +
+        digest.health
+          .map(
+            s =>
+              `<p style="margin:0 0 4px;font-size:13px;line-height:19px;color:#334155">${escapeHtml(s)}</p>`
+          )
+          .join("") +
+        `</div>`
+      : "") +
     kartlar +
     (kalanCumle
       ? `<p style="margin:0 0 10px;font-size:13px;color:#334155">${escapeHtml(kalanCumle)}</p>`

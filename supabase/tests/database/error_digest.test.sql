@@ -128,7 +128,9 @@ select is(public.internal_trigger_error_digest(), 'ayarsiz',
   'without the vault address and password nothing is sent');
 
 -- 18
-select public.internal_error_digest_mark_sent(now());
+-- D1: sağlık uyarısı da gönderilmiş sayılır (test veritabanında gece
+-- temizliği hiç koşmadığından sağlık denetimi her zaman bir sorun bulur).
+select public.internal_error_digest_mark_sent(now(), true);
 select public.internal_error_digest_mark_sent(now() - interval '1 day');
 select is(
   (select last_sent_until from public.error_digest_state), now(),
@@ -148,14 +150,14 @@ select is(
 -- 21
 select ok(
   not has_function_privilege('authenticated', 'public.internal_error_digest_pending()', 'execute')
-  and not has_function_privilege('authenticated', 'public.internal_error_digest_mark_sent(timestamptz)', 'execute')
+  and not has_function_privilege('authenticated', 'public.internal_error_digest_mark_sent(timestamptz, boolean)', 'execute')
   and not has_function_privilege('authenticated', 'public.internal_trigger_error_digest()', 'execute'),
   'signed-in users cannot call the digest');
 
 -- 22
 select ok(
   has_function_privilege('service_role', 'public.internal_error_digest_pending()', 'execute')
-  and has_function_privilege('service_role', 'public.internal_error_digest_mark_sent(timestamptz)', 'execute')
+  and has_function_privilege('service_role', 'public.internal_error_digest_mark_sent(timestamptz, boolean)', 'execute')
   and not has_function_privilege('service_role', 'public.internal_trigger_error_digest()', 'execute'),
   'the server function reads and marks; only the scheduler triggers');
 

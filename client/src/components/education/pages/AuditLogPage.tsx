@@ -106,7 +106,7 @@ export function AuditLogPage() {
       <PageHeader
         eyebrow="Kurum yönetimi"
         title="Denetim Kaydı"
-        description="Kurumda kimin ne zaman hangi işlemi yaptığı. Değişen alanların adı görünür, değerleri görünmez."
+        description="Kurumda kimin ne zaman hangi işlemi yaptığı, son bir yıl. Değişen alanların adı görünür, değerleri görünmez."
       />
       <AuditFiltersBar
         filters={filters}

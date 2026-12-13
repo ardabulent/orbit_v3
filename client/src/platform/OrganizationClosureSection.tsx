@@ -128,7 +128,7 @@ export function OrganizationClosureSection({
         </ul>
         <p>
           Kapattıktan sonra kurum yöneticisi verisini indiremez. Önce
-          <strong> Ayarlar → Veri Yönetimi</strong>'nden dışa aktarmasını
+          <strong> Ayarlar → Veri ve Saklama</strong>'nden dışa aktarmasını
           isteyin.
         </p>
         <div className="flex justify-end gap-2">

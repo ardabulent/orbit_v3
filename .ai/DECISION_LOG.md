@@ -232,6 +232,7 @@
 - Yapay zekâ: Claude, kurum başına aylık tavan, dışarıya adsız veri
 - Kötü gün ve açılış: dosyalar yedeğe, tatbikat prova sunucusunda, hukuk metni hukukçuda
 - Kesintide son veri tarayıcıda gösterilir (kişiye bağlı, 12 saat); çift kayıt engeli ayrı adımda
+- Veri büyümesi ölçülür; eski bildirim, denetim kaydı ve yoklama ayrıntısı süreyle sınırlanır
 
 ---
 
@@ -4161,6 +4162,8 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 - **Sınırlar:** mesaj en çok 2000 karakter; dakikada en çok 30 mesaj.
 - **Saklama:** okunmuş bildirim 90 gün sonra silinir. **Mesajlar şimdilik süresiz saklanıyor** — KVKK envanterinde (ROADMAP v1.5) saklama süresi kararı bekliyor.
 
+> **Sonradan düzeltme (2026-12-13, D1):** "okunmuş bildirim 90 gün sonra silinir" kodda hiç uygulanmamıştı. Gece temizliği yalnız mesaj, soru ve cevap bildirimlerini 30 günde siliyordu; öteki bildirimler süresiz kalıyordu. D1 ölçümü bunu yakaladı: 300 öğrencili bir dershanede yılda ~119 MB. Kural göç `20270202000000` ile uygulandı: okunmuş 90 gün, okunmamış 1 yıl. Bkz. "Veri büyümesi ölçülür; eski bildirim, denetim kaydı ve yoklama ayrıntısı süreyle sınırlanır".
+
 ---
 
 ### Karar: E-posta Edge fonksiyonlarından SMTP ile gider; şimdilik kurum sahibinin Gmail'i, numarayla girenin şifresi kurtarma adresine sıfırlanır
@@ -6358,3 +6361,73 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 > - Kimlik başkasının kaydına aitse çağrı reddedilir.
 >
 > `save_payment_plan` çağıranın yetkisiyle çalıştığı için `payment_plans.id` sütununa ekleme izni verildi. Var olan planı düzenlemek zaten tekrarlanabilir: ödenmemiş taksitleri yeni listeyle değiştirir.
+
+---
+
+### Karar: Veri büyümesi ölçülür; eski bildirim, denetim kaydı ve yoklama ayrıntısı süreyle sınırlanır
+
+**Durum:** Kabul edildi · D1a (bildirim, denetim, indeks, tek kural tablosu, uyarı, sağlık alarmı) bu PR; D1b (yoklama özeti) ve D1c (dosya kullanımı ve uyarı) sırada
+**Tarih:** 2026-12-13
+**Onaylayan:** Arda Bülent. Dört soruda üçünde önerilen seçildi; denetim kaydında önerilen 2 yıl yerine **1 yıl** seçildi.
+
+**Bağlam:** Ana plan adım 9'daki D1: bir yıllık büyüme benzetimi, ücretsiz sınırda kaç kurum sığar. Benzetim `scripts/olcum/bir-yil-buyume.sql`. Betik yerel veritabanında bir işlem içinde tipik bir dershanenin bir yılını yazar, tablo tablo ölçer ve geri alır. Varsayımlar:
+
+- 300 öğrenci, 12 sınıf, 25 öğretmen, 400 veli, 36 hafta;
+- sınıf başına haftada 24 yoklamalı ders saati ve 8 ödev, ödevlerin %70'i teslim;
+- iki haftada bir 4 bölümlü deneme ve her sınıfa bir kurum içi sınav;
+- haftada 3 duyuru, öğrenci başına 9 taksit ve yılda 30 defter kaydı.
+
+Bildirim alıcıları tetikleyicilerin seçtiği kişilerle aynı hesaplandı.
+
+**Ölçüm:** yılda **~272 MB**; iki koşu 272,2 ve 272,7 MB verdi.
+
+| Kalem                                             | MB/yıl | Bugünkü saklama                  |
+| ------------------------------------------------- | ------ | -------------------------------- |
+| Bildirim (~430 bin satır, kişi başı günde ~3)     | 119    | mesaj/soru/cevap dışında süresiz |
+| Yoklama ayrıntısı (~260 bin satır)                | 62     | süresiz                          |
+| Denetim kaydı (satır başına iz)                   | 51     | süresiz                          |
+| Ödev teslimi, sınav, cevap kâğıdı, defter, taksit | ~40    | süresiz (asıl kayıt)             |
+
+- **Ücretsiz sınır:** canlı veritabanının sabit yükü ~20 MB, kullanılabilir alan ~478 MB. Bu, böyle bir dershanenin ~1,7 yılı demek. 100 öğrencili bir pilot kurum yılda ~90 MB üretir.
+- **Dosya deposu:** ücretsiz depo (1 GB) veritabanından önce dolar; defter fotoğrafı tek başına yılda yüzlerce MB tutabilir. Canlıda henüz dosya yok; bu kısım ölçüm değil, tahmin.
+- **İndeksler:** şemada önek tekrarı olan tek indeks `attendance_records_session_idx`; `(session_id, student_id)` benzersiz indeksinin önekidir. Kalan büyük indeksler yabancı anahtar kapısının istediği indekslerdir.
+
+**Karar:**
+
+1. **Bildirim:** okunmuş 90 gün, okunmamış 1 yıl sonra gece temizliğinde silinir. Bildirimin konusu olan kayıt (ödev, sınav, yoklama) etkilenmez. Tekrarı bildirime bakarak engelleyen işler daha kısa pencereye bakar: ödeme hatırlatması son 10 gün, haftalık rapor bu hafta. Bu yüzden silmek tekrar gönderime yol açmaz. Yer: ~119 → ~47 MB.
+2. **Denetim kaydı 1 yıl.** Tek istisna `membership.removed`: kurumdan çıkarılan kişinin eski üyeliğine giden tek iz odur ve hesap silme (`internal_record_memberships`) onu arar. Silinseydi, bir yıldan önce çıkarılmış birinin kimliği eksik silinirdi. Denetim Kaydı ekranı "son bir yıl" der. Hukukçu başka bir süre isterse tek satırlık göç yeter (`ops/hukuk/eksikler.md` §5-5).
+3. **Yoklama (D1b):** biten eğitim yılının ayrıntısı öğrenci × ay × ders sayılarına (geldi/gelmedi/geç) toplanır. Geçmiş devam oranı kalır, "şu gün şu saatte gelmedi" bilgisi kalmaz. Geçmiş yıl ~62 → ~3 MB.
+4. **Dosyalar (D1c):** ölç ve uyar. Kurumun kullandığı alan Ayarlar'da görünür; toplam depo %80'e gelince ORBIT ekibine uyarı gider. Kota ve silme yok.
+5. `attendance_records_session_idx` kaldırılır.
+
+Silinen satır sayıları her gece `platform.retention_purged` iz kaydına yazılır (`old_notifications`, `audit_events`).
+
+**Gerekçe:** ölçülen büyümenin üçte ikisi, yaşlandıkça değeri düşen üç kalemden geliyor. Asıl kayıtlar (sonuç, teslim, ödeme) süresiz kalır; yalnız onların gölgesi kısalır. Ücretli plana geçiş zaten ilk gerçek müşteriyle gelir. Ama sınırsız büyüyen bir tablo orada da para ve yedekleme süresi demektir.
+
+**Alternatifler:**
+
+- _Okunmuş bildirim 180 gün:_ ~70 MB; reddedildi.
+- _Denetim kaydı 2 yıl:_ önerilendi; kurum sahibi 1 yılı seçti.
+- _Yoklama 2 yıl sonra özet:_ reddedildi.
+- _Kurum başına dosya kotası:_ şimdilik yok; ölçüm geldikçe yeniden bakılır.
+
+**Ek karar (2026-12-13, aynı gün, aynı PR #681):** kurum sahibi ilk taslağa üç itiraz etti: "süreler dağınık", "silinmeden önce uyarı gelmeli", "bu sistem zamanla bozulmasın; Ayarlar'da tek yerden görülsün". Üç soruda da önerilen seçildi. PR, uyarı olmadan hiçbir silme canlıya çıkmasın diye bu ek bitene kadar bekletildi.
+
+1. **Süreler tek tabloda:** `retention_rules` (göç `20270203000000`). Gece temizliği süreyi her gece buradan okur (`internal_retention_interval`). Kural yoksa temizlik hata verip durur; sessizce atlamaz. Ayarlar da aynı tablodan gösterir. pgTAP iki yönde zorlar: süreli her kural temizlikte kullanılır, temizliğin kullandığı her süre tabloda vardır. Böylece iki yer birbirinden kopamaz.
+2. **Kurum yalnız görür.** Süreler bütün kurumlarda aynıdır, KVKK aydınlatma metni de tektir. Değiştirmek ORBIT'in göç işidir.
+3. **Uyarı:** iki tür `warns` işaretlidir: denetim kaydı ve form yanıtları. Kurumun saklamak isteyebileceği bu kayıtlar için:
+   - Ayarlar → **Veri ve Saklama** sekmesi önümüzdeki 35 günde silinecekleri sayar.
+   - Ayın 1'inde 09:00'da (`orbit-saklama-uyarisi`) kurum geneli yöneticiye bildirim gider: tür `retention`, ayda bir kez, tıklayınca sekme açılır.
+   - Denetim kaydı dışa aktarma kümesine eklendi.
+   - Bildirim, mesaj ve hız sınırı defterleri uyarısız gider; içerikleri başka yerde durur.
+4. **Bozulursa haber:** `internal_system_health()` şunlara bakar:
+   - son koşusu başarısız `orbit-*` gece işi;
+   - 26 saattir başarıyla koşmamış temizlik;
+   - 26 saattir başarılı makbuz yazmamış gece yedeği;
+   - %80'i geçen dosya deposu ya da veritabanı.
+
+   Bulduğu sorun saatlik hata özeti e-postasının en üstüne girer ve aynı sorun günde en çok bir kez yazılır. Gece yedeği artık bitince `backup_runs` makbuzu yazar (`record_backup_run`, yalnız yedeğin veritabanı rolü). Healthchecks.io alarmı ayrıca sürer.
+
+5. **Sekme:** eski "Veri Yönetimi" artık "Veri ve Saklama"dır (kimlik `veri-yonetimi`, eski bağlantılar bozulmaz). İçinde süreler, yaklaşan silmeler, son temizlik ve son yedek, kurumun dosya alanı ve dışa aktarma bulunur. Yalnız kurum geneli yönetici görür (`organization_data_overview`); şube yöneticisine panel gösterilmez.
+
+_Reddedilen:_ kurumun süreyi kendisinin uzatması. Kurum başına farklı süre KVKK metnini kurum başına ayırır, temizliği de karmaşıklaştırır.
