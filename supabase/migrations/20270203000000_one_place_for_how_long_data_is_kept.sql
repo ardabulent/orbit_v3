@@ -1,3 +1,4 @@
+-- ALLOW-DESTRUCTIVE: göç hiçbir satır silmez; "delete from" yalnız gece temizliği fonksiyonunun (internal_purge_expired_records) gövdesindedir. Süreler değişmedi, yalnız retention_rules tablosundan okunur; drop yalnız internal_error_digest_mark_sent'in eski imzası (aynı adla yeniden kurulur).
 -- D1a-2 · Saklama süreleri tek yerde; silmeden önce uyarı; gece işleri
 -- bozulursa haber (2026-12-13).
 --

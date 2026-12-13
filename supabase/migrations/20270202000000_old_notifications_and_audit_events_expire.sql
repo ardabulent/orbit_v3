@@ -1,3 +1,4 @@
+-- ALLOW-DESTRUCTIVE: göç hiçbir satır silmez; "delete from" yalnız gece temizliği fonksiyonunun (internal_purge_expired_records) gövdesindedir (okunmuş bildirim 90 gün, okunmamış 1 yıl, denetim kaydı 1 yıl; kurum sahibinin kararı, DECISION_LOG D1).
 -- D1 · eski bildirim ve denetim kaydı süresi dolunca silinir (2026-12-13).
 --
 -- Ölçüm (`scripts/olcum/bir-yil-buyume.sql`): 300 öğrencili bir dershane
