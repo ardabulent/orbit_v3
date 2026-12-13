@@ -755,7 +755,7 @@ Karar: DECISION_LOG "Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki 
 - **Ön koşul:** depo gizli. Açık depoda dışarıdan açılan bir PR iş tanımını değiştirip sunucuda kod çalıştırabilir; depo yeniden açılırsa önce çalıştırıcılar durdurulur.
 - İki kullanıcı da Docker grubunda ve parolasız `sudo` sahibi (GitHub'ın makineleri gibi; Playwright kütüphane kurar). Pratikte root'tur; sunucuda kurum verisi olmadığı için kabul edildi.
 - Uçtan uca test raporu 3 gün saklanır (gizli depoda ek alanı sınırlı).
-- **Gözlem (2026-12-13):** haftalık karne (`runner-raporu.yml`, pazartesi 09:00, issue olarak gelir), nöbet (`runner-nobeti.yml`, üç saatte bir), sunucuda haftalık temizlik (`orbit-bakim.timer`, pazar 04:00) ve servislerin çökünce kendiliğinden kalkması (`Restart=always`). Eşikler, ne yapılacağı, çalıştırıcı ekleme: `ops/runner.md`.
+- **Gözlem (2026-12-13):** haftalık karne (`runner-raporu.yml`, pazartesi 09:00, issue olarak gelir), nöbet (`runner-nobeti.yml`, üç saatte bir), sunucuda haftalık temizlik (`orbit-bakim.timer`, pazar 04:00) ve servislerin çökünce kendiliğinden kalkması (`Restart=always`). Eşikler, ne yapılacağı, çalıştırıcı ekleme: `ops/runner.md`. **Aynı gün eklendi:** karne sunucunun yeniden başlatma bekleyip beklemediğini, `main`'in canlıdan kaç commit önde olduğunu ve açık `insan-isi` issue'larını (kurum sahibinin yapacağı panel/sır/hesap işleri) da yazar.
 
 **Panel internete açıktır (bilinçli).** Panelin korunması iki adımlı girişe bağlı; her üyede açık olmalı. Kurum sahibinin ev IP'si değişirse eski `:8000` kapısı kapanır, `panel.orbitk12.com` çalışmaya devam eder; betikteki `IZINLI` satırı güncellenir.
 
