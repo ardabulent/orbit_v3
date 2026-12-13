@@ -23,16 +23,25 @@ if (!depo || !anahtar) {
   process.exit(1);
 }
 
+// GitHub yüzlerce istekte bir ara 502/503 dönebiliyor (2026-12-13 kuru
+// denemede görüldü). Okuma istekleri artan beklemeyle üç kez daha denenir;
+// yazma istekleri (issue açma) tekrar edilmez, çift issue açılmasın.
 async function gh(yol, secenek = {}) {
-  const yanit = await fetch(`https://api.github.com${yol}`, {
-    ...secenek,
-    headers: {
-      authorization: `Bearer ${anahtar}`,
-      accept: "application/vnd.github+json",
-      "x-github-api-version": "2022-11-28",
-      ...(secenek.body ? { "content-type": "application/json" } : {}),
-    },
-  });
+  const okuma = !secenek.method || secenek.method === "GET";
+  let yanit;
+  for (let deneme = 0; ; deneme++) {
+    yanit = await fetch(`https://api.github.com${yol}`, {
+      ...secenek,
+      headers: {
+        authorization: `Bearer ${anahtar}`,
+        accept: "application/vnd.github+json",
+        "x-github-api-version": "2022-11-28",
+        ...(secenek.body ? { "content-type": "application/json" } : {}),
+      },
+    });
+    if (!okuma || yanit.status < 500 || deneme === 3) break;
+    await new Promise(r => setTimeout(r, 2000 * 2 ** deneme));
+  }
   if (!yanit.ok) {
     throw new Error(
       `${secenek.method ?? "GET"} ${yol}: ${yanit.status} ${await yanit.text()}`
@@ -75,11 +84,23 @@ const kosular = (
 ).filter(k => k.id !== buKosu && k.status === "completed");
 
 const isler = [];
+// GitHub bazı koşuların iş listesini kalıcı olarak 502 ile döndürüyor
+// (2026-12-13). Tek koşu bütün karneyi düşürmesin: atlanır ve sayılır.
+let okunamayanKosu = 0;
 for (const kosu of kosular) {
-  const jobs = await hepsi(
-    `/repos/${depo}/actions/runs/${kosu.id}/jobs?filter=all`,
-    "jobs"
-  );
+  let jobs;
+  try {
+    jobs = await hepsi(
+      `/repos/${depo}/actions/runs/${kosu.id}/jobs?filter=all`,
+      "jobs"
+    );
+  } catch (hata) {
+    console.error(
+      `Koşu ${kosu.id} okunamadı, atlanıyor: ${hata.message.slice(0, 120)}`
+    );
+    okunamayanKosu++;
+    continue;
+  }
   for (const is of jobs) {
     isler.push({
       workflow: kosu.name,
@@ -98,10 +119,37 @@ for (const kosu of kosular) {
   }
 }
 
+// Yayın: `main`, canlıya giden `canli` dalından kaç commit önde (C6a, ops/yayin.md).
+async function yayinDurumu() {
+  try {
+    const fark = await gh(`/repos/${depo}/compare/canli...main`);
+    return {
+      ileri: fark.ahead_by,
+      enEski: fark.commits?.[0]?.commit?.committer?.date ?? null,
+    };
+  } catch (hata) {
+    console.error(
+      `Yayın farkı okunamadı, yayın satırı atlanıyor: ${hata.message}`
+    );
+    return null;
+  }
+}
+
+// Kurum sahibinin yapması gereken işler `insan-isi` etiketli issue'larda durur.
+const insanIsleri = (
+  await gh(`/repos/${depo}/issues?labels=insan-isi&state=open&per_page=100`)
+).map(i => ({
+  number: i.number,
+  title: i.title,
+  url: i.html_url,
+  created_at: i.created_at,
+}));
+
+const ek = { yayin: await yayinDurumu(), insanIsleri, okunamayanKosu };
 const olcum = olcumuOku();
 const ozet = ozetle(isler, simdi);
-const liste = oneriler(ozet, olcum);
-const metin = raporMetni(ozet, liste, olcum, simdi);
+const liste = oneriler(ozet, olcum, ek, simdi);
+const metin = raporMetni(ozet, liste, olcum, simdi, ek);
 const uyariSayisi = liste.filter(o => o.durum === "uyari").length;
 const baslik = `Çalıştırıcı karnesi ${simdi.toISOString().slice(0, 10)} — ${
   uyariSayisi === 0 ? "temiz" : `${uyariSayisi} öneri`

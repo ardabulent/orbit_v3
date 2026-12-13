@@ -20,6 +20,10 @@ export const ESIKLER = {
   yavaslamaHafta: 3,
   /** GitHub'ın makinelerinde aylık tahmini dakika (ücretsiz pay 2000). */
   githubAylikDakika: 1500,
+  /** `main`'de olup canlıya çıkmamış en eski değişikliğin yaşı, gün. */
+  yayinGun: 7,
+  /** Açık insan işi issue'sunun "unutuldu" sayıldığı yaş, gün. */
+  insanIsiGun: 14,
 };
 
 const GUN = 24 * 60 * 60 * 1000;
@@ -130,9 +134,12 @@ export function ozetle(isler, simdi) {
 
 /**
  * Kurallar. `olcum` sunucudan gelen anlık ölçüm; alınamadıysa null.
+ * `ek` GitHub'dan okunan iş durumu (2026-12-13):
+ *   yayin: { ileri: number, enEski: ISO tarih | null } — `main`, `canli`'dan kaç commit önde
+ *   insanIsleri: [{ number, title, url, created_at }] — açık `insan-isi` issue'ları
  * Her öneri: { kural, durum: "uyari" | "bilgi", metin }.
  */
-export function oneriler(ozet, olcum) {
+export function oneriler(ozet, olcum, ek = {}, simdi = new Date()) {
   const c = [];
   const bitenSayi = ozet.basarili + ozet.kodHatasi + ozet.ortamHatasi.length;
   const ortamYuzde =
@@ -142,7 +149,7 @@ export function oneriler(ozet, olcum) {
     c.push({
       kural: "ortam",
       durum: "uyari",
-      metin: `İşlerin %${ortamYuzde.toFixed(1)}'i kodda değil kurulum adımında düştü (eşik %${ESIKLER.ortamHatasiYuzde}). Düşen adımlar: ${adimlar.join(", ")}. Sunucudaki araçlara (Node, Docker, ağ) bakılmalı; düzelmezse geçici olarak ORBIT_CALISTIRICI=github.`,
+      metin: `Biten işlerin yüzde ${ortamYuzde.toFixed(1)} kadarı kodda değil kurulum adımında düştü (eşik %${ESIKLER.ortamHatasiYuzde}). Düşen adımlar: ${adimlar.join(", ")}. Sunucudaki araçlara (Node, Docker, ağ) bakılmalı; düzelmezse geçici olarak ORBIT_CALISTIRICI=github.`,
     });
   }
 
@@ -151,7 +158,10 @@ export function oneriler(ozet, olcum) {
       c.push({
         kural: "kuyruk",
         durum: "uyari",
-        metin: `\`${etiket}\` işleri çalıştırıcı beklerken ${p90.toFixed(1)} dk bekledi (90. yüzdelik, eşik ${ESIKLER.kuyrukDakika} dk). Bu etikete bir çalıştırıcı daha eklenebilir (ops/runner.md — "Çalıştırıcı eklemek").`,
+        metin:
+          etiket === "orbit-supabase"
+            ? `\`${etiket}\` işleri çalıştırıcı beklerken ${p90.toFixed(1)} dk bekledi (90. yüzdelik, eşik ${ESIKLER.kuyrukDakika} dk). Bu etikete ikinci çalıştırıcı eklenemez (iki yerel Supabase aynı kapıları kullanır); bekleme sürerse yerel Supabase kapılarını çalıştırıcıya göre ayırmak gerekir (ops/runner.md — "Çalıştırıcı eklemek").`
+            : `\`${etiket}\` işleri çalıştırıcı beklerken ${p90.toFixed(1)} dk bekledi (90. yüzdelik, eşik ${ESIKLER.kuyrukDakika} dk). Bu etikete bir çalıştırıcı daha eklenebilir (ops/runner.md — "Çalıştırıcı eklemek").`,
       });
     }
   }
@@ -186,6 +196,37 @@ export function oneriler(ozet, olcum) {
     }
   }
 
+  if (olcum?.yenidenBaslatma) {
+    c.push({
+      kural: "yeniden-baslatma",
+      durum: "uyari",
+      metin: `Sunucu yeniden başlatma bekliyor: kendiliğinden kurulan bir güncelleme (çoğunlukla çekirdek) ancak yeniden başlatınca devreye girer${olcum.yenidenBaslatmaPaketleri ? ` (${olcum.yenidenBaslatmaPaketleri})` : ""}. İşler boşken ve ikinci kullanıcıya haber verip \`reboot\` (ops/runner.md — "Yeniden başlatma").`,
+    });
+  }
+
+  const gun = t => (new Date(simdi).getTime() - new Date(t).getTime()) / GUN;
+  if (ek.yayin && ek.yayin.ileri > 0 && ek.yayin.enEski) {
+    const yas = gun(ek.yayin.enEski);
+    if (yas > ESIKLER.yayinGun) {
+      c.push({
+        kural: "yayin",
+        durum: "uyari",
+        metin: `\`main\` canlıdan ${ek.yayin.ileri} commit önde; en eskisi ${Math.floor(yas)} gündür bekliyor (eşik ${ESIKLER.yayinGun} gün). Demo bunları gösteriyor, kurumlar görmüyor. Yayın PR'ı açılabilir (ops/yayin.md).`,
+      });
+    }
+  }
+
+  const unutulan = (ek.insanIsleri ?? []).filter(
+    i => gun(i.created_at) > ESIKLER.insanIsiGun
+  );
+  if (unutulan.length > 0) {
+    c.push({
+      kural: "insan-isi",
+      durum: "uyari",
+      metin: `${unutulan.length} insan işi ${ESIKLER.insanIsiGun} günden uzun süredir açık: ${unutulan.map(i => `#${i.number}`).join(", ")}. Yapıldıysa issue kapatılır; vazgeçildiyse not düşülüp kapatılır.`,
+    });
+  }
+
   if (ozet.githubAylikTahmin > ESIKLER.githubAylikDakika) {
     c.push({
       kural: "github",
@@ -209,7 +250,7 @@ function sayi(n, basamak = 1) {
 }
 
 /** Issue gövdesi (Markdown). */
-export function raporMetni(ozet, liste, olcum, simdi) {
+export function raporMetni(ozet, liste, olcum, simdi, ek = {}) {
   const tarih = new Date(simdi).toISOString().slice(0, 10);
   const satirlar = [];
   satirlar.push(
@@ -231,6 +272,11 @@ export function raporMetni(ozet, liste, olcum, simdi) {
   satirlar.push(
     `- GitHub'ın makineleri, aylık tahmin: ~${ozet.githubAylikTahmin} dk / 2000`
   );
+  if (ek.okunamayanKosu > 0) {
+    satirlar.push(
+      `- ${ek.okunamayanKosu} koşunun işleri GitHub'dan okunamadı (sunucu hatası); sayılar biraz eksik olabilir.`
+    );
+  }
   if (ozet.ortamHatasi.length > 0) {
     satirlar.push("");
     satirlar.push("### Ortamdan düşen işler");
@@ -260,6 +306,30 @@ export function raporMetni(ozet, liste, olcum, simdi) {
       `- Yük (15 dk ortalama): ${olcum.yuk15} · çekirdek: ${olcum.cekirdek}`
     );
     satirlar.push(`- Docker: ${olcum.docker}`);
+    satirlar.push(
+      `- Yeniden başlatma bekliyor mu: ${olcum.yenidenBaslatma ? "evet" : "hayır"}`
+    );
+  }
+  if (ek.yayin) {
+    satirlar.push("");
+    satirlar.push("## Yayın");
+    satirlar.push(
+      ek.yayin.ileri === 0
+        ? "- `main` ile canlı aynı; bekleyen değişiklik yok."
+        : `- \`main\` canlıdan ${ek.yayin.ileri} commit önde; en eskisi ${new Date(ek.yayin.enEski).toISOString().slice(0, 10)}.`
+    );
+  }
+  if (ek.insanIsleri) {
+    satirlar.push("");
+    satirlar.push("## Bekleyen insan işleri");
+    if (ek.insanIsleri.length === 0) {
+      satirlar.push("- Yok.");
+    }
+    for (const i of ek.insanIsleri) {
+      satirlar.push(
+        `- [#${i.number} ${i.title}](${i.url}) — açılış ${new Date(i.created_at).toISOString().slice(0, 10)}`
+      );
+    }
   }
   satirlar.push("");
   satirlar.push(

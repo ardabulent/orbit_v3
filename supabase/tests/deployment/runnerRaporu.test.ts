@@ -41,13 +41,16 @@ const k = kurallar as {
   };
   oneriler: (
     ozet: unknown,
-    olcum: { diskYuzde: number } | null
+    olcum: { diskYuzde: number; yenidenBaslatma?: boolean } | null,
+    ek?: Ek,
+    simdi?: Date
   ) => { kural: string; durum: string; metin: string }[];
   raporMetni: (
     ozet: unknown,
     liste: unknown,
     olcum: unknown,
-    simdi: Date
+    simdi: Date,
+    ek?: Ek
   ) => string;
 };
 const n = nobet as {
@@ -56,6 +59,16 @@ const n = nobet as {
     isler: { status: string; labels: string[]; created_at: string }[],
     simdi: Date
   ) => unknown[];
+};
+
+type Ek = {
+  yayin?: { ileri: number; enEski: string | null } | null;
+  insanIsleri?: {
+    number: number;
+    title: string;
+    url: string;
+    created_at: string;
+  }[];
 };
 
 const SIMDI = new Date("2026-12-14T06:00:00Z");
@@ -194,6 +207,61 @@ describe("çalıştırıcı karnesi — kurallar", () => {
   });
 });
 
+describe("çalıştırıcı karnesi — sunucu, yayın, insan işleri (2026-12-13)", () => {
+  const ozet = () => k.ozetle([is({})], SIMDI);
+  const kurallarIle = (
+    olcum: { diskYuzde: number; yenidenBaslatma?: boolean },
+    ek: Ek
+  ) => k.oneriler(ozet(), olcum, ek, SIMDI).map(o => o.kural);
+
+  it("sunucu yeniden başlatma bekliyorsa söyler", () => {
+    expect(kurallarIle({ diskYuzde: 9, yenidenBaslatma: true }, {})).toContain(
+      "yeniden-baslatma"
+    );
+    expect(kurallarIle({ diskYuzde: 9, yenidenBaslatma: false }, {})).toEqual([
+      "temiz",
+    ]);
+  });
+
+  it("canlıya çıkmamış değişiklik 7 günden eskiyse yayını hatırlatır", () => {
+    expect(
+      kurallarIle(temizOlcum, { yayin: { ileri: 12, enEski: once(8) } })
+    ).toContain("yayin");
+    expect(
+      kurallarIle(temizOlcum, { yayin: { ileri: 12, enEski: once(3) } })
+    ).not.toContain("yayin");
+    expect(
+      kurallarIle(temizOlcum, { yayin: { ileri: 0, enEski: null } })
+    ).not.toContain("yayin");
+  });
+
+  it("14 günden eski açık insan işini hatırlatır, yenisini yalnız listeler", () => {
+    const eski = {
+      number: 7,
+      title: "Sır gir",
+      url: "u",
+      created_at: once(20),
+    };
+    const yeni = { number: 8, title: "Panel", url: "u", created_at: once(2) };
+    const liste = k.oneriler(
+      ozet(),
+      temizOlcum,
+      { insanIsleri: [eski, yeni] },
+      SIMDI
+    );
+    const uyari = liste.find(o => o.kural === "insan-isi");
+    expect(uyari?.metin).toContain("#7");
+    expect(uyari?.metin).not.toContain("#8");
+    const metin = k.raporMetni(ozet(), liste, null, SIMDI, {
+      insanIsleri: [eski, yeni],
+      yayin: { ileri: 0, enEski: null },
+    });
+    expect(metin).toContain("## Bekleyen insan işleri");
+    expect(metin).toContain("#8 Panel");
+    expect(metin).toContain("bekleyen değişiklik yok");
+  });
+});
+
 describe("çalıştırıcı nöbeti", () => {
   it("yalnız kendi çalıştırıcımızı 30 dakikadan uzun bekleyen işi yakalar", () => {
     const isler = [
@@ -223,6 +291,8 @@ describe("eşikler belgeyle aynı", () => {
     ["yavaşlama", `×${k.ESIKLER.yavaslamaOrani}`],
     ["GitHub dakikası", `${k.ESIKLER.githubAylikDakika} dk`],
     ["nöbet", `${n.BEKLEME_DAKIKA} dakika`],
+    ["yayın", `${k.ESIKLER.yayinGun} gün`],
+    ["insan işi", `${k.ESIKLER.insanIsiGun} gün`],
   ])("%s eşiği ops/runner.md'de yazıyor (%s)", (_ad, deger) => {
     expect(belge).toContain(deger);
   });
