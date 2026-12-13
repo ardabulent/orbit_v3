@@ -53,7 +53,9 @@ jobs:
 
   rapor:
     needs: olc
-    if: always()
+    # Kendi çalıştırıcılar kapalıyken karne yazılmaz (ölçecek sunucu işi yok,
+    # açık depoda GitHub dakikası sınırsız). Değişken silinince kendiliğinden döner.
+    if: always() && vars.ORBIT_CALISTIRICI != 'github'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # İş düzeyindeki izin listesi üsttekini tamamen değiştirir: gizli depoda

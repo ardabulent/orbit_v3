@@ -23,6 +23,9 @@ concurrency:
 
 jobs:
   bak:
+    # Kendi çalıştırıcılar kapalıyken (ORBIT_CALISTIRICI=github, 2026-12-13
+    # akşamından beri) bekleyecek iş yok; nöbet kendiliğinden atlanır.
+    if: vars.ORBIT_CALISTIRICI != 'github'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

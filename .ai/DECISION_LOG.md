@@ -235,6 +235,7 @@
 - Veri büyümesi ölçülür; eski bildirim, denetim kaydı ve yoklama ayrıntısı süreyle sınırlanır
 - Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki adımlı girişle açık
 - Gece yedekleri kurum sahibinin bilgisayarına iner; GitHub'da yalnız son günler kalır
+- Depo yeniden herkese açık; işler GitHub'ın makinelerinde (kendi çalıştırıcılar beklemede)
 
 ---
 
@@ -6506,3 +6507,28 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - **Yedeği ortak sunucuda tutmak:** reddedildi; ortak sunucuda kurum verisi yok kuralı.
 - **Üçüncü bir depolama (S3, R2):** yeni sağlayıcı ve yeni sır demek; ilk gerçek kurumdan önceki değerlendirmede yeniden konuşulur.
 - **GitHub'da 90 gün bırakmak:** gizli depoda ek payını yer ve kurum sahibinin istediği bağımsızlığı sağlamaz.
+
+---
+
+### Karar: Depo yeniden herkese açık; işler GitHub'ın makinelerinde (kendi çalıştırıcılar beklemede)
+
+**Durum:** Kabul edildi · uygulandı
+**Tarih:** 2026-12-13 (akşam)
+**Onaylayan:** Arda Bülent (_"repoyu şimdilik canlıya alayım, kontrollerin hepsi yine github'da koşsun, çünkü şuan çok sık pr atmam gerekiyor. İşler azaldığında tekrar sunucuya geçeriz, hatta test için gerek yoksa hiç geçmeyebiliriz de"_; panel işleri için _"panel işlerini sen hallet"_)
+
+**Bağlam:** Aynı gün sabah depo kendi çalıştırıcılar için gizliye alınmıştı (M1, "Ortak sunucu netcup'ta"). İlk yoğun akşamda (bir saatte 4 PR, 2 birleştirme) Supabase'li işler tek `orbit-supabase` çalıştırıcısında sıraya girdi. Son iş ~40 dakika bekledi. İkinci Supabase çalıştırıcısı kapı çakışması yüzünden ek iş istiyordu; karne de sunucu yükünü 7,96 / 8 çekirdek ölçtü. Yani darboğaz yalnız tek çalıştırıcı değil, işlemciydi.
+
+**Karar:**
+
+- Depo herkese açık. Açık depoda GitHub'ın makineleri sınırsız ve ücretsiz; her iş ayrı makinede koşar, sıra oluşmaz.
+- Değişken `ORBIT_CALISTIRICI=github` ile bütün işler GitHub'a döndü.
+- Kendi çalıştırıcılar depoya bağlı kalmaz: herkese açık depoda dışarıdan açılan bir PR, ortak sunucuda (Coolify ve ikinci kullanıcının projeleri de orada) kod çalıştırmayı deneyebilir. Servisler durduruldu, çalıştırıcılar depodan çıkarıldı; kurulumlar sunucuda bekliyor.
+- Karne ve nöbet değişken `github` iken kendiliğinden atlanır.
+- Ortak sunucu Coolify, H1 provası ve ikinci kullanıcı için kullanılmaya devam eder.
+
+**Reddedilen:**
+
+- _İkinci Supabase çalıştırıcısı._ İşlemci zaten doluydu, kazanç küçük kalırdı.
+- _Daha büyük sunucu paketi._ Masraf; sık PR dönemi geçici.
+
+**Açık kalan:** depo görünürlüğü ilk gerçek kurum verisinden önce yeniden değerlendirilir (issue #694). Kendi çalıştırıcıya dönüş tarifi: `ops/runner.md` başı.

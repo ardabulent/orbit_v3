@@ -728,6 +728,13 @@ Katalog panelden değil göçle dolar. Bir kurumda neyin açık olduğunu salt o
 
 ### 3.18 Ortak sunucu — netcup + Coolify (M1, 2026-12-13)
 
+> **Sonradan düzeltme (2026-12-13, akşam):**
+>
+> - Depo yeniden **herkese açık**. Değişken `ORBIT_CALISTIRICI=github`: bütün işler GitHub'ın makinelerinde koşuyor.
+> - Kendi çalıştırıcıların (`orbit-genel`, `orbit-genel-2`, `orbit-supabase`) servisleri durduruldu, depodan çıkarıldı. Kurulumları sunucuda duruyor.
+> - Aşağıdaki çalıştırıcı satırları geçmiş kaydıdır. Sunucu Coolify, H1 provası ve ikinci kullanıcı için kullanılmaya devam ediyor.
+> - Geri dönüş tarifi: `ops/runner.md` başı. Karar: `DECISION_LOG.md` — "Depo yeniden herkese açık; işler GitHub'ın makinelerinde".
+
 Karar: DECISION_LOG "Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki adımlı girişle açık". **Bu sunucuda kurum verisi ve yedeği tutulmaz.** Şifreler ve Coolify'ın `.env` dosyası kurum sahibinin şifre yöneticisinde, depoda değil.
 
 | Nerede                            | Ayar                                                                                                             | Durum                                                                                                                                                            |

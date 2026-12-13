@@ -1,5 +1,14 @@
 # Kendi çalıştırıcılarımız (runner) — işletme ve gözlem
 
+> **Sonradan düzeltme (2026-12-13, akşam): şu an kapalı.** Kurum sahibi depoyu yeniden herkese açtı; bütün işler GitHub'ın makinelerinde koşuyor (`ORBIT_CALISTIRICI=github`). Sebep: sık PR döneminde Supabase'li işler tek çalıştırıcıda sıraya giriyordu ve sunucunun işlemcisi doluydu (yük 7,96 / 8 çekirdek); açık depoda GitHub'ın makineleri sınırsız ve her iş ayrı makinede koşar. Üç çalıştırıcının servisi durduruldu ve depodan çıkarıldı; kurulumları sunucuda duruyor. Karne ve nöbet değişken `github` iken kendiliğinden atlanır. Karar: `DECISION_LOG.md` — "Depo yeniden herkese açık; işler GitHub'ın makinelerinde".
+>
+> **Geri dönüş (sırası önemli):**
+>
+> 1. Depo **önce** gizliye alınır. Herkese açık depoya kendi çalıştırıcı bağlanmaz: dışarıdan açılan bir PR sunucuda kod çalıştırabilir.
+> 2. GitHub → Settings → Actions → Runners → New self-hosted runner'dan kayıt kodu alınır. Her çalıştırıcı kendi kullanıcısıyla yeniden kaydedilir: `sudo -u <kullanıcı> ~/runner/config.sh --url … --token … --name … --labels … --work ~/work --unattended --replace`. Ardından servis açılır: `systemctl enable --now actions.runner.*`.
+> 3. `ORBIT_CALISTIRICI` değişkeni silinir.
+> 4. Supabase'li işler için ikinci çalıştırıcı düşünülüyorsa önce sunucu yüküne bakılır (karne "Sunucu" bölümü).
+
 > GitHub Actions işlerinin çoğu 2026-12-13'ten beri ortak sunucudaki kendi çalıştırıcılarımızda koşuyor (M1). Bu belge onların nasıl gözlendiğini, hangi eşikte ne yapılacağını ve bir şey bozulduğunda geri dönüş yolunu anlatır.
 >
 > Kurulumun kendisi (kullanıcılar, etiketler, hangi iş nerede): `.ai/PLATFORM_SETTINGS.md` §3.18. Sunucuyu paylaşma kuralları: `ops/ortak-sunucu-yonergesi.md`.
