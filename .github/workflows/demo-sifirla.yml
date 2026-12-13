@@ -48,7 +48,11 @@ concurrency:
 
 jobs:
   sifirla:
-    runs-on: ubuntu-latest
+    # M1 (2026-12-13): kendi çalıştırıcımızda koşar; günde ~16 dk sürdüğü için
+    # GitHub dakika payının en büyük tüketicisiydi. Yalnız sahte örnek veriye
+    # dokunur. Sunucuda `psql` kurulu (postgresql-client). GitHub'a dönüş:
+    # depo değişkeni ORBIT_CALISTIRICI=github (`PLATFORM_SETTINGS.md` §3.18).
+    runs-on: ${{ vars.ORBIT_CALISTIRICI == 'github' && 'ubuntu-latest' || 'orbit-genel' }}
     timeout-minutes: 30
     env:
       DEMO_PROJE: xwsisbftwytzmwbetbzi
