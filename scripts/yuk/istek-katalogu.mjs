@@ -32,6 +32,10 @@ const HAM = process.argv[2] || "temp/yuk-kayit.json";
 
 async function rolKaydet(tarayici, hesap) {
   const sayfa = await tarayici.newPage();
+  sayfa.on("console", m => {
+    if (m.type() === "error")
+      console.error(`[tarayıcı] ${m.text().slice(0, 300)}`);
+  });
   const sekmeler = [];
   let etkin = { ad: "giriş ve panel", istekler: [] };
   const kanallar = new Set();
@@ -80,10 +84,20 @@ async function rolKaydet(tarayici, hesap) {
   await sayfa.getByPlaceholder("10011000").fill(hesap.no);
   await sayfa.locator("#giris-sifre").fill(SIFRE);
   await sayfa.getByRole("button", { name: "Giriş yap" }).click();
-  await sayfa
-    .getByRole("button", { name: "Çıkış Yap" })
-    .first()
-    .waitFor({ timeout: 30_000 });
+  try {
+    await sayfa
+      .getByRole("button", { name: "Çıkış Yap" })
+      .first()
+      .waitFor({ timeout: 30_000 });
+  } catch (hata) {
+    // Giriş olmadıysa sebebini göster: ekrandaki metin ve son istekler.
+    console.error(`[katalog] ${hesap.rol} girişi olmadı; adres ${sayfa.url()}`);
+    console.error((await sayfa.locator("body").innerText()).slice(0, 1500));
+    console.error(
+      JSON.stringify(etkin.istekler.slice(-8), null, 1).slice(0, 3000)
+    );
+    throw hata;
+  }
   await sayfa.waitForTimeout(4000);
   await sayfa.keyboard.press("Escape");
   sekmeler.push(etkin);
