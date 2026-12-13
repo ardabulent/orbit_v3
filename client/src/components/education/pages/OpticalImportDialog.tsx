@@ -411,6 +411,12 @@ export function OpticalImportDialog({
                   </div>
                 ) : null}
 
+                {parsed.notes.map(note => (
+                  <p key={note} className="text-[11px] text-slate-600">
+                    {note}
+                  </p>
+                ))}
+
                 {parsed.problems.length > 0 ? (
                   <details>
                     <summary className="cursor-pointer text-[12px] font-bold text-amber-800">

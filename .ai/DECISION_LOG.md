@@ -4883,6 +4883,14 @@ Ortak kalıp:
 - Görünüm: personel net tablosunda öğrenci adının altındaki "Cevap kâğıdı"ndan, öğrenci ve veli kendi sınav kartından açar. Yanlış ve boş sorunun altında doğru cevap yazar.
 - Bilinen sınır: tablo optik aktarmadan sonra elle değiştirilirse kâğıt eski okumayı gösterir. Kâğıt okuyucunun kaydıdır, düzeltilmiş not değildir.
 
+**Ek (2026-12-13, T5 — optik test seti):** okuyucu biçimleri uydurma dosyalarla sınandı (`opticalTestSet.test.ts`). Üç açık bulundu ve kapatıldı; üçü de dosyanın bütününe bakarak karar verir ve kullanıcıya okuma notu olarak söylenir:
+
+- **Rakamla yazılan şık:** cevap sütunlarında hiç A–E harfi yoksa ve 1–5 rakamı varsa 1=A … 5=E okunur. Önceden rakamlar geçersiz işaret sayılıyordu: anahtar baştan sona "iptal" oluyor ve **herkes tam puan alıyordu**. Ayrıca anahtarında hiç şık okunamayan ders artık uyarılır; bu çoğu zaman kaymış bir şablondur.
+- **Baytla hizalanmış UTF-8:** okuyucu alanı baytla dolduruyorsa Türkçe harf iki bayt tutar ve karakterle saymak sonraki alanları kaydırır. Türkçe harfli satırların uzunluğu baytla tutup karakterle tutmuyorsa sütunlar baytla okunur. Eşitlikte bugünkü gibi karakterle okunur. Windows-1254 dosyada bayt ile karakter zaten aynıdır.
+- **Sondaki boşlukları silinmiş satır:** eksik sorular yine boş sayılır, ama her öğrenci için ayrı uyarı yerine tek uyarı çıkar. Numara alanına bile yetişmeyen satır kendi satırında uyarılır.
+
+Küçük düzeltmeler: yalnız CR ile biten satırlar da ayrılır; "ilk N satır anahtar" sayılırken baştaki boş satırlar sayılmaz. 500 öğrenci × 120 soruluk dosya okunup eşleştirilir ve her hücre ayrıca hesaplanan değerle karşılaştırılır; süre ~130 ms.
+
 ---
 
 ### Karar: Yanlış soru defteri öğrencinindir; optik yalnız "deftere ekle" önerir

@@ -458,6 +458,11 @@ export function OpticalTemplateEditor({
                           .map(k => (k ? `${k} kitapçığı` : "kitapçıksız"))
                           .join(", ")}.`}
                 </p>
+                {parsed.notes.map(note => (
+                  <p key={note} className="mt-1 text-slate-600">
+                    {note}
+                  </p>
+                ))}
                 {parsed.problems.length > 0 ? (
                   <ul className="mt-1 list-disc pl-5 text-amber-800">
                     {parsed.problems.slice(0, 5).map(p => (
