@@ -18,6 +18,15 @@ export function canliTut(jeton, hesap, rk, sureSn, yayinZamanlari = []) {
   const surum = (/(?:^|&)vsn=([^&]+)/.exec(sorgu || "") || [])[1] || "1.0.0";
   const adres = `${API.replace(/^http/, "ws")}${yol}?apikey=${ANON}&vsn=${surum}`;
   const olculen = new Set();
+  // Bir duyurunun bu kullanıcıya ilk ulaşması: en yakın geçmiş gönderime göre.
+  const yayinGeldi = () => {
+    const simdi = Date.now();
+    const gonderim = yayinZamanlari.filter(z => z <= simdi).pop();
+    if (gonderim && !olculen.has(gonderim)) {
+      olculen.add(gonderim);
+      olcu.yayin.add(simdi - gonderim);
+    }
+  };
   const katilmalar = new Set();
 
   const yanit = ws.connect(
@@ -65,15 +74,12 @@ export function canliTut(jeton, hesap, rk, sureSn, yayinZamanlari = []) {
         }
         if (c.olay === "phx_error" || c.olay === "phx_close")
           olcu.hata.add(true, { islem: "canli" });
-        if (c.olay === "broadcast") {
-          const simdi = Date.now();
-          const gonderim = yayinZamanlari.filter(z => z <= simdi).pop();
-          if (gonderim && !olculen.has(gonderim)) {
-            olculen.add(gonderim);
-            olcu.yayin.add(simdi - gonderim);
-          }
-        }
+        if (c.olay === "broadcast") yayinGeldi();
       });
+      // Protokol 2.0'da sunucu yayınları ikili çerçeveyle gönderir; k6 onları
+      // "message" değil "binaryMessage" olarak verir (T2 gece koşusu: 700
+      // dinleyicide sıfır ulaşma ölçülmüştü). İkili çerçeve yalnız yayın taşır.
+      soket.on("binaryMessage", () => yayinGeldi());
       soket.on("error", () => olcu.hata.add(true, { islem: "canli" }));
     }
   );
