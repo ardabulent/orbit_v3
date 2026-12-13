@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { classifyQueryError } from "./queryRetry";
+import { fallbackRegistryFor } from "./staleFallback";
 
 /**
  * "Sistem şu an yanıt vermiyor" durumu (R1, 2026-12-04).
@@ -92,21 +93,30 @@ export function createServiceHealth(input: {
 
 /** Sorgu ve kayıt önbelleğini dinleyerek sistem sağlığını kurar. */
 export function installServiceHealth(queryClient: QueryClient): ServiceHealth {
+  // R1b-1: eski veriyle dönen sorgu (`staleFallback.ts`) başarı sayılmaz ve
+  // yoklamada yeniden denenir.
+  const fallback = fallbackRegistryFor(queryClient);
   const health = createServiceHealth({
     isVisible: () =>
       typeof document === "undefined" || document.visibilityState === "visible",
     probe: () => {
       void queryClient.refetchQueries({
         type: "active",
-        predicate: query => query.state.status === "error",
+        predicate: query =>
+          query.state.status === "error" || fallback.has(query.queryHash),
       });
     },
   });
 
   queryClient.getQueryCache().subscribe(event => {
     if (event.type !== "updated") return;
-    if (event.action.type === "success") health.report("success");
-    else if (event.action.type === "error")
+    if (event.action.type === "success") {
+      if (fallback.has(event.query.queryHash)) {
+        health.report({ error: fallback.lastError(event.query.queryHash) });
+      } else {
+        health.report("success");
+      }
+    } else if (event.action.type === "error")
       health.report({ error: event.action.error });
   });
   queryClient.getMutationCache().subscribe(event => {

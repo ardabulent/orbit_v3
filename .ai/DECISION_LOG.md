@@ -231,6 +231,7 @@
 - İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar
 - Yapay zekâ: Claude, kurum başına aylık tavan, dışarıya adsız veri
 - Kötü gün ve açılış: dosyalar yedeğe, tatbikat prova sunucusunda, hukuk metni hukukçuda
+- Kesintide son veri tarayıcıda gösterilir (kişiye bağlı, 12 saat); çift kayıt engeli ayrı adımda
 
 ---
 
@@ -6300,3 +6301,37 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - **Tatbikatı şimdi yerelde, ajanın kendi deneme anahtarıyla yapmak:** önerilen buydu; kurum sahibi gerçek makinede yapılmasını seçti.
 - **Dosyaları bilinen sınır olarak bırakmak:** canlıda 0 dosya varken ucuz görünüyor, ama ilk ödev ekiyle sessizce gerçek bir açığa dönüşürdü.
 - **Hukuk metnini ajanın son hâliyle yazması:** reddedildi; KVKK md. 9 aktarım dayanağı, çocukların verisi ve saklama süreleri hukuki görüş ister.
+
+---
+
+### Karar: Kesintide son veri tarayıcıda gösterilir (kişiye bağlı, 12 saat); çift kayıt engeli ayrı adımda
+
+**Durum:** Kabul edildi · R1b-1 bu PR; R1b-2 (çift kayıt engeli) sırada
+**Tarih:** 2026-12-13
+**Onaylayan:** Arda Bülent (iki soruda önerilen seçenek, tasarıma "uygun")
+
+**Bağlam:** R1'in ilk yarısı (#554–#556) sunucu yanıt vermediğinde kullanıcıya bunu söylüyordu, ama ekranlar boş kalıyordu: hata veren sorgu elindeki veriyi değil hata kutusunu çizer (117 yer). Kesintide sayfayı yenileyen kişi "hizmet yok" ekranına düşüyordu.
+
+**Karar (kurum sahibi):**
+
+1. **Tarayıcıda sınırlı bir kopya tutulur.** Kişiye bağlıdır (anahtarda kullanıcı kimliği), en çok 12 saat geçerlidir, çıkışta, hareketsizlik yüzünden kapanan oturumda ve hesap değiştirince silinir. Şifre kilidindeki hesaba ve platform operatörüne kopya tutulmaz.
+2. **Araç TanStack'in resmî eklentisidir** (`@tanstack/react-query-persist-client`). Depolama için kütüphane eklenmez; IndexedDB için yaklaşık 90 satırlık kendi bağdaştırıcımız yazıldı.
+
+**Ajanın uygulama kararları:**
+
+- Kopyaya yalnız **izin listesindeki** ekranlar girer (`offlineCopy/policy.ts`). Yeni bir ekran kendiliğinden girmez. Dışarıda kalanlar: süreli dosya bağlantıları (defter fotoğrafı, ödev eki, kaynaklar), yapay zekâ sonuçları, personel notları, mesajlar, ayarlar ve platform paneli.
+- **Kesintide son veri tek yerde gösterilir** (`lib/staleFallback.ts`). Sorgu sunucuya ulaşamazsa (ağ, 5xx, süre sınırı) ve elde veri varsa hata yerine o veri döner. Bant bunu "Gösterilen bilgiler HH:MM itibarıyla; şu an güncellenemiyor" diye yazar. Yetki reddi ve veritabanı süre sınırı eskisi gibi hata kalır, çünkü bunlar kesinti değil sunucunun verdiği cevaptır. 117 ekrana tek tek dokunulmadı.
+- **Kesintide sayfa yenilenirse kimlik kopyası açılır:** aynı kişi, 12 saat içinde, iki adımlı girişi açıksa ikinci kod girilmiş oturum. Bu yalnız görüntüdür; her istek yine sunucuda (RLS) yetkilendirilir. Sunucu dönünce gerçek kimlik yerine geçer. Kopyadan açılan oturum 12 saatlik süreyi uzatamaz.
+- 5 MB'ı geçen kopya yazılmaz; eskisi de silinir. Yeni sürüm yayınlanınca eski kopya atılır. Kopyanın okunması ya da yazılması başarısız olursa giriş ve ekranlar durmaz.
+- Demo derlemesinde kopya yoktur.
+
+**Tarayıcıda ölçüldü (yerel, gerçek kip):** yönetici Öğrenciler'deyken API kapatıldı, sayfa yenilendi. 9 öğrenci göründü ve bantta saat notu çıktı. API açılınca bant 6 saniyede kalktı. Çıkışta kopya silindi. Bant 390 ve 360 px genişlikte taşmadı. Denerken iki hata bulundu ve düzeltildi:
+
+- React Query seçenekleri ikinci kez birleştirince sarmalayıcı iki kat sarılıyordu ve dıştaki içtekinin işaretini siliyordu.
+- Kopyadan gelen veri, sorgu çoktan hata aldıktan sonra yerleşince işaretsiz kalıyordu.
+
+**Alternatifler:**
+
+- **Her ekranın hata durumunu tek tek "eski veriyi göster"e çevirmek:** 117 yer; reddedildi, aynı kural tek yerde.
+- **Kopyasız kalmak (yalnız açık sekmedeki bellek):** sayfa yenilenince her şey gidiyordu; kesintinin en sık görüldüğü an tam o.
+- **`localStorage`:** eşzamanlı ve 5 MB sınırlı, ana iş parçacığını bloklar; IndexedDB seçildi.
