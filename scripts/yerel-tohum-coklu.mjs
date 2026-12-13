@@ -835,16 +835,22 @@ async function kurumKur(OP, kurum, kurumSira) {
           }
         }
       }
-      await rpc("deneme netleri", ADM, "record_exam_section_results", {
-        target_exam_id: deneme.id,
-        entries: girdiler,
-      });
-      if (sonDeneme) {
-        await rpc("optik cevap kâğıtları", ADM, "record_exam_answer_sheets", {
+      // Parça 500: bildirim ve net hesabı her bölüm satırında ayrı tetikleniyor;
+      // 1000 öğrencilik deneme (4000 satır) tek çağrıda 11,4 sn sürdü, 8 sn
+      // sınırına takıldı (T2 ölçümü 2026-12-13; düzeltme T3'te). Küçük
+      // kurumlarda tek parça, davranış aynı.
+      for (const parca of parcala(girdiler, 500))
+        await rpc("deneme netleri", ADM, "record_exam_section_results", {
           target_exam_id: deneme.id,
-          answer_keys: anahtarlar,
-          sheets: kagitlar,
+          entries: parca,
         });
+      if (sonDeneme) {
+        for (const parca of parcala(kagitlar, 500))
+          await rpc("optik cevap kâğıtları", ADM, "record_exam_answer_sheets", {
+            target_exam_id: deneme.id,
+            answer_keys: anahtarlar,
+            sheets: parca,
+          });
         sonDenemeler.push({ sinav: deneme, bolumler, anahtarlar, kagitlar });
       }
     }
