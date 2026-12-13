@@ -212,8 +212,11 @@ select is(
      and pg_get_expr(p.polqual, p.polrelid) like '%current_user_scope_org_ids%'),
   -- Sonradan düzeltme (2026-10-05): 11. tablo `exam_absences` ("Sınava
   -- girmedi") aynı ön süzgeçle doğdu; sayı bilinçli olarak 10 → 11.
-  11::bigint,
-  'all eleven restrictive tenant prefilters are still in place — behaviour cannot detect their removal, only the schema can'
+  -- Sonradan düzeltme (2026-12-13, D1b): 12. tablo
+  -- `attendance_monthly_summaries` (geçmiş yılların yoklama özeti) yoklama
+  -- ayrıntısının ön süzgeciyle doğdu; 11 → 12.
+  12::bigint,
+  'all twelve restrictive tenant prefilters are still in place — behaviour cannot detect their removal, only the schema can'
 );
 
 select * from finish();

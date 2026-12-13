@@ -127,8 +127,9 @@ export function DataRetentionPanel() {
             ))}
           </ul>
           <p className="mt-3 text-[11px] text-slate-600">
-            Denetim kaydı: aşağıda “Denetim kaydı”nı seçip indirin. Form
-            yanıtları: Kayıt ve Ödemeler → Formlar → yanıtlar → CSV.
+            Denetim kaydı ve yoklama: aşağıda “Denetim kaydı”nı ya da
+            “Yoklama”yı seçip indirin; yoklamanın aylık sayıları özette kalır.
+            Form yanıtları: Kayıt ve Ödemeler → Formlar → yanıtlar → CSV.
           </p>
         </section>
       ) : null}

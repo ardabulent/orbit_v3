@@ -40,6 +40,9 @@ export const EXPORT_DATASETS = [
   { key: "students", title: "Öğrenciler" },
   { key: "guardians", title: "Veliler" },
   { key: "attendance", title: "Yoklama" },
+  // D1b (2026-12-13): geçen eğitim yıllarının yoklaması gün gün değil, ay ×
+  // ders × öğrenci sayıları olarak saklanır; ayrıntı burada, özet burada.
+  { key: "attendance_monthly", title: "Yoklama aylık özeti" },
   { key: "exam_results", title: "Sınav sonuçları" },
   { key: "payments", title: "Ödemeler" },
   // D1 (2026-12-13): denetim kaydı 1 yıl sonra silinir; saklamak isteyen
@@ -118,6 +121,18 @@ type RawAttendance = {
     classes: One<{ name: string }>;
     subjects: One<{ name: string }>;
   }>;
+  students: One<{ full_name: string; student_number: string | null }>;
+};
+
+type RawAttendanceMonthly = {
+  id: string;
+  month: string;
+  present_count: number;
+  late_count: number;
+  absent_count: number;
+  excused_count: number;
+  classes: One<{ name: string }>;
+  subjects: One<{ name: string }>;
   students: One<{ full_name: string; student_number: string | null }>;
 };
 
@@ -268,6 +283,46 @@ export function mapAttendance(rows: RawAttendance[]): ExportTable {
       "Öğrenci no",
       "Öğrenci",
       "Durum",
+    ],
+    rows: mapped.map(row => row.cells),
+  };
+}
+
+export function mapAttendanceMonthly(
+  rows: RawAttendanceMonthly[]
+): ExportTable {
+  const mapped = rows.map(row => {
+    const student = one(row.students);
+    const ay = row.month.slice(0, 7);
+    return {
+      sortKey: `${ay} ${one(row.classes)?.name ?? ""} ${one(row.subjects)?.name ?? ""} ${student?.full_name ?? ""}`,
+      cells: [
+        ay,
+        one(row.classes)?.name ?? null,
+        one(row.subjects)?.name ?? null,
+        student?.student_number ?? null,
+        student?.full_name ?? null,
+        row.present_count,
+        row.late_count,
+        row.absent_count,
+        row.excused_count,
+      ] as CsvCell[],
+    };
+  });
+  mapped.sort((a, b) => a.sortKey.localeCompare(b.sortKey, "tr"));
+  return {
+    key: "attendance_monthly",
+    title: "Yoklama aylık özeti",
+    header: [
+      "Ay",
+      "Sınıf",
+      "Ders",
+      "Öğrenci no",
+      "Öğrenci",
+      "Katıldı",
+      "Geç kaldı",
+      "Gelmedi",
+      "İzinli",
     ],
     rows: mapped.map(row => row.cells),
   };
@@ -443,6 +498,11 @@ const SELECTS: Record<
     select:
       "id, status, attendance_sessions!inner ( session_date, starts_at, archived_at, classes ( name ), subjects ( name ) ), students ( full_name, student_number )",
   },
+  attendance_monthly: {
+    table: "attendance_monthly_summaries",
+    select:
+      "id, month, present_count, late_count, absent_count, excused_count, classes ( name ), subjects ( name ), students ( full_name, student_number )",
+  },
   exam_results: {
     table: "exam_results",
     select:
@@ -514,6 +574,10 @@ export async function loadExportTable(
       return mapAttendance(
         await loadRaw<RawAttendance>(organizationId, key, title)
       );
+    case "attendance_monthly":
+      return mapAttendanceMonthly(
+        await loadRaw<RawAttendanceMonthly>(organizationId, key, title)
+      );
     case "exam_results":
       return mapExamResults(
         await loadRaw<RawExamResult>(organizationId, key, title)
@@ -573,6 +637,7 @@ const FILE_SLUGS: Record<ExportDatasetKey, string> = {
   students: "ogrenciler",
   guardians: "veliler",
   attendance: "yoklama",
+  attendance_monthly: "yoklama-aylik-ozet",
   exam_results: "sinav-sonuclari",
   payments: "odemeler",
   audit_events: "denetim-kaydi",
