@@ -1,0 +1,108 @@
+# Haftalık veritabanı denetimi (M1 ek otomasyonu, 2026-12-13, kurum sahibi onayı).
+#
+# Her pazartesi 08:30 (Türkiye saati) canlı veritabanına SALT OKUNUR bağlanır:
+#   1. `scripts/denetim/veritabani.sql`: satır güvenliği kapalı tablo,
+#      search_path'i sabitlenmemiş security definer fonksiyon, RLS'i atlayan
+#      görünüm, public şemasındaki eklenti (uyarı); kuralsız RLS tablosu,
+#      birincil anahtarsız tablo, dizinsiz yabancı anahtar (bilgi).
+#   2. Göç sapması: canlıya uygulanmış göçler `canli` dalındaki göç
+#      dosyalarıyla aynı mı (C6a: canlı `canli` dalını izler).
+# Uyarı ya da sapma varsa kırmızı biter, GitHub e-posta atar. Bilgi satırları
+# yalnız iş özetinde. Hiçbir şey yazmaz.
+#
+# Bilerek GitHub'ın makinesinde: canlının bağlantı adresi ortak sunucuya
+# gitmez (ortak sunucuda kurum verisi yok). Sır, gece yedeğinin
+# SUPABASE_DB_URL'i; yeni sır yok.
+
+name: Veritabanı denetimi
+
+on:
+  schedule:
+    - cron: "30 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veritabani-denetimi
+  cancel-in-progress: true
+
+jobs:
+  denetle:
+    if: github.repository == 'ardabulent/orbit_v3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Sır yerinde mi
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::error::SUPABASE_DB_URL sırrı tanımlı değil (ops/yedek/README.md, 2. adım)."
+            exit 1
+          fi
+
+      - name: Güvenlik ve sağlık kuralları
+        run: |
+          set -o pipefail
+          PGOPTIONS='-c default_transaction_read_only=on' \
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -q -At -F $'\t' -f scripts/denetim/veritabani.sql \
+            > bulgular.tsv
+          uyari=$(awk -F'\t' '$1=="uyari"' bulgular.tsv | wc -l)
+          {
+            echo "## Veritabanı denetimi"
+            echo
+            echo "| Seviye | Kontrol | Sayı |"
+            echo "| --- | --- | --- |"
+            awk -F'\t' '{s[$1"\t"$2]++} END {for (k in s) {split(k,a,"\t"); print "| "a[1]" | "a[2]" | "s[k]" |"}}' bulgular.tsv | sort -r
+            if [ "$uyari" -gt 0 ]; then
+              echo
+              echo "### Uyarılar"
+              awk -F'\t' '$1=="uyari" {print "- `"$3"` — "$4" ("$2")"}' bulgular.tsv
+            fi
+            echo
+            echo "<details><summary>Bilgi satırları</summary>"
+            echo
+            awk -F'\t' '$1=="bilgi" {print "- "$2": `"$3"`"}' bulgular.tsv
+            echo
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$uyari" -gt 0 ]; then
+            awk -F'\t' '$1=="uyari" {print "::error::"$2": "$3" — "$4}' bulgular.tsv
+            exit 1
+          fi
+          echo "Uyarı yok. Bilgi satırı: $(wc -l < bulgular.tsv)"
+
+      - name: Canlının göçleri canli dalıyla aynı mı
+        if: always()
+        run: |
+          set -o pipefail
+          git ls-tree --name-only origin/canli supabase/migrations/ \
+            | sed -n 's#^supabase/migrations/\([0-9]\{14\}\)_.*\.sql$#\1#p' | sort > dal.txt
+          PGOPTIONS='-c default_transaction_read_only=on' \
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -At \
+            -c "select version from supabase_migrations.schema_migrations order by 1" | sort > canli.txt
+          eksik=$(comm -23 dal.txt canli.txt)
+          fazla=$(comm -13 dal.txt canli.txt)
+          {
+            echo
+            echo "## Göç sapması"
+            echo "- \`canli\` dalında: $(wc -l < dal.txt) · canlıda uygulanmış: $(wc -l < canli.txt)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          sorun=0
+          if [ -n "$eksik" ]; then
+            echo "::error::canli dalında olup canlıya uygulanmamış göç: $(echo $eksik). Supabase GitHub entegrasyonu düşmüş olabilir (ops/yayin.md)."
+            echo "- Uygulanmamış: $(echo $eksik)" >> "$GITHUB_STEP_SUMMARY"
+            sorun=1
+          fi
+          if [ -n "$fazla" ]; then
+            echo "::error::Canlıda olup canli dalında olmayan göç: $(echo $fazla). Panelden ya da elle uygulanmış bir değişiklik var (AGENTS.md: canlıya yalnız birleştirmeyle yazılır)."
+            echo "- Dalda olmayan: $(echo $fazla)" >> "$GITHUB_STEP_SUMMARY"
+            sorun=1
+          fi
+          exit $sorun
