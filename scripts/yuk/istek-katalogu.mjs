@@ -111,22 +111,22 @@ async function rolKaydet(tarayici, hesap) {
   }
   sekmeler.push(etkin);
 
-  const menu = sayfa.getByRole("complementary").getByRole("button");
-  const adlar = [
-    ...new Set(
-      (await menu.allInnerTexts())
-        .map(ad => ad.trim().split("\n")[0])
-        .filter(ad => ad && ad !== "Çıkış Yap")
-    ),
-  ];
-  for (const ad of adlar) {
+  // Yalnız gezinme sekmeleri (kenar çubuğundaki <nav>); profil ve daraltma
+  // düğmeleri dışarıda kalır. Bir sekme tıklanamazsa kayıt sürer, not düşülür.
+  const menu = sayfa.locator("aside nav button");
+  const adlar = (await menu.allInnerTexts()).map(
+    ad => ad.trim().split("\n")[0]
+  );
+  for (const [sira, ad] of adlar.entries()) {
+    if (!ad) continue;
     etkin = { ad, istekler: [] };
     sekmeler.push(etkin);
-    await sayfa
-      .getByRole("complementary")
-      .getByRole("button", { name: ad })
-      .first()
-      .click();
+    try {
+      await menu.nth(sira).click({ timeout: 10_000 });
+    } catch (hata) {
+      etkin.tiklanamadi = String(hata).slice(0, 200);
+      console.error(`[katalog] ${hesap.rol}: "${ad}" tıklanamadı`);
+    }
     await sayfa.waitForTimeout(3000);
     await sayfa.keyboard.press("Escape");
   }
