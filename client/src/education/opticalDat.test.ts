@@ -43,7 +43,7 @@ const dat = [
 
 describe("optik .dat okuma (4.20, 2026-12-02)", () => {
   it("şık, boş ve geçersiz işaret ayrılır; küçük harf kabul edilir", () => {
-    expect(["a", "E", " ", "-", ".", "*", "F"].map(readMark)).toEqual([
+    expect(["a", "E", " ", "-", ".", "*", "F"].map(c => readMark(c))).toEqual([
       "A",
       "E",
       "",
@@ -125,7 +125,7 @@ describe("optik .dat okuma (4.20, 2026-12-02)", () => {
     );
     expect(parsed.keys.A).toBeDefined();
     expect(parsed.rows[0].answers[0]).toEqual(["A", "B", "", "", ""]);
-    expect(parsed.problems[0].message).toContain("Satır şablondan kısa");
+    expect(parsed.problems[0].message).toContain("sonundaki sorular eksik");
   });
 
   it("önizleme her sütunun hangi alana düştüğünü bilir", () => {
