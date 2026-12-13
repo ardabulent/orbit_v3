@@ -38,9 +38,16 @@ jobs:
           read -r bkul btop < <(free -h | awk '/^Mem:/{print $3, $2}')
           yuk=$(cut -d' ' -f3 /proc/loadavg)
           docker_ozet=$(docker system df --format '{{.Type}} {{.Size}}' | paste -sd ',' - | sed 's/,/, /g')
+          # Debian, yeniden başlatma gerektiren güncellemeden sonra bu dosyayı bırakır.
+          yb=false; ybp=""
+          if [ -f /var/run/reboot-required ]; then
+            yb=true
+            ybp=$(sort -u /var/run/reboot-required.pkgs 2>/dev/null | paste -sd ',' - | sed 's/,/, /g' || true)
+          fi
           olcum=$(jq -cn --argjson y "$yuzde" --arg k "$kul" --arg t "$top" \
             --arg bk "$bkul" --arg bt "$btop" --arg l "$yuk" --argjson c "$(nproc)" --arg d "$docker_ozet" \
-            '{diskYuzde:$y, diskKullanilan:$k, diskToplam:$t, bellekKullanilan:$bk, bellekToplam:$bt, yuk15:$l, cekirdek:$c, docker:$d}')
+            --argjson yb "$yb" --arg ybp "$ybp" \
+            '{diskYuzde:$y, diskKullanilan:$k, diskToplam:$t, bellekKullanilan:$bk, bellekToplam:$bt, yuk15:$l, cekirdek:$c, docker:$d, yenidenBaslatma:$yb, yenidenBaslatmaPaketleri:$ybp}')
           echo "$olcum"
           echo "olcum=$olcum" >> "$GITHUB_OUTPUT"
 
