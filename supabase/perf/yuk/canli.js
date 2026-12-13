@@ -14,7 +14,8 @@ export function canliTut(jeton, hesap, rk, sureSn, yayinZamanlari = []) {
   const [yol, sorgu] = (
     rk.canliAdres || "/realtime/v1/websocket?vsn=1.0.0"
   ).split("?");
-  const surum = new URLSearchParams(sorgu).get("vsn") || "1.0.0";
+  // k6'da URLSearchParams yok (T2 gece koşusu, 2026-12-14): elle ayrıştırılır.
+  const surum = (/(?:^|&)vsn=([^&]+)/.exec(sorgu || "") || [])[1] || "1.0.0";
   const adres = `${API.replace(/^http/, "ws")}${yol}?apikey=${ANON}&vsn=${surum}`;
   const olculen = new Set();
   const katilmalar = new Set();
