@@ -8,7 +8,7 @@
 // Kullanım: node scripts/yuk/ozet.mjs <kok> > ozet.md
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { gunzipSync } from "node:zlib";
+import { constants as zlibSabitleri, gunzipSync } from "node:zlib";
 import {
   basamakPencereleri,
   degerlendir,
@@ -35,7 +35,12 @@ const klasorler = yol =>
 function merdivenBasamaklari(klasor, kisiler) {
   const dosya = join(klasor, "k6.csv.gz");
   if (!existsSync(dosya)) return null;
-  const satirlar = gunzipSync(readFileSync(dosya)).toString("utf8").split("\n");
+  // Koşu sürerken dosya yarımdır; yarım sıkıştırma da okunur (SYNC_FLUSH).
+  const satirlar = gunzipSync(readFileSync(dosya), {
+    finishFlush: zlibSabitleri.Z_SYNC_FLUSH,
+  })
+    .toString("utf8")
+    .split("\n");
   const baslik = satirlar[0].split(",");
   const [ad, zaman, deger] = ["metric_name", "timestamp", "metric_value"].map(
     s => baslik.indexOf(s)
