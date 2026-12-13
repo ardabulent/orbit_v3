@@ -2,6 +2,8 @@
 
 Üretim veritabanı her gece 03:17'de (Türkiye) yedeklenir, şifrelenir ve GitHub'da 90 gün saklanır. Ücretsizdir ve üçüncü bir firma kullanmaz.
 
+> **Sonradan düzeltme (2026-12-13, M1):** yedekler artık kurum sahibinin bilgisayarına iner ve orada **90 gün** durur; GitHub kopyası indirildikten 3 gün sonra silinir, en geç 7 günde kendiliğinden düşer. Ayrıntı: aşağıda "Bilgisayara indirme".
+
 **Karar:** kullanıcı, 2026-10-05. Supabase Pro yerine kendi yedeğimiz; ücretsiz planda otomatik yedek de PITR de yok.
 
 **Görev:** `.github/workflows/gece-yedegi.yml`.
@@ -11,7 +13,7 @@
 1. `supabase db dump` üç dosya çıkarır: roller, şema ve veri. Veri `auth` ve `public` şemalarıyla sınırlıdır: kullanıcı hesapları (şifre özetleri dahil) ve bütün uygulama tabloları. Dosya deposu (`storage`) kullanılmadığı için alınmaz; kullanılmaya başlanırsa görev güncellenmelidir. **Sonradan düzeltme (2026-12-04, A1):** kullanılmaya başlandı (ödev eki 2026-12-02, defter fotoğrafı 2026-12-03) ve görev güncellenmedi — dosyalar bugün yedekte **yok**. Depolar henüz boş; kapsayan yedek ve prova ROADMAP T4'ün alt işi.
    **Sonradan düzeltme (2026-12-13, T4):** dosyalar artık yedekte. Görev dosya listesini veritabanından (`storage.objects`) okur, dosyaları `ops/yedek/dosyalar.py` ile indirir ve arşivin `files/` klasörüne koyar; aynı açık anahtarla şifrelenir. Bunun için üçüncü bir sır gerekir (2b). Depoda dosya varken sır yoksa görev **düşer**: yarım yedek başarılı görünmesin.
 2. Üç dosya tek arşive konur ve repodaki **açık anahtarla** şifrelenir.
-3. Şifreli dosya, o gecenin GitHub Actions koşusuna ek (artifact) olarak konur ve 90 gün saklanır.
+3. Şifreli dosya, o gecenin GitHub Actions koşusuna ek (artifact) olarak konur ve 90 gün saklanır. **Sonradan düzeltme (2026-12-13):** 7 gün; asıl saklama yeri kurum sahibinin bilgisayarı ("Bilgisayara indirme").
 
 **Kasa benzetmesi:** Açık anahtar kasayı kilitler ama açamaz; repoda durması bu yüzden sorun değildir. Kasayı açan **gizli anahtar** yalnız kurum sahibindedir.
 
@@ -58,13 +60,39 @@ Dosyaları (ödev ekleri, defter fotoğrafları, sınıf belgeleri) indirmek iç
 
 GitHub → **Actions → Gece Yedeği → Run workflow**. Koşu yeşil biterse sayfanın altında `orbit-yedek-…` adlı ek görünür.
 
+## Bilgisayara indirme
+
+**Karar:** kurum sahibi, 2026-12-13 (M1). Yedekler GitHub'a bağlı kalmasın; tam otomatik olsun.
+
+- Windows zamanlanmış görevi **"ORBIT yedek indirme"** her gün 10:00'da ve oturum açılınca `Belgeler\ORBIT-yedek\indir.ps1`'i çalıştırır. Bilgisayar o saatte kapalıysa ilk fırsatta çalışır.
+- Betik (`ops/yedek/indir.ps1`) GitHub'daki her yedeği `Belgeler\ORBIT-yedek\orbit-yedek-<koşu>\` klasörüne indirir. Tek bir `.gpg` dosyası varsa ve 1 KB'tan büyükse doğrulanmış sayar.
+- Bilgisayarda doğrulanmış ve **3 günden eski** yedeği GitHub'dan siler. Böylece son üç günün yedeği iki yerde birden durur.
+- Bilgisayarda **90 günden eski** yedeği siler (tarih yedek dosyasının adından okunur).
+- Yedekler şifreli kalır. Betik gizli anahtara dokunmaz, hiçbir yedeği açmaz.
+- Her çalışma `Belgeler\ORBIT-yedek\indir.log`'a satır yazar; son çalışma zamanı `son-calisma.txt`'te.
+- Gereken: GitHub CLI (`gh`) kurulu ve `gh auth login` yapılmış.
+
+**Kurmak / güncellemek** (bir kez; betik değişince yeniden): PowerShell'de, repo klasöründe:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ops/yedek/indirmeyi-kur.ps1
+```
+
+Kurucu betiği `Belgeler\ORBIT-yedek`'e kopyalar ve görevi o kopyaya bağlar; depoda dal değiştirmek görevi bozmaz. Kaldırmak: `Unregister-ScheduledTask -TaskName 'ORBIT yedek indirme' -Confirm:$false`.
+
+**Alarm:** günlük sağlık kontrolü (`saglik-kontrolu.yml`) GitHub'da **5 günden eski** bir yedek görürse kırmızı biter ve GitHub e-posta atar: bilgisayar en az iki gündür indirmiyor demektir. Önce `indir.log`'a bakın. Bilgisayar uzun süre kapalı kalacaksa (tatil) alarm beklenir; GitHub kopyaları yine 7 gün durur.
+
+**İlk çalışma (2026-12-13):** 69 yedek indi (2026-10-07'den beri hepsi), 65'inin GitHub kopyası silindi, hata yok.
+
+**Bilinen sınır:** yedekler artık tek bir bilgisayarda. Bilgisayar bozulursa 3 günden eski yedekler gider. İlk gerçek kurum verisinden önce ikinci bir yer (harici disk ya da şifreli bulut kopyası) eklenir — gizli anahtarın yeriyle birlikte yeniden değerlendirilir (aşağıda "Bilinen sınırlar").
+
 ## Felakette geri yükleme
 
 Prova 2026-10-07'de yerelde yapıldı. Sayılar birebir tuttu, kurum kodu sayacı korundu ve giriş çalıştı.
 
 **Yapı göçlerden, veri yedekten gelir.** Yedeğin `schema.sql` dosyası, kullanıcı hesabı tablolarına (`auth.users`, `auth.audit_log_entries`) eklediğimiz üç tetikleyiciyi **taşımaz**. Yalnız ondan kurulan sistem açılır, ama yeni kullanıcıya profil açmaz. Bu açığı prova buldu. `schema.sql` yalnız başvuru için saklanıyor.
 
-1. **Yedeği indir:** GitHub → Actions → Gece Yedeği → istenen gecenin koşusu → ek. GitHub eki zip içinde verir; zip'ten `.tar.gz.gpg` dosyasını çıkar.
+1. **Yedeği indir:** GitHub → Actions → Gece Yedeği → istenen gecenin koşusu → ek. GitHub eki zip içinde verir; zip'ten `.tar.gz.gpg` dosyasını çıkar. **Sonradan düzeltme (2026-12-13):** yedek zaten `Belgeler\ORBIT-yedek\` altında, zipsiz; GitHub'da yalnız son birkaç gün var.
 2. **Boş hedef hazırla:** yeni bir Supabase projesi ya da yerel `supabase start`.
 3. **Göçleri uygula:** `supabase link --project-ref <yeni-ref>`, ardından `supabase db push`. Yerelde `supabase db reset` yeterli, ama tohum verisini (seed) de ekler; o durumda 4. adımda `GERI_YUKLE_UZERINE_YAZ=evet` gerekir.
 4. **Veriyi yükle:**

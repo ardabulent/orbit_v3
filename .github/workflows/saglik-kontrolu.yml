@@ -35,6 +35,8 @@ on:
 
 permissions:
   contents: read
+  # M1 (2026-12-13): yedek eserlerinin listesini okumak için.
+  actions: read
 
 concurrency:
   group: saglik-kontrolu
@@ -174,4 +176,50 @@ jobs:
           if [ "$sahipsiz" -gt 0 ]; then
             echo "::warning::${sahipsiz} dosyanın (ödev eki ya da defter fotoğrafı) kaydı yok (sahipsiz). Kurum silindiyse delete-organization yanıtındaki file_cleanup_failed'a bakın."
           fi
+          exit $sorun
+
+      # M1 (2026-12-13): gece yedekleri kurum sahibinin bilgisayarına iner ve
+      # GitHub kopyası 3 gün sonra oradaki görev tarafından silinir
+      # (`ops/yedek/indir.ps1`). 5 günden eski bir yedek hâlâ GitHub'daysa
+      # bilgisayar en az iki gündür indirmiyor demektir. Yalnız okur.
+      # Önceki adım düşse de koşar: başka bir alarm bunu gizlemesin.
+      - name: Yedekler bilgisayara iniyor mu
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YEDEK_GECIKME_GUN: 5
+        run: |
+          sinir=$(date -u -d "-${YEDEK_GECIKME_GUN} days" +%Y-%m-%dT%H:%M:%SZ)
+          eski=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.name | startswith(\"orbit-yedek-\")) | select(.expired | not) | select(.created_at < \"$sinir\") | .name")
+          sayi=$(printf '%s' "$eski" | grep -c . || true)
+          echo "GitHub'da ${YEDEK_GECIKME_GUN} günden eski yedek: ${sayi}" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$sayi" -gt 0 ]; then
+            echo "::error::${sayi} yedek ${YEDEK_GECIKME_GUN} günden eski ve hâlâ GitHub'da: kurum sahibinin bilgisayarındaki 'ORBIT yedek indirme' görevi en az iki gündür çalışmıyor. Belgeler\\ORBIT-yedek\\indir.log'a bakın (ops/yedek/README.md — \"Bilgisayara indirme\"). GitHub kopyaları 7 gün sonra kendiliğinden silinir."
+            exit 1
+          fi
+
+      # M1 (2026-12-13): sertifikaları Cloudflare ve sunucudaki Coolify
+      # kendiliğinden yeniler; yenileme sessizce düşerse site bir gün
+      # "güvenli değil" uyarısıyla açılır. 14 günden az kalan sertifika alarmdır.
+      - name: HTTPS sertifikaları geçerli mi
+        if: always()
+        env:
+          SERTIFIKA_GUN: 14
+        run: |
+          sorun=0
+          for alan in app.orbitk12.com demo.orbitk12.com orbitk12.com panel.orbitk12.com; do
+            bitis=$(echo | timeout 20 openssl s_client -servername "$alan" -connect "$alan:443" 2>/dev/null \
+              | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+            if [ -z "$bitis" ]; then
+              echo "::error::${alan} sertifikası okunamadı."
+              sorun=1; continue
+            fi
+            kalan=$(( ( $(date -d "$bitis" +%s) - $(date +%s) ) / 86400 ))
+            echo "| ${alan} | ${kalan} gün |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$kalan" -lt "$SERTIFIKA_GUN" ]; then
+              echo "::error::${alan} sertifikasının bitmesine ${kalan} gün kaldı (eşik ${SERTIFIKA_GUN}). Yenileme düşmüş olabilir: Cloudflare ya da Coolify → Proxy günlüğü."
+              sorun=1
+            fi
+          done
           exit $sorun
