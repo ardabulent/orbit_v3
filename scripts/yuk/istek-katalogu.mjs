@@ -85,10 +85,16 @@ async function rolKaydet(tarayici, hesap) {
   await sayfa.locator("#giris-sifre").fill(SIFRE);
   await sayfa.getByRole("button", { name: "Giriş yap" }).click();
   try {
+    // Giriş formu kaybolunca giriş olmuştur. "Çıkış Yap" düğmesi beklenmez:
+    // ilk açılışta çıkan pencere (tanıtım, duyuru) sayfanın kalanını
+    // erişilebilirlik ağacından gizler (T2 sunucu provası, 2026-12-14).
     await sayfa
-      .getByRole("button", { name: "Çıkış Yap" })
+      .locator("#giris-sifre")
+      .waitFor({ state: "detached", timeout: 30_000 });
+    await sayfa
+      .locator("aside, [role=complementary]")
       .first()
-      .waitFor({ timeout: 30_000 });
+      .waitFor({ state: "attached", timeout: 30_000 });
   } catch (hata) {
     // Giriş olmadıysa sebebini göster: ekrandaki metin ve son istekler.
     console.error(`[katalog] ${hesap.rol} girişi olmadı; adres ${sayfa.url()}`);
@@ -99,7 +105,10 @@ async function rolKaydet(tarayici, hesap) {
     throw hata;
   }
   await sayfa.waitForTimeout(4000);
-  await sayfa.keyboard.press("Escape");
+  for (let i = 0; i < 3; i++) {
+    await sayfa.keyboard.press("Escape");
+    await sayfa.waitForTimeout(300);
+  }
   sekmeler.push(etkin);
 
   const menu = sayfa.getByRole("complementary").getByRole("button");
