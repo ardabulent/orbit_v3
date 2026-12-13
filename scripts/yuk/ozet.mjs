@@ -6,9 +6,15 @@
 //                          pahali-sorgular.csv
 //
 // Kullanım: node scripts/yuk/ozet.mjs <kok> > ozet.md
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import {
+  createReadStream,
+  existsSync,
+  readFileSync,
+  readdirSync,
+} from "node:fs";
+import { createInterface } from "node:readline";
 import { join } from "node:path";
-import { constants as zlibSabitleri, gunzipSync } from "node:zlib";
+import { constants as zlibSabitleri, createGunzip } from "node:zlib";
 import {
   basamakPencereleri,
   degerlendir,
@@ -31,24 +37,32 @@ const klasorler = yol =>
     .map(g => g.name)
     .sort();
 
-/** Merdivenin basamak basamak okuma p95'i ve hata oranı (k6 CSV'sinden). */
-function merdivenBasamaklari(klasor, kisiler) {
+/**
+ * Merdivenin basamak basamak okuma p95'i ve hata oranı (k6 CSV'sinden).
+ * CSV açılınca yarım gigabaytı geçer: satır satır akışla okunur. Koşu
+ * sürerken dosya yarımdır; yarım sıkıştırma da okunur (SYNC_FLUSH).
+ */
+async function merdivenBasamaklari(klasor, kisiler) {
   const dosya = join(klasor, "k6.csv.gz");
   if (!existsSync(dosya)) return null;
-  // Koşu sürerken dosya yarımdır; yarım sıkıştırma da okunur (SYNC_FLUSH).
-  const satirlar = gunzipSync(readFileSync(dosya), {
-    finishFlush: zlibSabitleri.Z_SYNC_FLUSH,
-  })
-    .toString("utf8")
-    .split("\n");
-  const baslik = satirlar[0].split(",");
-  const [ad, zaman, deger] = ["metric_name", "timestamp", "metric_value"].map(
-    s => baslik.indexOf(s)
+  const akis = createReadStream(dosya).pipe(
+    createGunzip({ finishFlush: zlibSabitleri.Z_SYNC_FLUSH })
   );
+  akis.on("error", () => akis.emit("end"));
+  let ad, zaman, deger;
   let ilk = Infinity;
   const kayitlar = [];
-  for (const satir of satirlar.slice(1)) {
+  for await (const satir of createInterface({
+    input: akis,
+    crlfDelay: Infinity,
+  })) {
     const alan = satir.split(",");
+    if (ad === undefined) {
+      [ad, zaman, deger] = ["metric_name", "timestamp", "metric_value"].map(s =>
+        alan.indexOf(s)
+      );
+      continue;
+    }
     if (alan[ad] !== "okuma_suresi" && alan[ad] !== "hata_orani") continue;
     const t = Number(alan[zaman]);
     ilk = Math.min(ilk, t);
@@ -90,7 +104,7 @@ for (const tur of klasorler(KOK)) {
     );
     cikti.push(`### ${senaryo}: ${hukum(satirlar)}`, "", tablo(satirlar), "");
     if (senaryo === "merdiven") {
-      const basamaklar = merdivenBasamaklari(
+      const basamaklar = await merdivenBasamaklari(
         klasor,
         (process.env.MERDIVEN || "100,300,500,700,1000").split(",").map(Number)
       );
