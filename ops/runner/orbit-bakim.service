@@ -1,0 +1,8 @@
+[Unit]
+Description=ORBIT ortak sunucu haftalık bakımı (ops/runner.md)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/orbit-bakim.sh
+StandardOutput=append:/var/log/orbit-bakim.log
+StandardError=append:/var/log/orbit-bakim.log

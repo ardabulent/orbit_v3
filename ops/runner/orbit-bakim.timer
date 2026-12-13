@@ -1,0 +1,9 @@
+[Unit]
+Description=ORBIT ortak sunucu haftalık bakımı — her pazar 04:00 TR
+
+[Timer]
+OnCalendar=Sun *-*-* 01:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
