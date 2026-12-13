@@ -27,6 +27,8 @@ import {
 const SENARYO = __ENV.SENARYO || "merdiven";
 const KISI = Number(__ENV.KISI || 700);
 const BASAMAK = __ENV.BASAMAK || "5m";
+// Basamağa çıkış süresi; ani sıçrama testi için kısaltılır (ör. RAMPA=10s).
+const RAMPA = __ENV.RAMPA || "1m";
 const MERDIVEN = (__ENV.MERDIVEN || "100,300,500,700,1000")
   .split(",")
   .map(Number);
@@ -45,7 +47,7 @@ function merdivenAsamalari() {
   const asamalar = [];
   for (const kisi of MERDIVEN)
     asamalar.push(
-      { duration: "1m", target: kisi },
+      { duration: RAMPA, target: kisi },
       { duration: BASAMAK, target: kisi }
     );
   asamalar.push({ duration: "30s", target: 0 });

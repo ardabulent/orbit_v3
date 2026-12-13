@@ -24,7 +24,9 @@ DEPO="$(cd "$(dirname "$0")/../.." && pwd)"
 K6="${ORBIT_YUK_K6:-grafana/k6:1.8.3}"
 # shellcheck source=/dev/null
 source "$KOK/ortam.sh"
-CIKTI="$KOK/sonuclar/$TUR/$SENARYO"
+# ORBIT_YUK_AD: aynı senaryonun farklı ayarlı koşusu ayrı klasöre yazılsın
+# (ör. dayanıklılık, sıçrama).
+CIKTI="$KOK/sonuclar/$TUR/${ORBIT_YUK_AD:-$SENARYO}"
 mkdir -p "$CIKTI"
 for dosya in hesaplar.json kayit.json; do
   [ -f "$KOK/veri/$dosya" ] || { printf '[koş] %s yok (tohumla.sh, kaydet.sh)\n' "$dosya" >&2; exit 1; }
