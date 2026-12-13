@@ -40,6 +40,7 @@ import {
 } from "./examSections";
 import { isNetExam } from "@/education/examScoring";
 import { useWritableClasses } from "../teachingScopeContext";
+import { useSubmissionKey } from "@/lib/submissionKey";
 
 export type ExamFormDialogProps = {
   open: boolean;
@@ -107,6 +108,8 @@ export function ExamFormDialog({
   const [existingSections, setExistingSections] = useState<ExamSection[]>([]);
   const [sectionsLoading, setSectionsLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Çift kayıt engeli (R1b-2): aynı içerik yeniden gönderilirse aynı kimlik.
+  const submission = useSubmissionKey();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -223,7 +226,7 @@ export function ExamFormDialog({
         });
         examId = exam.id;
       } else {
-        const created = await createExam({
+        const content = {
           organizationId,
           classId,
           branchId,
@@ -231,6 +234,10 @@ export function ExamFormDialog({
           examDate,
           maxScore: parsedMaxScore,
           netPenalty: penaltyOf(scoring),
+        };
+        const created = await createExam({
+          ...content,
+          id: submission.idFor(content),
         });
         examId = created.id;
       }
@@ -243,6 +250,7 @@ export function ExamFormDialog({
         );
       }
 
+      submission.settle();
       toast.success(exam ? "Sınav güncellendi" : "Sınav oluşturuldu", {
         description: `${trimmedName} sınavı kaydedildi.`,
       });

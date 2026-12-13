@@ -41,6 +41,7 @@ import { formatTrDate, getOrbitToday } from "@/education/trDate";
 import { classes as demoClasses } from "../educationData";
 import type { Homework, ClassGroup } from "../types";
 import { useWritableClasses } from "../teachingScopeContext";
+import { useSubmissionKey } from "@/lib/submissionKey";
 
 export type HomeworkCreateDialogProps = {
   open: boolean;
@@ -94,6 +95,8 @@ export function HomeworkCreateDialog({
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // Çift kayıt engeli (R1b-2): aynı içerik yeniden gönderilirse aynı kimlik.
+  const submission = useSubmissionKey();
   const [error, setError] = useState<string | null>(null);
   /** Kayıttan sonra yüklenecek ekler (4.19). */
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
@@ -248,14 +251,19 @@ export function HomeworkCreateDialog({
           description: `"${trimmedTitle}" ödevi güncellendi.`,
         });
       } else {
-        const created = await createHomework({
+        const content = {
           organizationId,
           classId: selectedClass?.id || classId,
           subjectId: subjectId && subjectId !== "__none__" ? subjectId : null,
           title: trimmedTitle,
           description: description.trim() || null,
           dueDate,
+        };
+        const created = await createHomework({
+          ...content,
+          id: submission.idFor(content),
         });
+        submission.settle();
 
         savedId = created.id;
         toast.success("Ödev oluşturuldu", {

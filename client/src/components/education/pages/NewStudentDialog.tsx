@@ -30,6 +30,7 @@ import {
   type NewStudentResult,
 } from "@/education/newStudentFlow";
 import { settingsKeys, useSettingsBranches } from "@/settings/settingsQueries";
+import { useSubmissionKey } from "@/lib/submissionKey";
 
 /**
  * "Yeni öğrenci" — tek akış (karar 2026-09-28).
@@ -56,6 +57,8 @@ export function NewStudentDialog({
   organizationId: string;
 }) {
   const queryClient = useQueryClient();
+  // Çift kayıt engeli (R1b-2): aynı içerik yeniden gönderilirse aynı kimlik.
+  const submission = useSubmissionKey();
 
   const [fullName, setFullName] = useState("");
   const [studentNumber, setStudentNumber] = useState("");
@@ -171,7 +174,7 @@ export function NewStudentDialog({
           : { mode: "none" };
 
     try {
-      const outcome = await runNewStudentFlow({
+      const content = {
         organizationId,
         branchId: effectiveBranchId,
         fullName,
@@ -180,7 +183,12 @@ export function NewStudentDialog({
         guardian,
         createStudentAccount: studentAccount,
         createGuardianAccount: hasGuardian && guardianAccount,
+      };
+      const outcome = await runNewStudentFlow({
+        ...content,
+        studentId: submission.idFor(content),
       });
+      submission.settle();
       setResult(outcome);
       setAccountIndex(0);
       await refreshLists();

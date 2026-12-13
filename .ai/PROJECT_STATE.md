@@ -304,6 +304,7 @@ client/src/
 │   ├── jitter.ts           # Rastgele aralıklar: tekrar 1–2/3–6 sn, kesinti sonrası tazeleme 0–10 sn (R1)
 │   ├── serviceHealth.ts    # "Sistem yanıt vermiyor" durumu: geçici hatada açılır, ilk başarıda kalkar; arada hatalı ekranları dener (R1)
 │   ├── staleFallback.ts    # Kesintide son veri: sunucuya ulaşılamazsa eldeki veri hata yerine döner, bant saatini yazar (R1b-1, 2026-12-13)
+│   ├── submissionKey.ts    # Çift kayıt engeli: yeni kaydın kimliği istemcide, aynı içerik aynı kimlik; kendi birincil anahtarına çarpma başarı (R1b-2, 2026-12-13)
 │   ├── offlineCopy/        # Tarayıcı kopyası: izin listesi + 12 saat (`policy.ts`), IndexedDB (`store.ts`), aç/kapat/sil (`offlineCopy.ts`) (R1b-1)
 │   ├── postgrestLimits.ts  # POSTGREST_MAX_ROWS — platform geneli tavan, tek kaynak (v1.5-09)
 │   ├── cspConnectSrc.ts    # CSP connect-src ↔ VITE_SUPABASE_URL denetleyicisi; `vite.config.ts` çağırır (v1.5-09)

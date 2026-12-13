@@ -3,6 +3,7 @@ import { userFacingErrorText } from "@/lib/userFacingError";
 import { loadStudents } from "./studentService";
 import { formatTrDate } from "./trDate";
 import { isNetExam } from "./examScoring";
+import { isOwnIdConflict } from "@/lib/submissionKey";
 
 /**
  * Sınav servis katmanı (v1.3-01 · D parçası).
@@ -143,6 +144,11 @@ export type CreateExamInput = {
   maxScore?: number | null;
   /** Doluysa sınav ders ders netli (YKS 4, LGS 3); boşsa tek puanlı. */
   netPenalty?: number | null;
+  /**
+   * İstemcinin ürettiği kimlik (R1b-2, `lib/submissionKey.ts`). Aynı form
+   * yeniden gönderilince aynısı gelir; ilk deneme yazılmışsa başarı sayılır.
+   */
+  id?: string;
 };
 
 export type UpdateExamInput = {
@@ -498,7 +504,9 @@ export async function createExam(
     exam_date: string;
     max_score?: number | null;
     net_penalty?: number | null;
+    id?: string;
   } = {
+    ...(input.id ? { id: input.id } : {}),
     organization_id: input.organizationId,
     class_id: input.classId,
     name: input.name.trim(),
@@ -526,6 +534,10 @@ export async function createExam(
     .select("id")
     .single();
 
+  // Aynı form yeniden gönderildi ve ilki yazılmıştı (R1b-2).
+  if (error && input.id && isOwnIdConflict(error, "exams")) {
+    return { id: input.id };
+  }
   if (error) {
     throw new Error(translateExamError(error), { cause: error });
   }

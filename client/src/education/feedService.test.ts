@@ -206,6 +206,61 @@ describe("feedService", () => {
   });
 
   describe("createFeedPost", () => {
+    it("R1b-2: aynı duyuru yeniden gönderilip ilki yazılmışsa yazılan okunur", async () => {
+      const row = {
+        id: "istemci-kimligi",
+        organization_id: "org-1",
+        class_id: null,
+        title: "Veli toplantısı",
+        body: null,
+        author_membership_id: "m-1",
+        created_at: "2026-12-13T10:00:00Z",
+        updated_at: "2026-12-13T10:00:00Z",
+        archived_at: null,
+      };
+      let capturedPayload: unknown;
+      const conflict = {
+        insert: vi.fn().mockImplementation(payload => {
+          capturedPayload = payload;
+          return {
+            select: () => ({
+              single: () =>
+                Promise.resolve({
+                  data: null,
+                  error: {
+                    code: "23505",
+                    message:
+                      'duplicate key value violates unique constraint "daily_feed_posts_pkey"',
+                  },
+                }),
+            }),
+          };
+        }),
+      };
+      const eqArgs: [string, unknown][] = [];
+      const readBack: Record<string, unknown> = {};
+      readBack.select = () => readBack;
+      readBack.eq = (col: string, val: unknown) => {
+        eqArgs.push([col, val]);
+        return readBack;
+      };
+      readBack.single = () => Promise.resolve({ data: row, error: null });
+      fromMock.mockReturnValueOnce(conflict).mockReturnValueOnce(readBack);
+      rpcMock.mockResolvedValue({ data: [], error: null });
+
+      const result = await createFeedPost({
+        id: "istemci-kimligi",
+        organizationId: "org-1",
+        title: "Veli toplantısı",
+      });
+      expect(capturedPayload).toMatchObject({ id: "istemci-kimligi" });
+      expect(eqArgs).toEqual([
+        ["organization_id", "org-1"],
+        ["id", "istemci-kimligi"],
+      ]);
+      expect(result.id).toBe("istemci-kimligi");
+    });
+
     it("yüke id ve author_membership_id ASLA konmaz (#288 / K-00)", async () => {
       let capturedPayload: unknown;
 

@@ -29,6 +29,7 @@ import {
 } from "@/education/feedService";
 import type { Role } from "../types";
 import { useWritableClasses } from "../teachingScopeContext";
+import { useSubmissionKey } from "@/lib/submissionKey";
 
 export type FeedPostFormDialogProps = {
   open: boolean;
@@ -55,6 +56,8 @@ export function FeedPostFormDialog({
   // Y2: görevle görünen ama okutulmayan sınıfta yazma düğmesi yok (yalnız deneyim; karar kurallarda).
   const classes = useWritableClasses(allClasses);
   const queryClient = useQueryClient();
+  // Çift kayıt engeli (R1b-2): aynı içerik yeniden gönderilirse aynı kimlik.
+  const submission = useSubmissionKey();
   const isEditing = Boolean(post?.id);
 
   const [classId, setClassId] = useState<string>(() =>
@@ -125,7 +128,7 @@ export function FeedPostFormDialog({
           description: `"${trimmedTitle}" başlıklı duyuru başarıyla güncellendi.`,
         });
       } else {
-        await createFeedPost({
+        const content = {
           organizationId,
           classId: classId ? classId : null,
           title: trimmedTitle,
@@ -134,7 +137,9 @@ export function FeedPostFormDialog({
           pinned,
           kind,
           eventDate: dayOrNull,
-        });
+        };
+        await createFeedPost({ ...content, id: submission.idFor(content) });
+        submission.settle();
         toast.success("Duyuru paylaşıldı", {
           description: `"${trimmedTitle}" başlıklı duyuru başarıyla yayınlandı.`,
         });

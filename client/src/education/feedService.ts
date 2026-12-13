@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabaseClient";
+import { isOwnIdConflict } from "@/lib/submissionKey";
 
 /**
  * Duyurunun hedef kitlesi (`20261009000000`): herkes, yalnız veliler, yalnız
@@ -71,6 +72,11 @@ export type CreateFeedPostInput = {
   pinned?: boolean;
   kind?: FeedKind;
   eventDate?: string | null;
+  /**
+   * İstemcinin ürettiği kimlik (R1b-2, `lib/submissionKey.ts`). Aynı form
+   * yeniden gönderilince aynısı gelir; ilk deneme yazılmışsa başarı sayılır.
+   */
+  id?: string;
 };
 
 export type UpdateFeedPostInput = {
@@ -319,13 +325,34 @@ export async function loadFeedPosts(
  * Yeni bir duyuru oluşturur.
  *
  * ⚠️ Yüke asla `id` ve `author_membership_id` KONMAZ — sunucu atar (#288 / K-00).
+ * **Sonradan düzeltme (2026-12-13, R1b-2):** `id` artık konabilir — çift kayıt
+ * engeli için istemci üretir (`input.id`, göç 20270131000000 sütun yetkisini
+ * açtı). `author_membership_id` yine konmaz.
  */
+const CREATED_FEED_POST_COLUMNS = `
+      id,
+      organization_id,
+      class_id,
+      title,
+      body,
+      author_membership_id,
+      created_at,
+      updated_at,
+      archived_at,
+      audience,
+      pinned,
+      kind,
+      event_date,
+      classes ( id, name )
+    `;
+
 export async function createFeedPost(
   input: CreateFeedPostInput
 ): Promise<FeedPost> {
   const trimmedTitle = input.title.trim();
 
   const payload = {
+    ...(input.id ? { id: input.id } : {}),
     organization_id: input.organizationId,
     class_id: input.classId || null,
     title: trimmedTitle,
@@ -341,31 +368,30 @@ export async function createFeedPost(
   const { data, error } = await supabase
     .from("daily_feed_posts")
     .insert(payload)
-    .select(
-      `
-      id,
-      organization_id,
-      class_id,
-      title,
-      body,
-      author_membership_id,
-      created_at,
-      updated_at,
-      archived_at,
-      audience,
-      pinned,
-      kind,
-      event_date,
-      classes ( id, name )
-    `
-    )
+    .select(CREATED_FEED_POST_COLUMNS)
     .single();
 
-  if (error) {
+  let row: unknown = data;
+  // Aynı form yeniden gönderildi ve ilki yazılmıştı (R1b-2): yazılan duyuru
+  // okunup döndürülür.
+  if (error && input.id && isOwnIdConflict(error, "daily_feed_posts")) {
+    const existing = await supabase
+      .from("daily_feed_posts")
+      .select(CREATED_FEED_POST_COLUMNS)
+      .eq("organization_id", input.organizationId)
+      .eq("id", input.id)
+      .single();
+    if (existing.error) {
+      throw new Error(translateFeedError(existing.error), {
+        cause: existing.error,
+      });
+    }
+    row = existing.data;
+  } else if (error) {
     throw new Error(translateFeedError(error), { cause: error });
   }
 
-  const rawRow = data as RawFeedPostRow;
+  const rawRow = row as RawFeedPostRow;
   const authorNames = await loadFeedPostAuthors([rawRow.id]);
 
   return mapFeedPostRow(rawRow, authorNames);
