@@ -524,7 +524,12 @@ async function kurumKur(OP, kurum, kurumSira) {
         o => o.ders === ders && o.sube === sinif.sube.id
       );
       if (adaylar.length === 0) continue;
-      const ogretmen = adaylar[sira % adaylar.length];
+      // Programda sınıf c, (c mod ders sayısı) aynı olan sınıflarla aynı
+      // saatte aynı dersi alır (7. adım). O sınıflar farklı öğretmene düşmeli:
+      // sıra ders sayısına bölünür. Eski "sira % adaylar" Y-01 ile Y-31'e aynı
+      // öğretmeni veriyordu (T2, 2026-12-13). Tek öğretmenli derste fark yok.
+      const ogretmen =
+        adaylar[Math.floor(sira / dersleri.length) % adaylar.length];
       sinif.dersler.push({ ders, dersId: dersId[ders], ogretmen });
       sinifOgretmeni.push({
         organization_id: org,
