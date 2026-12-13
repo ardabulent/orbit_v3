@@ -6366,7 +6366,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: Veri büyümesi ölçülür; eski bildirim, denetim kaydı ve yoklama ayrıntısı süreyle sınırlanır
 
-**Durum:** Kabul edildi · D1a (bildirim, denetim, indeks, tek kural tablosu, uyarı, sağlık alarmı) bu PR; D1b (yoklama özeti) ve D1c (dosya kullanımı ve uyarı) sırada
+**Durum:** Kabul edildi · tamamlandı. D1a (bildirim, denetim, indeks, tek kural tablosu, uyarı, sağlık alarmı, dosya kullanımı) #681; D1b (yoklama aylık özeti) aşağıdaki "D1b uygulaması"nda
 **Tarih:** 2026-12-13
 **Onaylayan:** Arda Bülent. Dört soruda üçünde önerilen seçildi; denetim kaydında önerilen 2 yıl yerine **1 yıl** seçildi.
 
@@ -6431,3 +6431,14 @@ Silinen satır sayıları her gece `platform.retention_purged` iz kaydına yazı
 5. **Sekme:** eski "Veri Yönetimi" artık "Veri ve Saklama"dır (kimlik `veri-yonetimi`, eski bağlantılar bozulmaz). İçinde süreler, yaklaşan silmeler, son temizlik ve son yedek, kurumun dosya alanı ve dışa aktarma bulunur. Yalnız kurum geneli yönetici görür (`organization_data_overview`); şube yöneticisine panel gösterilmez.
 
 _Reddedilen:_ kurumun süreyi kendisinin uzatması. Kurum başına farklı süre KVKK metnini kurum başına ayırır, temizliği de karmaşıklaştırır.
+
+**D1b uygulaması (2026-12-13, göç `20270204000000`):** karar 3 ("yıl bitince aylık özet") şöyle uygulandı:
+
+- **Ne zaman:** eğitim yılı 1 Eylül'de başlar. Bir yoklama satırı geçen eğitim yılına aitse **ve** 26 haftadan eskiyse gece temizliğinde özete döner. İkinci şart kararın kendisinde yoktu ve uygulama sırasında eklendi. Sebebi: raporlar, dikkat listesi ve takip geriye en çok 26 hafta bakar. Özet 1 Eylül'de hemen yapılsaydı eylüldeki "son 4 hafta" raporu ağustostaki yaz kursunu göremezdi. Sonuç olarak haziran ayrıntısı aralıkta, ağustos ayrıntısı şubatta özete döner. Ekranlar en çok 30 gün geriye bakar.
+- **Özet:** `attendance_monthly_summaries`, öğrenci × sınıf × ders × ay başına dört sayı tutar: katıldı, geç, gelmedi, izinli. Arşivlenmiş oturum özete girmez ama silinir. Aynı ay daha önce yazılmışsa sayılar üstüne eklenir (geçmiş tarihli oturum sonradan açılabilir). Sayılar önce yazılır, ayrıntı aynı işlemde sonra silinir.
+- **Okuyanlar:** bütün zamanı okuyan iki yer özeti de okur:
+  - devam yüzdesi (`student_attendance_counts`); pgTAP özetlemeden önce ve sonra aynı sayıyı verdiğini zorlar;
+  - dışa aktarma (yeni küme "Yoklama aylık özeti").
+- **Uyarı:** kural tablosunda `attendance_details` (26 hafta, uyarılı). Süresi yaklaşınca Ayarlar → Veri ve Saklama gösterir, ayın 1'i bildirimine de girer.
+
+Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmıştı.

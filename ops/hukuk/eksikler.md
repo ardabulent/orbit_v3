@@ -39,19 +39,20 @@ kullanır (yalnız demo).
 
 ## 3. Ne kadar saklanıyor (kodda yazılı olanlar)
 
-| Veri                                                                | Süre                                                   | Nerede yazılı                     |
-| ------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------- |
-| Uygulama içi mesajlar ve mesaj bildirimleri                         | 30 gün                                                 | `internal_purge_expired_records`  |
-| Maskota sorulan sorular, hata kayıtları, e-posta gönderim kayıtları | 30 gün                                                 | Aynı                              |
-| Sunucu fonksiyonu çağrı kayıtları                                   | 7 gün                                                  | Aynı                              |
-| Şifre sıfırlama ve ilk giriş denemeleri                             | 1 gün                                                  | Aynı                              |
-| Kayıt formu yanıtları                                               | 1 yıl                                                  | Form göçü (20270109000000)        |
-| Yanıt süresi sayıları (kişisiz)                                     | 30 gün                                                 | `request_latency_hourly`          |
-| Gece yedeği                                                         | 90 gün                                                 | `gece-yedegi.yml`                 |
-| Kapatılan kurum                                                     | 30 gün sonra boşaltılabilir, sonra silinir             | Kurum kapatma kararı (2026-10-25) |
-| Çıkarılan kişi (7.3 hesap silme)                                    | Kimlik silinir, kayıt adsız kalır                      | Hesap silme kararı (2026-12-12)   |
-| **Öğrenci, not, yoklama, ödeme, sınav kayıtları**                   | **Süre yok** — kurum durdukça                          | §5-4 hukukçuya soru               |
-| **Denetim kayıtları** (`audit_events`)                              | **1 yıl** (D1, 2026-12-13; `membership.removed` hariç) | §5-5 hukukçuya soru               |
+| Veri                                                                | Süre                                                                         | Nerede yazılı                            |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------- |
+| Uygulama içi mesajlar ve mesaj bildirimleri                         | 30 gün                                                                       | `internal_purge_expired_records`         |
+| Maskota sorulan sorular, hata kayıtları, e-posta gönderim kayıtları | 30 gün                                                                       | Aynı                                     |
+| Sunucu fonksiyonu çağrı kayıtları                                   | 7 gün                                                                        | Aynı                                     |
+| Şifre sıfırlama ve ilk giriş denemeleri                             | 1 gün                                                                        | Aynı                                     |
+| Kayıt formu yanıtları                                               | 1 yıl                                                                        | Form göçü (20270109000000)               |
+| Yanıt süresi sayıları (kişisiz)                                     | 30 gün                                                                       | `request_latency_hourly`                 |
+| Gece yedeği                                                         | 90 gün                                                                       | `gece-yedegi.yml`                        |
+| Kapatılan kurum                                                     | 30 gün sonra boşaltılabilir, sonra silinir                                   | Kurum kapatma kararı (2026-10-25)        |
+| Çıkarılan kişi (7.3 hesap silme)                                    | Kimlik silinir, kayıt adsız kalır                                            | Hesap silme kararı (2026-12-12)          |
+| **Öğrenci, not, yoklama, ödeme, sınav kayıtları**                   | **Süre yok** — kurum durdukça                                                | §5-4 hukukçuya soru                      |
+| Yoklamanın gün gün ayrıntısı                                        | Geçen eğitim yılınınki 26 hafta sonra aylık sayılara döner (D1b, 2026-12-13) | `retention_rules` · `attendance_details` |
+| **Denetim kayıtları** (`audit_events`)                              | **1 yıl** (D1, 2026-12-13; `membership.removed` hariç)                       | §5-5 hukukçuya soru                      |
 
 ## 4. Eksik metinler
 

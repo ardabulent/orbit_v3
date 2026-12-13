@@ -4,6 +4,7 @@ import {
   buildExportFiles,
   exportPhone,
   mapAttendance,
+  mapAttendanceMonthly,
   mapAuditEvents,
   mapExamResults,
   mapGuardians,
@@ -414,5 +415,47 @@ describe("dataExportService", () => {
     expect(table.rows[0][4]).toBe("Ali Veli");
     expect(table.rows[1][1]).toBe("Sistem");
     expect(table.rows[1][5]).toBeNull();
+  });
+
+  it("D1b: yoklama aylık özeti ay, sınıf, ders ve dört sayıyla çıkar", () => {
+    const table = mapAttendanceMonthly([
+      {
+        id: "o2",
+        month: "2025-11-01",
+        present_count: 10,
+        late_count: 1,
+        absent_count: 2,
+        excused_count: 0,
+        classes: { name: "11-A" },
+        subjects: { name: "Matematik" },
+        students: { full_name: "Ece Ak", student_number: "12" },
+      },
+      {
+        id: "o1",
+        month: "2025-10-01",
+        present_count: 8,
+        late_count: 0,
+        absent_count: 1,
+        excused_count: 3,
+        classes: [{ name: "11-A" }],
+        subjects: null,
+        students: [{ full_name: "Ece Ak", student_number: "12" }],
+      },
+    ]);
+    expect(table.header).toEqual([
+      "Ay",
+      "Sınıf",
+      "Ders",
+      "Öğrenci no",
+      "Öğrenci",
+      "Katıldı",
+      "Geç kaldı",
+      "Gelmedi",
+      "İzinli",
+    ]);
+    expect(table.rows).toEqual([
+      ["2025-10", "11-A", null, "12", "Ece Ak", 8, 0, 1, 3],
+      ["2025-11", "11-A", "Matematik", "12", "Ece Ak", 10, 1, 2, 0],
+    ]);
   });
 });

@@ -130,7 +130,9 @@ select is(
                      'form_responses', 0, 'form_submit_attempts', 0,
                      -- D1 (2026-12-13): okunmuş 91 gün + okunmamış 366 gün;
                      -- 366 günlük denetim olayı.
-                     'old_notifications', 2, 'audit_events', 1),
+                     'old_notifications', 2, 'audit_events', 1,
+                     -- D1b: bu testte geçen yıla ait yoklama yok.
+                     'attendance_records', 0, 'attendance_sessions', 0),
   'a purge that deleted something leaves a receipt with the counts only'
 );
 select public.internal_purge_expired_records();
