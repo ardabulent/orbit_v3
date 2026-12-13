@@ -604,11 +604,12 @@ async function kurumKur(OP, kurum, kurumSira) {
   }
   // İçe aktarma tek seferde en çok 500 satır alır (Excel ekranıyla aynı
   // sınır); yük profilinin 1000 öğrencisi parçalara bölünür. Kardeşler ilk
-  // parçada olduğu için ortak veli aynı çağrıda eşleşir. Parça 200: kurumda
-  // 500 öğrenci varken 500 satırlık ikinci çağrı 8 sn'lik sorgu sınırına
-  // takıldı (T2, 2026-12-13; dosya içi denetimler satır sayısının karesiyle
-  // büyüyor, T3'e girdi).
-  for (const parti of parcala(satirlar, 200))
+  // parçada olduğu için ortak veli aynı çağrıda eşleşir. Parça 50: içe
+  // aktarma her satırda kurumun bütün velilerini telefon anahtarıyla tarıyor
+  // (dizin yok) ve oturum kilidi denetimini satır başına yeniden hesaplıyor;
+  // 400 öğrencili kurumda 200 satır 11 sn sürdü, 8 sn sınırına takıldı (T2
+  // ölçümü 2026-12-13; düzeltme T3'te).
+  for (const parti of parcala(satirlar, 50))
     await rpc("öğrenci içe aktarma", ADM, "import_students", {
       p_organization_id: org,
       p_rows: parti,
