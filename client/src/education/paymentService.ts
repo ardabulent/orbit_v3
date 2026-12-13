@@ -535,6 +535,12 @@ export async function savePaymentPlan(input: {
   name: string;
   totalAmount: number;
   installments: { dueDate: string; amount: number }[];
+  /**
+   * Yeni planın istemcide üretilen kimliği (R1b-2b, `lib/submissionKey.ts`).
+   * Aynı kimlikle ikinci kayıt yeni plan açmaz, ilkini döndürür. Var olan
+   * planı düzenlerken kullanılmaz.
+   */
+  newPlanId?: string;
 }): Promise<string> {
   const { data, error } = await supabase.rpc("save_payment_plan", {
     p_organization_id: input.organizationId,
@@ -546,6 +552,7 @@ export async function savePaymentPlan(input: {
       due_date: row.dueDate,
       amount: Number(row.amount),
     })),
+    p_new_plan_id: input.planId ? null : (input.newPlanId ?? null),
   });
 
   if (error) {
