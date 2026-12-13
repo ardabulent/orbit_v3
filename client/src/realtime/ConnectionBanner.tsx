@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { WifiOff } from "lucide-react";
 import { serviceHealthFor } from "@/lib/serviceHealth";
+import { fallbackRegistryFor } from "@/lib/staleFallback";
 import {
   CONNECTION_NOTICE_GRACE_MS,
   connectionNotice,
@@ -32,13 +33,25 @@ export function ConnectionBanner({
     () => navigator.onLine,
     () => true
   );
-  const health = serviceHealthFor(useQueryClient());
+  const queryClient = useQueryClient();
+  const health = serviceHealthFor(queryClient);
   const serviceDown = useSyncExternalStore(
     health.subscribe,
     health.isDown,
     () => false
   );
-  const notice = connectionNotice({ online, channelStatus, serviceDown });
+  const fallback = fallbackRegistryFor(queryClient);
+  const staleSince = useSyncExternalStore(
+    fallback.subscribe,
+    fallback.oldestSince,
+    () => null
+  );
+  const notice = connectionNotice({
+    online,
+    channelStatus,
+    serviceDown,
+    staleSince,
+  });
   const noticeKind = notice?.kind ?? null;
 
   // Kısa kopmalar gösterilmez; durum süre dolana kadar sürerse görünür.

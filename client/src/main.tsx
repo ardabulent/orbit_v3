@@ -5,6 +5,7 @@ import App from "./App";
 import { AuthProvider } from "./auth/AuthProvider";
 import { purgeDemoStorageIfProduction } from "./lib/demoStorage";
 import { queryRetryDelayMs, shouldRetryQuery } from "./lib/queryRetry";
+import { installStaleFallback } from "./lib/staleFallback";
 import { installErrorReporting } from "./errorReporting/installErrorReporting";
 import { installLatencyMeasurement } from "./performance/installLatencyMeasurement";
 import { isDemoMode } from "./auth/runtime";
@@ -70,6 +71,10 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+// Sunucuya ulaşılamayınca eldeki veri hata yerine gösterilir (R1b-1,
+// 2026-12-13); bant verinin saatini yazar. Ayrıntı: `lib/staleFallback.ts`.
+installStaleFallback(queryClient);
 
 /**
  * `<StrictMode>` — yalnızca geliştirmede etkin, üretim derlemesinde hiçbir şey

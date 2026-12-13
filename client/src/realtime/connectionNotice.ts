@@ -14,6 +14,18 @@ import type { OrganizationChannelStatus } from "./useOrganizationChannel";
  */
 export const CONNECTION_NOTICE_GRACE_MS = 5000;
 
+/** "14:32"; gün farklıysa "12.12 14:32" (kopya 12 saate kadar eski olabilir). */
+export function formatClock(at: number, now: number = Date.now()): string {
+  const date = new Date(at);
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
+  if (new Date(now).toDateString() === date.toDateString())
+    return `${hh}:${mm}`;
+  const dd = String(date.getDate()).padStart(2, "0");
+  const mo = String(date.getMonth() + 1).padStart(2, "0");
+  return `${dd}.${mo} ${hh}:${mm}`;
+}
+
 export type ConnectionNotice = {
   kind: "offline" | "service-down" | "live-paused";
   title: string;
@@ -25,13 +37,21 @@ export function connectionNotice(input: {
   channelStatus: OrganizationChannelStatus;
   /** Sunucu geçici olarak yanıt vermiyor (R1, `lib/serviceHealth.ts`). */
   serviceDown?: boolean;
+  /**
+   * Ekranda sunucuya ulaşılamadığı için eski veri gösteriliyorsa, gösterilen
+   * en eski verinin zamanı (R1b-1, `lib/staleFallback.ts`).
+   */
+  staleSince?: number | null;
 }): ConnectionNotice | null {
+  const stale =
+    typeof input.staleSince === "number"
+      ? ` Gösterilen bilgiler ${formatClock(input.staleSince)} itibarıyla; şu an güncellenemiyor.`
+      : "";
   if (!input.online) {
     return {
       kind: "offline",
       title: "İnternet bağlantısı yok.",
-      detail:
-        "Bu arada yaptığınız değişiklikler kaydedilemez. Bağlantı gelince ekran kendiliğinden yenilenir.",
+      detail: `Bu arada yaptığınız değişiklikler kaydedilemez. Bağlantı gelince ekran kendiliğinden yenilenir.${stale}`,
     };
   }
   // İnternet var ama sunucu yanıt vermiyor (R1, 2026-12-04). Canlı kanal
@@ -40,8 +60,7 @@ export function connectionNotice(input: {
     return {
       kind: "service-down",
       title: "Sistem şu an yanıt vermiyor.",
-      detail:
-        "Oturumunuz açık. Ekran yarım dakikada bir kendiliğinden yeniden deniyor; bu arada yaptığınız değişiklikler kaydedilemeyebilir.",
+      detail: `Oturumunuz açık. Ekran yarım dakikada bir kendiliğinden yeniden deniyor; bu arada yaptığınız değişiklikler kaydedilemeyebilir.${stale}`,
     };
   }
   // Kanal hiç açılmadıysa (IDLE, CONNECTING) ya da açıksa uyarı yok: ilk

@@ -62,7 +62,7 @@
 - **Form / Doğrulama:** `react-hook-form` + `zod`
 - **Yapay zekâ:** `@anthropic-ai/sdk` 1.20.0 (geliştirme bağımlılığı; sürümü `_shared/deps.ts` ile eşit tutulur) — yalnız `ai-student-insight`, `ai-institution-insight` (YZ2) ve `ai-similar-questions` (YZ3, 2026-12-13) sunucu fonksiyonları kullanır, istemciye girmez (6.6, 2026-12-12, kurum sahibi onayladı)
 - **Supabase istemcisi:** `@supabase/auth-js`, `postgrest-js`, `functions-js`, `realtime-js` 2.119 — `supabase-js` yerine alt paketler; dosya depolama (`storage-js`) hiç yüklenmez, canlı kanal yalnız panelin parçasında (2026-11-30, ana plan 4.4; karar `DECISION_LOG.md` "Supabase istemcisi alt paketlerden kurulur")
-- **Sunucu State:** `@tanstack/react-query` v5
+- **Sunucu State:** `@tanstack/react-query` v5 · `@tanstack/react-query-persist-client` 5.108 (R1b-1, 2026-12-13, kurum sahibi onayladı): kişiye bağlı 12 saatlik tarayıcı kopyası, IndexedDB'ye kendi bağdaştırıcımızla (`lib/offlineCopy/`)
 - **Veri Saklama:** Supabase Postgres (eu-central-1, Frankfurt — karar: `DECISION_LOG.md` "Veri şimdilik Supabase'de (Frankfurt) kalır"), yetki RLS'te; demo kipi yerel örnek veriyle çalışır
 - **Test:** Vitest 5.1 — 158 dosya, **1540 test** + pgTAP **116 dosya, 1623 iddia** (2026-12-04'te koşuldu; önceki ölçüm 2026-10-25: 134/1399 + 100/1451) + HTTP zincir testleri (`create_member_chain.sh`, `bulk_accounts_chain.mjs`)
 - **Uçtan uca test:** `@playwright/test` 1.66 (geliştirme bağımlılığı; yalnız Chromium) — `e2e/`, dört rolün 14 senaryosu ve her testin arkasında anormallik nöbetçisi; her PR'da `Uçtan Uca Testler` iş akışı, yerel Supabase + tohumla (T1, 2026-12-11, kurum sahibi onayı; ayrıntı `e2e/README.md`)
@@ -303,6 +303,8 @@ client/src/
 │   ├── queryRetry.ts       # Sorgu tekrarının tek kuralı: ağ/5xx 2 kez, zaman aşımı 1, yetki/süre sınırı hiç, bilinmeyen 1 (R1)
 │   ├── jitter.ts           # Rastgele aralıklar: tekrar 1–2/3–6 sn, kesinti sonrası tazeleme 0–10 sn (R1)
 │   ├── serviceHealth.ts    # "Sistem yanıt vermiyor" durumu: geçici hatada açılır, ilk başarıda kalkar; arada hatalı ekranları dener (R1)
+│   ├── staleFallback.ts    # Kesintide son veri: sunucuya ulaşılamazsa eldeki veri hata yerine döner, bant saatini yazar (R1b-1, 2026-12-13)
+│   ├── offlineCopy/        # Tarayıcı kopyası: izin listesi + 12 saat (`policy.ts`), IndexedDB (`store.ts`), aç/kapat/sil (`offlineCopy.ts`) (R1b-1)
 │   ├── postgrestLimits.ts  # POSTGREST_MAX_ROWS — platform geneli tavan, tek kaynak (v1.5-09)
 │   ├── cspConnectSrc.ts    # CSP connect-src ↔ VITE_SUPABASE_URL denetleyicisi; `vite.config.ts` çağırır (v1.5-09)
 │   ├── hostingConfig.ts    # barındırma ayarının tek kaynağı: güvenlik başlıkları, CSP, bilinen yollar; derleme Cloudflare `_headers`/`_redirects` üretir (C1b)
