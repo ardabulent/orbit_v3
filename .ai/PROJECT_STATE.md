@@ -81,7 +81,7 @@
 
 > `cloudflare/` (GH7, 2026-12-07): demo sitesinin kapısı — `demo-kapisi.ts` (`orbit-demo` Worker'ının girişi, `wrangler.demo.json` `main`) ve `demoGate.ts` (ortak ad/şifre, imzalı çerez, kapı sayfası; testi yanında). Sırlar (`DEMO_KAPI_AD`, `DEMO_KAPI_SIFRE`, `DEMO_KAPI_IMZA`) Cloudflare panelinde; biri eksikse kapı kapalı kalır.
 
-> `ops/arayuz/tasma-denetimi.js` (2026-10-15): tarayıcı konsoluna yapıştırılan taşma denetimi — her ekranı 390/768/1024/1280 px'te açar, sayfayı yana taşıranı yazar. `ops/yedek/` gece yedeklerinin tarifi (2026-12-13'ten beri dosyalar da: `dosyalar.py`). **2026-12-13 (adım 8):** `ops/kurtarma.md` kötü gün tarifi (7.4), `ops/acilis.md` kurum açılış tarifi ve hazır mesajlar (C3), `ops/hukuk/` hukuk metinleri eksik listesi ve aydınlatma taslağı (hukukçu onayı bekler; kurum adı yazılmaz).
+> `ops/arayuz/tasma-denetimi.js` (2026-10-15): tarayıcı konsoluna yapıştırılan taşma denetimi — her ekranı 390/768/1024/1280 px'te açar, sayfayı yana taşıranı yazar. `ops/yedek/` gece yedeklerinin tarifi (2026-12-13'ten beri dosyalar da: `dosyalar.py`). **2026-12-13 (adım 8):** `ops/kurtarma.md` kötü gün tarifi (7.4), `ops/acilis.md` kurum açılış tarifi ve hazır mesajlar (C3), `ops/hukuk/` hukuk metinleri eksik listesi ve aydınlatma taslağı (hukukçu onayı bekler; kurum adı yazılmaz). **2026-12-13 (M1):** `ops/ortak-sunucu-yonergesi.md` ortak sunucuyu paylaşma kuralları ve giriş tarifi; `ops/runner.md` kendi çalıştırıcılarımızın gözlemi, eşikleri ve geri dönüş yolu; `ops/runner/` sunucuya kurulu haftalık bakım betiği ve systemd dosyaları; `scripts/runner/` haftalık çalıştırıcı karnesi (`kurallar.mjs`, `rapor.mjs`) ve nöbet (`nobet.mjs`).
 
 ```
 client/src/
