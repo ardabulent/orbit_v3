@@ -31,10 +31,12 @@ docker run --rm --network host --ipc host \
     PNPM="$(node -p "require(\"./package.json\").packageManager.split(\"+\")[0]")"
     npm install -g --silent "$PNPM" >/dev/null
     pnpm install --frozen-lockfile --silent
-    VITE_DEPLOYMENT_ENV=production VITE_SUPABASE_URL="$API_URL" VITE_SUPABASE_ANON_KEY="$ANON_KEY" \
-      node node_modules/vite/bin/vite.js build --logLevel warn
+    # Önizleme de vite.config.ts dosyasını okur; aynı değişkenler ona da verilir.
+    export VITE_DEPLOYMENT_ENV=production VITE_SUPABASE_URL="$API_URL" VITE_SUPABASE_ANON_KEY="$ANON_KEY"
+    node node_modules/vite/bin/vite.js build --logLevel warn
     node node_modules/vite/bin/vite.js preview --port 5173 --host 127.0.0.1 --strictPort >/tmp/onizleme.log 2>&1 &
     for _ in $(seq 1 30); do curl -sf http://127.0.0.1:5173 >/dev/null && break; sleep 1; done
+    curl -sf http://127.0.0.1:5173 >/dev/null || { cat /tmp/onizleme.log; exit 1; }
     node scripts/yuk/istek-katalogu.mjs /veri/kayit.json
   '
 chmod 600 "$KOK/veri/kayit.json"
