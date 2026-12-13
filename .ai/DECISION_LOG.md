@@ -233,6 +233,7 @@
 - Kötü gün ve açılış: dosyalar yedeğe, tatbikat prova sunucusunda, hukuk metni hukukçuda
 - Kesintide son veri tarayıcıda gösterilir (kişiye bağlı, 12 saat); çift kayıt engeli ayrı adımda
 - Veri büyümesi ölçülür; eski bildirim, denetim kaydı ve yoklama ayrıntısı süreyle sınırlanır
+- Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki adımlı girişle açık
 
 ---
 
@@ -5054,6 +5055,8 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: Hetzner + Coolify: canlı şimdi taşınmaz, verisiz prova ortamı kurulur; geçiş şartları ölçümle yazılır
 
+> **Sonradan düzeltme (2026-12-13):** prova ortamı Hetzner'de değil, kurum sahibinin aldığı **netcup** ortak sunucusunda (M1) kurulur. Kararın kendisi (canlı taşınmaz, prova verisizdir, geçiş şartları ölçümle yazılır) değişmedi. Bkz. "Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki adımlı girişle açık".
+
 **Durum:** Kabul edildi · ROADMAP H1 · ayrıntı `.ai/ALTYAPI.md` §5.1
 **Tarih:** 2026-12-04
 **Onaylayan:** Arda Bülent
@@ -6442,3 +6445,36 @@ _Reddedilen:_ kurumun süreyi kendisinin uzatması. Kurum başına farklı süre
 - **Uyarı:** kural tablosunda `attendance_details` (26 hafta, uyarılı). Süresi yaklaşınca Ayarlar → Veri ve Saklama gösterir, ayın 1'i bildirimine de girer.
 
 Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmıştı.
+
+---
+
+### Karar: Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki adımlı girişle açık
+
+**Durum:** Kabul edildi · ROADMAP M1 (sunucu, panel ve bildirim bitti; kendi çalıştırıcı ve depo gizliliği sırada) · ayarlar `PLATFORM_SETTINGS.md` §3.18
+**Tarih:** 2026-12-13
+**Onaylayan:** Arda Bülent (sunucuyu kendisi seçip aldı; panel ayarları için _"tüm panel işlerini sen yap"_; ikinci kullanıcı için _"benim projelerimi görüntülemesinde problem yok, işlerimiz karışmasın yeter"_)
+
+**Bağlam:** M1 (ortak sunucu) ve H1 (verisiz prova) planda Hetzner üzerine yazılıydı. Kurum sahibi sunucuyu netcup'tan aldı. Sunucuyu kurum sahibi ve ailesinden biri kullanacak (karar "İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar", 3. madde).
+
+**Karar (kurum sahibi):**
+
+1. **Sağlayıcı netcup**, VPS 2000 G12.5 (8 çekirdek, 16 GB bellek, 256 GB disk), aylık faturalı. İşletim sistemi Debian 13. Hetzner yerine; M1 ve H1 bu sunucudadır.
+2. **Coolify paneli `panel.orbitk12.com` adresinde, internete açık.** Koruması şifre ve iki adımlı giriştir. Panele IP kilidi önerildi; ikinci kullanıcı başka yerden bağlanacağı için şimdilik kurulmadı.
+3. **İkinci kullanıcı aynı Coolify ekibinde, kendi projesiyle, "Member" rolüyle çalışır.** Ayrı ekip ve ayrı makine önerildi; kurum sahibi gerekmediğini söyledi.
+
+**Teknik karar (ajan):**
+
+- **SSH yalnız anahtarla;** şifreyle giriş kapalı. Root anahtarı bugün yalnız kurum sahibindedir.
+- **Coolify'ın kendi kapıları** (8000, 6001, 6002, 8080) yalnız kurum sahibinin IP'sine açıktır. Docker'ın yayınladığı kapılar işletim sisteminin giriş kuralını atladığı için kilit `DOCKER-USER` zincirindedir; açılışta bir systemd servisi yeniden kurar. Ev IP'si değişirse betikteki tek satır değişir.
+- **Bildirimler yalnız hata durumunda** gelir (yayın, yedek, zamanlanmış iş, sunucuya ulaşılamaması, disk), e-posta Resend üzerinden `coolify@orbitk12.com` adresinden gider. Başarı bildirimleri kapalı.
+- **İşletim sisteminin güvenlik güncellemeleri** kendiliğinden kurulur; Coolify kendini günceller.
+
+**Bilinen sınır:** Coolify'da yalnız okuma rolü yoktur. Aynı ekipteki her üye bütün projeleri değiştirebilir. Uygulama kurabilen ya da panelin Terminal'ini açabilen üye, pratikte sunucuda root yetkisine sahiptir. Bu yüzden "bu sunucuda kurum verisi ve yedeği tutulmaz" kuralı burada da tek güvenlik sınırıdır. Ayrıca gizli anahtar kullanan dağıtım işleri GitHub'ın sunucularında kalır (önceki karar). Uygulamalara bellek ve işlemci sınırı konur; biri makineyi doldurup ötekini durdurmasın.
+
+**Veri yerleşimi:** netcup'ın veri merkezleri Almanya ve Avusturya'dadır, Türkiye yoktur. Bu sunucuda kişisel veri olmadığı için KVKK açısından bir şey değişmez. İlk müşterinin canlısı (M3) Türkiye'de ayrı sunucuda kalır.
+
+**Alternatifler:**
+
+- **Hetzner (plandaki):** kurum sahibi netcup'ı seçti. Coolify ve Supabase sağlayıcıdan bağımsız kurulduğu için plan değişmiyor (kısıt 6).
+- **Paneli IP'ye kilitlemek:** ikinci kullanıcı farklı yerden bağlandığı için şimdilik reddedildi. İkisinin de sabit IP'si olursa yeniden konuşulur.
+- **İkinci kullanıcıya ayrı ekip ya da ayrı makine:** tam ayrım sağlar, ama kurum sahibi görünürlüğü sorun görmedi. "İşler karışmasın" kuralı proje adı ve kaynak sınırıyla sağlanır.

@@ -134,6 +134,8 @@ Taşınabilirliği bozan yeni bir bağ yok. Tek pürüz: Supabase adresinin CSP'
 
 ### 5.1 Hetzner + Coolify: şimdi prova, sonra ölçülü karar (2026-12-04)
 
+> **Sonradan düzeltme (2026-12-13):** prova sunucusu Hetzner değil, **netcup** (ortak sunucu, M1; `PLATFORM_SETTINGS.md` §3.18). Aşağıdaki gerekçe ve ölçüm planı aynen geçerli; "Hetzner" okunan yerde sağlayıcı bir tercihtir (kısıt 6).
+
 Kurum sahibi Hetzner'e Coolify ile şimdiden geçmeyi sordu. Karar: **canlı Supabase Cloud'da kalır; Hetzner'de canlı verisiz bir prova ortamı kurulur** (ROADMAP **H1**).
 
 - **Şimdi geçmemenin sebebi.** Bu ölçekte maliyet aynı: sunucu + yedek deposu ≈ 20–30 €/ay, Supabase Pro ≈ 25 $/ay. Hetzner 2026'da fiyatlarını iki kez artırdı; rakam karar anında panelden okunur. Supabase'in görünmeden yaptığı işler bize geçer:

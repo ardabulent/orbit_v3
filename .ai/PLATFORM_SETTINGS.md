@@ -726,6 +726,26 @@ Panel ayarı değil; platform panelinden yapılan bir işlemdir. Yeri burası, �
 
 Katalog panelden değil göçle dolar. Bir kurumda neyin açık olduğunu salt okunur SQL ile görmek için: `select * from public.organization_features`.
 
+### 3.18 Ortak sunucu — netcup + Coolify (M1, 2026-12-13)
+
+Karar: DECISION_LOG "Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki adımlı girişle açık". **Bu sunucuda kurum verisi ve yedeği tutulmaz.** Şifreler ve Coolify'ın `.env` dosyası kurum sahibinin şifre yöneticisinde, depoda değil.
+
+| Nerede                            | Ayar                                                                                                             | Durum                                                                                 |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| netcup                            | VPS 2000 G12.5, aylık faturalı; Debian 13 (trixie) minimal                                                       | ✅ 2026-12-13, kurum sahibi aldı                                                      |
+| Sunucu → SSH                      | Yalnız anahtarla giriş; şifreyle giriş ve klavye etkileşimli giriş kapalı; root yalnız anahtarla                 | ✅ `/etc/ssh/sshd_config.d/10-orbit.conf`                                             |
+| Sunucu → güncellemeler            | `unattended-upgrades` açık (güvenlik güncellemeleri kendiliğinden); saat dilimi Europe/Istanbul                  | ✅                                                                                    |
+| Sunucu → kapılar                  | 22, 80, 443 herkese; 8000, 6001, 6002, 8080 yalnız kurum sahibinin IP'sine (IPv6'da kapalı)                      | ✅ `DOCKER-USER` zinciri, `/etc/orbit/panel-kilidi.sh` + `orbit-panel-kilidi.service` |
+| Coolify                           | v4, kendini otomatik günceller; kayıt (registration) kapalı                                                      | ✅                                                                                    |
+| Cloudflare → `orbitk12.com` → DNS | `panel` A kaydı → sunucu IP'si, **DNS only** (gri bulut; sertifikayı sunucu alır)                                | ✅ 2026-12-13, ajan ekledi                                                            |
+| Coolify → Settings → General      | URL `https://panel.orbitk12.com`, HTTP→HTTPS yönlendirme açık; Let's Encrypt sertifikası kendiliğinden yenilenir | ✅ 2026-12-13, ajan                                                                   |
+| Coolify → Profil                  | Kurum sahibinin şifresi HTTPS üzerinden değiştirildi; iki adımlı giriş açık                                      | ✅ 2026-12-13, kurum sahibi                                                           |
+| Coolify → Settings → Email        | Resend; gönderen "ORBIT Sunucu" `coolify@orbitk12.com`; API anahtarını kurum sahibi girdi                        | ✅ test e-postası geldi                                                               |
+| Coolify → Notifications → Email   | "Use system-wide settings"; yalnız hata olayları + "Server reachable"; başarı bildirimleri kapalı                | ✅ 2026-12-13, ajan                                                                   |
+| Coolify → Projects                | `ORBIT` (kurum sahibinin); ikinci kullanıcının projesi kendi adıyla, rolü Member                                 | 🟡 ikinci kullanıcının daveti bekliyor                                                |
+
+**Panel internete açıktır (bilinçli).** Panelin korunması iki adımlı girişe bağlı; her üyede açık olmalı. Kurum sahibinin ev IP'si değişirse eski `:8000` kapısı kapanır, `panel.orbitk12.com` çalışmaya devam eder; betikteki `IZINLI` satırı güncellenir.
+
 ## 4. ⛔ Bilinçli olarak KAPALI bırakılan ayarlar — açmadan önce oku
 
 Aşağıdaki ayarlar "eksik" görünür ama **kapalı olmaları kasıtlıdır.** Şartı sağlanmadan açılırsa **ekibin tamamı sistemden kilitlenir.**
