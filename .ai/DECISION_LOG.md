@@ -234,6 +234,7 @@
 - Kesintide son veri tarayıcıda gösterilir (kişiye bağlı, 12 saat); çift kayıt engeli ayrı adımda
 - Veri büyümesi ölçülür; eski bildirim, denetim kaydı ve yoklama ayrıntısı süreyle sınırlanır
 - Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki adımlı girişle açık
+- Gece yedekleri kurum sahibinin bilgisayarına iner; GitHub'da yalnız son günler kalır
 
 ---
 
@@ -6478,3 +6479,30 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - **Hetzner (plandaki):** kurum sahibi netcup'ı seçti. Coolify ve Supabase sağlayıcıdan bağımsız kurulduğu için plan değişmiyor (kısıt 6).
 - **Paneli IP'ye kilitlemek:** ikinci kullanıcı farklı yerden bağlandığı için şimdilik reddedildi. İkisinin de sabit IP'si olursa yeniden konuşulur.
 - **İkinci kullanıcıya ayrı ekip ya da ayrı makine:** tam ayrım sağlar, ama kurum sahibi görünürlüğü sorun görmedi. "İşler karışmasın" kuralı proje adı ve kaynak sınırıyla sağlanır.
+
+---
+
+### Karar: Gece yedekleri kurum sahibinin bilgisayarına iner; GitHub'da yalnız son günler kalır
+
+**Durum:** Kabul edildi · ROADMAP M1 · tarif `ops/yedek/README.md` — "Bilgisayara indirme"
+**Tarih:** 2026-12-13
+**Onaylayan:** Arda Bülent (_"yedekleri benim bilgisayarıma kaydetsek, belli bir sürede silsek, böylece github bağımlılığı tamamen silinir"_; _"tam otomatik bir sistem kuralım"_; gizli anahtarla yedeklerin aynı bilgisayarda durması için _"şimdilik problem yok"_)
+
+**Bağlam:** Depo gizliye alınınca GitHub eklerinin (artifact) payı sınırlandı ve şifreli yedekler 90 gün GitHub'da duruyordu. Kurum sahibi yedeklerin GitHub'a bağlı olmamasını istedi. Ortak sunucuya konamaz: orada kurum verisi ve yedeği tutulmaz (önceki karar).
+
+**Karar:**
+
+1. Her gece alınan şifreli yedek GitHub'da **7 gün** durur (önceden 90).
+2. Kurum sahibinin bilgisayarındaki Windows görevi her gün ve oturum açılınca yedekleri `Belgeler\ORBIT-yedek`'e indirir, doğrular ve **90 gün** tutar.
+3. GitHub kopyası, bilgisayarda doğrulandıktan **3 gün** sonra silinir. Son üç günün yedeği iki yerde birden durur; bilgisayar bir gece bozulursa en yeni yedek GitHub'dadır.
+4. Bilgisayar indirmeyi bırakırsa günlük sağlık kontrolü GitHub'da **5 günden eski** yedek görür ve kırmızı biter (GitHub e-posta atar).
+
+**Teknik karar (ajan):** onaylanan taslak "indirince sil" diyordu. Ajan 3 gün beklemeyi ekledi: yedeğin tek bir makineye bağlı kaldığı an kısalsın. Alarm eşiği buna göre 5 gün (3 + kullanıcının istediği 2 gün).
+
+**Bilinen sınır:** 3 günden eski yedekler tek bir bilgisayarda ve aynı bilgisayarda gizli anahtar da duruyor. Bilgisayar kaybolursa yedekler de anahtar da gider; çalınırsa yedekler açılabilir. Kurum sahibi pilot öncesi dönem için kabul etti. **İlk gerçek kurum verisinden önce** ikinci bir yer (harici disk ya da şifreli bulut kopyası) ve gizli anahtarın ayrı yeri yeniden değerlendirilir.
+
+**Alternatifler:**
+
+- **Yedeği ortak sunucuda tutmak:** reddedildi; ortak sunucuda kurum verisi yok kuralı.
+- **Üçüncü bir depolama (S3, R2):** yeni sağlayıcı ve yeni sır demek; ilk gerçek kurumdan önceki değerlendirmede yeniden konuşulur.
+- **GitHub'da 90 gün bırakmak:** gizli depoda ek payını yer ve kurum sahibinin istediği bağımsızlığı sağlamaz.

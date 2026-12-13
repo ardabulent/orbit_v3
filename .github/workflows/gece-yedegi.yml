@@ -11,7 +11,9 @@ name: Gece Yedeği
 #      kullanıcı hesaplarını (şifre özetleri dahil) içerir.
 #   2. Üçü tek arşivde, repodaki AÇIK anahtarla şifrelenir. Açan GİZLİ anahtar
 #      repoda değil, yalnız kurum sahibinde (ops/yedek/README.md).
-#   3. Şifreli dosya bu koşunun eki (artifact) olarak 90 gün saklanır.
+#   3. Şifreli dosya bu koşunun eki (artifact) olarak 7 gün saklanır (M1,
+#      2026-12-13; önceden 90). Kurum sahibinin bilgisayarına iner, orada 90 gün
+#      durur (ops/yedek/README.md — "Bilgisayara indirme").
 #      ⚠️ Repo herkese açık: ek, giriş yapmış her GitHub kullanıcısı
 #      tarafından indirilebilir. Bu yüzden şifresiz hiçbir şey yüklenmez.
 #
@@ -199,12 +201,16 @@ jobs:
           echo "dosya=$dosya" >> "$GITHUB_OUTPUT"
           echo "Şifreli yedek: $(du -h "$dosya" | cut -f1)"
 
-      - name: Şifreli yedeği sakla (90 gün)
+      # M1 (2026-12-13): 90 günden 7 güne. Yedekler kurum sahibinin
+      # bilgisayarına iner ve orada 90 gün durur (`ops/yedek/indir.ps1`);
+      # oradaki görev GitHub kopyasını 3 gün sonra siler. 7 gün, bilgisayar
+      # birkaç gün kapalı kalırsa yedeğin kaybolmaması için pay.
+      - name: Şifreli yedeği sakla (7 gün)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: orbit-yedek-${{ github.run_id }}
           path: ${{ steps.sifrele.outputs.dosya }}
-          retention-days: 90
+          retention-days: 7
           if-no-files-found: error
           # Zaten sıkıştırılmış ve şifreli; yeniden sıkıştırmak boşa.
           compression-level: 0
