@@ -31,12 +31,17 @@ function grup(ek: Partial<DigestGroup> = {}): DigestGroup {
   };
 }
 
-function ozet(groups: DigestGroup[], slow: Digest["slow"] = []): Digest {
+function ozet(
+  groups: DigestGroup[],
+  slow: Digest["slow"] = [],
+  health: string[] = []
+): Digest {
   return {
     since: "2026-12-05T08:23:00Z",
     until: "2026-12-05T09:23:00Z",
     groups,
     slow,
+    health,
   };
 }
 
@@ -114,5 +119,20 @@ describe("hata özeti e-postası", () => {
     expect(digestSubject(ozet([grup()], [yavas]))).toBe(
       "ORBIT: 1 hata grubu (1 kritik, 1 yeni) · 1 yavaşlayan işlem"
     );
+  });
+
+  it("D1: sistem sağlığı en üstte ve konu satırında; HTML kaçırılır", () => {
+    const posta = digestMail(
+      "destek@example.test",
+      ozet([], [], ["Gece yedeği 26 saattir başarıyla alınmadı.", "<b>x</b>"])
+    );
+    expect(posta.subject).toBe("ORBIT: 2 sistem uyarısı");
+    expect(posta.text.split("\n").slice(2, 5)).toEqual([
+      "Sistem sağlığı:",
+      "- Gece yedeği 26 saattir başarıyla alınmadı.",
+      "- <b>x</b>",
+    ]);
+    expect(posta.html).toContain("Sistem sağlığı");
+    expect(posta.html).not.toContain("<b>x</b>");
   });
 });

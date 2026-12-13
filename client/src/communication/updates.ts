@@ -25,6 +25,8 @@ export const UPDATE_GROUPS: { kind: NotificationKind; label: string }[] = [
   { kind: "question", label: "Gelen sorular" },
   // U2: öğretmen uygunluğunu dersleriyle çakışacak biçimde değiştirdi.
   { kind: "schedule", label: "Ders programı" },
+  // D1: önümüzdeki ay süresi dolacak kayıtlar (ayın 1'i, yöneticiye).
+  { kind: "retention", label: "Saklama süresi dolacaklar" },
   { kind: "answer", label: "Sorularınızın cevapları" },
   // Birebir mesajlaşma 2026-12-05'te kapandı (U6); eski mesaj bildirimleri
   // gece temizliğiyle en geç 30 günde gider, o zamana kadar burada görünür.

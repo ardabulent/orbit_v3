@@ -6366,7 +6366,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 ### Karar: Veri büyümesi ölçülür; eski bildirim, denetim kaydı ve yoklama ayrıntısı süreyle sınırlanır
 
-**Durum:** Kabul edildi · D1a (bildirim, denetim, indeks) bu PR; D1b (yoklama özeti) ve D1c (dosya kullanımı ve uyarı) sırada
+**Durum:** Kabul edildi · D1a (bildirim, denetim, indeks, tek kural tablosu, uyarı, sağlık alarmı) bu PR; D1b (yoklama özeti) ve D1c (dosya kullanımı ve uyarı) sırada
 **Tarih:** 2026-12-13
 **Onaylayan:** Arda Bülent. Dört soruda üçünde önerilen seçildi; denetim kaydında önerilen 2 yıl yerine **1 yıl** seçildi.
 
@@ -6410,3 +6410,24 @@ Silinen satır sayıları her gece `platform.retention_purged` iz kaydına yazı
 - _Denetim kaydı 2 yıl:_ önerilendi; kurum sahibi 1 yılı seçti.
 - _Yoklama 2 yıl sonra özet:_ reddedildi.
 - _Kurum başına dosya kotası:_ şimdilik yok; ölçüm geldikçe yeniden bakılır.
+
+**Ek karar (2026-12-13, aynı gün, aynı PR #681):** kurum sahibi ilk taslağa üç itiraz etti: "süreler dağınık", "silinmeden önce uyarı gelmeli", "bu sistem zamanla bozulmasın; Ayarlar'da tek yerden görülsün". Üç soruda da önerilen seçildi. PR, uyarı olmadan hiçbir silme canlıya çıkmasın diye bu ek bitene kadar bekletildi.
+
+1. **Süreler tek tabloda:** `retention_rules` (göç `20270203000000`). Gece temizliği süreyi her gece buradan okur (`internal_retention_interval`). Kural yoksa temizlik hata verip durur; sessizce atlamaz. Ayarlar da aynı tablodan gösterir. pgTAP iki yönde zorlar: süreli her kural temizlikte kullanılır, temizliğin kullandığı her süre tabloda vardır. Böylece iki yer birbirinden kopamaz.
+2. **Kurum yalnız görür.** Süreler bütün kurumlarda aynıdır, KVKK aydınlatma metni de tektir. Değiştirmek ORBIT'in göç işidir.
+3. **Uyarı:** iki tür `warns` işaretlidir: denetim kaydı ve form yanıtları. Kurumun saklamak isteyebileceği bu kayıtlar için:
+   - Ayarlar → **Veri ve Saklama** sekmesi önümüzdeki 35 günde silinecekleri sayar.
+   - Ayın 1'inde 09:00'da (`orbit-saklama-uyarisi`) kurum geneli yöneticiye bildirim gider: tür `retention`, ayda bir kez, tıklayınca sekme açılır.
+   - Denetim kaydı dışa aktarma kümesine eklendi.
+   - Bildirim, mesaj ve hız sınırı defterleri uyarısız gider; içerikleri başka yerde durur.
+4. **Bozulursa haber:** `internal_system_health()` şunlara bakar:
+   - son koşusu başarısız `orbit-*` gece işi;
+   - 26 saattir başarıyla koşmamış temizlik;
+   - 26 saattir başarılı makbuz yazmamış gece yedeği;
+   - %80'i geçen dosya deposu ya da veritabanı.
+
+   Bulduğu sorun saatlik hata özeti e-postasının en üstüne girer ve aynı sorun günde en çok bir kez yazılır. Gece yedeği artık bitince `backup_runs` makbuzu yazar (`record_backup_run`, yalnız yedeğin veritabanı rolü). Healthchecks.io alarmı ayrıca sürer.
+
+5. **Sekme:** eski "Veri Yönetimi" artık "Veri ve Saklama"dır (kimlik `veri-yonetimi`, eski bağlantılar bozulmaz). İçinde süreler, yaklaşan silmeler, son temizlik ve son yedek, kurumun dosya alanı ve dışa aktarma bulunur. Yalnız kurum geneli yönetici görür (`organization_data_overview`); şube yöneticisine panel gösterilmez.
+
+_Reddedilen:_ kurumun süreyi kendisinin uzatması. Kurum başına farklı süre KVKK metnini kurum başına ayırır, temizliği de karmaşıklaştırır.

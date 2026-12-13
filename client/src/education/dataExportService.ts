@@ -6,6 +6,14 @@ import { userFacingErrorText } from "@/lib/userFacingError";
 import { extractClassNames } from "./studentService";
 import { getOrbitToday, orbitLocalDate } from "./trDate";
 import { isNetExam } from "./examScoring";
+import {
+  describeAuditAction,
+  describeAuditEntity,
+  describeAuditField,
+  loadOrganizationAuditEvents,
+  type AuditActor,
+  type OrganizationAuditEvent,
+} from "@/audit/auditService";
 
 /**
  * Kurum verisini dışa aktarma (2026-10-24, ana plan 2.4).
@@ -34,6 +42,9 @@ export const EXPORT_DATASETS = [
   { key: "attendance", title: "Yoklama" },
   { key: "exam_results", title: "Sınav sonuçları" },
   { key: "payments", title: "Ödemeler" },
+  // D1 (2026-12-13): denetim kaydı 1 yıl sonra silinir; saklamak isteyen
+  // kurum önce buradan indirir. Değerler yok, yalnız değişen alan adları.
+  { key: "audit_events", title: "Denetim kaydı" },
 ] as const;
 
 export type ExportDatasetKey = (typeof EXPORT_DATASETS)[number]["key"];
@@ -350,9 +361,73 @@ export function mapPayments(
   };
 }
 
+function auditActorText(actor: AuditActor): string {
+  if (actor.kind === "member") return actor.name;
+  if (actor.kind === "outside") return "Kurum dışı";
+  if (actor.kind === "system") return "Sistem";
+  return "Çözülemedi";
+}
+
+/** Denetim kaydı, yeniden eskiye (ekrandaki sırayla). */
+export function mapAuditEvents(rows: OrganizationAuditEvent[]): ExportTable {
+  return {
+    key: "audit_events",
+    title: "Denetim kaydı",
+    header: ["Zaman", "Kim", "İşlem", "Kayıt türü", "Kayıt", "Değişen alanlar"],
+    rows: rows.map(row => [
+      orbitLocalDate(new Date(row.createdAt)) +
+        " " +
+        new Date(row.createdAt).toLocaleTimeString("tr-TR", {
+          timeZone: "Europe/Istanbul",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      auditActorText(row.actor),
+      describeAuditAction(row.action),
+      describeAuditEntity(row.entityType),
+      row.label,
+      row.changed.map(describeAuditField).join(", ") || null,
+    ]),
+  };
+}
+
+async function loadAuditRows(
+  organizationId: string,
+  title: string
+): Promise<OrganizationAuditEvent[]> {
+  const rows: OrganizationAuditEvent[] = [];
+  let cursor: number | null = null;
+  try {
+    do {
+      const page = await loadOrganizationAuditEvents(
+        organizationId,
+        200,
+        cursor
+      );
+      rows.push(...page.rows);
+      cursor = page.nextCursor;
+      if (rows.length > EXPORT_ROW_CAP) {
+        throw new Error(
+          `${title} ${EXPORT_ROW_CAP.toLocaleString("tr-TR")} satırı aşıyor; eksik dosya verilmez. Destekle iletişime geçin.`
+        );
+      }
+    } while (cursor !== null);
+  } catch (err) {
+    if (err instanceof Error && err.message.startsWith(title)) throw err;
+    throw new Error(
+      `${title} okunamadı. ${userFacingErrorText(err) ?? "Bağlantıyı kontrol edip yeniden deneyin."}`,
+      { cause: err }
+    );
+  }
+  return rows;
+}
+
 // --- Okuma -----------------------------------------------------------------
 
-const SELECTS: Record<ExportDatasetKey, { table: string; select: string }> = {
+const SELECTS: Record<
+  Exclude<ExportDatasetKey, "audit_events">,
+  { table: string; select: string }
+> = {
   students: {
     table: "students",
     select:
@@ -382,7 +457,7 @@ const SELECTS: Record<ExportDatasetKey, { table: string; select: string }> = {
 
 async function loadRaw<T>(
   organizationId: string,
-  key: ExportDatasetKey,
+  key: Exclude<ExportDatasetKey, "audit_events">,
   title: string
 ): Promise<T[]> {
   const { table, select } = SELECTS[key];
@@ -448,6 +523,8 @@ export async function loadExportTable(
         await loadRaw<RawInstallment>(organizationId, key, title),
         today
       );
+    case "audit_events":
+      return mapAuditEvents(await loadAuditRows(organizationId, title));
   }
 }
 
@@ -498,6 +575,7 @@ const FILE_SLUGS: Record<ExportDatasetKey, string> = {
   attendance: "yoklama",
   exam_results: "sinav-sonuclari",
   payments: "odemeler",
+  audit_events: "denetim-kaydi",
 };
 
 /**

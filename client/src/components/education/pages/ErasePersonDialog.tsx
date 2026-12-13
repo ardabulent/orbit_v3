@@ -146,7 +146,7 @@ export function ErasePersonDialog({
               <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-700">
                 {info.paymentPlans} ödeme planı tutarlarıyla kalır, ama adı
                 silinir. Yasal saklama için ödeme dökümünü önce{" "}
-                <strong>Ayarlar → Veri Yönetimi</strong>'nden indirin.
+                <strong>Ayarlar → Veri ve Saklama</strong>'nden indirin.
               </p>
             ) : null}
 
