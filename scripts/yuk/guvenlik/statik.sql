@@ -77,6 +77,6 @@ select c.conrelid::regclass as tablo, a.attname
  order by 1, 2;
 
 \echo '## 10. en büyük 15 tablo (yük kurumu sonrası)'
-select relname, pg_size_pretty(pg_total_relation_size(c.oid)) as boyut, n_live_tup
+select s.relname, pg_size_pretty(pg_total_relation_size(c.oid)) as boyut, s.n_live_tup
   from pg_stat_user_tables s join pg_class c on c.oid = s.relid
  order by pg_total_relation_size(c.oid) desc limit 15;

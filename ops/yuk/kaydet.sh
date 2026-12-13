@@ -27,7 +27,9 @@ docker run --rm --network host --ipc host \
   "mcr.microsoft.com/playwright:v${SURUM}-noble" \
   bash -c '
     set -euo pipefail
-    corepack enable >/dev/null
+    # Playwright imajında corepack yok; pnpm sürümü package.json dosyasından.
+    PNPM="$(node -p "require(\"./package.json\").packageManager.split(\"+\")[0]")"
+    npm install -g --silent "$PNPM" >/dev/null
     pnpm install --frozen-lockfile --silent
     VITE_DEPLOYMENT_ENV=production VITE_SUPABASE_URL="$API_URL" VITE_SUPABASE_ANON_KEY="$ANON_KEY" \
       node node_modules/vite/bin/vite.js build --logLevel warn
