@@ -57,10 +57,12 @@ fi
 # Postgres ayarı yeniden başlatma ister; havuz değişikliği kapsayıcıyı
 # yeniden yaratır. Ardından hepsi baştan başlar ki bağlantılar tazelensin.
 (cd "$SB" && docker compose up -d && docker compose restart)
-ANON_KEY="$(grep '^ANON_KEY=' "$SB/.env" | cut -d= -f2-)"
+# Hazır olma: servis anahtarıyla gerçek bir tablo sorgusu (PostgREST'in kök
+# adresi anonim anahtara 403 döner).
+SERVIS="$(grep '^SERVICE_ROLE_KEY=' "$SB/.env" | cut -d= -f2-)"
 for _ in $(seq 1 90); do
-  kod="$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $ANON_KEY" \
-    http://127.0.0.1:18000/rest/v1/ || true)"
+  kod="$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $SERVIS" -H "Authorization: Bearer $SERVIS" \
+    'http://127.0.0.1:18000/rest/v1/organizations?select=id&limit=1' || true)"
   [ "$kod" = "200" ] && break
   sleep 2
 done

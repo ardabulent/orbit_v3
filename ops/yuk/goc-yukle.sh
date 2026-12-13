@@ -8,7 +8,11 @@ set -euo pipefail
 
 DEPO="$(cd "$(dirname "$0")/../.." && pwd)"
 DB="${ORBIT_YUK_DB:-supabase-db}"
-psql_db() { docker exec -i "$DB" psql -U postgres -d postgres -qtA -v ON_ERROR_STOP=1 "$@"; }
+# Uyarı düzeyi: göçlerin "zaten var, atlanıyor" bildirimleri basılmaz.
+psql_db() {
+  docker exec -i -e PGOPTIONS='-c client_min_messages=warning' "$DB" \
+    psql -U postgres -d postgres -qtA -v ON_ERROR_STOP=1 "$@"
+}
 
 psql_db <<'SQL'
 create schema if not exists supabase_migrations;
