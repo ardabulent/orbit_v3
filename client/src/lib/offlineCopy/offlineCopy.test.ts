@@ -151,6 +151,30 @@ describe("tarayıcı kopyası (R1b-1)", () => {
     expect(second.getQueryData(studentsKey)).toEqual([{ id: "o1" }]);
   });
 
+  it("Map ve Set kopyadan aynı türle geri gelir (JSON düz nesneye çevirmesin)", async () => {
+    const store = createMemoryStore();
+    const copy = createOfflineCopy({ store, buster: "s1", now: clock });
+    const first = new QueryClient();
+    await copy.begin(first, identity(), token("aal1"));
+    const data = {
+      installments: new Map([["plan-1", [{ id: "t1", amount: 100 }]]]),
+      ids: new Set(["o1", "o2"]),
+    };
+    first.setQueryData(studentsKey, data);
+    await settle();
+
+    const copyAgain = createOfflineCopy({ store, buster: "s1", now: clock });
+    const second = new QueryClient();
+    await copyAgain.begin(second, identity(), token("aal1"));
+    const back = second.getQueryData<typeof data>(studentsKey);
+    expect(back?.installments).toBeInstanceOf(Map);
+    expect(back?.installments.get("plan-1")).toEqual([
+      { id: "t1", amount: 100 },
+    ]);
+    expect(back?.ids).toBeInstanceOf(Set);
+    expect(back?.ids.has("o2")).toBe(true);
+  });
+
   it("başka kişi girince öncekinin kopyası silinir ve ona gösterilmez", async () => {
     const store = createMemoryStore();
     const copy = createOfflineCopy({ store, buster: "s1", now: clock });

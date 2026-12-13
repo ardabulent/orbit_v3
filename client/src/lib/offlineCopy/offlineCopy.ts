@@ -37,6 +37,32 @@ import { openIndexedDbStore, type OfflineStore } from "./store";
 
 export const OFFLINE_COPY_THROTTLE_MS = 2000;
 
+/**
+ * Sorgu verisinde `Map` ve `Set` var (ör. velinin taksitleri plan kimliğine
+ * göre `Map`). Düz `JSON.stringify` ikisini de `{}` yazar; kopyadan dönen
+ * veride `.get` olmaz ve ekran çöker. Türü etiketle yazılır, okurken geri
+ * kurulur.
+ */
+const TYPE_TAG = "__orbitKopyaTuru";
+
+function encodeCollections(_key: string, value: unknown): unknown {
+  if (value instanceof Map)
+    return { [TYPE_TAG]: "Map", entries: [...value.entries()] };
+  if (value instanceof Set) return { [TYPE_TAG]: "Set", values: [...value] };
+  return value;
+}
+
+function decodeCollections(_key: string, value: unknown): unknown {
+  if (value && typeof value === "object" && TYPE_TAG in value) {
+    const tagged = value as Record<string, unknown>;
+    if (tagged[TYPE_TAG] === "Map" && Array.isArray(tagged.entries))
+      return new Map(tagged.entries as [unknown, unknown][]);
+    if (tagged[TYPE_TAG] === "Set" && Array.isArray(tagged.values))
+      return new Set(tagged.values);
+  }
+  return value;
+}
+
 function warn(action: string, error: unknown) {
   // Kişisel veri yok: yalnız işlemin adı ve hatanın türü.
   const kind = error instanceof Error ? error.name : typeof error;
@@ -91,7 +117,7 @@ export function createOfflinePersister(input: {
         }),
       },
     };
-    const text = JSON.stringify(next);
+    const text = JSON.stringify(next, encodeCollections);
     if (text.length > maxBytes) {
       await store.remove(key);
       return;
@@ -109,7 +135,7 @@ export function createOfflinePersister(input: {
     restoreClient: async () => {
       const text = await store.get(key);
       if (!text) return undefined;
-      const client = JSON.parse(text) as PersistedClient;
+      const client = JSON.parse(text, decodeCollections) as PersistedClient;
       // Kopyanın saati her yazımda yenilenir; 12 saat sınırı her sorgunun
       // kendi okunma zamanına da uygulanır, yoksa uzun kesintide kopyadan
       // geri gelen veri yeniden yazılıp sınırı aşardı.
