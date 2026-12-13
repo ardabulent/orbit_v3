@@ -14,6 +14,10 @@ import { istekTuru, kimlikleriDegistir, rolSec } from "./yerine.js";
 
 export const API = __ENV.API_URL;
 export const ANON = __ENV.ANON_KEY;
+// İstek zaman aşımı: k6 varsayılanı 60 sn. Sistem boğulunca binlerce istek
+// askıda kalıp k6'nın belleğini dolduruyordu (T2 gece: 4 GB'ta öldürüldü).
+// 20 sn'yi aşan istek zaten başarısız sayılır.
+const ZAMAN_ASIMI = __ENV.ZAMAN_ASIMI || "20s";
 const SIFRE = __ENV.ORBIT_YEREL_SIFRE;
 
 export const hesaplar = new SharedArray("hesaplar", () =>
@@ -80,7 +84,11 @@ export function giris(hesap) {
   const yanit = http.post(
     `${API}/auth/v1/token?grant_type=password`,
     JSON.stringify({ email: `${hesap.no}@orbit.invalid`, password: SIFRE }),
-    { headers: ortakBaslik(hesap), tags: { islem: "giris" } }
+    {
+      headers: ortakBaslik(hesap),
+      tags: { islem: "giris" },
+      timeout: ZAMAN_ASIMI,
+    }
   );
   olcu.giris.add(yanit.timings.duration);
   const tamam = yanit.status === 200;
@@ -105,6 +113,7 @@ export function sekmeAc(jeton, hesap, rk, sekme) {
     params: {
       headers: { ...ortakBaslik(hesap), Authorization: `Bearer ${jeton}` },
       tags: { islem: istekTuru(i.yontem, i.yol), sekme: sekme.ad },
+      timeout: ZAMAN_ASIMI,
     },
   }));
   const baslangic = Date.now();
@@ -142,6 +151,7 @@ export function rest(jeton, hesap, yontem, yol, govde, secenek = {}) {
         ...baslik,
       },
       tags: { islem: tur },
+      timeout: ZAMAN_ASIMI,
     }
   );
   (tur === "okuma" ? olcu.okuma : olcu.yazma).add(yanit.timings.duration);
