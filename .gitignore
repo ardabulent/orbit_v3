@@ -129,3 +129,6 @@ supabase/perf/k6/jetonlar.json
 e2e/.oturumlar/
 test-results/
 playwright-report/
+
+# Kurum sahibinin yerel şifre klasörü (2026-12-13). Hiçbir zaman depoya girmez.
+/gizli/

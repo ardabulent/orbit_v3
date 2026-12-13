@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   quality-gate:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.ORBIT_CALISTIRICI == 'github' && 'ubuntu-latest' || 'orbit-genel' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -147,7 +147,7 @@ jobs:
   # `.gitleaksignore`'da parmak iziyle durur.
   secret-scan:
     name: Gizli Anahtar Taraması
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.ORBIT_CALISTIRICI == 'github' && 'ubuntu-latest' || 'orbit-genel' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
