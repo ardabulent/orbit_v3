@@ -41,7 +41,7 @@ systemctl set-property --runtime orbit-yuk.slice AllowedCPUs="$ust" MemoryMax="$
 systemctl set-property --runtime orbit-yuk-db.slice AllowedCPUs="$db" MemoryMax="$db_bellek"
 systemctl set-property --runtime orbit-yuk-api.slice AllowedCPUs="$api" MemoryMax="$api_bellek"
 
-docker exec -i supabase-db psql -U postgres -d postgres -qtA -v ON_ERROR_STOP=1 <<SQL
+docker exec -i supabase-db psql -U supabase_admin -d postgres -qtA -v ON_ERROR_STOP=1 <<SQL
 alter system set shared_buffers = '${paylasim_mb}MB';
 alter system set effective_cache_size = '${onbellek_mb}MB';
 alter system set work_mem = '8MB';

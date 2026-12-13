@@ -32,4 +32,8 @@ while true; do
   set -e
   mv "$Q/$is" "$Q/bitti/$is"
   gunluk "BİTTİ $ad kod=$kod süre=$(($(date +%s) - bas))sn"
+  # Tur ayarı ya da kilit düşerse sonraki işler yanlış boyutta koşar: dur.
+  case "$ad" in
+    *tur-* | *kilidi*) [ "$kod" = 0 ] || { touch "$Q/DUR"; gunluk "KRİTİK iş düştü ($ad), DUR konuldu"; } ;;
+  esac
 done

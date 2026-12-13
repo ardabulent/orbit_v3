@@ -14,7 +14,7 @@ set -euo pipefail
 KOMUT="${1:?basla ya da bitir}"
 KLASOR="${2:?sonuç klasörü}"
 mkdir -p "$KLASOR"
-psql_db() { docker exec -i supabase-db psql -U postgres -d postgres -qtA -F, -v ON_ERROR_STOP=1 "$@"; }
+psql_db() { docker exec -i supabase-db psql -U supabase_admin -d postgres -qtA -F, -v ON_ERROR_STOP=1 "$@"; }
 
 grup_yolu() { printf '/sys/fs/cgroup%s' "$(systemctl show -P ControlGroup "$1")"; }
 cekirdek_say() {

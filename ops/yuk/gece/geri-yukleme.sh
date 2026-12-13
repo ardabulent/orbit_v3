@@ -12,12 +12,14 @@ KOK="${ORBIT_YUK_KOK:-/opt/orbit-yuk}"
 CIKTI="$KOK/sonuclar/geri-yukleme"
 mkdir -p "$CIKTI"
 DB=supabase-db
-psql_() { docker exec -i "$DB" psql -U postgres -qtA "$@"; }
+# Kendi kurulumda postgres süper kullanıcı değil; veritabanı açmak ve
+# geri yüklemek supabase_admin ister.
+psql_() { docker exec -i "$DB" psql -U supabase_admin -qtA "$@"; }
 
 {
   echo "# yedek"
   bas=$(date +%s)
-  docker exec "$DB" pg_dump -U postgres -d postgres -Fc -f /tmp/geri-test.dump
+  docker exec "$DB" pg_dump -U supabase_admin -d postgres -Fc -f /tmp/geri-test.dump
   echo "pg_dump: $(($(date +%s) - bas)) sn, boyut $(docker exec "$DB" du -h /tmp/geri-test.dump | cut -f1)"
   echo "veritabanı boyutu: $(psql_ -d postgres -c "select pg_size_pretty(pg_database_size('postgres'))")"
 
@@ -26,7 +28,7 @@ psql_() { docker exec -i "$DB" psql -U postgres -qtA "$@"; }
   psql_ -d postgres -c "create database geri_test" >/dev/null
   bas=$(date +%s)
   # Supabase'in kendi şemaları (auth, storage…) rollere bağlı; hatalar sayılır.
-  hata=$(docker exec "$DB" pg_restore -U postgres -d geri_test --no-owner -j 4 /tmp/geri-test.dump 2>&1 | grep -c "error" || true)
+  hata=$(docker exec "$DB" pg_restore -U supabase_admin -d geri_test --no-owner -j 4 /tmp/geri-test.dump 2>&1 | grep -c "error" || true)
   echo "pg_restore: $(($(date +%s) - bas)) sn, hata satırı: $hata"
 
   echo "# karşılaştırma (asıl | geri yüklenen)"
