@@ -1,0 +1,154 @@
+// T2 yük testi: k6 senaryolarının ortak parçaları (giriş, kayıttan sekme
+// açma, ölçüler). Tarif: ops/yuk/README.md.
+//
+// Ortam:
+//   API_URL, ANON_KEY       kendi kurulan Supabase (127.0.0.1:18000)
+//   ORBIT_YEREL_SIFRE       tohumun bütün hesaplara verdiği şifre
+//   HESAPLAR                scripts/yuk/hesaplar.mjs çıktısı
+//   KAYIT                   scripts/yuk/istek-katalogu.mjs ham kaydı
+import http from "k6/http";
+import { sleep } from "k6";
+import { SharedArray } from "k6/data";
+import { Rate, Trend } from "k6/metrics";
+import { istekTuru, kimlikleriDegistir, rolSec } from "./yerine.js";
+
+export const API = __ENV.API_URL;
+export const ANON = __ENV.ANON_KEY;
+const SIFRE = __ENV.ORBIT_YEREL_SIFRE;
+
+export const hesaplar = new SharedArray("hesaplar", () =>
+  JSON.parse(open(__ENV.HESAPLAR))
+);
+export const kayit = new SharedArray(
+  "kayit",
+  () => JSON.parse(open(__ENV.KAYIT)).roller
+);
+
+export const olcu = {
+  okuma: new Trend("okuma_suresi", true),
+  yazma: new Trend("yazma_suresi", true),
+  giris: new Trend("giris_suresi", true),
+  sekme: new Trend("sekme_suresi", true),
+  yayin: new Trend("yayin_ulasma", true),
+  hata: new Rate("hata_orani"),
+};
+
+/** Düşünme süresi: gerçek kullanımın yarısı, 2–5 sn. */
+export function dusun(alt = 2, ust = 5) {
+  sleep(alt + Math.random() * (ust - alt));
+}
+
+const rolHesaplari = {};
+// Her 100 sıranın içinde rolün dilimi: [başlangıç, adet] (`rolSec` ile aynı).
+const DILIM = {
+  student: [0, 60],
+  parent: [60, 30],
+  teacher: [90, 8],
+  admin: [98, 2],
+};
+/**
+ * Sanal kullanıcıya bir hesap verir; aynı sıra hep aynı hesabı alır ve
+ * aynı roldeki kullanıcılar listeyi sırayla paylaşır. Hesap sayısı yetmezse
+ * (ör. 60 öğretmen, 80 öğretmen kullanıcısı) baştan döner: aynı öğretmen
+ * iki cihazdan girmiş olur.
+ */
+export function hesapSec(sira, rol = rolSec(sira)) {
+  if (!rolHesaplari[rol])
+    rolHesaplari[rol] = hesaplar.filter(h => h.rol === rol);
+  const liste = rolHesaplari[rol];
+  const [bas, adet] = DILIM[rol];
+  const yerinde = rolSec(sira) === rol;
+  const sirasi = yerinde
+    ? Math.floor(sira / 100) * adet + ((sira % 100) - bas)
+    : sira;
+  return liste[sirasi % liste.length];
+}
+
+export function rolKaydi(rol) {
+  return kayit.find(r => r.rol === rol);
+}
+
+const ortakBaslik = hesap => ({
+  apikey: ANON,
+  "Content-Type": "application/json",
+  // Giriş sınırı kişi başına işlesin (docker-compose.yuk.yml).
+  "X-Yuk-Istemci": hesap.no,
+});
+
+/** Gerçek şifreyle giriş; erişim jetonunu ya da null döndürür. */
+export function giris(hesap) {
+  const yanit = http.post(
+    `${API}/auth/v1/token?grant_type=password`,
+    JSON.stringify({ email: `${hesap.no}@orbit.invalid`, password: SIFRE }),
+    { headers: ortakBaslik(hesap), tags: { islem: "giris" } }
+  );
+  olcu.giris.add(yanit.timings.duration);
+  const tamam = yanit.status === 200;
+  olcu.hata.add(!tamam, { islem: "giris" });
+  return tamam ? yanit.json("access_token") : null;
+}
+
+/**
+ * Kayıttaki bir sekmenin isteklerini sanal kullanıcının kimlikleriyle,
+ * tarayıcı gibi paralel (aynı anda en çok 6) gönderir. Kayıtta da hata alan
+ * istek (uygulamanın beklediği 4xx) tekrarda hata sayılmaz.
+ */
+export function sekmeAc(jeton, hesap, rk, sekme) {
+  const secilen = sekme.istekler.filter(
+    i => istekTuru(i.yontem, i.yol) !== "atla"
+  );
+  if (secilen.length === 0) return;
+  const istekler = secilen.map(i => ({
+    method: i.yontem,
+    url: API + kimlikleriDegistir(i.yol, rk.kimlik, hesap.kimlik),
+    body: kimlikleriDegistir(i.govde, rk.kimlik, hesap.kimlik),
+    params: {
+      headers: { ...ortakBaslik(hesap), Authorization: `Bearer ${jeton}` },
+      tags: { islem: istekTuru(i.yontem, i.yol), sekme: sekme.ad },
+    },
+  }));
+  const baslangic = Date.now();
+  const yanitlar = http.batch(istekler);
+  olcu.sekme.add(Date.now() - baslangic, { sekme: sekme.ad });
+  yanitlar.forEach((yanit, n) => {
+    const tur = istekTuru(secilen[n].yontem, secilen[n].yol);
+    (tur === "okuma" ? olcu.okuma : olcu.yazma).add(yanit.timings.duration, {
+      sekme: sekme.ad,
+    });
+    const kayittaHata = secilen[n].durum !== null && secilen[n].durum >= 400;
+    const hata =
+      yanit.status === 0 ||
+      yanit.status >= 500 ||
+      (yanit.status >= 400 && !kayittaHata);
+    olcu.hata.add(hata, { islem: tur });
+  });
+}
+
+/**
+ * Tek bir çağrı (senaryoların elle yazdığı işler). `kabul`: hata
+ * sayılmayacak durumlar (ör. aynı teslimi ikinci kez işaretlemenin 409'u;
+ * uygulama da bunu bekler).
+ */
+export function rest(jeton, hesap, yontem, yol, govde, secenek = {}) {
+  const { tur = "yazma", baslik = {}, kabul = [], ham = false } = secenek;
+  const yanit = http.request(
+    yontem,
+    `${API}${yol}`,
+    govde == null ? null : ham ? govde : JSON.stringify(govde),
+    {
+      headers: {
+        ...ortakBaslik(hesap),
+        Authorization: `Bearer ${jeton}`,
+        ...baslik,
+      },
+      tags: { islem: tur },
+    }
+  );
+  (tur === "okuma" ? olcu.okuma : olcu.yazma).add(yanit.timings.duration);
+  olcu.hata.add(
+    yanit.status === 0 ||
+      (yanit.status >= 400 && !kabul.includes(yanit.status)),
+    { islem: tur }
+  );
+  return yanit;
+}

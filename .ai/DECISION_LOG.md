@@ -236,6 +236,7 @@
 - Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki adımlı girişle açık
 - Gece yedekleri kurum sahibinin bilgisayarına iner; GitHub'da yalnız son günler kalır
 - Depo yeniden herkese açık; işler GitHub'ın makinelerinde (kendi çalıştırıcılar beklemede)
+- T2: yük testi tek makinede, boyut turlarıyla
 
 ---
 
@@ -6532,3 +6533,36 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _Daha büyük sunucu paketi._ Masraf; sık PR dönemi geçici.
 
 **Açık kalan:** depo görünürlüğü ilk gerçek kurum verisinden önce yeniden değerlendirilir (issue #694). Kendi çalıştırıcıya dönüş tarifi: `ops/runner.md` başı.
+
+---
+
+### Karar: T2: yük testi tek makinede, boyut turlarıyla
+
+**Durum:** Kabul edildi · takım yazıldı (T2a), koşum ve rapor sırada (T2b, T2c)
+**Tarih:** 2026-12-13 (gece)
+**Onaylayan:** Arda Bülent (_"[ilk müşteri] için hem DB için hem uygulamayı çalıştırmak için sunucu tutacağız 1 yada 2 tane o yüzden ikisinin de en kötü senaryo testinin yapılması lazım, yükleri ağır tut aynı anda 700 kişi girmiş gibi yapalım"_; yöntem için _"B ile devam edelim … sunucumuz boş istediğimiz kadar yorabiliriz"_; tasarıma _"uygun"_)
+
+**Bağlam:** İlk müşterinin kendi sunucusu tutulacak (M3) ve "kaç çekirdek, kaç GB, tek mi iki mi" sorusunun cevabı ölçülmeden verilemez. Eylül ölçümleri yerel yığında yapılmıştı. Yerel PostgREST havuzu 10 bağlantıydı ve dirsek o havuzun dirseğiydi; o sayılar "N kişiyi kaldırır" demeye yetmez. Canlıya yük basılmaz, demo da M3'ü temsil etmez.
+
+**Karar:**
+
+- Test ortak sunucuda (netcup, 8 çekirdek) Supabase'in resmî kendi-kurulum paketiyle yapılır. M3'te de aynı paket kullanılacağı için kurulum H1 provasının ilk yarısı sayılır. İçinde yalnız sahte veri vardır, hiçbir kapı dışarı açılmaz (127.0.0.1).
+- Sunucu boyutları tek makinede taklit edilir. Supabase'in bütün parçaları bir systemd grubunda (`orbit-yuk.slice`) koşar. Tur, grubun toplam çekirdek ve belleğini sınırlar: S 2/4, M 4/8, L 6/12. İki sunucu turu (I) veritabanını 3 çekirdek / 6 GB'lık, öteki parçaları 3 / 6'lık ayrı gruba koyar. Yük üreteci kalan iki çekirdekte koşar.
+- Yük tahmin değil, uygulamanın kendi isteklerinin kaydıdır. Playwright her rolle her sekmeyi gezer, attığı istekleri yazar. k6 bu kaydı her sanal kullanıcının kimlikleriyle tekrarlar. Kaydın kimliksiz hâli depoda belgedir (`supabase/perf/yuk/katalog.json`).
+- Veri: 1000 öğrenci, ~1500 veli, 60 öğretmen ve bir ders yılı geçmiş. Bunlara ek olarak dört küçük kurum (RLS gerçekten ayırsın). Mevcut örnek veri üreticisinin `ORBIT_TOHUM_PROFIL=yuk` profiliyle, arayüzün yolundan yazılır.
+- Senaryolar: merdiven (100→1000), giriş fırtınası, sonuç fırtınası, yazma yoğunluğu, canlı bildirim (700 × 2 kanal + toplu duyuru), fotoğraf, ve hepsinin üstüne gece yedeği.
+- 700 kişide başarı ölçütü:
+  - okuma p95 < 800 ms
+  - yazma p95 < 1,5 s
+  - giriş p95 < 3 s
+  - hata < %0,5
+  - yayın ulaşma p95 < 3 s
+  - işlemci < %70
+
+**Reddedilen:**
+
+- _Ayrı kiralık makineler (S/M/L için üç sunucu)._ Sağlayıcı farkı ve ağ gecikmesi gerçekçi olurdu. Ama masraf ve kurulum yükü vardı, ortak sunucu ise zaten boştu. Ağ gecikmesi rapora hesapla eklenir.
+- _Jetonları sırla basmak (eylül yöntemi)._ Giriş fırtınası gerçek şifre doğrulamasını ölçmeli. Giriş sınırı, her sanal kullanıcının kendi başlığıyla kişi başına işletilir (`docker-compose.yuk.yml`).
+- _Elle yazılmış istek listesi._ Uygulama değiştikçe eskir. Kayıt her koşudan önce yeniden alınır.
+
+**Bilinen sınırlar:** ağ gecikmesi yok (iyimser; +20–40 ms eklenir); iki sunucu turunda parçalar arası ağ yok; disk paylaşımlı; zamanlanmış işler test boyunca kapalı. Tarif: `ops/yuk/README.md`.

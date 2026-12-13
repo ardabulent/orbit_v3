@@ -1,0 +1,120 @@
+// T2 yük testi: sonuç klasörünü okuyup Markdown özet üretir (rapor, T2c).
+//
+// Beklenen düzen (`ops/yuk/kos.sh` böyle yazar):
+//   <kok>/<tur>/tur.json, kiyas.json
+//   <kok>/<tur>/<senaryo>/k6-ozet.json, sunucu-ozet.json, k6.csv.gz,
+//                          pahali-sorgular.csv
+//
+// Kullanım: node scripts/yuk/ozet.mjs <kok> > ozet.md
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
+import {
+  basamakPencereleri,
+  degerlendir,
+  dirsek,
+  hukum,
+  tablo,
+  yuzdelik,
+} from "./ozetKurallari.mjs";
+
+const KOK = process.argv[2];
+if (!KOK) {
+  console.error("Kullanım: node scripts/yuk/ozet.mjs <sonuç-kökü>");
+  process.exit(1);
+}
+const oku = yol =>
+  existsSync(yol) ? JSON.parse(readFileSync(yol, "utf8")) : null;
+const klasorler = yol =>
+  readdirSync(yol, { withFileTypes: true })
+    .filter(g => g.isDirectory())
+    .map(g => g.name)
+    .sort();
+
+/** Merdivenin basamak basamak okuma p95'i ve hata oranı (k6 CSV'sinden). */
+function merdivenBasamaklari(klasor, kisiler) {
+  const dosya = join(klasor, "k6.csv.gz");
+  if (!existsSync(dosya)) return null;
+  const satirlar = gunzipSync(readFileSync(dosya)).toString("utf8").split("\n");
+  const baslik = satirlar[0].split(",");
+  const [ad, zaman, deger] = ["metric_name", "timestamp", "metric_value"].map(
+    s => baslik.indexOf(s)
+  );
+  let ilk = Infinity;
+  const kayitlar = [];
+  for (const satir of satirlar.slice(1)) {
+    const alan = satir.split(",");
+    if (alan[ad] !== "okuma_suresi" && alan[ad] !== "hata_orani") continue;
+    const t = Number(alan[zaman]);
+    ilk = Math.min(ilk, t);
+    kayitlar.push({ ad: alan[ad], t, d: Number(alan[deger]) });
+  }
+  return basamakPencereleri(kisiler).map(p => {
+    const icinde = kayitlar.filter(
+      k => k.t - ilk >= p.bas && k.t - ilk < p.bit
+    );
+    const okuma = icinde.filter(k => k.ad === "okuma_suresi").map(k => k.d);
+    const hatalar = icinde.filter(k => k.ad === "hata_orani");
+    return {
+      kisi: p.kisi,
+      okumaP95: yuzdelik(okuma, 95),
+      hataOrani: hatalar.length
+        ? hatalar.reduce((n, k) => n + k.d, 0) / hatalar.length
+        : 0,
+    };
+  });
+}
+
+const cikti = ["# T2 yük testi sonuçları", ""];
+for (const tur of klasorler(KOK)) {
+  const turKlasoru = join(KOK, tur);
+  const ayar = oku(join(turKlasoru, "tur.json"));
+  const kiyas = oku(join(turKlasoru, "kiyas.json"));
+  cikti.push(
+    `## Tur ${tur}${ayar ? ` — ${ayar.cekirdek} çekirdek, ${ayar.bellek}` : ""}`,
+    ""
+  );
+  if (ayar) cikti.push("```json", JSON.stringify(ayar, null, 2), "```", "");
+  if (kiyas)
+    cikti.push(`İşlemci/disk ölçüsü: \`${JSON.stringify(kiyas)}\``, "");
+  for (const senaryo of klasorler(turKlasoru)) {
+    const klasor = join(turKlasoru, senaryo);
+    const satirlar = degerlendir(
+      oku(join(klasor, "k6-ozet.json")),
+      oku(join(klasor, "sunucu-ozet.json"))
+    );
+    cikti.push(`### ${senaryo}: ${hukum(satirlar)}`, "", tablo(satirlar), "");
+    if (senaryo === "merdiven") {
+      const basamaklar = merdivenBasamaklari(
+        klasor,
+        (process.env.MERDIVEN || "100,300,500,700,1000").split(",").map(Number)
+      );
+      if (basamaklar) {
+        const { sonGecen, ilkKalan } = dirsek(basamaklar);
+        cikti.push(
+          "| Kişi | Okuma p95 | Hata |",
+          "| ---- | --------- | ---- |",
+          ...basamaklar.map(
+            b =>
+              `| ${b.kisi} | ${b.okumaP95 === null ? "—" : `${Math.round(b.okumaP95)} ms`} | %${(b.hataOrani * 100).toFixed(2)} |`
+          ),
+          "",
+          `Dirsek: son geçen basamak **${sonGecen ?? "yok"}**, ilk kalan **${ilkKalan ?? "yok"}**.`,
+          ""
+        );
+      }
+    }
+    const pahali = join(klasor, "pahali-sorgular.csv");
+    if (existsSync(pahali)) {
+      const ilkUc = readFileSync(pahali, "utf8").trim().split("\n").slice(1, 4);
+      if (ilkUc.length)
+        cikti.push(
+          "En pahalı sorgular (ilk 3):",
+          "",
+          ...ilkUc.map(s => `- \`${s.slice(0, 200)}\``),
+          ""
+        );
+    }
+  }
+}
+console.log(cikti.join("\n"));

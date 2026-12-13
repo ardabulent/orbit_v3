@@ -42,6 +42,12 @@ import {
 } from "./yerel/ortak.mjs";
 import { gorusmeVerisiniKur } from "./yerel/tohum-gorusme.mjs";
 import { ozellikleriKur } from "./yerel/tohum-ozellikler.mjs";
+import {
+  denemeGunleri as denemeGunleriSec,
+  haftaSayisi,
+  profilSec,
+  yukKurumu,
+} from "./yerel/yukProfili.mjs";
 
 // --- Sabit tohumlu rastgelelik ---------------------------------------------
 
@@ -160,10 +166,15 @@ const SOYAD = [
 function adUretici() {
   const kullanilan = new Set();
   // Soyad verildiyse korunur (kardeş ve veli aynı soyadı taşır); çakışmada
-  // önce başka bir ad denenir.
+  // önce başka bir ad denenir. Tek adlar 48 × 32 = 1536 bileşim verir; yük
+  // profilindeki ~2500 kişide tükenir ve döngü sonsuza giderdi (T2,
+  // 2026-12-13). Tükenince çift ad kullanılır ("Ayşe Nur Kaya"); dört küçük
+  // kurum o noktaya hiç gelmez, demo verisi değişmez.
   return (soyad = sec(SOYAD), cins = rnd() < 0.5 ? KIZ : ERKEK) => {
     for (let deneme = 0; ; deneme++) {
-      const ad = `${sec(deneme < 40 ? cins : [...KIZ, ...ERKEK])} ${soyad}`;
+      const ilk = sec(deneme < 40 ? cins : [...KIZ, ...ERKEK]);
+      const ad =
+        deneme < 400 ? `${ilk} ${soyad}` : `${ilk} ${sec(cins)} ${soyad}`;
       if (!kullanilan.has(ad)) {
         kullanilan.add(ad);
         return ad;
@@ -214,6 +225,10 @@ const SINAV = {
   yks: { bolumler: TYT, ceza: 4, ad: "TYT Deneme", ucret: 60000 },
   lgs: { bolumler: LGS, ceza: 3, ad: "LGS Deneme", ucret: 45000 },
 };
+
+// `ORBIT_TOHUM_PROFIL=yuk` (T2 yük testi) beşinci, büyük bir kurum ekler ve
+// geçmişi ders yılına uzatır; verilmezse demo verisi aynen kalır.
+const PROFIL = profilSec(process.env);
 
 const KURUMLAR = [
   {
@@ -287,13 +302,15 @@ const KURUMLAR = [
   },
 ];
 
+if (PROFIL === "yuk") KURUMLAR.push(yukKurumu());
+
 // Ders programı: günde 3 ders, hafta içi.
 const DERS_SAATLERI = [
   ["09:00", "09:40"],
   ["10:00", "10:40"],
   ["11:00", "11:40"],
 ];
-const HAFTA = 8;
+const HAFTA = haftaSayisi(PROFIL);
 
 // Profil: devam olasılığı, ödev teslim olasılığı, net oranı, eğilim.
 const PROFILLER = {
@@ -488,15 +505,19 @@ async function kurumKur(OP, kurum, kurumSira) {
         organization_id: org,
         name,
         branch_id: sube.id,
-        capacity: 20,
+        capacity: kurum.sinifKapasitesi ?? 20,
       }))
     );
     for (const sinif of yeni) siniflar.push({ ...sinif, sube });
   }
   const sinifOgretmeni = [];
   siniflar.forEach((sinif, sira) => {
+    // Bir dersin birden çok öğretmeni olabilir (yük profilinde altı); sınıfa
+    // her dersten biri düşer.
     const dersleri =
-      sinif.sube.tur === "lgs" ? LGS_DERSLER : sinif.sube.ogretmen;
+      sinif.sube.tur === "lgs"
+        ? LGS_DERSLER
+        : [...new Set(sinif.sube.ogretmen)];
     sinif.dersler = [];
     for (const ders of dersleri) {
       const adaylar = ogretmenler.filter(
@@ -531,7 +552,7 @@ async function kurumKur(OP, kurum, kurumSira) {
   // iki kardeş çifti ortak veliyle (28 veli), iki öğrenciye ikinci veli: 30.
   const satirlar = [];
   let numara = 1001;
-  const toplamOgrenci = 30;
+  const toplamOgrenci = kurum.toplamOgrenci ?? 30;
   const sinifBasi = Math.ceil(toplamOgrenci / siniflar.length);
   let telefon = 0;
   const ogrenciPlan = [];
@@ -576,11 +597,15 @@ async function kurumKur(OP, kurum, kurumSira) {
       guardian_phone: ogrenci.telefon,
     });
   }
-  await rpc("öğrenci içe aktarma", ADM, "import_students", {
-    p_organization_id: org,
-    p_rows: satirlar,
-    p_dry_run: false,
-  });
+  // İçe aktarma tek seferde en çok 500 satır alır (Excel ekranıyla aynı
+  // sınır); yük profilinin 1000 öğrencisi parçalara bölünür. Kardeşler ilk
+  // parçada olduğu için ortak veli aynı çağrıda eşleşir.
+  for (const parti of parcala(satirlar, 500))
+    await rpc("öğrenci içe aktarma", ADM, "import_students", {
+      p_organization_id: org,
+      p_rows: parti,
+      p_dry_run: false,
+    });
   const ogrList = await tablo(
     "öğrenci listesi",
     ADM,
@@ -716,7 +741,7 @@ async function kurumKur(OP, kurum, kurumSira) {
   // Yaklaşan deneme bu haftanın pazarında: "bu haftanın planı" her gün dolu.
   // Son geçmiş denemenin optik cevap kâğıtları da kurulur (sonuçlarla tutarlı)
   // ve girmeyenlerin bir kısmı "girmedi" diye işaretlenir.
-  const denemeGunleri = [-52, -42, -31, -21, -10, -3];
+  const denemeGunleri = denemeGunleriSec(PROFIL);
   const sonDenemeler = [];
   const girmeyenler = [];
   for (const sube of subeler) {
