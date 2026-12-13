@@ -54,6 +54,8 @@ export type NewStudentInput = {
   guardian: NewStudentGuardian;
   createStudentAccount: boolean;
   createGuardianAccount: boolean;
+  /** Öğrenci kaydının istemcide üretilen kimliği (R1b-2, çift kayıt engeli). */
+  studentId?: string;
 };
 
 export type NewStudentStep = {
@@ -115,6 +117,7 @@ export async function runNewStudentFlow(
     branchId: input.branchId,
     fullName,
     studentNumber: input.studentNumber?.trim() || undefined,
+    ...(input.studentId ? { id: input.studentId } : {}),
   });
   steps.push({ label: "Öğrenci kaydı oluşturuldu", ok: true });
 

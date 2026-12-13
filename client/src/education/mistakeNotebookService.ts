@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabaseClient";
 import { compareSheet } from "./answerSheetService";
+import { isOwnIdConflict } from "@/lib/submissionKey";
 
 /**
  * Yanlış soru defteri (ana plan 4.21, 2026-12-03; göç 20261207000000).
@@ -140,11 +141,14 @@ export async function addMistakeEntry(input: {
   organizationId: string;
   studentId: string;
   draft: MistakeDraft;
+  /** İstemcinin ürettiği kimlik (R1b-2, `lib/submissionKey.ts`). */
+  id?: string;
 }): Promise<string> {
   const { draft } = input;
   const { data, error } = await supabase
     .from("mistake_entries")
     .insert({
+      ...(input.id ? { id: input.id } : {}),
       organization_id: input.organizationId,
       student_id: input.studentId,
       subject_id: draft.subjectId,
@@ -158,6 +162,10 @@ export async function addMistakeEntry(input: {
       correct_answer: draft.source?.correctAnswer ?? null,
     })
     .select("id");
+  // Aynı kayıt yeniden gönderildi ve ilki yazılmıştı (R1b-2).
+  if (error && input.id && isOwnIdConflict(error, "mistake_entries")) {
+    return input.id;
+  }
   if (error) throw new Error(translateMistakeError(error), { cause: error });
   const id = (data as { id: string }[] | null)?.[0]?.id;
   // RLS sessizce sıfır satır döndürebilir; başarı sayılmaz (K-14).

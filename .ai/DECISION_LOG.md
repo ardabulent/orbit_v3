@@ -6335,3 +6335,10 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - **Her ekranın hata durumunu tek tek "eski veriyi göster"e çevirmek:** 117 yer; reddedildi, aynı kural tek yerde.
 - **Kopyasız kalmak (yalnız açık sekmedeki bellek):** sayfa yenilenince her şey gidiyordu; kesintinin en sık görüldüğü an tam o.
 - **`localStorage`:** eşzamanlı ve 5 MB sınırlı, ana iş parçacığını bloklar; IndexedDB seçildi.
+
+> **Sonradan ek (2026-12-13, R1b-2):** çift kayıt engeli kuruldu. Yeni kaydın kimliğini istemci üretir (`lib/submissionKey.ts`). Aynı içerik yeniden gönderilirse aynı kimlik kullanılır. İlk deneme yazılmışsa ikincisi birincil anahtara çarpar (`<tablo>_pkey`, 23505) ve "zaten kaydedildi" sayılır. Başka bir benzersizlik kuralına çarpmak, örneğin öğrenci numarası, yine hatadır.
+>
+> - **Kapsam:** öğrenci (yeni öğrenci akışı), deneme, ödev, duyuru ve yanlış defteri. Göç `20270131000000`, beş tablonun `id` sütununa `authenticated` için yalnız ekleme izni verir; güncelleme izni yoktur, RLS değişmez.
+> - **K-00 kuralı:** "yüke id konmaz" kuralı bir sütun yetkisinin sonucuydu. Bu beş tablo için bilerek değişti. İstemci id göndermezse davranış eskisi gibidir.
+> - **İçerik değişirse yeni kimlik üretilir.** İlk deneme aslında yazılmışsa iki kayıt olur; aynı kimliği korumak düzeltmeyi sessizce kaybettirirdi.
+> - **Kapsam dışı (sırada ayrı iş):** RPC ile yazılanlar. Ödeme planı (`save_payment_plan`) ve soru (`ask_question`) sunucu fonksiyonunda değişiklik ister. Taksit "ödendi" işareti ve yoklama zaten tekrarlanabilir (güncelleme/upsert).
