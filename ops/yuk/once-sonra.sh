@@ -6,6 +6,7 @@
 #   3. Yeni tanım uygulanır; hesaplar.json'daki BÜTÜN hesaplarda yeni ve eski
 #      sonuç karşılaştırılır. Tek fark varsa eski tanım geri konur, betik düşer.
 #   4. "Sonra" merdiveni koşulur.
+#   Klasör adlarında "merdiven" geçer: ozet.mjs yalnız onları basamaklara böler.
 #   5. Çıkışta (hata dahil) eski tanım geri konur, kopya silinir.
 #
 # Kullanım (sunucuda, /opt/orbit-yuk/orbit içinde):
@@ -47,7 +48,7 @@ geri_koy() {
 trap geri_koy EXIT
 
 # 2. Önce
-ORBIT_YUK_AD="$AD-once" bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven "$@"
+ORBIT_YUK_AD="$AD-merdiven-once" bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven "$@"
 
 # 3. Yeni tanım + eşdeğerlik (bütün hesaplar, tek psql oturumunda)
 sed "s/public\.${KISA}()/public.zz_eski_${KISA}()/" "$ORIJINAL" | psql_
@@ -82,5 +83,5 @@ SQL
 grep -q "SONUC .* fark=0" "$RAPOR" || { echo "[once-sonra] eşdeğer değil, sonra ölçümü yapılmadı" >&2; exit 1; }
 
 # 4. Sonra
-ORBIT_YUK_AD="$AD-sonra" bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven "$@"
-echo "[once-sonra] bitti: $CIKTI/$AD-once ve $CIKTI/$AD-sonra"
+ORBIT_YUK_AD="$AD-merdiven-sonra" bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven "$@"
+echo "[once-sonra] bitti: $CIKTI/$AD-merdiven-once ve $CIKTI/$AD-merdiven-sonra"
