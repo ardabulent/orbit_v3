@@ -38,6 +38,9 @@ dene L d5-havuz20 ESDEGER=0 PG_AYAR="jit=off" REST_HAVUZ=20
 dene L d6-havuz80 ESDEGER=0 PG_AYAR="jit=off" REST_HAVUZ=80
 # 7. Büyük boyutta C + JIT kapalı.
 dene M d7-M-jit ESDEGER=0 PG_AYAR="jit=off"
+# 8. Küçük sunucu (S) en iyi bileşimle: Zena'nın sunucusu ne kadar
+#    küçük olabilir? (kendi sunucumuzu boyutlamanın asıl girdisi)
+dene S d8-S-jit ESDEGER=0 PG_AYAR="jit=off"
 
 node "$DEPO/scripts/yuk/ozet.mjs" "$KOK/sonuclar" >"$KOK/sonuclar/ozet-gece.md" 2>&1
 # Bellek boşa dolmasın: test yığını durdurulur (veriler diskte kalır;
