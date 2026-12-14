@@ -28,7 +28,10 @@ case "$TUR" in
   M) ust=0-3 ust_bellek=8G db=0-3 db_bellek=infinity api=0-3 api_bellek=infinity pg_gb=8 havuz=30 ;;
   L) ust=0-5 ust_bellek=12G db=0-5 db_bellek=infinity api=0-5 api_bellek=infinity pg_gb=12 havuz=40 ;;
   I) ust=0-5 ust_bellek=12G db=0-2 db_bellek=6G api=3-5 api_bellek=6G pg_gb=6 havuz=30 ;;
-  *) printf '[tur] bilinmeyen tur: %s (S, M, L, I)\n' "$TUR" >&2; exit 1 ;;
+  # J (gece eklendi): iki sunucu, çekirdekler ölçülen yüke göre — I turunda
+  # işlemcinin ~%85'i veritabanındaydı. Veritabanı 5 çekirdek/10 GB, API 1/2.
+  J) ust=0-5 ust_bellek=12G db=0-4 db_bellek=10G api=5 api_bellek=2G pg_gb=10 havuz=40 ;;
+  *) printf '[tur] bilinmeyen tur: %s (S, M, L, I, J)\n' "$TUR" >&2; exit 1 ;;
 esac
 
 # Postgres'e düşen bellek: tek sunucuda makinenin tamamı paylaşılır, iki
