@@ -22,8 +22,10 @@ services:
 
   supavisor:
     cgroup_parent: orbit-yuk-api.slice
+    # Paketin başlangıç betiği (limits.sh) sınırı 100000'e çekmeye çalışır;
+    # sert sınır bunun altındaysa kap açılırken çöker ve yeniden başlar.
     ulimits:
-      nofile: { soft: 65536, hard: 65536 }
+      nofile: { soft: 100000, hard: 100000 }
     ports: !override
       - "127.0.0.1:15432:5432"
       - "127.0.0.1:16543:6543"
