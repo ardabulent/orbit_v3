@@ -22,6 +22,8 @@ services:
 
   supavisor:
     cgroup_parent: orbit-yuk-api.slice
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
     ports: !override
       - "127.0.0.1:15432:5432"
       - "127.0.0.1:16543:6543"
@@ -42,9 +44,14 @@ services:
     environment:
       # PostgREST'in veritabanı bağlantı havuzu; tura göre `tur.sh` yazar.
       PGRST_DB_POOL: ${ORBIT_YUK_REST_HAVUZ:-20}
+    # Paketin varsayılanı 1024 açık dosya; 700 kişilik yükte PostgREST
+    # "No file descriptors available" verdi (T2 gece, L turu). M3 için de geçerli.
+    ulimits: &dosya_siniri
+      nofile: { soft: 65536, hard: 65536 }
 
   realtime:
     cgroup_parent: orbit-yuk-api.slice
+    ulimits: *dosya_siniri
 
   storage:
     cgroup_parent: orbit-yuk-api.slice
