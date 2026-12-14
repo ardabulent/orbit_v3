@@ -11,7 +11,21 @@
 #
 # Kullanım (sunucuda, /opt/orbit-yuk/orbit içinde):
 #   bash ops/yuk/deney/c.sh <tur> <t3a1.sql> [kos.sh argümanları]
+#
+# Gece kuyruğu için ayarlar (ortam değişkeni; hepsi çıkışta geri alınır):
+#   AD=c                 sonuç klasörlerinin ön eki (<AD>-merdiven, ...)
+#   KATMAN_KIP=1         0: katman açılmaz, istekler doğrudan kapıya gider
+#   ISTEMCI=1            0: uygulama tarafı tekrar atlama kapalı
+#   ESDEGER=1            0: doğruluk sınaması atlanır (aynı kodun tekrarı)
+#   PG_AYAR=""           ör. "jit=off;random_page_cost=1.1" (ALTER SYSTEM)
+#   REST_HAVUZ=""        ör. 80: PostgREST havuzu bu koşu için
 set -euo pipefail
+AD="${AD:-c}"
+KATMAN_KIP="${KATMAN_KIP:-1}"
+ISTEMCI="${ISTEMCI:-1}"
+ESDEGER="${ESDEGER:-1}"
+PG_AYAR="${PG_AYAR:-}"
+REST_HAVUZ="${REST_HAVUZ:-}"
 
 TUR="${1:?tur}"
 T3A1="${2:?T3a-1 göç dosyası}"
@@ -25,7 +39,7 @@ psql_() { docker exec -i supabase-db psql -U supabase_admin -d postgres -qtA -v 
 # shellcheck source=/dev/null
 source "$KOK/ortam.sh"
 
-ORIJINAL="$CIKTI/c-orijinal.sql"
+ORIJINAL="$CIKTI/$AD-orijinal.sql"
 : >"$ORIJINAL"
 for imza in "public.current_user_visible_class_ids()" "public.current_user_teaching_class_ids()" \
   "public.homework_completion_counts(uuid[])" "public.class_staff_names(uuid[])" "public.online_lessons(uuid[])"; do
@@ -34,8 +48,16 @@ for imza in "public.current_user_visible_class_ids()" "public.current_user_teach
 done
 GERI_KAYIT=""
 geri_koy() {
-  docker logs supabase-katman >"$CIKTI/c-katman.log" 2>&1 || true
+  docker logs supabase-katman >"$CIKTI/$AD-katman.log" 2>&1 || true
   docker rm -f supabase-katman >/dev/null 2>&1 || true
+  if [ -n "$PG_AYAR" ]; then
+    IFS=';' read -ra ayarlar <<<"$PG_AYAR"
+    for a in "${ayarlar[@]}"; do psql_ -c "alter system reset ${a%%=*}"; done
+    psql_ -c "select pg_reload_conf()" >/dev/null
+  fi
+  if [ -n "$REST_HAVUZ" ]; then
+    (cd "$SB" && docker compose up -d rest >/dev/null 2>&1) || true
+  fi
   [ -n "$GERI_KAYIT" ] && psql_ -c "update public.class_enrollments set archived_at = null where id = '$GERI_KAYIT'" || true
   psql_ <"$DEPO/ops/yuk/deney/c-geri.sql"
   psql_ <"$ORIJINAL"
@@ -46,7 +68,22 @@ trap geri_koy EXIT
 psql_ <"$T3A1"
 psql_ <"$DEPO/ops/yuk/deney/b-tek-yetki.sql"
 psql_ <"$DEPO/ops/yuk/deney/c-katman.sql"
+if [ -n "$PG_AYAR" ]; then
+  IFS=';' read -ra ayarlar <<<"$PG_AYAR"
+  for a in "${ayarlar[@]}"; do psql_ -c "alter system set ${a%%=*} = '${a#*=}'"; done
+  psql_ -c "select pg_reload_conf()" >/dev/null
+  psql_ -c "select name || ' = ' || setting from pg_settings where source = 'configuration file' and name in ($(printf "'%s'," "${ayarlar[@]%%=*}" | sed 's/,$//'))" | tee "$CIKTI/$AD-pg-ayar.txt"
+fi
+if [ -n "$REST_HAVUZ" ]; then
+  (cd "$SB" && ORBIT_YUK_REST_HAVUZ="$REST_HAVUZ" docker compose up -d rest >/dev/null 2>&1)
+  for _ in $(seq 1 30); do
+    curl -s -o /dev/null -w '%{http_code}' "$API_URL/rest/v1/" -H "apikey: $ANON_KEY" | grep -q 200 && break
+    sleep 2
+  done
+  docker exec supabase-rest env | grep PGRST_DB_POOL | tee "$CIKTI/$AD-havuz.txt"
+fi
 
+if [ "$KATMAN_KIP" = 1 ]; then
 SIFRE_PG="$(grep '^POSTGRES_PASSWORD=' "$SB/.env" | cut -d= -f2-)"
 docker rm -f supabase-katman >/dev/null 2>&1 || true
 docker run -d --name supabase-katman --network supabase_default \
@@ -63,7 +100,9 @@ docker logs supabase-katman 2>&1 | tail -3
 docker logs supabase-katman 2>&1 | grep -q "ısıtıldı" || { echo "[c] katman ısınmadı" >&2; exit 1; }
 
 export KATMAN=http://127.0.0.1:18100 HESAPLAR="$KOK/veri/hesaplar.json" KAYIT="$KOK/veri/kayit.json"
-RAPOR="$CIKTI/c-esdegerlik.txt"
+fi
+if [ "$KATMAN_KIP" = 1 ] && [ "$ESDEGER" = 1 ]; then
+RAPOR="$CIKTI/$AD-esdegerlik.txt"
 node "$DEPO/ops/yuk/deney/katman-esdeger.mjs" 15 bos,dolu | tee "$RAPOR"
 
 # Değişiklik: ilk yöneticinin kurumunda, ısıtılan bir ödevin sınıfından bir
@@ -81,9 +120,14 @@ psql_ -c "update public.class_enrollments set archived_at = null where id = '$GE
 GERI_KAYIT=""
 node "$DEPO/ops/yuk/deney/katman-esdeger.mjs" 3 geri | tee -a "$RAPOR"
 [ "$(grep -c 'fark=0' "$RAPOR")" = 3 ] || { echo "[c] katman doğrudan istekle aynı yanıtı vermiyor, ölçüm yapılmadı" >&2; exit 1; }
+fi
 
-curl -s "$KATMAN/durum" >"$CIKTI/c-durum-once.json"
-ORBIT_YUK_AD=c-isinma bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven MERDIVEN=25 BASAMAK=2m ZAMAN_ASIMI=60s KATMAN="$KATMAN" ISTEMCI_ONBELLEK=1
-ORBIT_YUK_AD=c-merdiven bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven "$@" KATMAN="$KATMAN" ISTEMCI_ONBELLEK=1
-curl -s "$KATMAN/durum" >"$CIKTI/c-durum-sonra.json"
-echo "[c] bitti: $CIKTI/c-merdiven"
+ek=(ISTEMCI_ONBELLEK="$ISTEMCI")
+if [ "$KATMAN_KIP" = 1 ]; then
+  ek+=(KATMAN="$KATMAN")
+  curl -s "$KATMAN/durum" >"$CIKTI/$AD-durum-once.json"
+fi
+ORBIT_YUK_AD="$AD-isinma" bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven MERDIVEN=25 BASAMAK=2m ZAMAN_ASIMI=60s "${ek[@]}"
+ORBIT_YUK_AD="$AD-merdiven" bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven "$@" "${ek[@]}"
+[ "$KATMAN_KIP" = 1 ] && curl -s "$KATMAN/durum" >"$CIKTI/$AD-durum-sonra.json"
+echo "[c] bitti: $CIKTI/$AD-merdiven"
