@@ -25,10 +25,14 @@ dene() { # <tur> <ad> [AYAR=değer ...]
   fi
 }
 
+# 0. C yeniden (ilk koşuda doğruluk betiği başlık sınırına takıldı, ölçüm
+#    yapılmadan geri alındı). Doğruluk sınaması dahil.
+dene L c2
 # 1. Uygulama tarafı tekrar atlama tek başına (katman yok): T3c'nin payı.
 dene L d1-istemci KATMAN_KIP=0 ISTEMCI=1
 # 2. Katman tek başına (uygulama tekrarları atlamıyor): katmanın payı.
 dene L d2-katman KATMAN_KIP=1 ISTEMCI=0 ESDEGER=0
+dene M c2
 # 3. C + JIT kapalı (kısa sorgularda derleme maliyeti).
 dene L d3-jit ESDEGER=0 PG_AYAR="jit=off"
 # 4. C + JIT kapalı + SSD'ye uygun rastgele okuma maliyeti.
