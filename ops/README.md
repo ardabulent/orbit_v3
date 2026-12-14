@@ -181,6 +181,7 @@ Burada yalnız **adlar** yazar, değerler asla.
 | Anahtar yenileme                                   | `ops/anahtar-yenileme.md`       |
 | Yeni bir kurumu açmak                              | `ops/acilis.md`                 |
 | Ortak sunucunun ikinci kullanıcısı için kurallar   | `ops/ortak-sunucu-yonergesi.md` |
+| Yük testi (T2): kurulum, senaryolar, ölçüt         | `ops/yuk/README.md`             |
 | Hangi parça düşerse ne olur?                       | `.ai/ALTYAPI.md`                |
 | Panelde ne ayarlı?                                 | `.ai/PLATFORM_SETTINGS.md`      |
 | Neden böyle karar verildi?                         | `.ai/DECISION_LOG.md`           |
