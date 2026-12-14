@@ -32,6 +32,8 @@ for dosya in hesaplar.json kayit.json; do
   [ -f "$KOK/veri/$dosya" ] || { printf '[koş] %s yok (tohumla.sh, kaydet.sh)\n' "$dosya" >&2; exit 1; }
 done
 
+# Koşu ayarları özet için saklanır (ör. MERDIVEN=25,50,...).
+printf '%s\n' "$@" >"$CIKTI/ayar.txt"
 ek=()
 for atama in "$@"; do ek+=(-e "$atama"); done
 

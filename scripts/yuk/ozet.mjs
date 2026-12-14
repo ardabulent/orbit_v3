@@ -42,7 +42,7 @@ const klasorler = yol =>
  * CSV açılınca yarım gigabaytı geçer: satır satır akışla okunur. Koşu
  * sürerken dosya yarımdır; yarım sıkıştırma da okunur (SYNC_FLUSH).
  */
-async function merdivenBasamaklari(klasor, kisiler) {
+async function merdivenBasamaklari(klasor, kisiler, basamakSn = 300) {
   const dosya = join(klasor, "k6.csv.gz");
   if (!existsSync(dosya)) return null;
   const akis = createReadStream(dosya).pipe(
@@ -68,7 +68,7 @@ async function merdivenBasamaklari(klasor, kisiler) {
     ilk = Math.min(ilk, t);
     kayitlar.push({ ad: alan[ad], t, d: Number(alan[deger]) });
   }
-  return basamakPencereleri(kisiler).map(p => {
+  return basamakPencereleri(kisiler, basamakSn).map(p => {
     const icinde = kayitlar.filter(
       k => k.t - ilk >= p.bas && k.t - ilk < p.bit
     );
@@ -103,10 +103,20 @@ for (const tur of klasorler(KOK)) {
       oku(join(klasor, "sunucu-ozet.json"))
     );
     cikti.push(`### ${senaryo}: ${hukum(satirlar)}`, "", tablo(satirlar), "");
-    if (senaryo === "merdiven") {
+    if (senaryo.includes("merdiven")) {
+      // Basamaklar koşunun kendi ayarından (kos.sh ayar.txt), yoksa varsayılan.
+      const ayarMetni = existsSync(join(klasor, "ayar.txt"))
+        ? readFileSync(join(klasor, "ayar.txt"), "utf8")
+        : "";
+      const merdiven =
+        /MERDIVEN=([\d,]+)/.exec(ayarMetni)?.[1] ??
+        process.env.MERDIVEN ??
+        "100,300,500,700,1000";
+      const basamakDk = Number(/BASAMAK=(\d+)m/.exec(ayarMetni)?.[1] ?? 5);
       const basamaklar = await merdivenBasamaklari(
         klasor,
-        (process.env.MERDIVEN || "100,300,500,700,1000").split(",").map(Number)
+        merdiven.split(",").map(Number),
+        basamakDk * 60
       );
       if (basamaklar) {
         const { sonGecen, ilkKalan } = dirsek(basamaklar);
