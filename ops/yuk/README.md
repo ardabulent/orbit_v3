@@ -119,3 +119,11 @@ Kurallar `scripts/yuk/ozetKurallari.mjs`'de; testleri `supabase/tests/deployment
 - **Kullanıcı davranışı tahmindir.** Karma ve düşünme süresi bilerek ağır seçildi.
 - **Zamanlanmış işler kapalı.** `kur.sh` `pg_cron` işlerini durdurur (gece temizliği, haftalık rapor ölçümü bozmasın). "kotu" senaryosu yedeği kendisi başlatır.
 - **Kayıt kurulumun kendisinde alınır.** Kimlikler o veritabanına özgüdür; `sil.sh` sonrası yeniden kurulursa `kaydet.sh` de yeniden koşulur.
+
+## Önce/sonra ölçümü (T3a)
+
+Bir yetki fonksiyonunun yeni tanımını test kurulumunda dener:
+`bash ops/yuk/once-sonra.sh <tur> '<fonksiyon()>' <yeni.sql> <ad> [kos.sh argümanları]`.
+Önce bugünkü tanımla merdiven koşar. Sonra yeni tanımı uygular, `hesaplar.json`'daki
+**bütün** hesaplarda eski ve yeni sonucu karşılaştırır (tek fark işi durdurur) ve
+merdiveni yeniden koşar. Çıkışta eski tanımı geri koyar. Depodaki ürün kodu değişmez.
