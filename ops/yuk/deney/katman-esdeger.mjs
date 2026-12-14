@@ -10,6 +10,19 @@
 // Kullanım (sunucuda): node ops/yuk/deney/katman-esdeger.mjs <N> [tur adları, virgülle]
 // Ortam: API_URL, ANON_KEY, ORBIT_YEREL_SIFRE, KATMAN, HESAPLAR, KAYIT
 import { copyFileSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+
+// PostgREST'in bazı yanıtlarının başlıkları Node'un varsayılan 16 KB
+// sınırını aşıyor (UND_ERR_HEADERS_OVERFLOW). Sınır yükseltilerek kendini
+// yeniden başlatır.
+if (!process.execArgv.some(a => a.startsWith("--max-http-header-size"))) {
+  const r = spawnSync(
+    process.execPath,
+    ["--max-http-header-size=1048576", ...process.argv.slice(1)],
+    { stdio: "inherit" }
+  );
+  process.exit(r.status ?? 1);
+}
 import { pathToFileURL } from "node:url";
 
 const N = Number(process.argv[2] ?? "15");
