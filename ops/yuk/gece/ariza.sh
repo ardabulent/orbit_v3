@@ -12,15 +12,21 @@
 # devam ettiği için azalma = kayıp).
 #
 # Çıktı: $KOK/sonuclar/<tur>/ariza/ (olaylar.log, sayim-once/sonra.txt, k6)
-# Kullanım (sunucuda): bash ops/yuk/gece/ariza.sh <tur>
+# Kullanım (sunucuda): bash ops/yuk/gece/ariza.sh <tur> [senaryo] [AD=değer ...]
+#   ör. bash ops/yuk/gece/ariza.sh M yazma SURE=13m
+# Gece notu: 500 kişilik merdiven M'yi baştan boğdu (M 100 kişide kırılır);
+# toparlanma süresi yükü ölçtü. Arıza, sistemin kaldırdığı yükte ölçülmeli.
 set -euo pipefail
 
 TUR="${1:?tur}"
+SENARYO="${2:-merdiven}"
+shift $(($# >= 2 ? 2 : 1))
+[ "$SENARYO" = merdiven ] && [ $# -eq 0 ] && set -- MERDIVEN=500 BASAMAK=13m
 KOK="${ORBIT_YUK_KOK:-/opt/orbit-yuk}"
 DEPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 # shellcheck source=/dev/null
 source "$KOK/ortam.sh"
-CIKTI="$KOK/sonuclar/$TUR/ariza"
+CIKTI="$KOK/sonuclar/$TUR/ariza-$SENARYO"
 mkdir -p "$CIKTI"
 OLAY="$CIKTI/olaylar.log"
 : >"$OLAY"
@@ -71,9 +77,21 @@ say >"$CIKTI/sayim-once.txt"
 ) &
 vurucu=$!
 
-ORBIT_YUK_AD=ariza bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven MERDIVEN=500 BASAMAK=13m || true
+ORBIT_YUK_AD="ariza-$SENARYO" bash "$DEPO/ops/yuk/kos.sh" "$TUR" "$SENARYO" "$@" || true
 wait "$vurucu" || true
 sleep 20
 say >"$CIKTI/sayim-sonra.txt"
 olay "SAYIM önce→sonra"
 paste "$CIKTI/sayim-once.txt" "$CIKTI/sayim-sonra.txt" | tee -a "$OLAY"
+
+# Çöküş sonrası dizin bütünlüğü (amcheck, salt okur): yazılan tabloların
+# birincil anahtar ve öğrenci dizinleri.
+olay "DİZİN DENETİMİ"
+docker exec -i supabase-db psql -U supabase_admin -d postgres -qtA <<'SQL' 2>&1 | tee -a "$OLAY"
+create extension if not exists amcheck;
+select c.relname, bt_index_check(c.oid, true) is not null as tamam
+  from pg_index i join pg_class c on c.oid = i.indexrelid
+ where i.indrelid in ('public.attendance_records'::regclass, 'public.attendance_sessions'::regclass,
+                      'public.homework_submissions'::regclass, 'public.students'::regclass)
+ order by 1;
+SQL
