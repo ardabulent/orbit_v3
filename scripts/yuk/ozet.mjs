@@ -63,7 +63,12 @@ async function merdivenBasamaklari(klasor, kisiler, basamakSn = 300) {
       );
       continue;
     }
-    if (alan[ad] !== "okuma_suresi" && alan[ad] !== "hata_orani") continue;
+    if (
+      alan[ad] !== "okuma_suresi" &&
+      alan[ad] !== "hata_orani" &&
+      alan[ad] !== "sekme_suresi"
+    )
+      continue;
     const t = Number(alan[zaman]);
     ilk = Math.min(ilk, t);
     kayitlar.push({ ad: alan[ad], t, d: Number(alan[deger]) });
@@ -74,9 +79,14 @@ async function merdivenBasamaklari(klasor, kisiler, basamakSn = 300) {
     );
     const okuma = icinde.filter(k => k.ad === "okuma_suresi").map(k => k.d);
     const hatalar = icinde.filter(k => k.ad === "hata_orani");
+    const sekme = icinde.filter(k => k.ad === "sekme_suresi").map(k => k.d);
     return {
       kisi: p.kisi,
       okumaP95: yuzdelik(okuma, 95),
+      // Ekranın (sekmenin) bütün istekleriyle açılma süresi. API katmanı
+      // deneyinde (T3 C) karşılaştırma bu ölçüyle yapılır: orada bir sekme
+      // tek paket isteğidir, "okuma" süresi paket süresidir.
+      sekmeP95: yuzdelik(sekme, 95),
       hataOrani: hatalar.length
         ? hatalar.reduce((n, k) => n + k.d, 0) / hatalar.length
         : 0,
@@ -121,11 +131,11 @@ for (const tur of klasorler(KOK)) {
       if (basamaklar) {
         const { sonGecen, ilkKalan } = dirsek(basamaklar);
         cikti.push(
-          "| Kişi | Okuma p95 | Hata |",
-          "| ---- | --------- | ---- |",
+          "| Kişi | Okuma p95 | Ekran p95 | Hata |",
+          "| ---- | --------- | --------- | ---- |",
           ...basamaklar.map(
             b =>
-              `| ${b.kisi} | ${b.okumaP95 === null ? "—" : `${Math.round(b.okumaP95)} ms`} | %${(b.hataOrani * 100).toFixed(2)} |`
+              `| ${b.kisi} | ${b.okumaP95 === null ? "—" : `${Math.round(b.okumaP95)} ms`} | ${b.sekmeP95 === null ? "—" : `${Math.round(b.sekmeP95)} ms`} | %${(b.hataOrani * 100).toFixed(2)} |`
           ),
           "",
           `Dirsek: son geçen basamak **${sonGecen ?? "yok"}**, ilk kalan **${ilkKalan ?? "yok"}**.`,

@@ -7,16 +7,22 @@
 // Yük yokken koşulur; aradaki yazma yanıtları değiştirmesin diye yazma
 // istekleri (rapor, işaretleme) karşılaştırmaya girmez ve gönderilmez.
 //
-// Kullanım (sunucuda): node ops/yuk/deney/katman-esdeger.mjs <N>
+// Kullanım (sunucuda): node ops/yuk/deney/katman-esdeger.mjs <N> [tur adları, virgülle]
 // Ortam: API_URL, ANON_KEY, ORBIT_YEREL_SIFRE, KATMAN, HESAPLAR, KAYIT
 import { copyFileSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const N = Number(process.argv[2] ?? "15");
-const { API_URL, ANON_KEY, ORBIT_YEREL_SIFRE, KATMAN, HESAPLAR, KAYIT } = process.env;
+const { API_URL, ANON_KEY, ORBIT_YEREL_SIFRE, KATMAN, HESAPLAR, KAYIT } =
+  process.env;
 const DEPO = new URL("../../../", import.meta.url);
-copyFileSync(new URL("supabase/perf/yuk/yerine.js", DEPO), "/tmp/yerine-esdeger.mjs");
-const { istekTuru, kimlikleriDegistir } = await import(pathToFileURL("/tmp/yerine-esdeger.mjs").href);
+copyFileSync(
+  new URL("supabase/perf/yuk/yerine.js", DEPO),
+  "/tmp/yerine-esdeger.mjs"
+);
+const { istekTuru, kimlikleriDegistir } = await import(
+  pathToFileURL("/tmp/yerine-esdeger.mjs").href
+);
 
 const hesaplar = JSON.parse(readFileSync(HESAPLAR, "utf8"));
 const kayit = JSON.parse(readFileSync(KAYIT, "utf8")).roller;
@@ -24,8 +30,15 @@ const kayit = JSON.parse(readFileSync(KAYIT, "utf8")).roller;
 async function giris(hesap) {
   const y = await fetch(`${API_URL}/auth/v1/token?grant_type=password`, {
     method: "POST",
-    headers: { apikey: ANON_KEY, "content-type": "application/json", "X-Yuk-Istemci": hesap.no },
-    body: JSON.stringify({ email: `${hesap.no}@orbit.invalid`, password: ORBIT_YEREL_SIFRE }),
+    headers: {
+      apikey: ANON_KEY,
+      "content-type": "application/json",
+      "X-Yuk-Istemci": hesap.no,
+    },
+    body: JSON.stringify({
+      email: `${hesap.no}@orbit.invalid`,
+      password: ORBIT_YEREL_SIFRE,
+    }),
   });
   if (!y.ok) throw new Error(`giriş ${y.status} ${hesap.rol}`);
   return (await y.json()).access_token;
@@ -34,7 +47,8 @@ async function giris(hesap) {
 function duzenle(govde) {
   try {
     const v = JSON.parse(govde);
-    if (Array.isArray(v)) return JSON.stringify(v.map(x => JSON.stringify(x)).sort());
+    if (Array.isArray(v))
+      return JSON.stringify(v.map(x => JSON.stringify(x)).sort());
     return JSON.stringify(v);
   } catch {
     return govde;
@@ -65,18 +79,22 @@ async function tur(adi) {
           istekler.map(async i => {
             const y = await fetch(API_URL + i.yol, {
               method: i.yontem,
-              headers: { ...baslik, ...(i.govde ? { "content-type": "application/json" } : {}) },
+              headers: {
+                ...baslik,
+                ...(i.govde ? { "content-type": "application/json" } : {}),
+              },
               body: i.govde ?? undefined,
             });
             return { durum: y.status, govde: await y.text() };
-          }),
+          })
         );
         const p = await fetch(`${KATMAN}/paket/v1`, {
           method: "POST",
           headers: { ...baslik, "content-type": "application/json" },
           body: JSON.stringify({ istekler }),
         });
-        if (p.status !== 200) throw new Error(`paket ${p.status}: ${await p.text()}`);
+        if (p.status !== 200)
+          throw new Error(`paket ${p.status}: ${await p.text()}`);
         const { yanitlar } = await p.json();
         istekler.forEach((i, n) => {
           toplam++;
@@ -85,7 +103,9 @@ async function tur(adi) {
           if (a.durum !== b.durum || duzenle(a.govde) !== duzenle(b.govde)) {
             fark++;
             if (farklar.length < 20)
-              farklar.push(`${adi} ${rol} ${sekme.ad} ${i.yontem} ${i.yol.split("?")[0]} ${a.durum}/${b.durum}`);
+              farklar.push(
+                `${adi} ${rol} ${sekme.ad} ${i.yontem} ${i.yol.split("?")[0]} ${a.durum}/${b.durum}`
+              );
           }
         });
       }
@@ -93,8 +113,7 @@ async function tur(adi) {
   }
 }
 
-await tur("bos");
-await tur("dolu");
+for (const ad of (process.argv[3] ?? "bos,dolu").split(",")) await tur(ad);
 for (const f of farklar) console.log("FARK", f);
 console.log(`SONUC alt_istek=${toplam} fark=${fark}`);
 const durum = await (await fetch(`${KATMAN}/durum`)).json();
