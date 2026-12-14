@@ -1,3 +1,8 @@
+-- GERİ ALMA:
+--   `public.current_user_visible_class_ids()`'yi 20261027000000'deki tanımıyla
+--   (create or replace, aynı imza) yeniden kur. Yetkiler create or replace ile
+--   korunur; tablo ve veri değişmez.
+--
 -- Görülen sınıflar tek sorguda (T3a-1, 2026-12-14).
 --
 -- T2 yük testi (ops/yuk/sonuc-2026-12-14.md): neredeyse her okuma kuralı bu
