@@ -56,6 +56,8 @@ fi
 
 # Postgres ayarı yeniden başlatma ister; havuz değişikliği kapsayıcıyı
 # yeniden yaratır. Ardından hepsi baştan başlar ki bağlantılar tazelensin.
+# Depodaki katmanın güncel hâli (gece eklenen ayarlar dahil) her turda kopyalanır.
+cp "$(cd "$(dirname "$0")" && pwd)/docker-compose.yuk.yml" "$SB/docker-compose.yuk.yml"
 (cd "$SB" && docker compose up -d && docker compose restart)
 # Hazır olma: servis anahtarıyla gerçek bir tablo sorgusu (PostgREST'in kök
 # adresi anonim anahtara 403 döner).
