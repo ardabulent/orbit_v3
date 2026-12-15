@@ -45,7 +45,18 @@ export const olcu = {
   sekme: new Trend("sekme_suresi", true),
   yayin: new Trend("yayin_ulasma", true),
   hata: new Rate("hata_orani"),
+  // T3 ek senaryoları: giriş/yenilemede sınır reddi (429) ayrı sayılır.
+  sinir: new Rate("sinir_reddi"),
+  yenileme: new Trend("yenileme_suresi", true),
 };
+
+// Paylaşılan IP taklidi (T3, ortakip/yenileme senaryoları). Giriş sınırı
+// `X-Yuk-Istemci` başlığına göre sayılır; null ise her hesap kendi "IP"si,
+// doluysa aynı değeri taşıyanlar tek ağdan (ör. dershane wifi'si) girer.
+let ipGrubu = null;
+export function ipGrubuAyarla(deger) {
+  ipGrubu = deger;
+}
 
 /** Düşünme süresi: gerçek kullanımın yarısı, 2–5 sn. */
 export function dusun(alt = 2, ust = 5) {
@@ -85,12 +96,19 @@ export function rolKaydi(rol) {
 const ortakBaslik = hesap => ({
   apikey: ANON,
   "Content-Type": "application/json",
-  // Giriş sınırı kişi başına işlesin (docker-compose.yuk.yml).
-  "X-Yuk-Istemci": hesap.no,
+  // Giriş sınırı kişi başına işlesin (docker-compose.yuk.yml); ortak IP
+  // senaryolarında grup başına.
+  "X-Yuk-Istemci": ipGrubu ?? hesap.no,
 });
 
 /** Gerçek şifreyle giriş; erişim jetonunu ya da null döndürür. */
 export function giris(hesap) {
+  const sonuc = girisTam(hesap);
+  return sonuc ? sonuc.erisim : null;
+}
+
+/** Giriş; { erisim, yenileme } ya da null. 429 `sinir_reddi`ne de yazılır. */
+export function girisTam(hesap) {
   const yanit = http.post(
     `${API}/auth/v1/token?grant_type=password`,
     JSON.stringify({ email: `${hesap.no}@orbit.invalid`, password: SIFRE }),
@@ -103,7 +121,31 @@ export function giris(hesap) {
   olcu.giris.add(yanit.timings.duration);
   const tamam = yanit.status === 200;
   olcu.hata.add(!tamam, { islem: "giris" });
-  return tamam ? yanit.json("access_token") : null;
+  olcu.sinir.add(yanit.status === 429, { islem: "giris" });
+  return tamam
+    ? {
+        erisim: yanit.json("access_token"),
+        yenileme: yanit.json("refresh_token"),
+      }
+    : null;
+}
+
+/** Jeton yenileme (uygulama ~55. dakikada kendiliğinden yapar). */
+export function jetonYenile(hesap, yenilemeJetonu) {
+  const yanit = http.post(
+    `${API}/auth/v1/token?grant_type=refresh_token`,
+    JSON.stringify({ refresh_token: yenilemeJetonu }),
+    {
+      headers: ortakBaslik(hesap),
+      tags: { islem: "yenileme" },
+      timeout: ZAMAN_ASIMI,
+    }
+  );
+  olcu.yenileme.add(yanit.timings.duration);
+  const tamam = yanit.status === 200;
+  olcu.hata.add(!tamam, { islem: "yenileme" });
+  olcu.sinir.add(yanit.status === 429, { islem: "yenileme" });
+  return tamam;
 }
 
 /**
