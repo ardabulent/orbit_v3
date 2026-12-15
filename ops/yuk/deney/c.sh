@@ -80,7 +80,9 @@ if [ -n "$REST_HAVUZ" ]; then
     curl -s -o /dev/null -w '%{http_code}' "$API_URL/rest/v1/" -H "apikey: $ANON_KEY" | grep -q 200 && break
     sleep 2
   done
-  docker exec supabase-rest env | grep PGRST_DB_POOL | tee "$CIKTI/$AD-havuz.txt"
+  # PostgREST kabında `env` yok; ayar kabın tanımından okunur.
+  docker inspect supabase-rest --format '{{range .Config.Env}}{{println .}}{{end}}' \
+    | grep '^PGRST_DB_POOL=' | tee "$CIKTI/$AD-havuz.txt"
 fi
 
 if [ "$KATMAN_KIP" = 1 ]; then
