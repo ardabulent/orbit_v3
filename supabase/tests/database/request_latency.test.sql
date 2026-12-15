@@ -1,8 +1,8 @@
 -- Yanıt süresi sayım çizelgesi (A3d, 2026-12-05).
 --
---  1  Paket saat ve işlem başına tek satıra yazılır.
+--  1  Paket saat ve işlem başına toplanır (T3a-6'dan beri 16 paya bölünmüş).
 --  2  Kişi başına 4 dakikada bir: ikinci paket düşer.
---  3  Başka kişinin paketi aynı satıra eklenir (toplanır).
+--  3  Aynı işlem, kişinin payı başına tek satır (iki kişi en çok iki satır).
 --  4  Biçimi bozuk işlem adı yazılmaz.
 --  5  Altı olmayan aralık listesi yazılmaz.
 --  6  Oturumsuz çağrı hiçbir şey yazmaz.
@@ -15,11 +15,17 @@
 -- 13  Özet yavaşlayanları taşır.
 -- 14  Yeni hata yokken yavaşlayan varsa tetikleyici boş dönmez.
 -- 15  Tablolar dışarıya kapalı.
+-- 16  Satır yazanın payına düşer (kimlikten 0–15).
+-- 17  Aynı pakette tekrar eden ad tek satırda toplanır (tek deyimde iki kez
+--     yazılamaz hatası yok).
+-- 18  Saat başına 200 işlem adı sınırı korunur; var olan ad yine yazılır.
+-- 19  Eski gövdenin kabul ettiği biçimler aynen kabul edilir (boş sayı = 0,
+--     eksi = 0, 10000 üstü kırpılır); kesirli sayılı parça atlanır.
 
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(19);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at, updated_at)
 values
@@ -56,16 +62,21 @@ reset role;
 
 -- 1, 2, 3
 select is(
-  (select buckets from public.request_latency_hourly
+  (select array[sum(buckets[1]), sum(buckets[2]), sum(buckets[3]),
+                sum(buckets[4]), sum(buckets[5]), sum(buckets[6])]::integer[]
+     from public.request_latency_hourly
     where hour = date_trunc('hour', now()) and operation = 'rpc/save_homework'),
   array[11, 6, 3, 2, 1, 1],
-  'one row per hour and operation; the early second packet is dropped, another person adds up');
+  'counted per hour and operation; the early second packet is dropped, another person adds up');
 select is(
   (select count(*)::int from public.request_latency_hourly where operation = 'tablo/students (GET)'),
   1, 'a well-formed table read is counted');
 select is(
   (select count(*)::int from public.request_latency_hourly where operation = 'rpc/save_homework'),
-  1, 'the same operation stays one row');
+  (select count(distinct abs(hashtextextended(u::text, 0)) % 16)::int
+     from unnest(array['ad300000-0000-0000-0000-0000000ad301',
+                       'ad300000-0000-0000-0000-0000000ad302']::uuid[]) as u),
+  'the same operation stays one row per shard');
 
 -- 4, 5, 6
 select is(
@@ -142,6 +153,56 @@ select ok(
   and not has_table_privilege('anon', 'public.request_latency_hourly', 'select')
   and not has_table_privilege('authenticated', 'public.request_latency_senders', 'select'),
   'the tables are closed to clients');
+
+-- 16
+select is(
+  (select shard::int from public.request_latency_hourly where operation = 'tablo/students (GET)'),
+  (abs(hashtextextended('ad300000-0000-0000-0000-0000000ad301', 0)) % 16)::int,
+  'a row lands in the shard of the person who wrote it');
+
+-- 17, 18, 19: üçüncü kişi, bu saat temiz.
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at, updated_at)
+values ('ad300000-0000-0000-0000-0000000ad303', '00000000-0000-0000-0000-000000000000',
+        'authenticated', 'authenticated', 'hiz-uc@example.test', '', now(), now());
+delete from public.request_latency_hourly where hour = date_trunc('hour', now());
+-- 199 uydurma ad bu saati doldurur (bir yer kalır).
+insert into public.request_latency_hourly (hour, operation, buckets)
+select date_trunc('hour', now()), 'rpc/dolgu_' || n, array[1, 0, 0, 0, 0, 0]
+from generate_series(1, 199) as n;
+insert into public.request_latency_hourly (hour, operation, buckets)
+values (date_trunc('hour', now()), 'rpc/zaten_var', array[1, 0, 0, 0, 0, 0]);
+-- Şimdi 200 ad var; "rpc/yeni_*" yazılamaz, "rpc/zaten_var" yazılır.
+delete from public.request_latency_hourly where operation in ('rpc/dolgu_1', 'rpc/dolgu_2');
+-- 198 ad: iki yer var. Paketteki yeni adlar sırasıyla rpc/bicim, rpc/tekrar,
+-- rpc/yeni_b (rpc/kesirli geçersiz): ilk ikisi girer, rpc/yeni_b girmez.
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'ad300000-0000-0000-0000-0000000ad303', true);
+select public.report_request_latency('[
+  {"operation": "rpc/tekrar", "buckets": [1, 0, 0, 0, 0, 0]},
+  {"operation": "rpc/tekrar", "buckets": [2, 1, 0, 0, 0, 0]},
+  {"operation": "rpc/zaten_var", "buckets": [5, 0, 0, 0, 0, 0]},
+  {"operation": "rpc/yeni_b", "buckets": [1, 0, 0, 0, 0, 0]},
+  {"operation": "rpc/bicim", "buckets": [null, -4, 20000, "3", 0, 1]},
+  {"operation": "rpc/kesirli", "buckets": [1.5, 0, 0, 0, 0, 0]}
+]'::jsonb);
+reset role;
+
+select is(
+  (select buckets from public.request_latency_hourly where operation = 'rpc/tekrar'),
+  array[3, 1, 0, 0, 0, 0],
+  'a name repeated in one packet is summed into one row');
+select is(
+  (select array[
+     (select sum(buckets[1])::int from public.request_latency_hourly where operation = 'rpc/zaten_var'),
+     (select count(*)::int from public.request_latency_hourly where operation in ('rpc/yeni_b', 'rpc/kesirli'))
+   ]),
+  array[6, 0],
+  'with two places left the existing name is written and only the first two new names by order get in');
+select is(
+  (select buckets from public.request_latency_hourly where operation = 'rpc/bicim'),
+  array[0, 0, 10000, 3, 0, 1],
+  'empty counts are 0, negative is 0, above 10000 is clipped, a fractional part is skipped');
 
 select * from finish();
 rollback;
