@@ -13,6 +13,8 @@
 #
 # Kullanım (sunucuda, /opt/orbit-yuk/orbit içinde):
 #   bash ops/yuk/deney/b.sh <tur> <t3a1.sql> [kos.sh argümanları]
+# Ayarlar: AD (çıktı adı öneki, varsayılan "b"), B_SQL (B tanımları; varsayılan
+# b-tek-yetki.sql — bir göç dosyası verilirse göçün önce/sonra ölçümü olur).
 set -euo pipefail
 
 TUR="${1:?tur}"
@@ -22,6 +24,8 @@ KOK="${ORBIT_YUK_KOK:-/opt/orbit-yuk}"
 DEPO="$(cd "$(dirname "$0")/../../.." && pwd)"
 CIKTI="$KOK/sonuclar/$TUR"
 mkdir -p "$CIKTI"
+AD="${AD:-b}"
+B_SQL="${B_SQL:-$DEPO/ops/yuk/deney/b-tek-yetki.sql}"
 psql_() { docker exec -i supabase-db psql -U supabase_admin -d postgres -qtA -v ON_ERROR_STOP=1 "$@"; }
 
 IMZALAR=(
@@ -31,7 +35,7 @@ IMZALAR=(
   "public.class_staff_names(uuid[])"
   "public.online_lessons(uuid[])"
 )
-ORIJINAL="$CIKTI/b-orijinal.sql"
+ORIJINAL="$CIKTI/$AD-orijinal.sql"
 : >"$ORIJINAL"
 for imza in "${IMZALAR[@]}"; do
   psql_ -c "select pg_get_functiondef('$imza'::regprocedure)" >>"$ORIJINAL"
@@ -45,8 +49,8 @@ geri_koy() {
 trap geri_koy EXIT
 
 psql_ <"$T3A1"
-ORBIT_YUK_AD=b-isinma bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven MERDIVEN=25 BASAMAK=2m ZAMAN_ASIMI=60s
-ORBIT_YUK_AD=b-merdiven-a bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven "$@"
+ORBIT_YUK_AD=$AD-isinma bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven MERDIVEN=25 BASAMAK=2m ZAMAN_ASIMI=60s
+ORBIT_YUK_AD=$AD-merdiven-a bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven "$@"
 
 # Eski tanımların kopyası (A hâli), sonra B.
 psql_ -c "select pg_get_functiondef(oid) from pg_proc where oid in (
@@ -56,14 +60,14 @@ psql_ -c "select pg_get_functiondef(oid) from pg_proc where oid in (
   'public.online_lessons(uuid[])'::regprocedure)" \
   | sed -E 's/FUNCTION public\.(current_user_teaching_class_ids|homework_completion_counts|class_staff_names|online_lessons)\(/FUNCTION public.zz_eski_\1(/; s/^\$function\$$/$function$;/' \
   | psql_
-psql_ <"$DEPO/ops/yuk/deney/b-tek-yetki.sql"
+psql_ <"$B_SQL"
 
-RAPOR="$CIKTI/b-esdegerlik.txt"
-jq -r 'group_by(.rol)[] | .[:60][] | "\(.rol) \(.kimlik.kullanici)"' "$KOK/veri/hesaplar.json" >"$CIKTI/b-hesaplar.txt"
+RAPOR="$CIKTI/$AD-esdegerlik.txt"
+jq -r 'group_by(.rol)[] | .[:60][] | "\(.rol) \(.kimlik.kullanici)"' "$KOK/veri/hesaplar.json" >"$CIKTI/$AD-hesaplar.txt"
 {
   echo "create temp table hesap (rol text, kimlik uuid);"
   echo "copy hesap from stdin with (delimiter ' ');"
-  cat "$CIKTI/b-hesaplar.txt"
+  cat "$CIKTI/$AD-hesaplar.txt"
   echo '\.'
   cat <<'SQL'
 do $$
@@ -107,5 +111,5 @@ SQL
 } | docker exec -i supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 2>&1 | tee "$RAPOR"
 grep -q "SONUC .* fark=0" "$RAPOR" || { echo "[b] eşdeğer değil, B ölçümü yapılmadı" >&2; exit 1; }
 
-ORBIT_YUK_AD=b-merdiven-b bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven "$@"
-echo "[b] bitti: $CIKTI/b-merdiven-a ve $CIKTI/b-merdiven-b"
+ORBIT_YUK_AD=$AD-merdiven-b bash "$DEPO/ops/yuk/kos.sh" "$TUR" merdiven "$@"
+echo "[b] bitti: $CIKTI/$AD-merdiven-a ve $CIKTI/$AD-merdiven-b"
