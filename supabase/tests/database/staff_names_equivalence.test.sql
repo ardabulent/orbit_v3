@@ -185,9 +185,11 @@ declare
 begin
   perform set_config('request.jwt.claim.sub', kisi::text, true);
   perform set_config('request.jwt.claim.role', 'authenticated', true);
-  select array_agg(concat_ws('/', s.class_id, s.membership_id, s.display_name) order by 1)
+  select array_agg(concat_ws('/', s.class_id, s.membership_id, s.display_name)
+           order by concat_ws('/', s.class_id, s.membership_id, s.display_name))
     into yeni from public.class_staff_names(hepsi) as s;
-  select array_agg(concat_ws('/', s.class_id, s.membership_id, s.display_name) order by 1)
+  select array_agg(concat_ws('/', s.class_id, s.membership_id, s.display_name)
+           order by concat_ws('/', s.class_id, s.membership_id, s.display_name))
     into eski from pg_temp.eski_ogretmen_adlari(hepsi) as s;
 end $$;
 
