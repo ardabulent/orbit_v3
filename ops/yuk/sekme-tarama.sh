@@ -11,6 +11,8 @@
 #   UYGULA    önce uygulanacak SQL dosyaları, boşlukla (ör. T3a-1 ve T3a-2
 #             göçleri). Dosyalardaki fonksiyonların bugünkü tanımları saklanır,
 #             çıkışta (hata dahil) geri konur.
+#   GERI      UYGULA'daki göçlerin eklediği tablo/tetikleyicileri silen SQL
+#             dosyaları, boşlukla (ör. deney/t3a5-geri.sql); çıkışta önce bunlar.
 #
 # Kullanım (sunucuda, /opt/orbit-yuk/orbit içinde):
 #   UYGULA="/opt/orbit-yuk/t3a1.sql /opt/orbit-yuk/t3a2.sql" bash ops/yuk/sekme-tarama.sh L <ad>
@@ -25,6 +27,7 @@ KISILER="${KISILER:-5 50}"
 SURE="${SURE:-60s}"
 ROLLER="${ROLLER:-student parent teacher admin}"
 UYGULA="${UYGULA:-}"
+GERI="${GERI:-}"
 psql_() { docker exec -i supabase-db psql -U supabase_admin -d postgres -qtA -v ON_ERROR_STOP=1 "$@"; }
 mkdir -p "$CIKTI"
 
@@ -32,10 +35,13 @@ ORIJINAL="$CIKTI/$AD-orijinal.sql"
 : >"$ORIJINAL"
 if [ -n "$UYGULA" ]; then
   # shellcheck disable=SC2086
-  adlar=$(grep -hoiE 'create or replace function public\.[a-z_0-9]+' $UYGULA | sed -E 's/.*public\.//' | sort -u | paste -sd, -)
+  adlar=$(grep -hoiE 'create (or replace )?function public\.[a-z_0-9]+' $UYGULA | sed -E 's/.*public\.//' | sort -u | paste -sd, -)
   psql_ -c "select pg_get_functiondef(p.oid) || ';' from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and p.proname = any (string_to_array('$adlar', ','))" >"$ORIJINAL"
-  geri_koy() { psql_ <"$ORIJINAL" && echo "[sekme] eski tanımlar geri kondu ($adlar)"; }
+  geri_koy() {
+    for dosya in $GERI; do psql_ <"$dosya" || echo "[sekme] $dosya hata verdi" >&2; done
+    psql_ <"$ORIJINAL" && echo "[sekme] eski tanımlar geri kondu ($adlar)"
+  }
   trap geri_koy EXIT
   for dosya in $UYGULA; do psql_ <"$dosya"; done
   echo "[sekme] uygulandı: $UYGULA"
