@@ -28,7 +28,8 @@ jobs:
   e2e:
     name: Uçtan uca testler
     runs-on: ${{ vars.ORBIT_CALISTIRICI == 'github' && 'ubuntu-latest' || 'orbit-supabase' }}
-    timeout-minutes: 25
+    # 25 dk + gece yarısı beklemesi (en çok 12 dk).
+    timeout-minutes: 37
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,6 +60,20 @@ jobs:
 
       - name: Yerel Supabase'i başlat
         run: supabase start
+
+      # Tohum "bugünün" dersini ve yoklamasını kurar (İstanbul günü). Tohumdan
+      # testlerin sonuna ~6 dk geçer; bu arada gece yarısı geçerse gün değişir,
+      # bugünkü ders listesi boşalır ve senaryo 7 düğmeyi bulamaz (2026-12-15
+      # 23:59'daki koşu, T3 U8). Gece yarısına 12 dakikadan az kaldıysa tohum
+      # gece yarısından sonraya bekletilir; ürün davranışı değil, testin
+      # varsayımı (koşu tek günün içinde kalır).
+      - name: Gece yarısı sınırını bekle
+        run: |
+          kalan=$(( $(TZ=Europe/Istanbul date -d 'tomorrow 00:00:30' +%s) - $(date +%s) ))
+          if [ "$kalan" -lt 720 ]; then
+            echo "İstanbul'da gece yarısına ${kalan} sn var; tohum gün değişince atılacak."
+            sleep "$kalan"
+          fi
 
       - name: Örnek dershaneyi tohumla
         env:
