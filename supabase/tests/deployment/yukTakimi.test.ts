@@ -39,13 +39,22 @@ describe("yük profili (örnek veri üreticisi)", () => {
   });
 
   it("yük kurumu 40 sınıf, 1000 öğrenci, 60 öğretmen; sınıflar 25 kişiyi alır", () => {
-    const kurum = yukKurumu();
+    const kurum = yukKurumu({});
     const sube = kurum.subeler[0];
     expect(sube.siniflar).toHaveLength(40);
     expect(new Set(sube.siniflar).size).toBe(40);
     expect(kurum.toplamOgrenci).toBe(1000);
     expect(sube.ogretmen).toHaveLength(60);
     expect(kurum.sinifKapasitesi).toBeGreaterThanOrEqual(25);
+  });
+
+  it("büyük ölçek (T3 ek test 3): 60 sınıf, 1500 öğrenci, 90 öğretmen", () => {
+    const kurum = yukKurumu({ ORBIT_YUK_OLCEK: "buyuk" });
+    const sube = kurum.subeler[0];
+    expect(sube.siniflar).toHaveLength(60);
+    expect(new Set(sube.siniflar).size).toBe(60);
+    expect(kurum.toplamOgrenci).toBe(1500);
+    expect(sube.ogretmen).toHaveLength(90);
   });
 
   it("ders yılı boyunca 30 deneme, eskiden yeniye, sonuncusu 3 gün önce", () => {

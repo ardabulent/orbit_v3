@@ -7,6 +7,10 @@
 // üretir. Tarif: `ops/yuk/README.md`.
 
 export const YUK_SINIF_SAYISI = 40;
+// T3 ek test 3 (2026-12-16): `ORBIT_YUK_OLCEK=buyuk` ile 60 sınıf × 25 = 1500
+// öğrenci, 90 öğretmen — hedeflenen büyük kurum. Veli öğrenci başına bir
+// (kardeşler dışında): ~1500 veli, gerçekte beklenen ~1300'den ağır taraf.
+export const YUK_BUYUK_SINIF_SAYISI = 60;
 export const YUK_SINIF_BASI_OGRENCI = 25;
 export const YUK_DENEME_SAYISI = 30;
 
@@ -48,14 +52,19 @@ export function denemeGunleri(profil) {
   );
 }
 
-/** Beşinci kurum: tek şube, 60 öğretmen (her dersten altı), 40 sınıf. */
-export function yukKurumu() {
+/**
+ * Beşinci kurum: tek şube, 60 öğretmen (her dersten altı), 40 sınıf.
+ * `ORBIT_YUK_OLCEK=buyuk`: 90 öğretmen (her dersten dokuz), 60 sınıf.
+ */
+export function yukKurumu(ortam = process.env) {
+  const buyuk = ortam?.ORBIT_YUK_OLCEK === "buyuk";
+  const sinifSayisi = buyuk ? YUK_BUYUK_SINIF_SAYISI : YUK_SINIF_SAYISI;
   const ogretmen = [];
-  for (let tur = 0; tur < 6; tur++) ogretmen.push(...YKS_DERSLERI);
+  for (let tur = 0; tur < (buyuk ? 9 : 6); tur++) ogretmen.push(...YKS_DERSLERI);
   return {
     kisaAd: "yuk-kurumu",
     ad: "Yük Testi Dershanesi",
-    toplamOgrenci: YUK_SINIF_SAYISI * YUK_SINIF_BASI_OGRENCI,
+    toplamOgrenci: sinifSayisi * YUK_SINIF_BASI_OGRENCI,
     sinifKapasitesi: 30,
     subeler: [
       {
@@ -63,7 +72,7 @@ export function yukKurumu() {
         tur: "yks",
         ogretmen,
         siniflar: Array.from(
-          { length: YUK_SINIF_SAYISI },
+          { length: sinifSayisi },
           (_, i) => `Y-${String(i + 1).padStart(2, "0")}`
         ),
       },
