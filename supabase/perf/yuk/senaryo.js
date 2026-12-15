@@ -7,6 +7,10 @@
 //   SENARYO=canli     KISI kişi canlı kanallarda, 3 toplu duyuru
 //   SENARYO=foto      KISI'nin %10'u 1 dk içinde fotoğraf yükler
 //   SENARYO=kotu      700 kişi gezinir + yazma + canlı; yedek `kos.sh`'tan
+//   SENARYO=sekme     KISI kişi, tek rol (ROL) ve tek sekme (SEKME_NO, kayıttaki
+//                     sıra) SURE boyunca; ağır sekmeleri ayıklamak için (T3,
+//                     `ops/yuk/sekme-tarama.sh`). Önbellek taklidi yok: her
+//                     açılış bütün istekleri atar (sekmenin soğuk maliyeti).
 //
 // Sanal kullanıcı rolü karması %60 öğrenci, %30 veli, %8 öğretmen, %2
 // yönetici (`yerine.js` → rolSec). Gezinti, uygulamanın kayıttaki
@@ -64,7 +68,18 @@ const yazmaSenaryolari = {
   qr: { executor: "constant-vus", vus: 200, duration: SURE, exec: "ogrenciQr" },
 };
 
+const ROL = __ENV.ROL || "student";
+const SEKME_NO = Number(__ENV.SEKME_NO || 0);
+
 const SENARYOLAR = {
+  sekme: {
+    sekme: {
+      executor: "constant-vus",
+      vus: KISI,
+      duration: SURE,
+      exec: "sekmeGez",
+    },
+  },
   merdiven: {
     merdiven: {
       executor: "ramping-vus",
@@ -152,6 +167,8 @@ export const options = {
   thresholds: SENARYO === "merdiven" ? {} : ESIKLER,
   summaryTrendStats: ["avg", "med", "p(90)", "p(95)", "p(99)", "max", "count"],
   setupTimeout: "10m",
+  // Sekme taramasında her ölçü rolü taşısın (sekme adları rollerde ortak).
+  tags: SENARYO === "sekme" ? { rol: ROL } : {},
 };
 
 const bugun = () =>
@@ -253,6 +270,22 @@ export function gezinti() {
   );
   if (hesap.rol === "teacher" && Math.random() < 0.2)
     yoklamaAl(vu.jeton, hesap);
+}
+
+/** Tek rol, tek sekme: kullanıcı bir kez girer, aynı sekmeyi açıp durur. */
+export function sekmeGez() {
+  const hesap = hesapSec(exec.vu.idInTest - 1, ROL);
+  const rk = rolKaydi(ROL);
+  if (!vu.jeton || Date.now() >= vu.bitis) {
+    vu.jeton = giris(hesap);
+    vu.bitis = Date.now() + 50 * 60e3;
+    if (!vu.jeton) {
+      sleep(5);
+      return;
+    }
+  }
+  sekmeAc(vu.jeton, hesap, rk, rk.sekmeler[SEKME_NO]);
+  dusun();
 }
 
 // --- Fırtınalar ------------------------------------------------------------
