@@ -6,8 +6,9 @@
 #   <cikti>/bekleme-rest.csv   zaman,olcu,deger (PostgREST yönetim kapısı
 #                              /metrics: pgrst_db_pool_* — havuzda bekleyen,
 #                              boş, en çok, zaman aşımı)
-# PostgREST'in yönetim kapısı kapsayıcının içinde localhost:3001'dedir; dışarı
-# açılmaz, okuyucu onun ağ alanında koşar.
+# PostgREST'in yönetim kapısı kapsayıcının içinde yalnız [::1]:3001'i dinler
+# (localhost IPv4'e çözülünce bağlantı reddedilir); dışarı açılmaz, okuyucu
+# onun ağ alanında koşar (busybox, sunucuda hazır).
 # Kullanım: bash ops/yuk/bekleme-ornekle.sh <cikti> &  …  kill $!
 set -uo pipefail
 CIKTI="${1:?çıktı klasörü}"
@@ -16,7 +17,7 @@ echo "zaman,durum,bekleme_turu,bekleme,sayi" >"$CIKTI/bekleme-db.csv"
 echo "zaman,olcu,deger" >"$CIKTI/bekleme-rest.csv"
 docker rm -f orbit-yuk-bekleme >/dev/null 2>&1
 docker run -d --rm --name orbit-yuk-bekleme --network container:supabase-rest --memory 64m \
-  --entrypoint sh curlimages/curl:8.11.1 -c 'while true; do date +%s; curl -s localhost:3001/metrics | grep "^pgrst_db_pool"; echo ---; sleep 1; done' >/dev/null
+  busybox:musl sh -c 'while true; do date +%s; wget -qO- "http://[::1]:3001/metrics" | grep "^pgrst_db_pool"; echo ---; sleep 1; done' >/dev/null
 durdur() { docker rm -f orbit-yuk-bekleme >/dev/null 2>&1; exit 0; }
 trap durdur TERM INT
 ( docker logs -f orbit-yuk-bekleme 2>/dev/null | awk -v f="$CIKTI/bekleme-rest.csv" '
