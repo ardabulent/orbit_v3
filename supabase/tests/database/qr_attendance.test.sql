@@ -51,6 +51,8 @@ insert into public.class_enrollments (organization_id, class_id, student_id) val
 
 -- Şu an süren ders: 5 dk önce başladı (gece yarısından hemen sonra 00:00),
 -- gün sonuna kadar sürer. Fizik bugün programda yok.
+-- Bitiş 24:00:00: 23:59:59 olunca 23:59:59,x'te koşan test dersi bitmiş
+-- sayıyordu (CI, 2026-12-15 23:59:59 İstanbul; T3 U8).
 create temp table saat on commit drop as
 select case when (now() at time zone 'Europe/Istanbul')::time < '00:10'
             then '00:00'::time
@@ -61,7 +63,7 @@ grant select on saat to authenticated, anon;
 insert into public.schedule_entries (organization_id, class_id, subject_id, membership_id, day_of_week, starts_at, ends_at)
 select 'fd200000-0000-0000-0000-000000000000', 'fd500001-0000-0000-0000-000000000000',
        'fd600001-0000-0000-0000-000000000000', 'fd400001-0000-0000-0000-000000000000',
-       extract(isodow from public.orbit_today())::int, baslar, '23:59:59'
+       extract(isodow from public.orbit_today())::int, baslar, '24:00:00'
 from saat;
 
 insert into public.attendance_sessions (id, organization_id, class_id, subject_id, session_date, starts_at)

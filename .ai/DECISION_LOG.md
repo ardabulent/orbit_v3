@@ -199,6 +199,7 @@
 - A3c hata özeti: veritabanı saatte bir bakar, yeni hata varsa pg_net ile sunucu fonksiyonu e-posta atar; parmak izine göre gruplama, üç seviye; pg_net açıldı
 - A3c-3 hatanın sebebi: sunucu hataları tek kapıdan kaydedilir (kullanıcı hataları hariç); kod izi saklanmaz, istendiğinde birebir yeniden derlemeyle çözülür; kod izi 1500 karaktere iner
 - A3d yanıt süresi: tarayıcı süreleri altı aralıkta sayar, sunucu saat ve işlem başına tek satır tutar (kişi ve kurum yok, 30 gün); p95 > 3 sn saatlik e-postaya, panelde Hız sekmesi
+- A3d düzeltmesi (T3a-6): yanıt süresi satırı 16 paya bölünür, paket sıralı tek deyimle yazılır, tarayıcı gönderimi rastgele yayar (eşzamanlı yazımda kilitlenme ölçüldü)
 - A3e yavaş sorgu özeti: pazartesi 09:07 e-posta, en çok süre harcayan 10 sorgu; pg_stat_statements sıfırlanmaz, haftalık fotoğrafla fark alınır; yalnız değerleri gizlenmiş sorgular
 - A4 robot doğrulaması: Cloudflare Turnstile, her istekte, görünmez kipte; sunucu doğrular, anahtar yoksa kapalı, Cloudflare'e ulaşılamazsa kilitli; iki PR (A4a kendi fonksiyonlarımız, A4b Supabase Auth)
 - C1b: Cloudflare Workers (Pages değil); önce workers.dev, alan adı sonra; önizlemeler kapalı; yan yana kur, geç, en son kapat; başlıklar tek kaynaktan
@@ -5335,6 +5336,14 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - Sayfa açılışını Largest Contentful Paint'i desteklemeyen tarayıcılar ölçmez. Arka planda açılan sekmeler de ölçülmez.
 - Eşikler (20 çağrı, 3 sn) öneriydi, ölçülmüş değil; pilotun ilk haftalarından sonra yeniden bakılacak.
 - Taşıma rehberi: `ALTYAPI.md` §5.2.
+
+> **Sonradan düzeltme (2026-12-15, T3a-6):** "saat ve işlem başına tek satır" eşzamanlı yazımda darboğaz çıktı. Her tarayıcı aynı ~30 satırı günceller; paket sırası kişiden kişiye farklı olduğu için çağrılar birbirini bekler ve kilitlenir. En kötü an, herkesin "Derse katıl"a basıp sekmeyi gizlediği an. k6 kataloğunda bu çağrı yoktu.
+>
+> - **Ölçüm** (yerel, 64 eşzamanlı paket, 30 işlem, karışık sıra): eskisinde 90 kilitlenme, 28 işlemin 27'si hata, bekleme dakikalarca. Yenisinde 22.415 paket, hata yok, ortalama 57 ms.
+> - **Sunucu:** satır 16 paya bölünür (`shard`, kişinin kimliğinden; okuyanlar zaten işlem adına göre topluyor); paket tek deyimle, işlem adı sırasıyla yazılır (kilitlenme olmaz); eski satır temizliği `skip locked` ile.
+> - **Tarayıcı:** ilk gönderim açılıştan 0–5 dk sonra rastgele, sonrakiler 5–6 dk arayla; sekme gizlenince 0–90 sn içinde (önceden hemen). O arada kapanan sekmenin son ölçümü kaybolur; istatistik olduğu için kabul edildi.
+> - Satır üst sınırı kâğıt üstünde 16 katına çıkar; gerçekte bir saatte bir işlemi kaç ayrı payın yazdığına bağlıdır.
+> - Göç 20270210000000.
 
 ---
 

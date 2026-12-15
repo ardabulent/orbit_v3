@@ -4,6 +4,7 @@ import {
   createLatencyCollector,
   MAX_OPERATIONS,
   MIN_SEND_GAP_MS,
+  spreadDelay,
 } from "./latencyCollector";
 
 function setup() {
@@ -72,5 +73,18 @@ describe("yanıt süresi sayım çizelgesi (A3d)", () => {
     for (let i = 0; i < MAX_OPERATIONS + 10; i++)
       collector.record(`rpc/f${i}`, 10);
     expect(collector.size()).toBe(MAX_OPERATIONS);
+  });
+
+  it("gönderim zamanını tabandan başlayıp aralık içinde yayar (T3a-6)", () => {
+    expect(spreadDelay(1000, 500, () => 0)).toBe(1000);
+    expect(spreadDelay(1000, 500, () => 0.5)).toBe(1250);
+    expect(spreadDelay(1000, 500, () => 1)).toBe(1499);
+    expect(spreadDelay(1000, 500, () => -3)).toBe(1000);
+    const gecikmeler = Array.from({ length: 200 }, () =>
+      spreadDelay(0, 90_000)
+    );
+    expect(Math.min(...gecikmeler)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...gecikmeler)).toBeLessThan(90_000);
+    expect(new Set(gecikmeler).size).toBeGreaterThan(100);
   });
 });

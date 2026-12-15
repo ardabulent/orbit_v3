@@ -60,6 +60,8 @@ if [ "$kurum" != "0" ] && [ "${GERI_YUKLE_UZERINE_YAZ:-}" != "evet" ]; then
 fi
 
 echo "4/6 Veri yükleniyor (tek işlem: ya hepsi ya hiçbiri)"
+# Yükleme tetikleyicisiz yazar; tetikleyicinin tuttuğu özetler (deneme
+# ortalaması toplamları, 20270209000000) aynı işlemde baştan sayılır.
 tablolar=$(grep -o '^COPY "public"\."[a-z_]*"' "$calisma/data.sql" | sed 's/^COPY //' | paste -sd, -)
 printf 'truncate %s cascade;\n' "$tablolar" > "$calisma/bosalt.sql"
 if command -v psql >/dev/null 2>&1; then
@@ -70,7 +72,9 @@ fi
 psql_calistir --single-transaction -v ON_ERROR_STOP=1 -q \
   -f "$dizin/bosalt.sql" \
   -c 'SET session_replication_role = replica' \
-  -f "$dizin/data.sql" >/dev/null
+  -f "$dizin/data.sql" \
+  -c 'SET session_replication_role = origin' \
+  -c 'select public.internal_exam_totals_rebuild()' >/dev/null
 
 echo "5/6 Sayım"
 psql_calistir -tAc "select 'kullanıcı ' || (select count(*) from auth.users) || ' · kurum ' || (select count(*) from public.organizations) || ' · öğrenci ' || (select count(*) from public.students) || ' · veli ' || (select count(*) from public.guardians)"

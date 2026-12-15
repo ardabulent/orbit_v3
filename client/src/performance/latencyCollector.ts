@@ -20,6 +20,24 @@ export const FLUSH_INTERVAL_MS = 5 * 60_000;
 /** Bir pakette en çok bu kadar işlem (sunucu 60'tan fazlasını okumaz). */
 export const MAX_OPERATIONS = 60;
 
+/**
+ * Gönderimi yaymak için (T3a-6, 2026-12-15). Aynı anda giren yüzlerce kişi
+ * aynı saniyede paket yollamasın: ilk gönderim açılıştan sonra 0–5 dk içinde
+ * rastgele, sonrakiler 5–6 dk arayla; sekme gizlenince 0–90 sn içinde. "Derse
+ * katıl"a basıp Zoom'a geçen 700 kişi aynı anda yazmasın diye.
+ */
+export const FLUSH_JITTER_MS = 60_000;
+export const HIDDEN_FLUSH_SPREAD_MS = 90_000;
+
+/** `base` + [0, `spread`) arasında rastgele bekleme (ms). */
+export function spreadDelay(
+  base: number,
+  spread: number,
+  random: () => number = Math.random
+): number {
+  return base + Math.floor(Math.min(Math.max(random(), 0), 0.999999) * spread);
+}
+
 /** Sunucunun kabul ettiği işlem adı biçimi. Uymayan sayılmaz. */
 const OPERATION_PATTERN =
   /^(rpc|tablo|fonksiyon|depo|oturum|sayfa)\/[A-Za-z0-9_.-]{1,60}( \((GET|POST|PATCH|PUT|DELETE|HEAD)\))?$/;

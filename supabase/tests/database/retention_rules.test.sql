@@ -91,6 +91,12 @@ insert into public.audit_events (organization_id, action, entity_type, metadata,
 values ('d2100000-0000-0000-0000-0000000d2100', 'student.updated', 'student', '{}', now() - interval '340 days');
 -- 4
 savepoint kural_yok;
+-- Tabloda satır olmalı: boş tabloda planlayıcı süre fonksiyonunu hiç
+-- çağırmayabilir ve test, veritabanında başka soru olup olmamasına bağlı
+-- kalır (2026-12-15'te boş yerel veritabanında kırıldı).
+insert into public.faq_questions (organization_id, asker_membership_id, recipient_membership_id, target, body, created_at)
+values ('d2100000-0000-0000-0000-0000000d2100', 'd4300000-0000-0000-0000-0000000d4300',
+        'd4100000-0000-0000-0000-0000000d4100', 'institution', 'Saklama sınaması', now() - interval '3 years');
 delete from public.retention_rules where key = 'faq_questions';
 select throws_ok(
   'select public.internal_purge_expired_records()',
