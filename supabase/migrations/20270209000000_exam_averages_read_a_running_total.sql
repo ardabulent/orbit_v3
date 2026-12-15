@@ -10,6 +10,10 @@
 --   3. `public.exam_section_net_totals` ve `public.exam_score_totals` tablolarını
 --      sil. Kaynak veri (exam_results, exam_section_results) değişmez.
 --
+-- ALLOW-DESTRUCTIVE: göç uygulanırken hiçbir satır silinmez. `delete from`
+-- yalnız fonksiyon gövdelerinde, türetilmiş özet tablolarını (exam_score_totals,
+-- exam_section_net_totals) baştan saymak için; kaynak sonuçlara dokunulmaz.
+
 -- Deneme ortalamaları hazır toplamdan okunur (T3a-5, 2026-12-15).
 --
 -- T3 sekme ölçümü (ops/yuk/sonuc-2026-12-15.md): öğrencinin giriş paneli hafif
