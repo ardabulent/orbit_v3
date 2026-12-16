@@ -239,6 +239,7 @@
 - Depo yeniden herkese açık; işler GitHub'ın makinelerinde (kendi çalıştırıcılar beklemede)
 - T2: yük testi tek makinede, boyut turlarıyla
 - T3: önce sorgu, sonra donanım; hedef kurum başına ~1.500 öğrenci
+- Öğretmen toplu hesap: önce bekleyen öğretmen kaydı, sonra 10'arlı partiler
 
 ---
 
@@ -6603,3 +6604,26 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _PostgREST havuzunu büyütmek._ Patlama anındaki havuz hatası belirtidir; işlemci doymuşken havuz büyürse daha çok iş aynı çekirdeklere girer.
 - _Yük aracını bilgisayarda koşmak (SSH tüneliyle)._ Denendi (2026-12-16); hatalar tünelin çıktı, ölçüm geçersiz.
 - _Kurulum gününde hesap açma sınırını kalıcı gevşetmek._ Sınır keyfi hesap üretimine karşı; kayda bağlı toplu yol aynı işi güvenle yapar.
+
+---
+
+### Karar: Öğretmen toplu hesap: önce bekleyen öğretmen kaydı, sonra 10'arlı partiler
+
+**Durum:** Kabul edildi · uygulanıyor (1. parça: veritabanı, `20270220000000`; 2. parça: `create-teachers-bulk` + aktarma ekranı)
+**Tarih:** 2026-12-17
+**Onaylayan:** Arda Bülent (üç seçenekten _"Bekleyen öğretmen kaydı"_; açılmamış kayıtlar için _"Ekranda kalsın"_)
+
+**Bağlam:** Excel'den öğretmen aktarma her öğretmen için ayrı `create-member` çağrısı yapıyor; yönetici başına saatte 60 sınırı yüzünden 80–100 öğretmenli kurumun kurulumu bir saati aşıyor (T3 kurulum günü bulgusu). Öğrencideki toplu yol yalnız VAR OLAN kayda, kayıttaki adla açtığı için keyfi hesap üretemez ve sınırı parti başınadır; öğretmenin ise hesaptan önce hiçbir kaydı yoktu (üyelik bir kimlik ister).
+
+**Karar:**
+
+- Excel önce öğretmenleri `pending_teachers`'a yazar (`stage_teacher_import`: ad + branş, en çok 100; bir satır hatalıysa hiçbiri). Yalnız yönetici görür ve siler; yazma yalnız fonksiyonlarla.
+- `create-teachers-bulk` çağrı başına en çok 10 bekleyen öğretmene, kayıttaki adla hesap açar; sınır saatte 100 çağrı (öğrenci yoluyla aynı ölçü).
+- Üyelik, branşlar ve bekleyen kaydın silinmesi tek işlemdedir (`internal_create_membership_for_pending_teacher`, yalnız service_role). Aynı kayda iki eşzamanlı çağrıdan ikincisi kaydı bulamaz; işlev açtığı kimliği geri siler, ikinci hesap açılmaz.
+- Hesabı açılmamış bekleyen kayıtlar aktarma ekranında kalır; yönetici devam eder ya da siler. Kendiliğinden çalışan temizlik işi yok. İz defterine ad yazılmaz.
+
+**Reddedilen:**
+
+- _Kurulum haftasında tekil sınırı gevşetmek (60 → 300)._ Hesaplar yine tek tek açılır; gevşek pencere ele geçmiş bir yönetici hesabına da açıktır.
+- _Öğretmen sınırını kalıcı yükseltmek._ En az kod, ama sınırın koruduğu şeyi (keyfi hesap üretimi) kalıcı zayıflatır.
+- _Kendiliğinden silinen bekleyen kayıt (7 gün)._ Kurum sahibi istemedi; yarım kalan aktarma ekranda görünür kalmalı.
