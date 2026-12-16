@@ -4,7 +4,6 @@ import {
   readFunctionErrorCode,
 } from "@/organization/memberService";
 import { HEADER_SCAN_ROWS, type ImportSheet } from "./importMapping";
-import { setTeacherSubjects } from "./teacherSubjectService";
 import { turkishNameKey } from "./turkishSearch";
 
 /**
@@ -15,8 +14,10 @@ import { turkishNameKey } from "./turkishSearch";
  * kontrolü ve ilk giriş G1 ile telefonsuz oldu.
  *
  * Kurallar sunucuda: `preview_teacher_import` (ad, ders eşleme, aynı ad
- * uyarısı); hesap `create-member` hazırla kipiyle (şifresiz, kurumun ilk
- * giriş koduyla; yönetici başına 60/saat), branş `set_teacher_subjects` ile.
+ * uyarısı); öğretmenler önce bekleyen kayıt olarak yazılır
+ * (`stage_teacher_import`), sonra `create-teachers-bulk` 10'arlı partilerle
+ * şifresiz hesap açar ve branşları aynı işlemde verir (2026-12-17; eskiden
+ * öğretmen başına `create-member`, yönetici başına saatte 60).
  * Buradaki denetimler yalnız kullanıcı deneyimidir.
  */
 
@@ -216,12 +217,11 @@ export async function previewTeacherImport(
 export type TeacherImportOutcome = {
   fullName: string;
   loginNumber: string | null;
-  /** Hesap açıldı ama branşlar verilemedi. */
-  subjectsFailed: boolean;
   error: string | null;
-  /** Kalanları denemeyi gereksiz kılan hata (sınır, yetki, kilit). */
-  stopsTheRest: boolean;
 };
+
+/** Bir çağrıda en çok bu kadar öğretmene hesap açılır (sunucu da sınırlar). */
+export const TEACHER_ACCOUNT_BATCH = 10;
 
 const STOPPING_CODES = new Set([
   "rate_limited",
@@ -229,57 +229,146 @@ const STOPPING_CODES = new Set([
   "password_change_required",
 ]);
 
+export type StagedTeacher = { row: number; id: string; fullName: string };
+
 /**
- * Bir öğretmenin hesabını şifresiz açar ve branşlarını verir. Aynı deneme
- * aynı anahtarı taşır (yeniden denemede ikinci hesap açılmaz).
+ * Öğretmenleri bekleyen öğretmen olarak kaydeder (2026-12-17). Bir satır
+ * hatalıysa sunucu hiçbirini yazmaz. Yetki ve kurallar sunucuda.
  */
-export async function importOneTeacher(
-  input: { fullName: string; subjectIds: readonly string[] },
-  idempotencyKey: string
-): Promise<TeacherImportOutcome> {
-  const { data, error } = await supabase.functions.invoke("create-member", {
-    body: { fullName: input.fullName, role: "teacher", mode: "prepare" },
-    headers: { "Idempotency-Key": idempotencyKey },
+export async function stageTeachers(
+  organizationId: string,
+  rows: readonly { fullName: string; subjectIds: readonly string[] }[]
+): Promise<StagedTeacher[]> {
+  const { data, error } = await supabase.rpc("stage_teacher_import", {
+    p_organization_id: organizationId,
+    p_rows: rows.map(row => ({
+      full_name: row.fullName,
+      subject_ids: [...row.subjectIds],
+    })),
   });
   if (error) {
-    const code = await readFunctionErrorCode(error);
-    return {
-      fullName: input.fullName,
-      loginNumber: null,
-      subjectsFailed: false,
-      error: memberErrorMessage(code, "Hesap açılamadı."),
-      stopsTheRest: typeof code === "string" && STOPPING_CODES.has(code),
-    };
+    throw new Error(
+      error.code === "22023" || error.code === "42501"
+        ? error.message
+        : "Öğretmenler kaydedilemedi. Biraz sonra tekrar deneyin.",
+      { cause: error }
+    );
   }
-  const payload = (
-    data as {
-      data?: { login_number?: unknown; membership_id?: unknown };
-    } | null
-  )?.data;
-  const membershipId =
-    typeof payload?.membership_id === "string" ? payload.membership_id : null;
-  const loginNumber =
-    typeof payload?.login_number === "string" ? payload.login_number : null;
-  let subjectsFailed = false;
-  if (input.subjectIds.length > 0) {
-    if (!membershipId) {
-      subjectsFailed = true;
-    } else {
-      try {
-        await setTeacherSubjects(membershipId, input.subjectIds);
-      } catch (subjectError) {
-        console.warn("[teacher-import] branşlar verilemedi", subjectError);
-        subjectsFailed = true;
+  return ((data ?? []) as { row: number; id: string; full_name: string }[]).map(
+    item => ({ row: item.row, id: item.id, fullName: item.full_name })
+  );
+}
+
+export type PendingTeacher = { id: string; fullName: string };
+
+/** Hesabı henüz açılmamış öğretmenler (yalnız yönetici görür). */
+export async function loadPendingTeachers(
+  organizationId: string
+): Promise<PendingTeacher[]> {
+  const { data, error } = await supabase
+    .from("pending_teachers")
+    .select("id, full_name")
+    .eq("organization_id", organizationId)
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(200);
+  if (error) {
+    throw new Error("Bekleyen öğretmenler okunamadı.", { cause: error });
+  }
+  return ((data ?? []) as { id: string; full_name: string }[]).map(row => ({
+    id: row.id,
+    fullName: row.full_name,
+  }));
+}
+
+/** "Vazgeç": hesabı açılmamış bekleyen öğretmenleri siler. */
+export async function discardPendingTeachers(
+  ids: readonly string[]
+): Promise<void> {
+  if (ids.length === 0) return;
+  const { error } = await supabase
+    .from("pending_teachers")
+    .delete()
+    .in("id", [...ids]);
+  if (error) {
+    throw new Error("Bekleyen öğretmenler silinemedi.", { cause: error });
+  }
+}
+
+type BatchItem = {
+  pendingTeacherId?: unknown;
+  fullName?: unknown;
+  status?: unknown;
+  login_number?: unknown;
+  error?: unknown;
+};
+
+/**
+ * Bekleyen öğretmenlere 10'arlı partilerle hesap açar. Her parti kendi
+ * tekrar anahtarını taşır. Sınır, yetki ya da kilit hatasında durur; kalanlar
+ * bekleyen olarak kalır ve "Devam et" ile sürdürülür.
+ */
+export async function openTeacherAccounts(
+  pending: readonly PendingTeacher[],
+  onProgress?: (done: number, total: number) => void
+): Promise<{ outcomes: TeacherImportOutcome[]; stopped: string | null }> {
+  const outcomes: TeacherImportOutcome[] = [];
+  const nameOf = new Map(pending.map(p => [p.id, p.fullName]));
+  for (let start = 0; start < pending.length; start += TEACHER_ACCOUNT_BATCH) {
+    onProgress?.(start, pending.length);
+    const batch = pending.slice(start, start + TEACHER_ACCOUNT_BATCH);
+    const { data, error } = await supabase.functions.invoke(
+      "create-teachers-bulk",
+      {
+        body: { pendingTeacherIds: batch.map(p => p.id) },
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+      }
+    );
+    if (error) {
+      const code = await readFunctionErrorCode(error);
+      const message = memberErrorMessage(code, "Hesaplar açılamadı.");
+      if (typeof code === "string" && STOPPING_CODES.has(code)) {
+        return { outcomes, stopped: message };
+      }
+      for (const p of batch) {
+        outcomes.push({
+          fullName: p.fullName,
+          loginNumber: null,
+          error: message,
+        });
+      }
+      continue;
+    }
+    const items = ((data as { data?: { items?: unknown } } | null)?.data
+      ?.items ?? []) as BatchItem[];
+    for (const item of Array.isArray(items) ? items : []) {
+      const id =
+        typeof item.pendingTeacherId === "string" ? item.pendingTeacherId : "";
+      const fullName =
+        typeof item.fullName === "string" && item.fullName
+          ? item.fullName
+          : (nameOf.get(id) ?? "");
+      if (item.status === "created") {
+        outcomes.push({
+          fullName,
+          loginNumber:
+            typeof item.login_number === "string" ? item.login_number : null,
+          error: null,
+        });
+      } else {
+        outcomes.push({
+          fullName,
+          loginNumber: null,
+          error:
+            item.status === "not_found"
+              ? "Kayıt bulunamadı ya da hesabı zaten açılmış."
+              : "Hesap açılamadı.",
+        });
       }
     }
   }
-  return {
-    fullName: input.fullName,
-    loginNumber,
-    subjectsFailed,
-    error: null,
-    stopsTheRest: false,
-  };
+  onProgress?.(pending.length, pending.length);
+  return { outcomes, stopped: null };
 }
 
 export const TEACHER_TEMPLATE_HEADER = ["Ad Soyad", "Branşlar"];

@@ -30,6 +30,13 @@ export type MemberAccountInput = {
    * girişini yapar. Yoksa bugünkü gibi 7 günlük geçici şifre.
    */
   firstLogin?: boolean;
+  /**
+   * Öğretmen toplu hesap (2026-12-17): hesap bu bekleyen öğretmen kaydına
+   * açılır. Üyelik, branşlar ve bekleyen kaydın silinmesi tek SQL işleminde
+   * (`internal_create_membership_for_pending_teacher`). Kayıt artık yoksa
+   * (başka bir çağrı açtı ya da yönetici sildi) açılan kimlik geri silinir.
+   */
+  pendingTeacher?: { id: string; organizationId: string };
 };
 
 export type MemberAccountResult =
@@ -43,7 +50,11 @@ export type MemberAccountResult =
   | {
       ok: false;
       /** HTTP karşılığı çağıranda: forbidden 403, diğerleri 503/409. */
-      error: "forbidden" | "service_unavailable" | "member_create_failed";
+      error:
+        | "forbidden"
+        | "service_unavailable"
+        | "member_create_failed"
+        | "not_found";
     };
 
 const MAX_ALLOCATION_ATTEMPTS = 5;
@@ -84,6 +95,14 @@ export async function createMemberAccount(
       return { ok: false, error: "service_unavailable" };
     }
     if (!slot) return { ok: false, error: "forbidden" };
+    // Birden çok kurumda yönetici olan çağıranın yuvası başka kurumdan
+    // gelebilir; giriş numarası yanlış kurumun koduyla açılmasın.
+    if (
+      input.pendingTeacher &&
+      slot.organization_id !== input.pendingTeacher.organizationId
+    ) {
+      return { ok: false, error: "forbidden" };
+    }
 
     const loginNumber = `${slot.organization_code}${slot.person_code}`;
     const temporaryPassword = generateTemporaryPassword();
@@ -113,20 +132,31 @@ export async function createMemberAccount(
       return { ok: false, error: "member_create_failed" };
     }
 
-    const { data: membershipId, error: membershipError } =
-      await adminClient.rpc("internal_create_membership", {
-        caller_user_id: callerUserId,
-        member_user_id: created.user.id,
-        organization_id: slot.organization_id,
-        branch_id: input.branchId,
-        person_code: slot.person_code,
-        member_role: input.role,
-        member_full_name: fullName,
-        login_number: loginNumber,
-        // v1.2-16: kilit bu RPC'nin işleminde yazılır; ayrı bir UPDATE
-        // başarısız olunca üye geçici şifresiyle süresiz kalıyordu.
-        password_expires_at: passwordExpiresAt,
-      });
+    const { data: membershipId, error: membershipError } = input.pendingTeacher
+      ? await adminClient.rpc(
+          "internal_create_membership_for_pending_teacher",
+          {
+            caller_user_id: callerUserId,
+            pending_teacher_id: input.pendingTeacher.id,
+            member_user_id: created.user.id,
+            person_code: slot.person_code,
+            login_number: loginNumber,
+            password_expires_at: passwordExpiresAt,
+          }
+        )
+      : await adminClient.rpc("internal_create_membership", {
+          caller_user_id: callerUserId,
+          member_user_id: created.user.id,
+          organization_id: slot.organization_id,
+          branch_id: input.branchId,
+          person_code: slot.person_code,
+          member_role: input.role,
+          member_full_name: fullName,
+          login_number: loginNumber,
+          // v1.2-16: kilit bu RPC'nin işleminde yazılır; ayrı bir UPDATE
+          // başarısız olunca üye geçici şifresiyle süresiz kalıyordu.
+          password_expires_at: passwordExpiresAt,
+        });
     if (membershipError || typeof membershipId !== "string") {
       const { error: cleanupError } = await adminClient.auth.admin.deleteUser(
         created.user.id
@@ -141,6 +171,11 @@ export async function createMemberAccount(
         console.warn(`${logPrefix} person code collision, retrying`);
         await collisionBackoff(attempt);
         continue;
+      }
+      // Bekleyen öğretmen artık yok (P0002): ikinci hesap açılmadı, kimlik
+      // yukarıda silindi.
+      if (input.pendingTeacher && membershipError?.code === "P0002") {
+        return { ok: false, error: "not_found" };
       }
       console.error(`${logPrefix} membership creation failed`);
       return { ok: false, error: "member_create_failed" };

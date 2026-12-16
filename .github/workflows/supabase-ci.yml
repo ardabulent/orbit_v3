@@ -228,6 +228,12 @@ jobs:
         if: steps.degisiklik.outputs.gerekli == 'true'
         run: node supabase/tests/functions/bulk_accounts_chain.mjs
 
+      # Öğretmen toplu hesap (2026-12-17): bekleyen kayda, 10'arlı; öğretmen
+      # 403, başka kurum göremez, aynı kayda ikinci hesap yok, tekrar yinelemez.
+      - name: Öğretmen toplu hesap zinciri
+        if: steps.degisiklik.outputs.gerekli == 'true'
+        run: node supabase/tests/functions/teacher_bulk_chain.mjs
+
       - name: Test ortamını kapat
         if: always() && steps.degisiklik.outputs.gerekli == 'true'
         run: supabase stop --no-backup
