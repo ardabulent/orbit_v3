@@ -436,6 +436,10 @@ verify_jwt = false
 [functions.create-members-bulk]
 verify_jwt = false
 
+# Öğretmen toplu hesap (2026-12-17): bekleyen öğretmen kayıtlarına, 10'arlı.
+[functions.create-teachers-bulk]
+verify_jwt = false
+
 # Veli hesabı oluştur (G1b-1, 2026-12-06): öğrenci ya da yönetici oturumuyla.
 [functions.create-guardian-account]
 verify_jwt = false
