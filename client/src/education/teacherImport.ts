@@ -269,7 +269,8 @@ export async function loadPendingTeachers(
     .from("pending_teachers")
     .select("id, full_name")
     .eq("organization_id", organizationId)
-    .order("created_at", { ascending: true })
+    // Aynı aktarmanın kayıtları aynı anda yazılır; ada göre sıralı, kararlı.
+    .order("full_name", { ascending: true })
     .order("id", { ascending: true })
     .limit(200);
   if (error) {
