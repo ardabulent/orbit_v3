@@ -7,6 +7,20 @@
 //   SENARYO=canli     KISI kişi canlı kanallarda, 3 toplu duyuru
 //   SENARYO=foto      KISI'nin %10'u 1 dk içinde fotoğraf yükler
 //   SENARYO=kotu      700 kişi gezinir + yazma + canlı; yedek `kos.sh`'tan
+//   SENARYO=sekme     KISI kişi, tek rol (ROL) ve tek sekme (SEKME_NO, kayıttaki
+//                     sıra) SURE boyunca; ağır sekmeleri ayıklamak için (T3,
+//                     `ops/yuk/sekme-tarama.sh`). Önbellek taklidi yok: her
+//                     açılış bütün istekleri atar (sekmenin soğuk maliyeti).
+//   SENARYO=derse     KISI öğrenci 60 sn'de girer, panel açılır; ders saati
+//                     gelince 30 sn içinde hepsi "Derse katıl"a basar, sekme
+//                     gizlenir (yanıt süresi paketi gider; OLCUM_YAYMA=1 ise
+//                     0–90 sn içinde, T3a-6 istemcisi), sonra Ödevler açılır.
+//                     Ders kimlikleri DERSLER dosyasından (sınıf → ders).
+//   SENARYO=ortakip   KISI kişi 60 sn içinde girer; ORTAK_IP kişi aynı ağdan
+//                     (aynı IP) gelir (0 = herkes ayrı). Giriş sınırı ölçülür.
+//   SENARYO=yenileme  KISI kişi girer; YENILEME_SN sonra hepsi 60 sn içinde
+//                     jetonunu yeniler (uygulamanın ~55. dakikası). ORTAK_IP
+//                     burada da geçerli.
 //
 // Sanal kullanıcı rolü karması %60 öğrenci, %30 veli, %8 öğretmen, %2
 // yönetici (`yerine.js` → rolSec). Gezinti, uygulamanın kayıttaki
@@ -14,11 +28,15 @@
 import exec from "k6/execution";
 import { sleep } from "k6";
 import { canliTut } from "./canli.js";
+import { Trend } from "k6/metrics";
 import {
   dusun,
   giris,
+  girisTam,
   hesapSec,
   hesaplar,
+  ipGrubuAyarla,
+  jetonYenile,
   rest,
   rolKaydi,
   sekmeAc,
@@ -64,7 +82,18 @@ const yazmaSenaryolari = {
   qr: { executor: "constant-vus", vus: 200, duration: SURE, exec: "ogrenciQr" },
 };
 
+const ROL = __ENV.ROL || "student";
+const SEKME_NO = Number(__ENV.SEKME_NO || 0);
+
 const SENARYOLAR = {
+  sekme: {
+    sekme: {
+      executor: "constant-vus",
+      vus: KISI,
+      duration: SURE,
+      exec: "sekmeGez",
+    },
+  },
   merdiven: {
     merdiven: {
       executor: "ramping-vus",
@@ -143,6 +172,20 @@ const SENARYOLAR = {
     },
   },
 };
+// T3 ek senaryoları (2026-12-15): testte olmayan gerçek davranışlar.
+const tekSefer = (fonksiyon, sure = "10m") => ({
+  [SENARYO]: {
+    executor: "per-vu-iterations",
+    vus: KISI,
+    iterations: 1,
+    maxDuration: sure,
+    exec: fonksiyon,
+  },
+});
+SENARYOLAR.derse = tekSefer("derseKatil");
+SENARYOLAR.ortakip = tekSefer("ortakIpGiris", "5m");
+SENARYOLAR.yenileme = tekSefer("topluYenileme", "15m");
+
 if (!SENARYOLAR[SENARYO]) throw new Error(`bilinmeyen SENARYO: ${SENARYO}`);
 
 export const options = {
@@ -152,6 +195,19 @@ export const options = {
   thresholds: SENARYO === "merdiven" ? {} : ESIKLER,
   summaryTrendStats: ["avg", "med", "p(90)", "p(95)", "p(99)", "max", "count"],
   setupTimeout: "10m",
+  // Sekme taramasında her ölçü rolü taşısın (sekme adları rollerde ortak).
+  tags: SENARYO === "sekme" ? { rol: ROL } : {},
+  // Bellek (2026-12-16): adreslerde kimlik var; k6 her farklı `url`/`name`
+  // için ayrı zaman serisi tuttuğundan 700 kişide 5 GB'a şişip öldü. Özet
+  // yalnız ölçü adlarına ve `islem`/`sekme` etiketlerine bakar.
+  systemTags: [
+    "status",
+    "method",
+    "scenario",
+    "error",
+    "error_code",
+    "expected_response",
+  ],
 };
 
 const bugun = () =>
@@ -253,6 +309,22 @@ export function gezinti() {
   );
   if (hesap.rol === "teacher" && Math.random() < 0.2)
     yoklamaAl(vu.jeton, hesap);
+}
+
+/** Tek rol, tek sekme: kullanıcı bir kez girer, aynı sekmeyi açıp durur. */
+export function sekmeGez() {
+  const hesap = hesapSec(exec.vu.idInTest - 1, ROL);
+  const rk = rolKaydi(ROL);
+  if (!vu.jeton || Date.now() >= vu.bitis) {
+    vu.jeton = giris(hesap);
+    vu.bitis = Date.now() + 50 * 60e3;
+    if (!vu.jeton) {
+      sleep(5);
+      return;
+    }
+  }
+  sekmeAc(vu.jeton, hesap, rk, rk.sekmeler[SEKME_NO]);
+  dusun();
 }
 
 // --- Fırtınalar ------------------------------------------------------------
@@ -474,4 +546,120 @@ export function fotoYukler() {
       photo_path: yol,
     });
   }
+}
+
+// --- T3 ek senaryoları -----------------------------------------------------
+
+const ORTAK_IP = Number(__ENV.ORTAK_IP || 0);
+const OLCUM_YAYMA = __ENV.OLCUM_YAYMA === "1";
+const YENILEME_SN = Number(__ENV.YENILEME_SN || 150);
+const DERSLER =
+  SENARYO === "derse"
+    ? JSON.parse(open(__ENV.DERSLER || "/veri/derse-dersler.json"))
+    : {};
+const katilma = new Trend("katilma_suresi", true);
+const olcumPaketi = new Trend("olcum_paketi_suresi", true);
+
+function ipGrubuSec() {
+  if (ORTAK_IP > 0)
+    ipGrubuAyarla(`ag-${Math.floor((exec.vu.idInTest - 1) / ORTAK_IP)}`);
+}
+
+/**
+ * Tarayıcının 5 dakikalık yanıt süresi paketi: rolün kayıttaki istek
+ * adlarından en çok 30 işlem, karışık sırayla (her tarayıcıda sıra farklı;
+ * kilitlenmeyi doğuran tam bu).
+ */
+function olcumPaketiYap(rk) {
+  const adlar = new Set();
+  for (const sekme of rk.sekmeler)
+    for (const istek of sekme.istekler) {
+      const yol = istek.yol.split("?")[0];
+      if (yol.startsWith("/rest/v1/rpc/")) adlar.add(`rpc/${yol.slice(13)}`);
+      else if (yol.startsWith("/rest/v1/"))
+        adlar.add(`tablo/${yol.slice(9)} (${istek.yontem})`);
+    }
+  const liste = [...adlar].filter(a =>
+    /^[a-z]+\/[A-Za-z0-9_.-]{1,60}( \([A-Z]+\))?$/.test(a)
+  );
+  for (let i = liste.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [liste[i], liste[j]] = [liste[j], liste[i]];
+  }
+  return liste.slice(0, 30).map(operation => ({
+    operation,
+    buckets: [
+      1 + Math.floor(Math.random() * 5),
+      Math.floor(Math.random() * 2),
+      0,
+      0,
+      0,
+      0,
+    ],
+  }));
+}
+
+export function derseKatil(veri) {
+  const hesap = hesapSec(exec.vu.idInTest - 1, "student");
+  const rk = rolKaydi("student");
+  sleep(Math.random() * 60);
+  const jeton = giris(hesap);
+  if (!jeton) return;
+  sekmeAc(jeton, hesap, rk, rk.sekmeler[0]);
+  // Ders saati: herkes 30 sn içinde "Derse katıl"a basar.
+  sleep(Math.max(0, (veri.t0 - Date.now()) / 1000) + Math.random() * 30);
+  const ders = DERSLER[hesap.kimlik.sinif];
+  if (ders) {
+    const yanit = rest(
+      jeton,
+      hesap,
+      "POST",
+      "/rest/v1/rpc/join_online_lesson",
+      {
+        target_entry_id: ders,
+      }
+    );
+    katilma.add(yanit.timings.duration);
+  }
+  // Zoom'a geçildi, sekme gizlendi: yanıt süresi paketi.
+  if (OLCUM_YAYMA) sleep(Math.random() * 90);
+  const paket = rest(
+    jeton,
+    hesap,
+    "POST",
+    "/rest/v1/rpc/report_request_latency",
+    {
+      samples: olcumPaketiYap(rk),
+    }
+  );
+  olcumPaketi.add(paket.timings.duration);
+  // Ders sırasında arkadan Ödevler.
+  dusun(5, 20);
+  const odev = rk.sekmeler.find(s => /ödev/i.test(s.ad));
+  if (odev) sekmeAc(jeton, hesap, rk, odev);
+}
+
+export function ortakIpGiris() {
+  ipGrubuSec();
+  const hesap = hesapSec(exec.vu.idInTest - 1);
+  const rk = rolKaydi(hesap.rol);
+  sleep(Math.random() * 60);
+  const jeton = giris(hesap);
+  if (jeton) sekmeAc(jeton, hesap, rk, rk.sekmeler[0]);
+}
+
+export function topluYenileme(veri) {
+  ipGrubuSec();
+  const hesap = hesapSec(exec.vu.idInTest - 1);
+  sleep(Math.random() * 60);
+  const oturum = girisTam(hesap);
+  if (!oturum) return;
+  // Hepsi aynı dakikada girdiği için jetonları da aynı dakikada dolar.
+  sleep(
+    Math.max(0, (veri.t0 - Date.now()) / 1000) +
+      YENILEME_SN -
+      HAZIRLIK_SN +
+      Math.random() * 60
+  );
+  jetonYenile(hesap, oturum.yenileme);
 }

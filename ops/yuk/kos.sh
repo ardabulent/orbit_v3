@@ -51,7 +51,7 @@ fi
 set +e
 # k6 imajı root olmayan kullanıcıyla koşar; hesap listesi yalnız root'a
 # açık (600) kalsın diye kapsayıcı root kullanıcısıyla başlatılır.
-docker run --rm --user 0:0 --network host --cpuset-cpus 6,7 --memory 5g --ulimit nofile=65536:65536 \
+docker run --rm --user 0:0 --network host --cpuset-cpus 6,7 --memory 9g --ulimit nofile=65536:65536 \
   -v "$DEPO/supabase/perf/yuk:/senaryo:ro" -v "$KOK/veri:/veri:ro" -v "$CIKTI:/cikti" \
   -e API_URL -e ANON_KEY -e ORBIT_YEREL_SIFRE \
   -e HESAPLAR=/veri/hesaplar.json -e KAYIT=/veri/kayit.json -e SENARYO="$SENARYO" \
