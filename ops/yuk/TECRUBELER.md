@@ -1,0 +1,110 @@
+# T2–T3 tecrübeleri: yöntem, dersler, tuzaklar
+
+> Amaç: aynı hatayı ikinci kez yapmamak. T2 (2026-12-13/14) ve T3 (2026-12-14 → sürüyor) boyunca yük
+> testi, sorgu düzeltmesi ve kayıt işinde öğrendiklerimiz. Her madde gerçekten yaşandı; tarihi ve
+> kaynağı yazılı. Yeni bir ders çıkınca **aynı gün** buraya eklenir (`AGENTS.md` — "Kayıt disiplini").
+> Sonuçların kendisi: `sonuc-2026-12-14.md` … `sonuc-2026-12-17.md`. Planlar: `plan/`. Betikler: `olcum/`.
+
+## 1. Ölçüm yöntemi — işe yarayanlar
+
+1. **Önce sorgu, sonra donanım.** T2'de 700 kişiye 12–16 çekirdek gerektiği hesaplandı. Aynı donanımda sorgu
+   düzeltmeleri kapasiteyi iki katına çıkardı; donanım sorunu örtüyordu (`DECISION_LOG` — T3).
+2. **Fonksiyon sayaçları kök nedeni gösterir.** `set track_functions = 'all'` + işlem içinde
+   `pg_stat_xact_user_functions`: hangi fonksiyon kaç kez çağrıldı, ne kadar sürdü. T3b-7'de 753.740
+   `phone_key`, T3b-8'de 5.000 bildirim çağrısı böyle görüldü. Tahmin yerine sayaç.
+3. **Ölçüm geri alınan işlemde.** Büyük veride önce/sonra ölçümü `begin; … rollback;` içinde: veri bozulmaz,
+   aynı ölçüm tekrar koşulabilir. Yeni gövde göç metniyle aynı işlemde kurulur.
+4. **Eşdeğerlik testi + mutasyon.** Yetkiye ya da hesaba dokunan her değişiklik eski gövdeyi `pg_temp`'te
+   kurup sonucu karşılaştırır. Test gerçekten yakalıyor mu diye **kasıtlı bozulmuş sürümler** denenir.
+   Yakalanmayan mutasyon ya test eksiği ya da gözlemlenemez değişikliktir; hangisi olduğu yazılır
+   (`sonuc-2026-12-17.md` §6).
+5. **İki özdeş kurum yöntemi.** Satır tetikleyicisi ya da yazma yolu değişince: aynı fikstür iki kurumda
+   kurulur, biri eski biri yeni yolla aynı senaryoyu koşar, sonunda yazılan her şey (satırlar, bildirimler,
+   iz defteri) karşılaştırılır (T3b-7, T3b-8).
+6. **Tek ölçümle karar yok.** T3b-8'de ilk ölçüm 11 sn (soğuk önbellek), tekrarlar 0,75 sn. Sekme ölçümleri
+   ±%30 oynuyor; kıyas aynı turda, aynı veride yapılır.
+7. **Tam takım PR'dan önce yerelde.** Yalnız ilgili testleri koşmak CI'da üç kez kural ihlali yakalattı
+   (2026-12-02). Döngü: `for f in supabase/tests/database/*.sql; do docker exec -i … psql -f; done`
+   (yaklaşık 180 dosya, örnek veriyi bozmaz).
+8. **Sunucuda gerçek HTTP ile doğrula.** #723'te veritabanı testi geçiyordu; yanıtın gerçekten 404 ve
+   gövdenin aynı olduğu sunucuda istekle görüldü.
+
+## 2. Ürün/sorgu dersleri
+
+1. **Yetki satır başına sorulmaz.** Kalıp: `materialized` bir `yetki` CTE'si kümeleri bir kez hesaplar; RLS
+   okuma kuralında `organization_id = any ((select current_user_*_ids())::uuid[])`. `reads_authorized_once`
+   testi satır değeriyle çağrıyı yasaklar.
+2. **`set search_path` taşıyan fonksiyon sorguya katılamaz** (inline edilemez). Böyle bir fonksiyonu dizinle
+   hızlandırmak işe yaramaz (T3b-7 tur 1); hesabı küme hâlinde bir kez yapmak gerekir.
+3. **Satır tetikleyicisi toplu yazmada çarpan olur.** 4 ders × 1.000 öğrenci = 4.000 net hesabı + 5.000
+   bildirim. İfade (statement) tetikleyicisi + geçiş tablosu (`REFERENCING NEW TABLE`) ile yazım başına bir
+   kez (T3b-8). Geçiş tablosu tek olaylı tetikleyicide tanımlanır; ekleme ve güncelleme ayrı tetikleyici.
+4. **Kural tetikleyicileri satır başına kalır:** denetim kaydı, soru tavanı, sınıf uygunluğu, tek yazar.
+   Toplu yola çevrilen yalnız hesap ve bildirim.
+5. **PostgREST tanımadığı SQLSTATE'i 500 yapar.** `P0002` "bulunamadı" demek, ama istemci 500 görüyordu.
+   Çözüm `raise sqlstate 'PGRST'` özel hatası (kod ve mesaj aynı, HTTP durumu seçilir). Bu yardımcı API'ye
+   açıksa girdisi doğrulanmalı (guvenlik-3).
+6. **Sütun izinleri kodu sınırlar.** `authenticated` `guardians.id`'ye yazamaz, `students.id`'ye yazabilir.
+   Toplu yazmada kimliği önceden üretmeden önce `information_schema.column_privileges`'a bak.
+7. **Tekil dizin bazı hata yollarını ulaşılamaz yapar.** "Bu sınıf adı birden çok sınıfla eşleşiyor" hatası
+   etkin sınıflarda tekil dizin olduğu için oluşamıyor; test yazarken önce kısıtlara bak.
+8. **Patlama anında havuz hatası (PGRST003) belirtidir;** sebep doymuş işlemci. Havuzu büyütmek daha çok işi
+   aynı çekirdeklere sokar (T3, `sonuc-2026-12-16.md` §6).
+9. **Büyük kurumda 1.000 satır tavanı sessizce keser.** Liste okumaları sayfalı (`pagedRead.ts`); uzun
+   `in.(…)` adresleri parçalanır (#713).
+10. **Fonksiyon tanımını büyük/küçük harf duyarsız ara.** Son tanım `CREATE OR REPLACE` büyük harfle
+    olabilir; en güvenlisi `pg_get_functiondef` (T3a-5'te kaçtı).
+11. **Göç üretirken güncel gövde veritabanından alınır** (`pg_get_functiondef`), değişen satır betikle
+    değiştirilir ve `assert` ile tam bir kez eşleştiği doğrulanır. Elle kopyalanan gövde eski bir sürümden
+    gelebilir.
+
+## 3. Test ortamı tuzakları
+
+1. **CI ile yerel arasında `service_role` izni farklı.** Yerelde yeni tablolara varsayılan izni var, CI'da
+   yok. Test ve kod `service_role`'ün tabloya doğrudan izni olduğunu varsaymaz (#724, #725). Yerelde
+   taklit: işlemde `revoke all on … from service_role` yapıp testi koş.
+2. **Yerel veritabanında başka PR'ların göçleri olabilir.** Yerelde uygulanmış ama dalda olmayan bir göç,
+   ilgisiz testleri düşürür (#721, #724). Düşen testin dalla ilgisi PR'da açıkça yazılır.
+3. **Yerel Supabase işlevleri ana çalışma klasöründen sunar,** çalışma kopyasından (worktree) değil. Yeni
+   Edge Function'ın uçtan ucu CI zincir testinde koşar; yerelde ekran kontrolünde işlev 503 döner.
+4. **Test sunucusundaki Edge Function kopyası kurulumda kopyalanır** (`kur.sh`) ve kendiliğinden yenilenmez.
+   İşlev değişen bir PR'dan sonra tarama yapılacaksa kopya yenilenir (guvenlik-3).
+5. **Elle kurulan fonksiyon göçle çakışır.** Ölçüm için `supabase_admin` ile kurulan fonksiyonun sahibi farklı
+   olur ("must be owner"), `create function` "already exists" verir. Ölçümden sonra ya düşür ya sahibini
+   `postgres` yap.
+6. **`goc-yukle.sh` `bash` ile çağrılır** (çalıştırma izni yok). Uygulanan göçleri adıyla izler; elle
+   kopyalanan bir göç dosyası depo birleştirmesinden önce silinmeli, yoksa birleştirme durur.
+7. **Yük aracı belleği:** k6 sanal kullanıcı başına ~9 MB; 9 GB sınırla 1.000 kişide doluyor. 2.000 ölçmek
+   için iki süreç ya da ayrı yük makinesi gerekir.
+8. **Yük bilgisayardan SSH tüneliyle basılmaz:** hatalar ürünün değil tünelin (test 4, 2026-12-16).
+9. **Gece yarısı ve saat dilimi:** gün sınırına bağlı testler fikstür saatini sabitlemeli (U8, #712).
+10. **Test hesaplarının giriş sınırı:** çok kısa sürede tekrar giriş 429 verir; yük testinde hatanın bir kısmı
+    budur, ürün hatası sanılmamalı (T3b-1/2 ölçümü).
+
+## 4. Araç ve kabuk tuzakları (Windows makinesi)
+
+1. **Bash heredoc'unda `\\` teke iner;** kaçış dizisi gerekirse Write ile yazılmış `.py` dosyası.
+2. **Python'u stdin'den beslemek UTF-8 hatası verebilir;** betiği dosyaya yazıp `python -I dosya.py`.
+3. **Git Bash `curl -d` Türkçe karakteri bozar;** gövde dosyaya yazılıp `--data-binary @dosya`.
+4. **`docker cp/exec` yol dönüştürmesi:** `MSYS_NO_PATHCONV=1`.
+5. **Çalışma kopyalarına `node_modules` bağlantısı (junction) verilir;** kaldırırken önce bağlantı sökülür,
+   yoksa asıl klasör silinebilir.
+6. **Ana çalışma klasöründe dal değiştirilmez** (kullanıcının açık işi orada); her iş ayrı çalışma kopyasında.
+7. **Bir dosyadan parça kopyalarken kesim noktası benzersiz olmalı.** İlk `try {` başka yerde geçtiği için
+   yardımcı fonksiyon boş kopyalandı (#725 CI).
+8. **PR açıklaması ve uzun Türkçe metin dosyadan yazılır** (`gh pr create --body-file`).
+9. **Chrome eklentisi hesap değişince bağlantısını kaybeder;** telefon kontrolü için depodaki Playwright
+   kullanılabilir (`@playwright/test`, `createRequire` ile çalışma kopyasından).
+10. **Yerel giriş yönlendirmesi yalnız 5173'e izinli** (`config.toml` `additional_redirect_urls`); yerel
+    uygulama bu kapıda açılır.
+
+## 5. Kayıt (not tutma) dersleri
+
+1. **Git dışı not kaybolur.** T3 tasarımı, T2/T3 planları ve derin araştırma raporu haftalarca yalnız
+   `.ai/tasks/` altında (git dışı) durdu; sunucuda 30'dan fazla ölçüm betiği ve test araçlarının bir kısmı
+   yalnız test dalındaydı. 2026-12-17'de hepsi repoya alındı (`ops/yuk/plan/`, `ops/yuk/olcum/`,
+   `.ai/arastirma/`). Kural: kalıcı değeri olan not aynı gün repoya.
+2. **Sonuç belgesi gecikirse bilgi konuşmada kalır.** 16 Aralık'ın bazı ölçümleri ancak "kayıp bulgu
+   taraması" ile bulundu. Kural: her ölçüm turu bittiği gün `sonuc-<tarih>.md`'ye.
+3. **Herkese açık repoda müşteri adı, sunucu adresi ve kişi verisi yazılmaz;** kopyalanan notlar commit'ten
+   önce taranır. Tarama komutu da bu adları içermemeli (yer tutucu `<yasakli-desen>`).

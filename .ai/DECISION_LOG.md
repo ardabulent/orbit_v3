@@ -240,6 +240,7 @@
 - T2: yük testi tek makinede, boyut turlarıyla
 - T3: önce sorgu, sonra donanım; hedef kurum başına ~1.500 öğrenci
 - Öğretmen toplu hesap: önce bekleyen öğretmen kaydı, sonra 10'arlı partiler
+- Kayıt disiplini: iş, ölçüm, araştırma ve ders aynı gün repoya; git dışı not geçicidir
 
 ---
 
@@ -6582,7 +6583,7 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 
 ### Karar: T3: önce sorgu, sonra donanım; hedef kurum başına ~1.500 öğrenci
 
-**Durum:** Kabul edildi · uygulanıyor (13 PR birleşti; kalan sıra `ops/yuk/sonuc-2026-12-16.md` §9)
+**Durum:** Kabul edildi · uygulanıyor (13 PR birleşti; kalan sıra `ops/yuk/sonuc-2026-12-16.md` §9) **Sonradan düzeltme (2026-12-17):** 19 PR birleşti (#720–#725 eklendi); güncel sıra `ops/yuk/sonuc-2026-12-17.md` §8, dersler `ops/yuk/TECRUBELER.md`.
 **Tarih:** 2026-12-14 – 2026-12-16
 **Onaylayan:** Arda Bülent (tasarıma _"uygun, devam et"_; donanım için _"önce düzelt, ölçüm ne derse onu al"_; 2026-12-16: hedef ~2.000 eşzamanlı, yük aracı _"Sunucuda hafif k6"_, kurulum günü için _"öğretmen toplu hesap açmayı sıraya ekle"_)
 
@@ -6627,3 +6628,45 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _Kurulum haftasında tekil sınırı gevşetmek (60 → 300)._ Hesaplar yine tek tek açılır; gevşek pencere ele geçmiş bir yönetici hesabına da açıktır.
 - _Öğretmen sınırını kalıcı yükseltmek._ En az kod, ama sınırın koruduğu şeyi (keyfi hesap üretimi) kalıcı zayıflatır.
 - _Kendiliğinden silinen bekleyen kayıt (7 gün)._ Kurum sahibi istemedi; yarım kalan aktarma ekranda görünür kalmalı.
+
+---
+
+### Karar: Kayıt disiplini: iş, ölçüm, araştırma ve ders aynı gün repoya; git dışı not geçicidir
+
+**Durum:** Kabul edildi · uygulandı (`AGENTS.md` — "Kayıt disiplini", `docsRecordKeeping.test.ts`)
+**Tarih:** 2026-12-17
+**Onaylayan:** Arda Bülent (_"Bilgi kaybı bizim için büyük sorun. Tecrübelerimiz kayıtlı kalsın. Ayrıca bu süreç dışında da belgelerde yanlış veya eksik varsa güncelle. Her işimiz detaylı tutulacak repoda."_; _"internet aramalarının özetini vs de yaz"_; _"normalde not işlerinin daha sıkı denetimli olması gerekiyordu, bunu ilerleyen zamanda pekiştirmek için gerekirse repoya not al"_)
+
+**Bağlam:** T2–T3 boyunca kayıt işi gevşek kaldı:
+
+- T2/T3 tasarımı, planlar ve derin araştırma raporu haftalarca yalnız `.ai/tasks/` (git dışı) altında durdu.
+- 30'dan fazla ölçüm betiği yalnız test sunucusundaydı.
+- Test araçlarının 31 dosyası yalnız test dalındaydı.
+- 60 internet aramasının sonuçları yalnız konuşmalardaydı.
+- 16 Aralık'ın bazı ölçümleri ancak geriye dönük "kayıp bulgu taraması" ile bulundu.
+- Yol haritasının durum bölümü üç ayrı yerde eskimişti: canlı adres hâlâ `workers.dev`, sıradaki iş görüşme haftası, T3 satırı 13 PR.
+
+**Karar:**
+
+- Bir iş, ölçüm, araştırma ya da karar bittiği gün kaydı repoya girer.
+- **Ne nereye:**
+  - ölçüm → `ops/yuk/sonuc-<tarih>.md`
+  - betik → `ops/yuk/olcum/`
+  - araştırma → `.ai/arastirma/README.md` (uzun rapor alt klasöre)
+  - ders ve tuzak → `ops/yuk/TECRUBELER.md`
+  - karar → burası
+- `.ai/tasks/` geçicidir. Kalıcı değeri olan not, en geç gün sonunda temizlenip repoya taşınır.
+- PR açıklaması yetmez: başarısız denemeler ve "neden olmadı" belgeye de yazılır.
+- Gün sonu denetimi ajanın işidir: konuşmada kalıp repoya girmeyen bir şey varsa aynı gece belge PR'ı açılır.
+- Dizinlerin eksiksizliğini ve sunucu adresinin kayda girmemesini `docsRecordKeeping.test.ts` zorlar. Testin bozmaları yakaladığı denendi: eksik araştırma klasörü, eksik sonuç satırı ve dış adres, üçü de yakalandı.
+- Bu kararla yapılan ilk tur (2026-12-17):
+  - T2–T3 planları `ops/yuk/plan/` altına, ölçüm betikleri `ops/yuk/olcum/` altına alındı.
+  - Derin araştırma ve 60 aramanın dizini `.ai/arastirma/` altına yazıldı.
+  - Test araçları ana dala alındı.
+  - `sonuc-2026-12-17.md` ve `TECRUBELER.md` yazıldı.
+  - Yol haritasındaki üç eski bilgi düzeltildi.
+
+**Reddedilen:**
+
+- _Kaydı yalnız PR açıklamasında tutmak._ PR açıklaması aranabilir ama dağınıktır. Dersler ve başarısız denemeler orada kaybolur.
+- _Ayrı bir günlük dosyası._ Daha önce denendi ve 28 commit boyunca güncellenmediği için emekliye ayrıldı ("Belge sayısı değil bakım borcu"). Bu karar yeni bir günlük açmıyor: kayıtlar konusuna göre var olan belgelere gidiyor, dizinleri test zorluyor.

@@ -1,0 +1,41 @@
+# Ölçüm betikleri (T2–T3, sunucudan alındı)
+
+> Bu dosyalar test sunucusunda `/opt/orbit-yuk/` altında elle yazılıp koşuldu; 2026-12-17'de olduğu gibi
+> repoya alındı (bilgi kaybı riski). **Yalnız test kurulumunda** koşar: `KOK=/opt/orbit-yuk`, veritabanı
+> kapsayıcısı `supabase-db`, kurum verisi yok. Sırlar `ortam.sh`'tadır ve repoya alınmadı. Betiklerin
+> bazıları o günün durumuna bağlıdır (dal adı, elle uygulanan göç kopyaları); yeniden koşmadan önce oku.
+> Kalıcı, test edilen araçlar bir üst klasörde (`../kos.sh`, `../tur.sh`, …).
+
+## Gece sıraları (`siraN.sh`)
+
+Her biri bir önceki bitince elle ya da kendiliğinden başlatılan bir iş listesi. Çıktı
+`/opt/orbit-yuk/sonuclar/siraN.log`, ham sonuçlar `sonuclar/{L,I}/<ad>/`.
+
+| Dosya                   | Tarih              | Ne                                                                                                  |
+| ----------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| `sira2.sh` – `sira4.sh` | 2026-12-15         | T3a-2…5 önce/sonra merdivenleri, ek senaryolar (derse katıl, ortak takip, yenileme), sekme taraması |
+| `sira5.sh`              | 2026-12-16 gece 1  | Faz 1 düzeltmeleri + bekleme anatomisi                                                              |
+| `sira6.sh`              | 2026-12-16 gece 1b | Bugünkü veri + büyük veri; tohum fonksiyon sınırına takıldı (429)                                   |
+| `sira7.sh`              | 2026-12-16 gündüz  | Büyük veri yeniden (tohum bekleyip deniyor); merdiven + sınav sonucu fırtınası                      |
+| `sira8.sh`              | 2026-12-16 gece    | Yük sunucudan (test 4'ün yerine): L ve I merdiveni 300→2.000, sonuç fırtınası 700/2.000             |
+| `sira9.sh`              | 2026-12-17 gece    | Bütün düzeltmelerle: güvenlik taraması, L merdiven + 4 fırtına, I merdiven, 3 saat dayanıklılık     |
+| `sekme-sira.sh`         | 2026-12-15/16      | Sekme sekme ölçüm (5 ve 50 kişi)                                                                    |
+| `GECE-PLAN.md`          | 2026-12-14         | T2 gece kuyruğunun planı ve numara aralıkları                                                       |
+| `taban.txt`             | süregelen          | Sunucu veritabanına kalıcı uygulanan değişikliklerin günlüğü                                        |
+
+## Tek fonksiyon ölçümleri (geri alınan işlemde)
+
+| Dosya                                                    | PR   | Ne ölçer                                                                  |
+| -------------------------------------------------------- | ---- | ------------------------------------------------------------------------- |
+| `t3b5-olcum.sql`                                         | #718 | Son deneme puanları, eski/yeni gövde, hesap başına süre ve fark           |
+| `t3b6-olcum.sql`                                         | #720 | Deneme gelişimi raporu, 46 hesap × 2 çağrı                                |
+| `ice-aktar-olcum.sql`                                    | #721 | Excel öğrenci aktarma, 500 satır: kuru deneme + kayıt                     |
+| `ice-aktar-dizin.sql`, `ice-parca.sql`, `ice-profil.sql` | #721 | Aynı ölçümün dizin denemesi, parça parça süreler ve fonksiyon sayaçları   |
+| `sonuc-olcum.sql`                                        | #722 | 1.000 öğrenci × 4 ders deneme sonucu kaydı + fonksiyon sayaçları          |
+| `sinav-ac.sql`, `sinav-ac2.sql`                          | #722 | Kurum geneli sınav açmanın parçaları (soğuk önbellek ayrımı)              |
+| `t8-*.sql`                                               | #722 | Sınav tetikleyicilerinin ve fonksiyonlarının canlı tanımlarını okuma      |
+| `profil.sql`                                             | T3b  | Boşta profil: büyük kurumda dört rolün pahalı çağrıları                   |
+| `tarama2.sql`                                            | T3b  | Dört rolle boşta tarama                                                   |
+| `http404.sh`                                             | #723 | "Bulunamadı" yanıtının gerçek HTTP durumu ve gövdesi (yönetici hesabıyla) |
+
+Yöntem ve dersler: `../TECRUBELER.md`. Sonuçlar: `../sonuc-*.md`.

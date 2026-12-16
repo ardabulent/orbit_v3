@@ -29,6 +29,9 @@ Her dosyanın tek bir sorusu var. Hepsini birden okuma; sorunun hangisi olduğun
 | **Hangi parça düşerse ne olur, açık nerede?**           | `.ai/ALTYAPI.md` — bileşen grafiği, tek hata noktaları |
 | **Bu bir hata mı, yoksa bilinçli bir açık mı?**         | `.ai/PLATFORM_SETTINGS.md` **§5**                      |
 | **Rakipte (K12Net) ne var, bizde ne yok?**              | `.ai/RAKIP_KARSILASTIRMA.md`                           |
+| **Bu daha önce internette araştırıldı mı?**             | `.ai/arastirma/README.md` — tarih, sonuç, karar        |
+| **Yük testi ne gösterdi, nasıl ölçülür?**               | `ops/yuk/` — `sonuc-*.md`, `README.md`, `olcum/`       |
+| **Bu hatayı daha önce yaptık mı?**                      | `ops/yuk/TECRUBELER.md` — dersler ve tuzaklar          |
 | **İki ajanlı çalışma düzeni nasıl işliyor?**            | `.ai/AGENT_WORKFLOW.md`                                |
 | **Branch, commit, PR kuralları?**                       | `CONTRIBUTING.md`                                      |
 | **Projeyi nasıl çalıştırırım?**                         | `README.md`                                            |
@@ -110,5 +113,16 @@ Bir PR bir kararı, bir durumu veya bir panel ayarını değiştiriyorsa ilgili 
 - Panelden bir ayar değiştirildi → `PLATFORM_SETTINGS.md`
 - Klasör yapısı veya servis katmanı değişti → `PROJECT_STATE.md` §5
 - Bağımlılık, Postgres eklentisi ya da zamanlanmış iş (`pg_cron`) eklendi → `PROJECT_STATE.md` §4 (eklenti ve iş için `PLATFORM_SETTINGS.md` §3.4 da); karar gerektirdiyse `DECISION_LOG.md`. Eklenti ve iş adını `extensionsAreDocumented.test.ts` zorlar (2026-10-23)
+
+### Kayıt disiplini (2026-12-17)
+
+Kurum sahibi: _"Bilgi kaybı bizim için büyük sorun. Tecrübelerimiz kayıtlı kalsın. Her işimiz detaylı tutulacak repoda."_ T2–T3 boyunca planlar, derin araştırma raporu ve 30'dan fazla ölçüm betiği haftalarca yalnız git dışı klasörde ya da sunucuda durdu; bazı ölçümler ancak geriye dönük taramayla bulundu. Bu yüzden:
+
+- **Aynı gün repoya.** Bir iş, ölçüm, araştırma ya da karar bittiği gün kaydı PR'a girer; "sonra yazarız" yoktur.
+- **Ne nereye:** ölçüm ve test sonucu → `ops/yuk/sonuc-<tarih>.md` (ham veri yerinde kalır, yolu yazılır); bir ölçümde kullanılan betik → `ops/yuk/olcum/` (sırsız); internet araştırması → `.ai/arastirma/README.md` satırı (uzun rapor alt klasöre); yaşanan hata, tuzak, ders → `ops/yuk/TECRUBELER.md` (ya da işin kendi belgesi); karar → `DECISION_LOG.md`.
+- **Git dışı not geçicidir.** `.ai/tasks/` altında kalıcı değeri olan (plan, tasarım, araştırma) bir not, iş bitince ya da en geç gün sonunda temizlenip repoya taşınır (`ops/yuk/plan/`, `.ai/arsiv/gorev-notlari/`).
+- **PR açıklaması yetmez.** PR açıklaması o işin özetidir; dersler, başarısız denemeler ve "neden olmadı" aynı zamanda repodaki belgeye yazılır.
+- **Gün sonu denetimi.** Gün biterken ajan kendine sorar: bugün konuşmada kalıp repoya girmeyen bir ölçüm, karar, araştırma ya da ders var mı? Varsa aynı gece belge PR'ı açılır. Dizinlerin (araştırma klasörleri, ölçüm betikleri, sonuç belgeleri, plan notları) eksiksiz olduğunu `docsRecordKeeping.test.ts` zorlar.
+- Müşteri adı, sunucu adresi, sır ve kişi verisi kayda girmez; kopyalanan not commit'ten önce taranır.
 
 Geçmiş kayıtlar **silinmez.** Bir kayıt sonradan yanlış çıkarsa üzerine `**Sonradan düzeltme (tarih):**` satırı eklenir. Gerekçe: `DECISION_LOG.md` — "Hafıza kayıtları ileriye doğru düzeltilir".
