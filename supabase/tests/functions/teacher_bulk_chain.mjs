@@ -121,9 +121,9 @@ async function cleanup() {
       "GET",
       `organization_memberships?organization_id=eq.${row.id}&select=user_id`
     );
+    // teacher_subjects üye/ders silinince, pending_teachers kurum silinince
+    // kendiliğinden gider (service_role'ün bu iki tabloya doğrudan izni yok).
     for (const table of [
-      "teacher_subjects",
-      "pending_teachers",
       "subjects",
       "audit_events",
       "organization_memberships",
@@ -297,21 +297,27 @@ try {
   );
   if (opened.length !== 11)
     fail(`11 öğretmen üyeliği beklenirdi, ${opened.length}`);
-  const withSubject = await rest(
-    "GET",
-    `teacher_subjects?organization_id=eq.${orgId}&select=membership_id`
-  );
+  // Branş: iz defterindeki teacher_subjects.changed kaydından (service_role'ün
+  // teacher_subjects'e doğrudan izni yok, 2026-12-17 CI).
   const firstMembership = items.find(
     i => i.fullName === "Zincir Öğretmen 1"
   )?.membership_id;
+  const subjectEvents = await rest(
+    "GET",
+    `audit_events?organization_id=eq.${orgId}&action=eq.teacher_subjects.changed&select=entity_id,metadata`
+  );
   if (
-    withSubject.length !== 1 ||
-    withSubject[0].membership_id !== firstMembership
+    subjectEvents.length !== 1 ||
+    subjectEvents[0].entity_id !== firstMembership ||
+    !(subjectEvents[0].metadata?.subject_ids ?? []).includes(subject.id) ||
+    subjectEvents[0].metadata?.added !== 1
   )
-    fail(`branş tek öğretmene verilmeliydi: ${JSON.stringify(withSubject)}`);
+    fail(`branş tek öğretmene verilmeliydi: ${JSON.stringify(subjectEvents)}`);
   const left = await rest(
     "GET",
-    `pending_teachers?organization_id=eq.${orgId}&select=id`
+    `pending_teachers?organization_id=eq.${orgId}&select=id`,
+    undefined,
+    adminToken
   );
   if (left.length !== 2) fail(`2 bekleyen kalmalıydı, ${left.length}`);
   console.log(
