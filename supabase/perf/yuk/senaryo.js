@@ -197,6 +197,10 @@ export const options = {
   setupTimeout: "10m",
   // Sekme taramasında her ölçü rolü taşısın (sekme adları rollerde ortak).
   tags: SENARYO === "sekme" ? { rol: ROL } : {},
+  // Bellek (2026-12-16): adreslerde kimlik var; k6 her farklı `url`/`name`
+  // için ayrı zaman serisi tuttuğundan 700 kişide 5 GB'a şişip öldü. Özet
+  // yalnız ölçü adlarına ve `islem`/`sekme` etiketlerine bakar.
+  systemTags: ["status", "method", "scenario", "error", "error_code", "expected_response"],
 };
 
 const bugun = () =>

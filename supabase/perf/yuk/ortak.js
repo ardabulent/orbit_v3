@@ -178,6 +178,8 @@ export function sekmeAc(jeton, hesap, rk, sekme) {
       headers: { ...ortakBaslik(hesap), Authorization: `Bearer ${jeton}` },
       tags: { islem: istekTuru(i.yontem, i.yol), sekme: sekme.ad },
       timeout: ZAMAN_ASIMI,
+      // Gövde kullanılmıyor (yalnız durum ve süre); bellekte tutulmasın.
+      responseType: "none",
     },
   }));
   const baslangic = Date.now();
