@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabaseClient";
 import type { Homework, HomeworkStatus } from "@/components/education/types";
 import { formatTrDate, getOrbitToday } from "./trDate";
-import { readAllPages, PagedReadError } from "@/lib/pagedRead";
+import { readAllPages, PagedReadError, readInIdChunks } from "@/lib/pagedRead";
 import { loadClassStaffNames } from "./classStaffNames";
 import { isOwnIdConflict } from "@/lib/submissionKey";
 
@@ -770,13 +770,16 @@ export async function loadStudentHomeworkRatios(
     return new Map();
   }
 
-  const { data, error } = await supabase.rpc("student_homework_ratios", {
-    target_student_ids: uniqueStudentIds,
-  });
-
-  if (error || !data) {
+  // Parçalı (F1, U10): 1.500 öğrencide tek çağrı 1.000 satırda kesiliyordu.
+  let data: unknown[];
+  try {
+    data = await readInIdChunks(uniqueStudentIds, chunk =>
+      supabase.rpc("student_homework_ratios", { target_student_ids: chunk })
+    );
+  } catch (err) {
     // Fail-closed (K-04): Veritabanı hatasında uydurma oran üretilmez
-    return new Map();
+    if (err instanceof PagedReadError) return new Map();
+    throw err;
   }
 
   const resultMap = new Map<string, string>();

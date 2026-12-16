@@ -232,6 +232,30 @@ describe("attendanceService", () => {
       expect(fromMock).not.toHaveBeenCalled();
     });
 
+    // F1 (2026-12-16, U10): 1.620 öğrencili kurumda liste bütün kimlikleri tek
+    // çağrıda istiyordu; sunucu 1.000 satırda kesti, 620 öğrencinin devam
+    // yüzdesi boş kaldı. Kimlikler 500'lük parçalarla sorulur.
+    it("1.620 öğrenciyi 500'lük parçalarla sorar, hiçbirini kaybetmez", async () => {
+      const ids = Array.from({ length: 1620 }, (_, i) => `s${i}`);
+      rpcMock.mockImplementation(
+        (_fn: string, args: { target_student_ids: string[] }) =>
+          Promise.resolve({
+            data: args.target_student_ids.map(id => ({
+              student_id: id,
+              present_count: "1",
+              late_count: "0",
+              absent_count: "0",
+            })),
+            error: null,
+          })
+      );
+      const result = await loadStudentAttendancePercentages(ids);
+      expect(result.size).toBe(1620);
+      expect(
+        rpcMock.mock.calls.map(([, a]) => a.target_student_ids.length)
+      ).toEqual([500, 500, 500, 120]);
+    });
+
     // ⛔ PostgREST `bigint` sütunlarını JSON'a DİZGE olarak koyar: sayaçlar
     // üretimde `8` değil `"8"` olarak gelir. Dönüşüm `Number(...)` ile doğru
     // yapılıyor — ama mock'lar sayı verdiği için o dönüşüm hiçbir testte

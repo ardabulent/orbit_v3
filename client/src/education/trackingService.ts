@@ -1,4 +1,9 @@
 import { supabase } from "@/lib/supabaseClient";
+import {
+  PagedReadError,
+  RPC_ROW_TOTAL_CAP,
+  readAllPages,
+} from "@/lib/pagedRead";
 import { userFacingErrorText } from "@/lib/userFacingError";
 import type { ReportWeeks } from "./reportService";
 import {
@@ -120,13 +125,27 @@ export function mapTrackingRow(row: MetricsRow): TrackingStudentRow | null {
 export async function loadTrackingMetrics(
   scope: TrackingScope
 ): Promise<TrackingStudentRow[]> {
-  const { data, error } = await supabase.rpc("tracking_student_metrics", {
-    p_weeks: scope.weeks,
-    p_class_id: scope.classId ?? null,
-    p_student_id: scope.studentId ?? null,
-  });
-  if (error) {
-    throw new Error(translateTrackingError(error), { cause: error });
+  // Sayfalı (F1, U10): 1.500 öğrencili kurumda tek çağrı 1.000 satırda kesiliyordu.
+  let data: unknown[];
+  try {
+    const okunan = await readAllPages<unknown>(
+      (from, to) =>
+        supabase
+          .rpc("tracking_student_metrics", {
+            p_weeks: scope.weeks,
+            p_class_id: scope.classId ?? null,
+            p_student_id: scope.studentId ?? null,
+          })
+          .order("student_id", { ascending: true })
+          .range(from, to),
+      RPC_ROW_TOTAL_CAP
+    );
+    if (okunan.truncated)
+      throw new Error("Öğrenci sayısı liste tavanını aştı.");
+    data = okunan.rows;
+  } catch (err) {
+    const error = err instanceof PagedReadError ? err.cause : err;
+    throw new Error(translateTrackingError(error), { cause: err });
   }
   const rows: TrackingStudentRow[] = [];
   for (const raw of (data ?? []) as MetricsRow[]) {

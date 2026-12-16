@@ -19,6 +19,19 @@
 
 export const READ_PAGE_SIZE = 500;
 
+/**
+ * Sınav başına satır tavanı (F1): 2.000 öğrenci × 8 bölüm = 16.000 satır.
+ * Aşılırsa liste kesik gösterilmez, hata verilir.
+ */
+export const EXAM_ROW_TOTAL_CAP = 20000;
+
+/**
+ * Kurum çapı liste fonksiyonlarının tavanı (F1): hesaplar, üyeler, takip.
+ * Not: fonksiyon her sayfada baştan çalışır (takip ~1,4 sn × sayfa); ağır
+ * olanlar için sunucuda sayfalama ayrı iş (F1b).
+ */
+export const RPC_ROW_TOTAL_CAP = 20000;
+
 export type PagedRead<T> = { rows: T[]; truncated: boolean };
 
 /** Sayfa okuma hatası; özgün hata `cause`'da, çağıran onu çevirir. */
@@ -46,4 +59,38 @@ export async function readAllPages<T>(
     if (page.length < to - from + 1) break;
   }
   return { rows, truncated: rows.length >= totalCap };
+}
+
+/**
+ * Kimlik listesini parçalara bölerek okuma (F1, 2026-12-16, T3 bulgusu U10).
+ *
+ * 1.500 öğrencili kurumda öğrenci listesi bütün kimlikleri TEK çağrıyla
+ * istiyordu (devam yüzdesi, son puan, ödeme durumu, ödev oranı): sunucu
+ * 1.000 satırda kesti, 620 öğrencinin sütunları boş kaldı. `.in()` ile
+ * yapılan okumalarda ise ~3.000 kimlik ~110 KB adres demek; başlık sınırını
+ * aşar. Bu yardımcı listeyi parçalara bölüp sırayla okur, satırları birleştirir.
+ *
+ * Kurallar:
+ *  - Parça başına dönen satır sayısı parça boyunu aşmamalı (kimlik başına en
+ *    çok bir satır dönen okumalar için) — parça boyu tavanın ALTINDA.
+ *  - `.in()` adres içinde gider: orada `IN_URL_CHUNK_SIZE` kullanılır.
+ *  - Bir parça hata verirse okuma hata verir (yarım liste tam sanılmaz, K-04).
+ */
+export const ID_CHUNK_SIZE = 500;
+export const IN_URL_CHUNK_SIZE = 150;
+
+export async function readInIdChunks<T>(
+  ids: readonly string[],
+  fetchChunk: (
+    chunk: string[]
+  ) => PromiseLike<{ data: unknown[] | null; error: unknown }>,
+  chunkSize: number = ID_CHUNK_SIZE
+): Promise<T[]> {
+  const rows: T[] = [];
+  for (let i = 0; i < ids.length; i += chunkSize) {
+    const { data, error } = await fetchChunk(ids.slice(i, i + chunkSize));
+    if (error) throw new PagedReadError(error);
+    rows.push(...((data ?? []) as T[]));
+  }
+  return rows;
 }
