@@ -309,6 +309,10 @@ reset role;
 --      **Sonradan düzeltme (2026-10-14, göç 20261104000000):** yoklama 3 —
 --      yetki dizileri (`yetki`), velinin sınıfları (`veli_siniflari`) ve
 --      (öğrenci, sınıf) toplamları (`toplam`). Toplam 11.
+--      **Sonradan düzeltme (2026-12-16, göç 20270215000000, T3b-5):** sınav
+--      puanı 1 — eski `ham` ve `cift` kalktı; görünürlük tek satırlık
+--      `yetki` kümesinde (materyalize) bir kez hesaplanıyor ve görünmeyen
+--      öğrencinin sonucu hiç toplanmıyor. Toplam 10.
 --      Yeni bir CTE eklendiğinde bu iddia kırılır — istenen de o: ekleyen kişi
 --      onu materyalize etmesi gerekip gerekmediğini düşünmek zorunda kalsın.
 select is(
@@ -324,7 +328,7 @@ select is(
        'report_exam_averages',
        'payment_overview_counts'
      )),
-  11::bigint,
+  10::bigint,
   'every CTE in the authorize-once pattern is still materialised — counted, not merely present, because presence stayed green under mutation'
 );
 
