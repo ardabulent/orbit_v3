@@ -1,7 +1,15 @@
 import { supabase } from "@/lib/supabaseClient";
 import type { PaymentRow } from "@/components/education/types";
 import { formatTrDate } from "./trDate";
-import { readAllPages, PagedReadError, readInIdChunks } from "@/lib/pagedRead";
+import {
+  readAllPages,
+  PagedReadError,
+  readInIdChunks,
+  IN_URL_CHUNK_SIZE,
+} from "@/lib/pagedRead";
+
+/** Parça başına taksit tavanı: 150 plan × 60 taksit (F1). */
+const INSTALLMENT_CHUNK_ROW_CAP = 9000;
 
 /**
  * Ödeme servis katmanı (v1.3-01 · E parçası).
@@ -674,22 +682,60 @@ export async function loadInstallmentsForPlans(
   const result = new Map<string, Installment[]>();
   if (!organizationId || ids.length === 0) return result;
 
-  const { data, error } = await supabase
-    .from("installments")
-    .select(
-      "id, organization_id, plan_id, sequence_no, due_date, amount, paid_at, archived_at, created_at"
-    )
-    .eq("organization_id", organizationId)
-    .in("plan_id", ids)
-    .is("archived_at", null)
-    .order("sequence_no", { ascending: true })
-    .order("due_date", { ascending: true });
-
-  if (error) {
-    throw new Error(translatePaymentError(error), { cause: error });
+  // F1 (2026-12-16): 1.500 planlı kurumda Haftalık Rapor bütün plan
+  // kimliklerini tek adrese yazıyordu (~59 KB) ve ~9.000 taksit 1.000 satırda
+  // kesiliyordu — haftalık ödeme özeti sessizce eksik. Planlar 150'lik
+  // parçalarla, her parça sayfa sayfa okunur; sıra istemcide kurulur.
+  type RawInstallment = {
+    id: string;
+    organization_id: string;
+    plan_id: string;
+    sequence_no: number | string;
+    due_date: string;
+    amount: number | string;
+    paid_at: string | null;
+    archived_at: string | null;
+    created_at: string;
+  };
+  const data: RawInstallment[] = [];
+  try {
+    for (let i = 0; i < ids.length; i += IN_URL_CHUNK_SIZE) {
+      const parca = ids.slice(i, i + IN_URL_CHUNK_SIZE);
+      const { rows, truncated } = await readAllPages<RawInstallment>(
+        (from, to) =>
+          supabase
+            .from("installments")
+            .select(
+              "id, organization_id, plan_id, sequence_no, due_date, amount, paid_at, archived_at, created_at"
+            )
+            .eq("organization_id", organizationId)
+            .in("plan_id", parca)
+            .is("archived_at", null)
+            .order("id", { ascending: true })
+            .range(from, to),
+        INSTALLMENT_CHUNK_ROW_CAP
+      );
+      if (truncated) {
+        throw new Error("Taksit listesi beklenenden uzun; yüklenemedi.");
+      }
+      data.push(...rows);
+    }
+  } catch (err) {
+    if (err instanceof PagedReadError) {
+      throw new Error(translatePaymentError(err.cause), {
+        cause: err,
+      });
+    }
+    throw err;
   }
+  data.sort(
+    (a, b) =>
+      Number(a.sequence_no) - Number(b.sequence_no) ||
+      a.due_date.localeCompare(b.due_date) ||
+      a.id.localeCompare(b.id)
+  );
 
-  for (const row of data ?? []) {
+  for (const row of data) {
     const item: Installment = {
       id: row.id,
       organizationId: row.organization_id,
