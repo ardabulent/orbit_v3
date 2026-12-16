@@ -124,10 +124,14 @@ select ok(
 
 -- 7 (Kimya önce arşivlenir: kayıttan sonra arşivlenen ders branşa girmez)
 update public.subjects set archived_at = now() where id = 'a9300000-0000-0000-0000-0000000a9300';
+-- Kimlikler önceden: service_role'ün tabloya doğrudan izni yok (gerekmiyor;
+-- işlev kayıtları çağıranın yetkisiyle okur, iç fonksiyon security definer).
+create temp table kimlik as select full_name as ad, id from public.pending_teachers;
+grant select on kimlik to service_role;
 set local role service_role;
 select public.internal_create_membership_for_pending_teacher(
   'a7100000-0000-0000-0000-0000000a7100',
-  (select id from public.pending_teachers where full_name = 'Mehmet Kaya'),
+  (select id from kimlik where ad = 'Mehmet Kaya'),
   'a7400000-0000-0000-0000-0000000a7400', 1101, '82011101', null);
 reset role;
 select is(
@@ -141,7 +145,7 @@ select is(
   '7: üyelik + etkin branş + bekleyen kayıt silindi, tek işlemde');
 
 -- 8
-create temp table ikinci as select id from public.pending_teachers where full_name = 'Ayşe Yılmaz';
+create temp table ikinci as select id from kimlik where ad = 'Ayşe Yılmaz';
 grant select on ikinci to service_role;
 set local role service_role;
 select public.internal_create_membership_for_pending_teacher(
@@ -159,7 +163,7 @@ set local role service_role;
 select throws_ok(
   $$select public.internal_create_membership_for_pending_teacher(
       'a7300000-0000-0000-0000-0000000a7300',
-      (select id from public.pending_teachers where full_name = 'Zeynep Ak'),
+      (select id from kimlik where ad = 'Zeynep Ak'),
       'a7600000-0000-0000-0000-0000000a7600', 1104, '82011104', null)$$,
   '42501', null, '9: başka kurumun yöneticisi açamaz');
 reset role;
