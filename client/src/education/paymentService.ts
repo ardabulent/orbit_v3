@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabaseClient";
 import type { PaymentRow } from "@/components/education/types";
 import { formatTrDate } from "./trDate";
-import { readAllPages, PagedReadError } from "@/lib/pagedRead";
+import { readAllPages, PagedReadError, readInIdChunks } from "@/lib/pagedRead";
 
 /**
  * Ödeme servis katmanı (v1.3-01 · E parçası).
@@ -329,13 +329,16 @@ export async function loadStudentPaymentStatuses(
     return new Map();
   }
 
-  const { data, error } = await supabase.rpc("student_payment_summaries", {
-    target_student_ids: uniqueIds,
-  });
-
-  if (error || !data) {
+  // Parçalı (F1, U10): 1.500 öğrencide tek çağrı 1.000 satırda kesiliyordu.
+  let data: unknown[];
+  try {
+    data = await readInIdChunks(uniqueIds, chunk =>
+      supabase.rpc("student_payment_summaries", { target_student_ids: chunk })
+    );
+  } catch (err) {
     // Fail-closed (K-04): Veritabanı hatasında durum üretilmez
-    return new Map();
+    if (err instanceof PagedReadError) return new Map();
+    throw err;
   }
 
   const resultMap = new Map<string, "Güncel" | "Takip gerekli">();

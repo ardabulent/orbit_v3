@@ -339,42 +339,46 @@ describe("memberService", () => {
         if (table === "organization_memberships") {
           return {
             select: vi.fn().mockReturnValue({
-              eq: vi.fn().mockResolvedValue({
-                data: [
-                  {
-                    id: "m-1",
-                    user_id: "u-stu-1",
-                    branch_id: null,
-                    person_code: 1001,
-                    role: "student",
-                    status: "active",
-                  },
-                  {
-                    id: "m-2",
-                    user_id: "u-stu-2",
-                    branch_id: null,
-                    person_code: 1002,
-                    role: "student",
-                    status: "active",
-                  },
-                  {
-                    id: "m-3",
-                    user_id: "u-par-1",
-                    branch_id: null,
-                    person_code: 1003,
-                    role: "parent",
-                    status: "active",
-                  },
-                  {
-                    id: "m-4",
-                    user_id: "u-adm-1",
-                    branch_id: null,
-                    person_code: 1004,
-                    role: "admin",
-                    status: "active",
-                  },
-                ],
-                error: null,
+              eq: vi.fn().mockReturnValue({
+                order: vi.fn().mockReturnValue({
+                  range: vi.fn().mockResolvedValue({
+                    data: [
+                      {
+                        id: "m-1",
+                        user_id: "u-stu-1",
+                        branch_id: null,
+                        person_code: 1001,
+                        role: "student",
+                        status: "active",
+                      },
+                      {
+                        id: "m-2",
+                        user_id: "u-stu-2",
+                        branch_id: null,
+                        person_code: 1002,
+                        role: "student",
+                        status: "active",
+                      },
+                      {
+                        id: "m-3",
+                        user_id: "u-par-1",
+                        branch_id: null,
+                        person_code: 1003,
+                        role: "parent",
+                        status: "active",
+                      },
+                      {
+                        id: "m-4",
+                        user_id: "u-adm-1",
+                        branch_id: null,
+                        person_code: 1004,
+                        role: "admin",
+                        status: "active",
+                      },
+                    ],
+                    error: null,
+                  }),
+                }),
               }),
             }),
           };

@@ -1,4 +1,9 @@
 import { supabase } from "@/lib/supabaseClient";
+import {
+  PagedReadError,
+  RPC_ROW_TOTAL_CAP,
+  readAllPages,
+} from "@/lib/pagedRead";
 import { userFacingErrorText } from "@/lib/userFacingError";
 import { toTurkishCsv } from "@/lib/turkishCsv";
 
@@ -56,12 +61,26 @@ export function toAccountRows(rows: readonly RawRow[]): AccountRow[] {
 export async function loadAccountOverview(
   organizationId: string
 ): Promise<AccountRow[]> {
-  const { data, error } = await supabase.rpc("organization_account_overview", {
-    target_organization_id: organizationId,
-  });
-  if (error) {
+  // Sayfalı (F1, U10): 1.500 öğrencili kurumda tek çağrı 1.000 satırda kesiliyordu.
+  let data: unknown[];
+  try {
+    const okunan = await readAllPages<unknown>(
+      (from, to) =>
+        supabase
+          .rpc("organization_account_overview", {
+            target_organization_id: organizationId,
+          })
+          .order("kind", { ascending: true })
+          .order("record_id", { ascending: true })
+          .range(from, to),
+      RPC_ROW_TOTAL_CAP
+    );
+    if (okunan.truncated) throw new Error("Hesap sayısı liste tavanını aştı.");
+    data = okunan.rows;
+  } catch (err) {
+    const error = err instanceof PagedReadError ? err.cause : err;
     throw new Error(userFacingErrorText(error) || "Hesap durumu okunamadı.", {
-      cause: error,
+      cause: err,
     });
   }
   return toAccountRows((data ?? []) as RawRow[]);

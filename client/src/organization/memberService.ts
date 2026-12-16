@@ -2,6 +2,37 @@ import type { IssuedCredentials } from "@/components/credentials/IssuedCredentia
 import { userFacingErrorText } from "@/lib/userFacingError";
 import type { EducationRole } from "@/components/educationAccess";
 import { supabase } from "@/lib/supabaseClient";
+import {
+  IN_URL_CHUNK_SIZE,
+  PagedReadError,
+  readAllPages,
+  readInIdChunks,
+} from "@/lib/pagedRead";
+
+/**
+ * Üye listesinin toplam tavanı (F1, 2026-12-16): 1.500 öğrencili kurumda
+ * ~3.100 üyelik var; tek sorgu 1.000'de kesiliyordu. Tavan aşılırsa liste
+ * kesik gösterilmez, hata verilir.
+ */
+export const MEMBER_TOTAL_CAP = 20000;
+
+/** `.in()` okumasını adres sınırına sığacak parçalarla yapar; sonucu tek parça gibi döndürür. */
+async function parcaliIn<T>(
+  ids: string[],
+  fetchChunk: (
+    chunk: string[]
+  ) => PromiseLike<{ data: unknown[] | null; error: unknown }>
+): Promise<{ data: T[] | null; error: unknown }> {
+  try {
+    return {
+      data: await readInIdChunks<T>(ids, fetchChunk, IN_URL_CHUNK_SIZE),
+      error: null,
+    };
+  } catch (err) {
+    if (err instanceof PagedReadError) return { data: null, error: err.cause };
+    throw err;
+  }
+}
 
 export type MemberStatus = "invited" | "active" | "suspended";
 export type CreatableMemberRole = Exclude<EducationRole, "admin">;
@@ -130,18 +161,29 @@ export async function loadOrganizationMembers(
   organizationId: string,
   organizationCode: number | null
 ): Promise<OrganizationMember[]> {
-  const { data: memberships, error: membershipsError } = await supabase
-    .from("organization_memberships")
-    .select("id, user_id, branch_id, person_code, role, status, erased_at")
-    .eq("organization_id", organizationId);
-
-  if (membershipsError) {
+  let rows: MembershipQueryRow[];
+  try {
+    const okunan = await readAllPages<MembershipQueryRow>(
+      (from, to) =>
+        supabase
+          .from("organization_memberships")
+          .select(
+            "id, user_id, branch_id, person_code, role, status, erased_at"
+          )
+          .eq("organization_id", organizationId)
+          .order("id", { ascending: true })
+          .range(from, to),
+      MEMBER_TOTAL_CAP
+    );
+    if (okunan.truncated) {
+      throw new Error("Kurum üye sayısı liste tavanını aştı.");
+    }
+    rows = okunan.rows;
+  } catch (err) {
     throw new Error("Kurum üyeleri yüklenemedi. Lütfen tekrar deneyin.", {
-      cause: membershipsError,
+      cause: err,
     });
   }
-
-  const rows: MembershipQueryRow[] = memberships ?? [];
   if (rows.length === 0) {
     return [];
   }
@@ -167,28 +209,32 @@ export async function loadOrganizationMembers(
 
   const [profilesResult, branchesResult, studentsResult, guardiansResult] =
     await Promise.all([
-      userIds.length > 0
-        ? supabase.from("profiles").select("id, display_name").in("id", userIds)
-        : Promise.resolve({ data: [], error: null }),
+      parcaliIn<{ id: string; display_name: string }>(userIds, chunk =>
+        supabase.from("profiles").select("id, display_name").in("id", chunk)
+      ),
       branchIds.length > 0
         ? supabase.from("branches").select("id, name").in("id", branchIds)
         : Promise.resolve({ data: [], error: null }),
-      studentUserIds.length > 0
-        ? supabase
+      parcaliIn<{ id: string; full_name: string; auth_user_id: string | null }>(
+        studentUserIds,
+        chunk =>
+          supabase
             .from("students")
             .select("id, full_name, auth_user_id")
             .eq("organization_id", organizationId)
             .is("archived_at", null)
-            .in("auth_user_id", studentUserIds)
-        : Promise.resolve({ data: [], error: null }),
-      parentUserIds.length > 0
-        ? supabase
+            .in("auth_user_id", chunk)
+      ),
+      parcaliIn<{ id: string; full_name: string; auth_user_id: string | null }>(
+        parentUserIds,
+        chunk =>
+          supabase
             .from("guardians")
             .select("id, full_name, auth_user_id")
             .eq("organization_id", organizationId)
             .is("archived_at", null)
-            .in("auth_user_id", parentUserIds)
-        : Promise.resolve({ data: [], error: null }),
+            .in("auth_user_id", chunk)
+      ),
     ]);
 
   if (profilesResult.error) {

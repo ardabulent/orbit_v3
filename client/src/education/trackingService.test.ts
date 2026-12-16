@@ -16,7 +16,14 @@ vi.mock("@/lib/supabaseClient", () => ({
   supabase: { rpc: vi.fn(), from: vi.fn(() => query) },
 }));
 
-type RpcResult = Awaited<ReturnType<typeof supabase.rpc>>;
+// F1: liste sayfalı okunur (`.order().range()`); sahte yanıt zinciri taşır.
+const sayfali = (sonuc: unknown) => {
+  const zincir = {
+    order: vi.fn(() => zincir),
+    range: vi.fn(() => Promise.resolve(sonuc)),
+  };
+  return zincir as unknown as ReturnType<typeof supabase.rpc>;
+};
 
 describe("trackingService", () => {
   beforeEach(() => {
@@ -25,41 +32,43 @@ describe("trackingService", () => {
   });
 
   it("ham sayıları okur, ders netlerini ayrıştırır ve adsız satırı atlar", async () => {
-    vi.mocked(supabase.rpc).mockResolvedValue({
-      data: [
-        {
-          student_id: "s1",
-          student_name: " Selin Koç ",
-          class_names: "12-A",
-          lesson_count: 5,
-          present_count: 1,
-          late_count: 1,
-          absent_count: 3,
-          excused_count: 1,
-          absence_streak: 3,
-          exam_expected: 3,
-          exam_missed: 1,
-          last_net: "38.00",
-          previous_net: "30.00",
-          net_avg3: "34.00",
-          class_avg_last: null,
-          subject_nets: [
-            {
-              subject_id: "mat",
-              subject_name: "Matematik",
-              avg_net: 21.5,
-              class_avg: null,
-              exam_count: 2,
-            },
-            { subject_id: "", subject_name: "Bozuk", avg_net: 1 },
-          ],
-          homework_expected: 2,
-          homework_submitted: 1,
-        },
-        { student_id: "s2", student_name: "  " },
-      ],
-      error: null,
-    } as unknown as RpcResult);
+    vi.mocked(supabase.rpc).mockReturnValue(
+      sayfali({
+        data: [
+          {
+            student_id: "s1",
+            student_name: " Selin Koç ",
+            class_names: "12-A",
+            lesson_count: 5,
+            present_count: 1,
+            late_count: 1,
+            absent_count: 3,
+            excused_count: 1,
+            absence_streak: 3,
+            exam_expected: 3,
+            exam_missed: 1,
+            last_net: "38.00",
+            previous_net: "30.00",
+            net_avg3: "34.00",
+            class_avg_last: null,
+            subject_nets: [
+              {
+                subject_id: "mat",
+                subject_name: "Matematik",
+                avg_net: 21.5,
+                class_avg: null,
+                exam_count: 2,
+              },
+              { subject_id: "", subject_name: "Bozuk", avg_net: 1 },
+            ],
+            homework_expected: 2,
+            homework_submitted: 1,
+          },
+          { student_id: "s2", student_name: "  " },
+        ],
+        error: null,
+      })
+    );
 
     const rows = await loadTrackingMetrics({ weeks: 8, classId: "c1" });
     expect(supabase.rpc).toHaveBeenCalledWith("tracking_student_metrics", {
@@ -81,10 +90,12 @@ describe("trackingService", () => {
   });
 
   it("yetki hatasını Türkçe ve teknik olmayan metne çevirir", async () => {
-    vi.mocked(supabase.rpc).mockResolvedValue({
-      data: null,
-      error: { code: "42501", message: "permission denied" },
-    } as unknown as RpcResult);
+    vi.mocked(supabase.rpc).mockReturnValue(
+      sayfali({
+        data: null,
+        error: { code: "42501", message: "permission denied" },
+      })
+    );
     await expect(loadTrackingMetrics({ weeks: 4 })).rejects.toThrow(
       "Bu işlem için yetkiniz bulunmuyor."
     );
