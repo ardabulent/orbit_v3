@@ -174,7 +174,7 @@ select is(
 select throws_ok(
   $$select public.apply_schedule_template(
       (select id from sablon), array['b1510000-0000-0000-0000-0000000b1510']::uuid[], 'replace', true)$$,
-  'P0002',
+  'PGRST', -- Sonradan düzeltme (2026-12-17, göç 20270219000000, T3b-9): P0002 artık PostgREST özel hatasıyla (SQLSTATE PGRST, yanıtta code P0002, HTTP 404/409) fırlatılır.
   null,
   'a teacher cannot even preview an assignment'
 );

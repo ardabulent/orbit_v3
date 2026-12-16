@@ -161,6 +161,39 @@ Deno.serve(async request => {
     return jsonResponse({ error: "service_unavailable" }, 503, origin);
   }
 
+  // Kapı (T3b-9, 2026-12-17): hesap açma yetkisi `internal_allocate_member_slot`
+  // ile aynı kural — etkin yönetici üyeliği. Eskiden öğrenci ve öğretmen
+  // 200 + her kalem "not_found"/"failed" alıyordu (sızıntı yoktu, ama yanıt
+  // yetkisizliği söylemiyordu). Asıl karar yine SQL'de (yuva + RLS); bu
+  // denetim yalnız yanıtı doğru koda çevirir.
+  const { data: adminMembership, error: adminError } = await adminClient
+    .from("organization_memberships")
+    .select("id")
+    .eq("user_id", userData.user.id)
+    .eq("role", "admin")
+    .eq("status", "active")
+    .limit(1)
+    .maybeSingle();
+  if (adminError) {
+    console.error("[create-members-bulk] admin membership read failed");
+    await finishFunctionCall(
+      adminClient,
+      guard.callId,
+      { failed: "read" },
+      "[create-members-bulk]"
+    );
+    return jsonResponse({ error: "service_unavailable" }, 503, origin);
+  }
+  if (!adminMembership) {
+    await finishFunctionCall(
+      adminClient,
+      guard.callId,
+      { failed: "forbidden" },
+      "[create-members-bulk]"
+    );
+    return jsonResponse({ error: "forbidden" }, 403, origin);
+  }
+
   const studentIds = [...new Set(input.studentIds)];
   const { data: students, error: studentsError } = await userClient
     .from("students")
