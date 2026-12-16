@@ -1,4 +1,10 @@
 import { supabase } from "@/lib/supabaseClient";
+import {
+  PagedReadError,
+  readInIdChunks,
+  readAllPages,
+  EXAM_ROW_TOTAL_CAP,
+} from "@/lib/pagedRead";
 import { userFacingErrorText } from "@/lib/userFacingError";
 import { loadStudents } from "./studentService";
 import { formatTrDate } from "./trDate";
@@ -358,13 +364,16 @@ export async function loadStudentLatestExamScores(
     return new Map();
   }
 
-  const { data, error } = await supabase.rpc("student_latest_exam_scores", {
-    target_student_ids: uniqueIds,
-  });
-
-  if (error || !data) {
+  // Parçalı (F1, U10): 1.500 öğrencide tek çağrı 1.000 satırda kesiliyordu.
+  let data: unknown[];
+  try {
+    data = await readInIdChunks(uniqueIds, chunk =>
+      supabase.rpc("student_latest_exam_scores", { target_student_ids: chunk })
+    );
+  } catch (err) {
     // Fail-closed (K-04): Veritabanı hatasında uydurma puan üretilmez
-    return new Map();
+    if (err instanceof PagedReadError) return new Map();
+    throw err;
   }
 
   const resultMap = new Map<string, StudentLatestExamScore>();
@@ -771,14 +780,31 @@ export async function loadExamSheet(
   }
 
   // 3. Sınava ait mevcut sonuçları çek
-  const { data: resultsData, error: resultsError } = await supabase
-    .from("exam_results")
-    .select("id, student_id, score")
-    .eq("organization_id", organizationId)
-    .eq("exam_id", examId);
-
-  if (resultsError) {
-    throw new Error(translateExamError(resultsError), { cause: resultsError });
+  // Sayfalı (F1, U10): kurum geneli sınavda 1.381 sonuç vardı, tek sorgu
+  // 1.000'de kesiliyor ve kalan öğrenciler "sonuç yok" görünüyordu.
+  let resultsData: { id: string; student_id: string; score: unknown }[];
+  try {
+    const okunan = await readAllPages<{
+      id: string;
+      student_id: string;
+      score: unknown;
+    }>(
+      (from, to) =>
+        supabase
+          .from("exam_results")
+          .select("id, student_id, score")
+          .eq("organization_id", organizationId)
+          .eq("exam_id", examId)
+          .order("id", { ascending: true })
+          .range(from, to),
+      EXAM_ROW_TOTAL_CAP
+    );
+    if (okunan.truncated)
+      throw new Error("Sınav sonucu sayısı liste tavanını aştı.");
+    resultsData = okunan.rows;
+  } catch (err) {
+    const neden = err instanceof PagedReadError ? err.cause : err;
+    throw new Error(translateExamError(neden), { cause: err });
   }
 
   const scoreByStudentId = new Map<string, number>();

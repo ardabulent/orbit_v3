@@ -13,6 +13,7 @@ import {
   archivePaymentPlan,
   restorePaymentPlan,
   loadPlanInstallments,
+  loadInstallmentsForPlans,
   markInstallmentPaid,
   unmarkInstallmentPaid,
   translatePaymentError,
@@ -769,6 +770,58 @@ describe("paymentService (v1.3-01 · E parçası)", () => {
         expect(installments[0].paidAt).toBeNull();
         expect(installments[1].sequenceNo).toBe(2);
         expect(installments[1].paidAt).toBe("2026-09-10T12:00:00Z");
+      });
+    });
+    describe("loadInstallmentsForPlans (F1, büyük kurum)", () => {
+      it("1.000 satırı aşan taksitleri 150'lik plan parçalarıyla, kayıpsız ve sıralı okur", async () => {
+        const planIds = Array.from({ length: 400 }, (_, i) => `plan-${i}`);
+        // Her planın 6 taksiti; toplam 2.400 satır (sunucu tavanı 1.000).
+        const butun = planIds.flatMap(plan =>
+          [6, 5, 4, 3, 2, 1].map(no => ({
+            id: `${plan}-t${no}`,
+            organization_id: orgId,
+            plan_id: plan,
+            sequence_no: no,
+            due_date: `2026-${String(no + 3).padStart(2, "0")}-15`,
+            amount: 1000,
+            paid_at: null,
+            archived_at: null,
+            created_at: "2026-09-01T10:00:00Z",
+          }))
+        );
+        const parcalar: number[] = [];
+        fromMock.mockImplementation(() => {
+          let secili: string[] = [];
+          const chain: Record<string, unknown> = {};
+          chain.select = vi.fn(() => chain);
+          chain.eq = vi.fn(() => chain);
+          chain.is = vi.fn(() => chain);
+          chain.order = vi.fn(() => chain);
+          chain.in = vi.fn((_col: string, ids: string[]) => {
+            secili = ids;
+            parcalar.push(ids.length);
+            return chain;
+          });
+          chain.range = vi.fn((from: number, to: number) => {
+            const satirlar = butun
+              .filter(t => secili.includes(t.plan_id))
+              .sort((a, b) => a.id.localeCompare(b.id))
+              .slice(from, Math.min(to + 1, from + 1000));
+            return Promise.resolve({ data: satirlar, error: null });
+          });
+          return chain;
+        });
+
+        const sonuc = await loadInstallmentsForPlans(orgId, planIds);
+
+        expect(Math.max(...parcalar)).toBeLessThanOrEqual(150);
+        expect(sonuc.size).toBe(400);
+        const toplam = [...sonuc.values()].reduce((n, l) => n + l.length, 0);
+        expect(toplam).toBe(2400);
+        expect(sonuc.get("plan-399")?.map(t => t.sequenceNo)).toEqual([
+          1, 2, 3, 4, 5, 6,
+        ]);
+        fromMock.mockReset();
       });
     });
     describe("markInstallmentPaid & unmarkInstallmentPaid", () => {

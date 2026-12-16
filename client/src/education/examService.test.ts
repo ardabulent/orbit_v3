@@ -95,6 +95,8 @@ function createQueryChain(
     if (spy) spy.limitArg = limit;
     return Promise.resolve(result);
   });
+  // F1: sayfalı okumalar `.range()` ile biter.
+  chain.range = vi.fn(() => Promise.resolve(result));
   chain.insert = vi.fn((payload: unknown) => {
     if (spy) spy.insertArg = payload;
     return chain;

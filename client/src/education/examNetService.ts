@@ -1,4 +1,9 @@
 import { supabase } from "@/lib/supabaseClient";
+import {
+  EXAM_ROW_TOTAL_CAP,
+  PagedReadError,
+  readAllPages,
+} from "@/lib/pagedRead";
 import { translateExamError } from "./examService";
 
 /**
@@ -262,11 +267,26 @@ export async function saveExamSections(
 export async function loadSectionResults(
   examId: string
 ): Promise<SectionResult[]> {
-  const { data, error } = await supabase
-    .from("exam_section_results")
-    .select("section_id, student_id, correct, wrong")
-    .eq("exam_id", examId);
-  if (error) throw new Error(translateExamError(error), { cause: error });
+  // Sayfalı (F1, U10): bölümlü kurum sınavında 5.524 satır vardı.
+  let data: unknown[];
+  try {
+    const okunan = await readAllPages<unknown>(
+      (from, to) =>
+        supabase
+          .from("exam_section_results")
+          .select("section_id, student_id, correct, wrong")
+          .eq("exam_id", examId)
+          .order("id", { ascending: true })
+          .range(from, to),
+      EXAM_ROW_TOTAL_CAP
+    );
+    if (okunan.truncated)
+      throw new Error("Bölüm sonucu sayısı liste tavanını aştı.");
+    data = okunan.rows;
+  } catch (err) {
+    const neden = err instanceof PagedReadError ? err.cause : err;
+    throw new Error(translateExamError(neden), { cause: err });
+  }
   return (
     (data ?? []) as {
       section_id: string;

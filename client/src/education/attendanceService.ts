@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabaseClient";
+import { PagedReadError, readInIdChunks } from "@/lib/pagedRead";
 import { userFacingErrorText } from "@/lib/userFacingError";
 import type { AttendanceState } from "@/components/education/types";
 import {
@@ -243,13 +244,16 @@ export async function loadStudentAttendancePercentages(
     return new Map();
   }
 
-  const { data, error } = await supabase.rpc("student_attendance_counts", {
-    target_student_ids: uniqueIds,
-  });
-
-  if (error || !data) {
+  // Parçalı (F1, U10): 1.500 öğrencide tek çağrı 1.000 satırda kesiliyordu.
+  let data: unknown[];
+  try {
+    data = await readInIdChunks(uniqueIds, chunk =>
+      supabase.rpc("student_attendance_counts", { target_student_ids: chunk })
+    );
+  } catch (err) {
     // Fail-closed (K-04): Veritabanı hatasında uydurma yüzde üretilmez
-    return new Map();
+    if (err instanceof PagedReadError) return new Map();
+    throw err;
   }
 
   const resultMap = new Map<string, number>();
