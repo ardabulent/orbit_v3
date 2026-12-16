@@ -10,11 +10,15 @@
 --   6  Yardımcıyı anon çağıramaz.
 --   7  Veritabanında P0002 fırlatan başka API fonksiyonu kalmadı (iç ve
 --      kapalı olanlar hariç).
+--   8  Sonradan ek (2026-12-17, göç 20270221000000, guvenlik-3): yardımcı boş
+--      değerlerle çağrılınca özel hata değil düz 22023 (HTTP 400); eskiden
+--      durum null olup PostgREST bozuk yanıt üretiyordu.
+--   9  İzinsiz durum kodu (500) ve SQLSTATE biçiminde olmayan kod da 22023.
 
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(9);
 
 create function pg_temp.yakala(komut text) returns jsonb language plpgsql as $$
 declare
@@ -108,6 +112,20 @@ select is(
       and has_function_privilege('authenticated', p.oid, 'execute')),
   null,
   '7: authenticated''ın çağırabildiği hiçbir fonksiyon P0002''yi doğrudan fırlatmıyor');
+
+select is(
+  (select r->>'sqlstate' from pg_temp.yakala($$select public.internal_raise_api_error(null, null, null)$$) r),
+  '22023',
+  '8: boş değerli çağrı düz 22023 alır');
+
+select is(
+  (select string_agg(r->>'sqlstate', ',')
+     from (values
+       (pg_temp.yakala($$select public.internal_raise_api_error('P0002', 'x', 500)$$)),
+       (pg_temp.yakala($$select public.internal_raise_api_error('kod', 'x', 404)$$)),
+       (pg_temp.yakala($$select public.internal_raise_api_error('P0002', '', 404)$$))) as v(r)),
+  '22023,22023,22023',
+  '9: izinsiz durum, biçimsiz kod ve boş mesaj 22023');
 
 select * from finish();
 rollback;
