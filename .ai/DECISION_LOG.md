@@ -238,6 +238,7 @@
 - Gece yedekleri kurum sahibinin bilgisayarına iner; GitHub'da yalnız son günler kalır
 - Depo yeniden herkese açık; işler GitHub'ın makinelerinde (kendi çalıştırıcılar beklemede)
 - T2: yük testi tek makinede, boyut turlarıyla
+- T3: önce sorgu, sonra donanım; hedef kurum başına ~1.500 öğrenci
 
 ---
 
@@ -6575,3 +6576,30 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _Elle yazılmış istek listesi._ Uygulama değiştikçe eskir. Kayıt her koşudan önce yeniden alınır.
 
 **Bilinen sınırlar:** ağ gecikmesi yok (iyimser; +20–40 ms eklenir); iki sunucu turunda parçalar arası ağ yok; disk paylaşımlı; zamanlanmış işler test boyunca kapalı. Tarif: `ops/yuk/README.md`.
+
+---
+
+### Karar: T3: önce sorgu, sonra donanım; hedef kurum başına ~1.500 öğrenci
+
+**Durum:** Kabul edildi · uygulanıyor (13 PR birleşti; kalan sıra `ops/yuk/sonuc-2026-12-16.md` §9)
+**Tarih:** 2026-12-14 – 2026-12-16
+**Onaylayan:** Arda Bülent (tasarıma _"uygun, devam et"_; donanım için _"önce düzelt, ölçüm ne derse onu al"_; 2026-12-16: hedef ~2.000 eşzamanlı, yük aracı _"Sunucuda hafif k6"_, kurulum günü için _"öğretmen toplu hesap açmayı sıraya ekle"_)
+
+**Bağlam:** T2 (`ops/yuk/sonuc-2026-12-14.md`) bugünkü kodla 700 eşzamanlı kişiyi hiçbir makul sunucunun karşılamadığını gösterdi. Sebep donanım değil, satır başına yetki soran birkaç sorguydu. 2026-12-16'da hedef büyüdü: [ilk müşteri] sonrası ~1.500 öğrencili kurum olasılığı; en kötü an (öğrencilerin hepsi + velilerin bir kısmı) ~2.000 eşzamanlı kişi; her kurum kendi sunucusunda.
+
+**Karar:**
+
+- Önce sorgular düzeltilir, donanım en son ölçümle seçilir. Kalıp: yetki kümeleri (`current_user_*_ids()`) istek başına bir kez hesaplanır (`materialized` CTE), satır başına yardımcı çağrılmaz.
+- Yetkiye dokunan her düzeltme, eski gövdeyi `pg_temp`'te kurup her kullanıcının gözüyle karşılaştıran bir pgTAP eşdeğerlik testiyle gelir. Testin hatayı yakaladığı, kasıtlı bozulmuş sürümlerle (mutasyon) gösterilir. Sunucuda büyük veride yüzlerce hesapla fark 0 aranır; PR'a önce/sonra ölçüm yazılır.
+- Büyük kurum (1.620 öğrenci, 3.091 üyelik) test verisinin parçasıdır. 1.000 satır tavanında kesilen ya da uzun adres üreten her ön yüz okuması sayfalı/parçalı yapılır (`pagedRead.ts`).
+- Ara katman (API) kararı ertelendi: sorgu düzeltmeleri bitince tam merdiven ölçülür, katman o ölçümle tartılır (2026-12-15 deneyinde katman doğruydu ama bakım yükü getiriyor).
+- Tek sunucu / veritabanı ayrı: aynı sunucuda taklit edilir, sonuç "yaklaşık" diye işaretlenir. Bugünkü ölçüm: işlemcinin büyük kısmı veritabanında; iki sunucuda veritabanı makinesi büyük olmalı, aynı toplam çekirdekle tek sunucu daha iyi.
+- Yük aracı sunucuda, ayrı çekirdeklerde ve hafif ayarla koşar.
+- Kurulum günü (hesap açma sınırları yüzünden 1.500 öğrencili kurum ≥2 saat): öğretmen toplu hesap açma eklenir; sınır gevşetilmez.
+
+**Reddedilen:**
+
+- _Önce büyük sunucu almak._ T2'de 12–16 çekirdek gerektiği hesaplandı; aynı donanımda sorgu düzeltmesi tek başına kapasiteyi iki katına çıkardı. Donanım sorunu örtüyordu.
+- _PostgREST havuzunu büyütmek._ Patlama anındaki havuz hatası belirtidir; işlemci doymuşken havuz büyürse daha çok iş aynı çekirdeklere girer.
+- _Yük aracını bilgisayarda koşmak (SSH tüneliyle)._ Denendi (2026-12-16); hatalar tünelin çıktı, ölçüm geçersiz.
+- _Kurulum gününde hesap açma sınırını kalıcı gevşetmek._ Sınır keyfi hesap üretimine karşı; kayda bağlı toplu yol aynı işi güvenle yapar.
