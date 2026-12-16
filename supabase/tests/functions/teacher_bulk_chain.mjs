@@ -149,6 +149,20 @@ const memberCount = async orgId =>
     )
   ).length;
 
+async function setupOrg(org, name) {
+  const [o] = await rest("POST", "organizations", {
+    name,
+    slug: org.slug,
+    code: org.code,
+  });
+  const [b] = await rest("POST", "branches", {
+    organization_id: o.id,
+    name: "Merkez",
+    is_default: true,
+  });
+  return { orgId: o.id, branchId: b.id };
+}
+
 try {
   await cleanup();
   console.log("0/7 temiz başlangıç");
