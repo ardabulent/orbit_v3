@@ -615,12 +615,19 @@ async function kurumKur(OP, kurum, kurumSira) {
       p_rows: parti,
       p_dry_run: false,
     });
-  const ogrList = await tablo(
-    "öğrenci listesi",
-    ADM,
-    "GET",
-    `students?organization_id=eq.${org}&select=id,student_number`
-  );
+  // PostgREST bir istekte en çok 1000 satır döndürür (max-rows); 1500
+  // öğrencili büyük yük kurumu sayfa sayfa okunur.
+  const ogrList = [];
+  for (let sayfa = 0; ; sayfa += 1000) {
+    const parca = await tablo(
+      "öğrenci listesi",
+      ADM,
+      "GET",
+      `students?organization_id=eq.${org}&select=id,student_number&order=id&limit=1000&offset=${sayfa}`
+    );
+    ogrList.push(...parca);
+    if (parca.length < 1000) break;
+  }
   const ogrId = Object.fromEntries(ogrList.map(o => [o.student_number, o.id]));
   for (const ogrenci of ogrenciPlan) ogrenci.id = ogrId[ogrenci.no];
 
