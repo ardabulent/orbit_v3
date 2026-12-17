@@ -118,18 +118,37 @@ export const rpc = (adim, jeton, fonksiyon, argumanlar = {}) =>
     body: JSON.stringify(argumanlar),
   });
 
-export const edge = async (adim, jeton, fonksiyon, govde) =>
-  (
-    await cagir(adim, `${API_URL}/functions/v1/${fonksiyon}`, {
-      method: "POST",
-      headers: {
-        ...json(jeton),
-        Origin: ORIGIN,
-        "Idempotency-Key": randomUUID(),
-      },
-      body: JSON.stringify(govde),
-    })
-  )?.data ?? {};
+/**
+ * Sunucu fonksiyonu çağrısı. Fonksiyonların çağıran başına saatlik sınırı
+ * vardır (`internal_begin_function_call`; ör. create-member saatte 60).
+ * Büyük yük kurumunda (90 öğretmen) tek yönetici bu sınırı aşar; 429
+ * gelirse dakikada bir yeniden denenir, en çok 70 dakika. Reddedilen çağrı
+ * iş yapmadığı için yeniden denemek güvenlidir.
+ */
+export async function edge(adim, jeton, fonksiyon, govde) {
+  const bitis = Date.now() + 70 * 60e3;
+  for (;;) {
+    try {
+      const yanit = await cagir(adim, `${API_URL}/functions/v1/${fonksiyon}`, {
+        method: "POST",
+        headers: {
+          ...json(jeton),
+          Origin: ORIGIN,
+          "Idempotency-Key": randomUUID(),
+        },
+        body: JSON.stringify(govde),
+      });
+      return yanit?.data ?? {};
+    } catch (error) {
+      if (!(error instanceof TohumHatasi) || error.durum !== 429) throw error;
+      if (Date.now() > bitis) throw error;
+      console.log(
+        `[tohum] Fonksiyon sınırına takıldı (${fonksiyon}); 60 sn bekleniyor…`
+      );
+      await bekle(60e3);
+    }
+  }
+}
 
 const bekle = ms => new Promise(coz => setTimeout(coz, ms));
 

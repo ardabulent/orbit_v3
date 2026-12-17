@@ -1,0 +1,1 @@
+select pg_get_functiondef(p.oid) from pg_proc p where proname in ('record_exam_section_results','internal_notify_exam_result','recompute_exam_net_for_section_result','internal_exam_section_totals_apply','enforce_exam_result_belongs_to_exam','enforce_section_result_fits','enforce_exam_net_has_one_writer') and pronamespace='public'::regnamespace;

@@ -98,6 +98,17 @@ for _ in $(seq 1 90); do
 done
 [ "$kod" = "200" ] || dur "giriş servisi 3 dakikada hazır olmadı (HTTP $kod)"
 
+# Depolama servisi kendi şemasını (storage.buckets) açılışta kurar; göçler
+# kovaya yazdığı için önce onu bekle. 2026-12-16 gündüz bu yarış bir kurulumu
+# düşürdü (gece aynı adım tutmuştu).
+for _ in $(seq 1 90); do
+  var="$(docker exec -i supabase-db psql -U postgres -d postgres -qtA \
+    -c "select to_regclass('storage.buckets') is not null;" 2>/dev/null || true)"
+  [ "$var" = "t" ] && break
+  sleep 2
+done
+[ "$var" = "t" ] || dur "depolama şeması 3 dakikada kurulmadı"
+
 # 5. Göçler ve zamanlanmış işler.
 bash "$DEPO/ops/yuk/goc-yukle.sh"
 

@@ -30,8 +30,11 @@ cekirdek_say() {
 
 olc_dongu() {
   local gruplar=(orbit-yuk.slice orbit-yuk-db.slice orbit-yuk-api.slice)
-  declare -A onceki
-  local g yol simdi
+  # İşlemci yüzdesi örnekler arasındaki GERÇEK süreye bölünür. Önceden sabit 5 sn
+  # varsayılıyordu; yükte docker stats ve psql döngüyü 7–10 sn'ye uzattığından değer
+  # ~1,7 kat şişiyordu (%100'ü aşan "%161" gibi; ops/yuk/sonuc-2026-12-17.md §7).
+  declare -A onceki onceki_us
+  local g yol simdi simdi_us
   echo "zaman,grup,islemci_yuzde,bellek_mb" >"$KLASOR/gruplar.csv"
   echo "zaman,kapsayici,islemci_yuzde,bellek" >"$KLASOR/kapsayici.csv"
   echo "zaman,baglanti,etkin,kilit_bekleyen" >"$KLASOR/postgres.csv"
@@ -41,15 +44,17 @@ olc_dongu() {
       yol="$(grup_yolu "$g")"
       local kullanim
       kullanim="$(awk '/^usage_usec/{print $2}' "$yol/cpu.stat")"
+      simdi_us="$(date +%s%6N)"
       if [ -n "${onceki[$g]:-}" ]; then
         local cekirdek
         cekirdek="$(cekirdek_say "$g")"
         [ "$cekirdek" -gt 0 ] || cekirdek=8
         awk -v z="$simdi" -v g="$g" -v a="${onceki[$g]}" -v b="$kullanim" -v c="$cekirdek" \
-          -v m="$(cat "$yol/memory.current")" \
-          'BEGIN{printf "%s,%s,%.1f,%.0f\n", z, g, (b-a)/(5e6*c)*100, m/1048576}' >>"$KLASOR/gruplar.csv"
+          -v sure="$((simdi_us - onceki_us[$g]))" -v m="$(cat "$yol/memory.current")" \
+          'BEGIN{printf "%s,%s,%.1f,%.0f\n", z, g, (b-a)/(sure*c)*100, m/1048576}' >>"$KLASOR/gruplar.csv"
       fi
       onceki[$g]="$kullanim"
+      onceki_us[$g]="$simdi_us"
     done
     docker stats --no-stream --format "$simdi,{{.Name}},{{.CPUPerc}},{{.MemUsage}}" \
       | grep -E ',supabase-|,realtime-|,mailpit' | tr -d '%' >>"$KLASOR/kapsayici.csv"
