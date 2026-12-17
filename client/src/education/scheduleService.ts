@@ -2,7 +2,7 @@ import { supabase } from "@/lib/supabaseClient";
 import type { ScheduleItem } from "@/components/education/types";
 import { isoToWeekDay } from "./weekDays";
 import { readAllPages } from "@/lib/pagedRead";
-import { loadClassStaffNames } from "./classStaffNames";
+import { forgetClassStaffNames, loadClassStaffNames } from "./classStaffNames";
 
 /**
  * Ders programı servis katmanı (v1.3-01 · B parçası).
@@ -350,6 +350,8 @@ export async function createScheduleEntry(
     .select("id")
     .single();
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateScheduleError(error), { cause: error });
   }
@@ -418,6 +420,8 @@ export async function updateScheduleEntry(
     .is("archived_at", null)
     .select("id");
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateScheduleError(error), { cause: error });
   }
@@ -447,6 +451,8 @@ export async function archiveScheduleEntry(
     .is("archived_at", null)
     .select("id");
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateScheduleError(error), { cause: error });
   }
