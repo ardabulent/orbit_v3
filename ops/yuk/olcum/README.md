@@ -20,6 +20,7 @@ Her biri bir önceki bitince elle ya da kendiliğinden başlatılan bir iş list
 | `sira8.sh`              | 2026-12-16 gece    | Yük sunucudan (test 4'ün yerine): L ve I merdiveni 300→2.000, sonuç fırtınası 700/2.000                   |
 | `sira9.sh`              | 2026-12-17 gece    | Bütün düzeltmelerle: güvenlik taraması, L merdiven + 4 fırtına, I merdiven, 3 saat dayanıklılık           |
 | `sira10.sh`             | 2026-12-17 gece    | Sıra 9'dan sonra: Edge Function kopyasını depodan tazeler, güvenlik taramasını yeniden koşar (guvenlik-4) |
+| `sira11.sh`             | 2026-12-17 sabah   | Sıra 9'un geçersiz canlı senaryosunu düzeltilmiş realtime sınırıyla yeniden koşar (g-canli2)              |
 | `sekme-sira.sh`         | 2026-12-15/16      | Sekme sekme ölçüm (5 ve 50 kişi)                                                                          |
 | `GECE-PLAN.md`          | 2026-12-14         | T2 gece kuyruğunun planı ve numara aralıkları                                                             |
 | `taban.txt`             | süregelen          | Sunucu veritabanına kalıcı uygulanan değişikliklerin günlüğü                                              |

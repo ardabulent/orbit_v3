@@ -80,6 +80,17 @@
 9. **Gece yarısı ve saat dilimi:** gün sınırına bağlı testler fikstür saatini sabitlemeli (U8, #712).
 10. **Test hesaplarının giriş sınırı:** çok kısa sürede tekrar giriş 429 verir; yük testinde hatanın bir kısmı
     budur, ürün hatası sanılmamalı (T3b-1/2 ölçümü).
+11. **Test ortamı ayarı tek seferlik betikte yaşamaz.** Canlı bildirim (realtime) sınırı 200 → 2.000 yalnız
+    eski gece kuyruğunun betiğindeydi; kendi kurulum her yeniden başlatmada 200'ü geri yazar
+    (`SEED_SELF_HOST=true`). 17 Aralık gecesi tur yeniden kurulunca 700 kişilik canlı testin 500'ü
+    "Too many connected users" ile reddedildi; sonuç ürünü değil ortamı ölçtü. Artık `tur.sh` her turda yazıyor
+    ve doğruluyor. Kural: ölçümün dayandığı her ortam ayarı, ortamı kuran betikte ve `tur.json`'da.
+12. **Ölçüm aracının varsaydığı süreyi doğrula.** `olc.sh` işlemci yüzdesini sabit 5 sn aralıkla hesaplıyordu;
+    yükte döngü 7–10 sn sürdüğünden değer ~1,7 kat şişti (%161 gibi, %100'ü aşan sayılar ipucuydu). Artık gerçek
+    süre ölçülüyor. 17 Aralık'tan önceki `sunucu-ozet.json` işlemci değerleri bu yüzden yüksektir; "doymuş"
+    sonucunu değiştirmez (kapsayıcı başına `docker stats` doğruydu).
+13. **Hata oranı tek başına okunmaz; reddeden katmanı bul.** Canlı testte `http_req_failed` %0 iken
+    `hata_orani` %31'di; cevap realtime günlüğündeydi (`ConnectionRateLimitReached` × 500, tam fark).
 
 ## 4. Araç ve kabuk tuzakları (Windows makinesi)
 

@@ -73,13 +73,27 @@ for _ in $(seq 1 90); do
 done
 [ "$kod" = "200" ] || { printf '[tur] API 3 dakikada hazır olmadı (HTTP %s)\n' "$kod" >&2; exit 1; }
 
+# Canlı bildirim (realtime) kurum sınırı: kendi kurulumun varsayılanı 200 eşzamanlı
+# bağlantıdır ve her yeniden başlatmada geri yazılır (SEED_SELF_HOST=true). Bu adım
+# eskiden yalnız gece kuyruğundaydı; 17 Aralık gecesi tur yeniden kurulunca sınır 200'e
+# döndü ve 700 kişilik canlı senaryonun 500'ü "Too many connected users" ile reddedildi
+# (ops/yuk/sonuc-2026-12-17.md §7). Kapsayıcı yeniden başlatılmaz (yine sıfırlanır);
+# tablo güncellenir, realtime önbelleği tazelenince (~2 dk) yeni sınır geçerli olur.
+canli_sinir=2000
+docker exec supabase-db psql -U supabase_admin -d postgres -qtA -v ON_ERROR_STOP=1 -c \
+  "update _realtime.tenants set max_concurrent_users = ${canli_sinir}, max_joins_per_second = 1000,
+     max_events_per_second = 5000, updated_at = now()" >/dev/null
+sleep 120
+okunan="$(docker exec supabase-db psql -U supabase_admin -d postgres -qtAc 'select min(max_concurrent_users) from _realtime.tenants')"
+[ "$okunan" = "$canli_sinir" ] || { printf '[tur] canlı bildirim sınırı yazılamadı (%s)\n' "$okunan" >&2; exit 1; }
+
 jq -n --arg tur "$TUR" --arg ust "$ust" --arg ust_bellek "$ust_bellek" \
   --arg db "$db" --arg db_bellek "$db_bellek" --arg api "$api" --arg api_bellek "$api_bellek" \
   --argjson shared_buffers_mb "$paylasim_mb" --argjson effective_cache_size_mb "$onbellek_mb" \
-  --argjson rest_havuz "$havuz" \
+  --argjson rest_havuz "$havuz" --argjson canli_sinir "$canli_sinir" \
   '{tur:$tur, cekirdek:$ust, bellek:$ust_bellek, db:{cekirdek:$db, bellek:$db_bellek},
     api:{cekirdek:$api, bellek:$api_bellek},
     postgres:{shared_buffers_mb:$shared_buffers_mb, effective_cache_size_mb:$effective_cache_size_mb,
               work_mem:"8MB", max_connections:200},
-    postgrest_havuzu:$rest_havuz}' >"$CIKTI/tur.json"
+    postgrest_havuzu:$rest_havuz, canli_bildirim_siniri:$canli_sinir}' >"$CIKTI/tur.json"
 printf '[tur] %s hazır: çekirdek %s, bellek %s\n' "$TUR" "$ust" "$ust_bellek"

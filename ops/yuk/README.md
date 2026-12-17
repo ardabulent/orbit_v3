@@ -96,15 +96,15 @@ Kurallar `scripts/yuk/ozetKurallari.mjs`'de; testleri `supabase/tests/deployment
 
 ## Sonuçlar, dersler, betikler (repoda)
 
-| Belge                 | Ne                                                                                                                   |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `sonuc-2026-12-14.md` | T2: ilk gece testi, boyut turları, bulgular                                                                          |
-| `sonuc-2026-12-15.md` | T3 deneyleri: yetki kalıbı, katman, gece denemeleri, araştırma özeti                                                 |
-| `sonuc-2026-12-16.md` | 13 düzeltme, büyük kurum, 2.000 kişi denemesi, fırtınalar                                                            |
-| `sonuc-2026-12-17.md` | Büyük kurumda kırılan işlevler (#720–#723), öğretmen toplu hesap (#724–#725), güvenlik taramaları, bu gecenin sırası |
-| `TECRUBELER.md`       | Yöntem, ürün dersleri, test ortamı ve araç tuzakları (her ders tarihli)                                              |
-| `olcum/`              | Sunucuda koşulan gece sıraları ve tek fonksiyon ölçüm betikleri (dizini `olcum/README.md`)                           |
-| `plan/`               | T2–T3 tasarım ve plan notları (dizini `plan/README.md`)                                                              |
+| Belge                 | Ne                                                                                                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sonuc-2026-12-14.md` | T2: ilk gece testi, boyut turları, bulgular                                                                                                                                  |
+| `sonuc-2026-12-15.md` | T3 deneyleri: yetki kalıbı, katman, gece denemeleri, araştırma özeti                                                                                                         |
+| `sonuc-2026-12-16.md` | 13 düzeltme, büyük kurum, 2.000 kişi denemesi, fırtınalar                                                                                                                    |
+| `sonuc-2026-12-17.md` | Büyük kurumda kırılan işlevler (#720–#723), öğretmen toplu hesap (#724–#725), güvenlik taramaları, 17 Aralık gecesi tam ölçüm (merdiven L/I, 4 fırtına, 3 saat dayanıklılık) |
+| `TECRUBELER.md`       | Yöntem, ürün dersleri, test ortamı ve araç tuzakları (her ders tarihli)                                                                                                      |
+| `olcum/`              | Sunucuda koşulan gece sıraları ve tek fonksiyon ölçüm betikleri (dizini `olcum/README.md`)                                                                                   |
+| `plan/`               | T2–T3 tasarım ve plan notları (dizini `plan/README.md`)                                                                                                                      |
 
 Yeni bir sonuç belgesi bu tabloya eklenir; `docsRecordKeeping.test.ts` eksik satırı yakalar
 (`AGENTS.md` — "Kayıt disiplini").
