@@ -1,6 +1,6 @@
--- İç içe sorguların planı (auto_explain); :'cagri' ile verilen çağrı.
+-- İç içe sorguların planı (auto_explain); :cagri çağrı, :esik ms üstü ifadeler (-v esik=0 hepsi).
 load 'auto_explain';
-set auto_explain.log_min_duration = 0;
+set auto_explain.log_min_duration = :esik;
 set auto_explain.log_nested_statements = on;
 set auto_explain.log_analyze = on;
 set auto_explain.log_buffers = on;

@@ -11,21 +11,22 @@
 Her biri bir önceki bitince elle ya da kendiliğinden başlatılan bir iş listesi. Çıktı
 `/opt/orbit-yuk/sonuclar/siraN.log`, ham sonuçlar `sonuclar/{L,I}/<ad>/`.
 
-| Dosya                   | Tarih                    | Ne                                                                                                                                      |
-| ----------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `sira2.sh` – `sira4.sh` | 2026-12-15               | T3a-2…5 önce/sonra merdivenleri, ek senaryolar (derse katıl, ortak takip, yenileme), sekme taraması                                     |
-| `sira5.sh`              | 2026-12-16 gece 1        | Faz 1 düzeltmeleri + bekleme anatomisi                                                                                                  |
-| `sira6.sh`              | 2026-12-16 gece 1b       | Bugünkü veri + büyük veri; tohum fonksiyon sınırına takıldı (429)                                                                       |
-| `sira7.sh`              | 2026-12-16 gündüz        | Büyük veri yeniden (tohum bekleyip deniyor); merdiven + sınav sonucu fırtınası                                                          |
-| `sira8.sh`              | 2026-12-16 gece          | Yük sunucudan (test 4'ün yerine): L ve I merdiveni 300→2.000, sonuç fırtınası 700/2.000                                                 |
-| `sira9.sh`              | 2026-12-17 gece          | Bütün düzeltmelerle: güvenlik taraması, L merdiven + 4 fırtına, I merdiven, 3 saat dayanıklılık                                         |
-| `sira10.sh`             | 2026-12-17 gece          | Sıra 9'dan sonra: Edge Function kopyasını depodan tazeler, güvenlik taramasını yeniden koşar (guvenlik-4)                               |
-| `sira11.sh`             | 2026-12-17 sabah         | Sıra 9'un geçersiz canlı senaryosunu düzeltilmiş realtime sınırıyla yeniden koşar (g-canli2)                                            |
-| `sira12.sh`             | 2026-12-17 gündüz        | Sorgu turu 1: merdiven önce, yetki yardımcıları plpgsql, merdiven sonra + güvenlik taraması; geri koyar (`../deney/sorgu1/`)            |
-| `sira13.sh`             | 2026-12-17 öğleden sonra | Sorgu turu 2: merdiven önce, göç 20270223000000, merdiven sonra + güvenlik taraması; geri koyar ve özetle doğrular (`../deney/sorgu2/`) |
-| `sekme-sira.sh`         | 2026-12-15/16            | Sekme sekme ölçüm (5 ve 50 kişi)                                                                                                        |
-| `GECE-PLAN.md`          | 2026-12-14               | T2 gece kuyruğunun planı ve numara aralıkları                                                                                           |
-| `taban.txt`             | süregelen                | Sunucu veritabanına kalıcı uygulanan değişikliklerin günlüğü                                                                            |
+| Dosya                   | Tarih                    | Ne                                                                                                                                                                                                                |
+| ----------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sira2.sh` – `sira4.sh` | 2026-12-15               | T3a-2…5 önce/sonra merdivenleri, ek senaryolar (derse katıl, ortak takip, yenileme), sekme taraması                                                                                                               |
+| `sira5.sh`              | 2026-12-16 gece 1        | Faz 1 düzeltmeleri + bekleme anatomisi                                                                                                                                                                            |
+| `sira6.sh`              | 2026-12-16 gece 1b       | Bugünkü veri + büyük veri; tohum fonksiyon sınırına takıldı (429)                                                                                                                                                 |
+| `sira7.sh`              | 2026-12-16 gündüz        | Büyük veri yeniden (tohum bekleyip deniyor); merdiven + sınav sonucu fırtınası                                                                                                                                    |
+| `sira8.sh`              | 2026-12-16 gece          | Yük sunucudan (test 4'ün yerine): L ve I merdiveni 300→2.000, sonuç fırtınası 700/2.000                                                                                                                           |
+| `sira9.sh`              | 2026-12-17 gece          | Bütün düzeltmelerle: güvenlik taraması, L merdiven + 4 fırtına, I merdiven, 3 saat dayanıklılık                                                                                                                   |
+| `sira10.sh`             | 2026-12-17 gece          | Sıra 9'dan sonra: Edge Function kopyasını depodan tazeler, güvenlik taramasını yeniden koşar (guvenlik-4)                                                                                                         |
+| `sira11.sh`             | 2026-12-17 sabah         | Sıra 9'un geçersiz canlı senaryosunu düzeltilmiş realtime sınırıyla yeniden koşar (g-canli2)                                                                                                                      |
+| `sira12.sh`             | 2026-12-17 gündüz        | Sorgu turu 1: merdiven önce, yetki yardımcıları plpgsql, merdiven sonra + güvenlik taraması; geri koyar (`../deney/sorgu1/`)                                                                                      |
+| `sira13.sh`             | 2026-12-17 öğleden sonra | Sorgu turu 2: merdiven önce, göç 20270223000000, merdiven sonra + güvenlik taraması; geri koyar ve özetle doğrular (`../deney/sorgu2/`)                                                                           |
+| `sira14.sh`             | 2026-12-17 akşam         | Sorgu turu 3: tur, göç 20270223000000 (önce = #730 kurulu), merdiven önce, göç 20270224000000, merdiven sonra + güvenlik taraması; beş tanımı ve taksit kuralını geri koyar, özetle doğrular (`../deney/sorgu3/`) |
+| `sekme-sira.sh`         | 2026-12-15/16            | Sekme sekme ölçüm (5 ve 50 kişi)                                                                                                                                                                                  |
+| `GECE-PLAN.md`          | 2026-12-14               | T2 gece kuyruğunun planı ve numara aralıkları                                                                                                                                                                     |
+| `taban.txt`             | süregelen                | Sunucu veritabanına kalıcı uygulanan değişikliklerin günlüğü                                                                                                                                                      |
 
 ## Tek fonksiyon ölçümleri (geri alınan işlemde)
 
