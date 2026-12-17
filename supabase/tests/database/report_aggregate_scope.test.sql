@@ -316,6 +316,10 @@ reset role;
 --      **Sonradan düzeltme (2026-12-16, göç 20270216000000, T3b-6):** rapor 3
 --      — eski `uye_kurum` ve `admin_kurum` tek satırlık `yetki` kümesinde
 --      (materyalize) birleşti; `gorunur_ogrenci` ve `aday` yerinde. Toplam 9.
+--      **Sonradan düzeltme (2026-12-17, göç 20270223000000, T3 sorgu 2):**
+--      ödeme 4 — velinin öğrencileri (`veli_ogrenci`) ve "bugün"ün gün
+--      sınırları (`sinir`) plan ve taksit başına sorulmak yerine bir kez
+--      hesaplanıyor. Yoklama yine 3. Toplam 11.
 --      Yeni bir CTE eklendiğinde bu iddia kırılır — istenen de o: ekleyen kişi
 --      onu materyalize etmesi gerekip gerekmediğini düşünmek zorunda kalsın.
 select is(
@@ -331,7 +335,7 @@ select is(
        'report_exam_averages',
        'payment_overview_counts'
      )),
-  9::bigint,
+  11::bigint,
   'every CTE in the authorize-once pattern is still materialised — counted, not merely present, because presence stayed green under mutation'
 );
 

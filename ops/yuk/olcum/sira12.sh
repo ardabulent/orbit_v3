@@ -38,7 +38,9 @@ kos p1-once merdiven MERDIVEN=100,300,500 BASAMAK=4m ZAMAN_ASIMI=60s
 # (2026-12-17 koşusunda `for f in $(...)` kelimelere böldü; orbit_local_date saklanmadı
 # ve elle geri kondu — TECRUBELER §4.)
 psql_ <$D/hedef.sql | while IFS= read -r f; do
-  psql_ -c "select pg_get_functiondef('$f'::regprocedure)" >>$D/orijinal.sql
+  # </dev/null: `docker exec -i` yoksa döngünün okuduğu listeyi yutar (2026-12-17 sıra 13:
+  # 4 tanımdan 1'i saklandı, deney başlamadan durdu).
+  psql_ -c "select pg_get_functiondef('$f'::regprocedure)" </dev/null >>$D/orijinal.sql
   printf ';\n' >>$D/orijinal.sql
 done
 saklanan=$(grep -c '^CREATE OR REPLACE FUNCTION' $D/orijinal.sql)

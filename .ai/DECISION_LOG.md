@@ -6689,6 +6689,7 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - `class_staff_names` iki görev kümesini tek çağrıda sorar ve "görülen sınıflar"ın zaten içerdiği okutma kümesini ayrıca hesaplamaz.
 - Ön yüzde öğretmen adları sınıf başına 5 dk saklanır, yazmada ve oturum değişiminde silinir (#728).
 - Aynı yöntem (düz SQL → plpgsql) yetki yardımcısı olmayan pahalı RPC'lerde **ölçerek, tek tek** denenir; toplu çevrilmez.
+  **Sonradan ek (2026-12-17, öğleden sonra):** denendi, kazanç yok (`ops/yuk/sonuc-2026-12-17.md` §10.1). Bu fonksiyonlarda maliyet satır başına tekrarlanan küçük çağrılardaydı; kural T3 kararındaki kalıbın aynısı: yetki kümesi ve "bugün" istek başına bir kez, satırda yalnız karşılaştırma (göç `20270223000000`, test `counts_ask_once_equivalence.test.sql`).
 
 **Ölçüm (aynı makine, aynı veri, arka arkaya):** merdivende okuma p95 100 kişide 142 → 79 ms, 300'de 4.873 → 2.514 ms, 500'de 10.855 → 5.536 ms; hata 500 kişide %5,80 → %0,05. Eşdeğerlik: 55 gövde depodaki son tanımlarla karakteri karakterine aynı; 46 hesapta 26 yardımcının sonucu aynı; pgTAP 2.546 test; çevrilmiş hâlde güvenlik taramasında yeni bulgu yok.
 
