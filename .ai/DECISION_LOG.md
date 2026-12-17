@@ -241,6 +241,7 @@
 - T3: önce sorgu, sonra donanım; hedef kurum başına ~1.500 öğrenci
 - Öğretmen toplu hesap: önce bekleyen öğretmen kaydı, sonra 10'arlı partiler
 - Kayıt disiplini: iş, ölçüm, araştırma ve ders aynı gün repoya; git dışı not geçicidir
+- Yetki yardımcıları plpgsql yazılır (plan bağlantı boyunca saklanır)
 
 ---
 
@@ -6670,3 +6671,29 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 
 - _Kaydı yalnız PR açıklamasında tutmak._ PR açıklaması aranabilir ama dağınıktır. Dersler ve başarısız denemeler orada kaybolur.
 - _Ayrı bir günlük dosyası._ Daha önce denendi ve 28 commit boyunca güncellenmediği için emekliye ayrıldı ("Belge sayısı değil bakım borcu"). Bu karar yeni bir günlük açmıyor: kayıtlar konusuna göre var olan belgelere gidiyor, dizinleri test zorluyor.
+
+---
+
+### Karar: Yetki yardımcıları plpgsql yazılır (plan bağlantı boyunca saklanır)
+
+**Durum:** Kabul edildi · PR'da (göç `20270222000000_permission_helpers_keep_their_plans.sql`, test `permission_helpers_keep_plans.test.sql`)
+**Tarih:** 2026-12-17
+**Onaylayan:** Arda Bülent (sorgu turunun sırasına _"merge edildiler, devam edebilirsin … sırada sistemi daha iyi hale getirmek var"_; öğretmen adlarının tarayıcıda 5 dk saklanmasına _"uygun"_)
+
+**Bağlam:** 17 Aralık gecesi ölçümünde veritabanı zamanının birincisi `class_staff_names` idi (`ops/yuk/sonuc-2026-12-17.md` §7.4). Teşhis (§9): tek sınıflı bir öğrencide bile çağrı ~18 ms sürüyordu, bunun ~15 ms'si yetki yardımcılarıydı. Sebep, yardımcıların işi değil planlanmasıydı. Postgres 17, `security definer` ya da `set search_path` taşıyan SQL fonksiyonunu çağırana açamaz ve her çağrıda yeniden planlar. ORBIT'in bütün `current_user_*` yardımcıları böyle yazılmıştı ve bir istekte onlarca kez, iç içe çağrılıyorlar.
+
+**Karar:**
+
+- `current_user_*` yardımcıları (51), kilit zincirinin üç iç fonksiyonu ve iki gün fonksiyonu (`orbit_today`, `orbit_local_date`) plpgsql'e çevrildi: gövde aynen, oynaklık, `security definer` ve `search_path = ''` aynı. Küme döndüren `return query`, tek değer döndüren `return (select q.* from (…) as q limit 1)` (SQL'in "ilk satır" davranışı); `#variable_conflict use_column`.
+- Yeni ya da yeniden yazılan her `current_user_*` yardımcısı plpgsql yazılır. pgTAP testi düz SQL yardımcıyı ve boş `search_path`'i olmayanı kırmızıya boyar.
+- `class_staff_names` iki görev kümesini tek çağrıda sorar ve "görülen sınıflar"ın zaten içerdiği okutma kümesini ayrıca hesaplamaz.
+- Ön yüzde öğretmen adları sınıf başına 5 dk saklanır, yazmada ve oturum değişiminde silinir (#728).
+- Aynı yöntem (düz SQL → plpgsql) yetki yardımcısı olmayan pahalı RPC'lerde **ölçerek, tek tek** denenir; toplu çevrilmez.
+
+**Ölçüm (aynı makine, aynı veri, arka arkaya):** merdivende okuma p95 100 kişide 142 → 79 ms, 300'de 4.873 → 2.514 ms, 500'de 10.855 → 5.536 ms; hata 500 kişide %5,80 → %0,05. Eşdeğerlik: 55 gövde depodaki son tanımlarla karakteri karakterine aynı; 46 hesapta 26 yardımcının sonucu aynı; pgTAP 2.546 test; çevrilmiş hâlde güvenlik taramasında yeni bulgu yok.
+
+**Reddedilen:**
+
+- _Kilit sonucunu istek başına bir ayarda (`set_config`) saklamak._ Daha az fonksiyona dokunurdu, ama yetki kararını istemcinin de yazabileceği bir değere bağlamak güvenlik sınırını gevşetir; plpgsql aynı kazancı gövdeye dokunmadan veriyor.
+- _Yalnız kilit zincirini çevirmek._ Ölçüldü: öğretmen/öğrenci/veli çağrısı 18 → 8 ms; bütün yardımcılarla 4 ms. Kural tek ve basit kalsın diye hepsi.
+- _Yardımcıları kaldırıp yetkiyi her sorguda açık yazmak._ Yetki tek yerde yaşamalı (`AGENTS.md` — yetki SQL'de); kopyalar ayrışır.

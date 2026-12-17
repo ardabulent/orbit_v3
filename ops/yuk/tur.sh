@@ -79,12 +79,24 @@ done
 # döndü ve 700 kişilik canlı senaryonun 500'ü "Too many connected users" ile reddedildi
 # (ops/yuk/sonuc-2026-12-17.md §7). Kapsayıcı yeniden başlatılmaz (yine sıfırlanır);
 # tablo güncellenir, realtime önbelleği tazelenince (~2 dk) yeni sınır geçerli olur.
+#
+# 2026-12-17 öğle: realtime API'den geç açılırsa tohumlaması güncellememizin ÜSTÜNE
+# yazıyordu (sıra 12 bu yüzden "200" ile durdu). Artık önce realtime'ın sağlıklı
+# olması beklenir, sonra yazılır ve 2 dk sonra okunur; tutmazsa üç kez denenir.
 canli_sinir=2000
-docker exec supabase-db psql -U supabase_admin -d postgres -qtA -v ON_ERROR_STOP=1 -c \
-  "update _realtime.tenants set max_concurrent_users = ${canli_sinir}, max_joins_per_second = 1000,
-     max_events_per_second = 5000, updated_at = now()" >/dev/null
-sleep 120
-okunan="$(docker exec supabase-db psql -U supabase_admin -d postgres -qtAc 'select min(max_concurrent_users) from _realtime.tenants')"
+for _ in $(seq 1 90); do
+  [ "$(docker inspect -f '{{.State.Health.Status}}' realtime-dev.supabase-realtime 2>/dev/null)" = "healthy" ] && break
+  sleep 2
+done
+okunan=""
+for _ in 1 2 3; do
+  docker exec supabase-db psql -U supabase_admin -d postgres -qtA -v ON_ERROR_STOP=1 -c \
+    "update _realtime.tenants set max_concurrent_users = ${canli_sinir}, max_joins_per_second = 1000,
+       max_events_per_second = 5000, updated_at = now()" >/dev/null
+  sleep 120
+  okunan="$(docker exec supabase-db psql -U supabase_admin -d postgres -qtAc 'select min(max_concurrent_users) from _realtime.tenants')"
+  [ "$okunan" = "$canli_sinir" ] && break
+done
 [ "$okunan" = "$canli_sinir" ] || { printf '[tur] canlı bildirim sınırı yazılamadı (%s)\n' "$okunan" >&2; exit 1; }
 
 jq -n --arg tur "$TUR" --arg ust "$ust" --arg ust_bellek "$ust_bellek" \
