@@ -57,6 +57,12 @@
 11. **Göç üretirken güncel gövde veritabanından alınır** (`pg_get_functiondef`), değişen satır betikle
     değiştirilir ve `assert` ile tam bir kez eşleştiği doğrulanır. Elle kopyalanan gövde eski bir sürümden
     gelebilir.
+12. **Yetki yardımcısı plpgsql yazılır.** Postgres 17, `security definer` / `set search_path` taşıyan SQL
+    fonksiyonunu çağırana açamaz ve her çağrıda yeniden planlar; plpgsql'in planı bağlantı boyunca saklanır.
+    55 yardımcının dili değişti, gövdesi aynı kaldı: aynı donanımda merdiven yarı süreye indi
+    (`sonuc-2026-12-17.md` §9). İpucu: `auto_explain` (`log_nested_statements`) ile iç sorgunun süresi
+    içindeki işten çok büyükse plan maliyetidir. Tek değer döndüren gövde `return (select q.* from (…) as q
+limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict use_column`.
 
 ## 3. Test ortamı tuzakları
 
@@ -91,6 +97,14 @@
     sonucunu değiştirmez (kapsayıcı başına `docker stats` doğruydu).
 13. **Hata oranı tek başına okunmaz; reddeden katmanı bul.** Canlı testte `http_req_failed` %0 iken
     `hata_orani` %31'di; cevap realtime günlüğündeydi (`ConnectionRateLimitReached` × 500, tam fark).
+14. **Ortam ayarını yazmadan önce yazan servisin hazır olmasını bekle.** Realtime API'den geç açılınca
+    tohumlaması `tur.sh`'nin yazdığı sınırın üstüne 200 yazdı (17 Aralık, sıra 12'nin ilk denemesi). Artık
+    önce sağlık durumu beklenir, yazılır, 2 dk sonra okunur; tutmazsa yeniden denenir.
+15. **Sunucudaki depo kopyası ana dalın gerisinde kalabilir.** 17 Aralık gündüzü ölçümünde sunucudaki
+    `olc.sh` sabahki düzeltmeyi almamıştı; işlemci yüzdesi yine şişik çıktı. Ölçümden önce sunucuda kullanılan
+    betiklerin ana daldakiyle aynı olduğu kontrol edilir (ya da ana dal sunucuya alınır).
+16. **Deney geri koyma betiğinin geri koyduğunu say.** Saklanan tanım sayısı beklenene eşit değilse deneye
+    başlanmaz; sonda "kalan" sayısı yazdırılır (`sira12.sh`).
 
 ## 4. Araç ve kabuk tuzakları (Windows makinesi)
 
@@ -108,6 +122,13 @@
    kullanılabilir (`@playwright/test`, `createRequire` ile çalışma kopyasından).
 10. **Yerel giriş yönlendirmesi yalnız 5173'e izinli** (`config.toml` `additional_redirect_urls`); yerel
     uygulama bu kapıda açılır.
+11. **Kabukta `for x in $(...)` boşlukta böler.** Fonksiyon imzası `timestamp with time zone` içerdiği için
+    `orbit_local_date` saklanmadı ve deneyden sonra geri konmadı. Satır listesi `while IFS= read -r x` ile
+    okunur.
+12. **SSH'ye tek tırnakla verilen komutun içinde `''` yazılmaz** (tırnağı kapatır; `$$` de uzak kabukta
+    süreç numarasına dönüşür). SQL dosyaya yazılıp `scp` ile gönderilir.
+13. **Python Windows'ta metin kipinde `\n`'i `\r\n` yazar;** depo dosyası yazarken `newline='\n'` ya da
+    ikili kip.
 
 ## 5. Kayıt (not tutma) dersleri
 
