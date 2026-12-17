@@ -63,6 +63,17 @@
     (`sonuc-2026-12-17.md` §9). İpucu: `auto_explain` (`log_nested_statements`) ile iç sorgunun süresi
     içindeki işten çok büyükse plan maliyetidir. Tek değer döndüren gövde `return (select q.* from (…) as q
 limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict use_column`.
+13. **Dil tek başına yetmez; satır başına çağrıyı ara.** Yetki yardımcısı olmayan pahalı RPC'lerde plpgsql
+    kazancı 0'dı (`sonuc-2026-12-17.md` §10.1). Asıl maliyet satır başına tekrarlanan küçük çağrılardı:
+    taksit başına `orbit_today()`, plan başına `current_user_guards_student()`, kayıt başına
+    `current_user_teaches_class()`. Kural: "bugün" ve yetki kümesi bir kez (`materialized` CTE ya da
+    `(select …)`), satırda yalnız karşılaştırma. Aday listesi `pg_get_functiondef` üzerinde düzenli ifadeyle
+    çıkar: `public\.current_user_\w+\(\s*[a-z_]+\.[a-z_]+\s*\)`.
+14. **Fonksiyonun genel planı "çok satır" varsayar.** `student_attendance_counts` kaç öğrenci soracağını
+    bilmeden 49.334 oturumu taradı; tek öğrencide 35 ms, tek tek okusa 4,5 ms. İki yol aynı SQL'de, satıra
+    bakmayan bir koşulla ayrılır (bir kez değerlendirilir, seçilmeyen dal çalışmaz); `lateral … offset 0`
+    birleştirmeye açılmayı engeller. Eşik iki yolun ölçülüp kesiştiği yerden seçilir.
+15. **Union'ın ilk dalı sütun adlarını belirler;** sonradan eklenen dalın adları yok sayılır.
 
 ## 3. Test ortamı tuzakları
 
@@ -104,7 +115,16 @@ limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict 
     `olc.sh` sabahki düzeltmeyi almamıştı; işlemci yüzdesi yine şişik çıktı. Ölçümden önce sunucuda kullanılan
     betiklerin ana daldakiyle aynı olduğu kontrol edilir (ya da ana dal sunucuya alınır).
 16. **Deney geri koyma betiğinin geri koyduğunu say.** Saklanan tanım sayısı beklenene eşit değilse deneye
-    başlanmaz; sonda "kalan" sayısı yazdırılır (`sira12.sh`).
+    başlanmaz; sonda "kalan" sayısı yazdırılır (`sira12.sh`). `sira13.sh` ayrıca tanım özetini (md5) önce ve
+    sonra karşılaştırır.
+17. **Mutasyon dosyalarını kalıpla toplama; adlarıyla say.** `mut-*.sql` kalıbı önceki bir işten kalan ve
+    kendi işlemini kapatan bir dosyayı da aldı; ardından gelen test komutları kalıcı yazıldı, sonraki bütün
+    mutasyonlar baştan hata verip "yakalanmadı" göründü. Mutasyon sonucu "hepsi yakalanmadı" ya da "hepsi
+    yakalandı" ise tek birinin tam çıktısına bakılır.
+18. **Döngü içindeki `docker exec -i` döngünün girdisini yutar.** `komut | while read x; do docker exec -i …; done`
+    ilk satırdan sonra durur; döngü içindeki çağrıya `</dev/null`. Dünkü `for`→`while` düzeltmesi hiç
+    koşmadan "düzeltildi" sayılmıştı; deneyin kendi sayım kontrolü (4'te 1) yakaladı (`sonuc-2026-12-17.md`
+    §10.6). Kural: deney betiğindeki düzeltme, deneyden önce küçük bir kuru koşuyla sınanır.
 
 ## 4. Araç ve kabuk tuzakları (Windows makinesi)
 
@@ -129,6 +149,12 @@ limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict 
     süreç numarasına dönüşür). SQL dosyaya yazılıp `scp` ile gönderilir.
 13. **Python Windows'ta metin kipinde `\n`'i `\r\n` yazar;** depo dosyası yazarken `newline='\n'` ya da
     ikili kip.
+14. **`"${x//kalip/'$y'}"` tek tırnakları düşürür** (bash, çift tırnak içindeki yer değiştirme). SQL'e değer
+    gömerken `sed "s/kalip/'$y'/g"`.
+15. **`pkill -f kelime` kendi SSH komutunu da öldürür,** komut satırında aynı kelime geçiyorsa. Süreç adıyla
+    ya da numarasıyla durdurulur; veritabanı sorgusu `pg_cancel_backend` ile.
+16. **`auto_explain` `postgres` kullanıcısıyla yüklenmez** (kendi kurulumda süper kullanıcı değil);
+    `supabase_admin` ile. İç içe dökümü binlerce satır olabilir; önce `explain analyze` ve sayım.
 
 ## 5. Kayıt (not tutma) dersleri
 
