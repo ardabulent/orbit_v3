@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabaseClient";
-import { loadClassStaffNames } from "./classStaffNames";
+import { forgetClassStaffNames, loadClassStaffNames } from "./classStaffNames";
 
 export type ClassTeacherItem = {
   id: string;
@@ -143,6 +143,8 @@ export async function assignTeacher(
     .select("id")
     .single();
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateClassTeacherError(error), { cause: error });
   }
@@ -169,6 +171,8 @@ export async function unassignTeacher(
     .is("archived_at", null)
     .select("id");
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateClassTeacherError(error), { cause: error });
   }

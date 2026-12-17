@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabaseClient";
+import { forgetClassStaffNames } from "./classStaffNames";
 
 /**
  * Vekil öğretmen atamaları (`substitute_assignments`, `20261005000000`).
@@ -120,6 +121,8 @@ export async function createSubstitute(
     .select(COLUMNS)
     .single();
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateSubstituteError(error), { cause: error });
   }
@@ -143,6 +146,8 @@ export async function cancelSubstitute(
     .is("archived_at", null)
     .select("id");
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateSubstituteError(error), { cause: error });
   }

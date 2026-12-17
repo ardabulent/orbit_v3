@@ -33,6 +33,7 @@ import {
   signInWithFirstLoginCode,
 } from "./firstLoginService";
 import { classifyQueryError } from "@/lib/queryRetry";
+import { forgetClassStaffNames } from "@/education/classStaffNames";
 import {
   sessionNeedsSecondFactor,
   verifySignInCode,
@@ -159,6 +160,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (requestId !== identityRequestIdRef.current) return;
           if (currentUserIdRef.current !== session.user.id) {
             queryClient.clear();
+            forgetClassStaffNames();
           }
           currentUserIdRef.current = session.user.id;
           setIdentity(null);
@@ -187,6 +189,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           currentUserIdRef.current !== nextIdentity.userId
         ) {
           queryClient.clear();
+          forgetClassStaffNames();
         }
         currentUserIdRef.current = nextIdentity.userId;
 
@@ -234,6 +237,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // görmemesi için React Query önbelleği tamamen temizlenir (#132, v1.3-00).
     // useQueryClient() sağlayıcı yoksa fırlatır; sessiz bozulma önlenir (K-04).
     queryClient.clear();
+    forgetClassStaffNames();
     // Aynı sebeple tarayıcı kopyası da silinir (R1b-1): çıkış, hareketsizlik
     // nedeniyle kapanan oturum, kurtarma ve okunamayan kimlik bu yoldan geçer.
     void appOfflineCopy.end();
@@ -262,6 +266,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         currentUserIdRef.current !== stored.userId
       ) {
         queryClient.clear();
+        forgetClassStaffNames();
       }
       currentUserIdRef.current = stored.userId;
       setIdentity(stored);
