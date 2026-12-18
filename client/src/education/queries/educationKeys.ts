@@ -46,6 +46,17 @@ export const educationKeys = {
       "studentAttendance",
       { organizationId, studentId, since },
     ] as const,
+  /** `studentAttendance` altında: yoklama kaydedilince aynı yenilemeyle düşer. */
+  studentAttendanceWeeks: (
+    organizationId: string,
+    studentId: string,
+    weekStarts: readonly string[]
+  ) =>
+    [
+      "education",
+      "studentAttendance",
+      { organizationId, studentId, weekStarts },
+    ] as const,
   attendanceHistory: (
     organizationId: string,
     options?: { since?: string; classId?: string | null }

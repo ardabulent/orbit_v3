@@ -147,7 +147,7 @@
               "yol": "/rest/v1/attendance_records",
               "sorgu": [
                 "attendance_sessions.archived_at=is.null",
-                "attendance_sessions.session_date=gte.2026-11-14",
+                "attendance_sessions.session_date=gte.2026-11-18",
                 "limit=500",
                 "organization_id=eq.:id",
                 "select=id,status,attendance_sessions!inner(session_date,starts_at,archived_at,subjects(name),classes(name))",
@@ -235,6 +235,12 @@
             },
             {
               "yontem": "POST",
+              "yol": "/rest/v1/rpc/online_lessons",
+              "sorgu": [],
+              "alanlar": ["target_entry_ids"]
+            },
+            {
+              "yontem": "POST",
               "yol": "/rest/v1/rpc/exam_averages",
               "sorgu": [],
               "alanlar": ["target_exam_ids"]
@@ -249,12 +255,6 @@
                 "select=id,exam_id,name,question_count,position"
               ],
               "alanlar": []
-            },
-            {
-              "yontem": "POST",
-              "yol": "/rest/v1/rpc/online_lessons",
-              "sorgu": [],
-              "alanlar": ["target_entry_ids"]
             }
           ]
         },
@@ -305,8 +305,8 @@
               "yol": "/rest/v1/daily_feed_posts",
               "sorgu": [
                 "archived_at=is.null",
-                "event_date=gte.2026-10-15",
-                "event_date=lte.2027-06-12",
+                "event_date=gte.2026-10-19",
+                "event_date=lte.2027-06-16",
                 "event_date=not.is.null",
                 "limit=200",
                 "order=event_date.asc",
@@ -317,14 +317,12 @@
             },
             {
               "yontem": "GET",
-              "yol": "/rest/v1/attendance_records",
+              "yol": "/rest/v1/attendance_weekly_counts",
               "sorgu": [
-                "attendance_sessions.archived_at=is.null",
-                "attendance_sessions.session_date=gte.2026-09-21",
-                "limit=500",
                 "organization_id=eq.:id",
-                "select=id,status,attendance_sessions!inner(session_date,starts_at,archived_at,subjects(name),classes(name))",
-                "student_id=eq.:id"
+                "select=week_start,present_count,late_count,absent_count,excused_count",
+                "student_id=eq.:id",
+                "week_start=in.(2026-11-30,2026-12-07)"
               ],
               "alanlar": []
             },
@@ -369,18 +367,6 @@
                 "select=id,day_of_week,starts_at,ends_at,title,room_id,class_id,subject_id,membership_id,classes(id,name,archived_at),subjects(id,name,archived_at),rooms(name)"
               ],
               "alanlar": []
-            },
-            {
-              "yontem": "POST",
-              "yol": "/rest/v1/rpc/class_staff_names",
-              "sorgu": [],
-              "alanlar": ["target_class_ids"]
-            },
-            {
-              "yontem": "POST",
-              "yol": "/rest/v1/rpc/class_staff_names",
-              "sorgu": [],
-              "alanlar": ["target_class_ids"]
             },
             {
               "yontem": "POST",
@@ -721,7 +707,7 @@
               "yol": "/rest/v1/attendance_records",
               "sorgu": [
                 "attendance_sessions.archived_at=is.null",
-                "attendance_sessions.session_date=gte.2026-11-14",
+                "attendance_sessions.session_date=gte.2026-11-18",
                 "limit=500",
                 "organization_id=eq.:id",
                 "select=id,status,attendance_sessions!inner(session_date,starts_at,archived_at,subjects(name),classes(name))",
@@ -837,6 +823,12 @@
             },
             {
               "yontem": "POST",
+              "yol": "/rest/v1/rpc/online_lessons",
+              "sorgu": [],
+              "alanlar": ["target_entry_ids"]
+            },
+            {
+              "yontem": "POST",
               "yol": "/rest/v1/rpc/exam_averages",
               "sorgu": [],
               "alanlar": ["target_exam_ids"]
@@ -851,12 +843,6 @@
                 "select=id,exam_id,name,question_count,position"
               ],
               "alanlar": []
-            },
-            {
-              "yontem": "POST",
-              "yol": "/rest/v1/rpc/online_lessons",
-              "sorgu": [],
-              "alanlar": ["target_entry_ids"]
             }
           ]
         },
@@ -885,8 +871,8 @@
               "yol": "/rest/v1/daily_feed_posts",
               "sorgu": [
                 "archived_at=is.null",
-                "event_date=gte.2026-10-15",
-                "event_date=lte.2027-06-12",
+                "event_date=gte.2026-10-19",
+                "event_date=lte.2027-06-16",
                 "event_date=not.is.null",
                 "limit=200",
                 "order=event_date.asc",
@@ -897,14 +883,12 @@
             },
             {
               "yontem": "GET",
-              "yol": "/rest/v1/attendance_records",
+              "yol": "/rest/v1/attendance_weekly_counts",
               "sorgu": [
-                "attendance_sessions.archived_at=is.null",
-                "attendance_sessions.session_date=gte.2026-09-21",
-                "limit=500",
                 "organization_id=eq.:id",
-                "select=id,status,attendance_sessions!inner(session_date,starts_at,archived_at,subjects(name),classes(name))",
-                "student_id=eq.:id"
+                "select=week_start,present_count,late_count,absent_count,excused_count",
+                "student_id=eq.:id",
+                "week_start=in.(2026-11-30,2026-12-07)"
               ],
               "alanlar": []
             },
@@ -949,18 +933,6 @@
                 "select=id,day_of_week,starts_at,ends_at,title,room_id,class_id,subject_id,membership_id,classes(id,name,archived_at),subjects(id,name,archived_at),rooms(name)"
               ],
               "alanlar": []
-            },
-            {
-              "yontem": "POST",
-              "yol": "/rest/v1/rpc/class_staff_names",
-              "sorgu": [],
-              "alanlar": ["target_class_ids"]
-            },
-            {
-              "yontem": "POST",
-              "yol": "/rest/v1/rpc/class_staff_names",
-              "sorgu": [],
-              "alanlar": ["target_class_ids"]
             },
             {
               "yontem": "POST",
@@ -1108,7 +1080,9 @@
               "yol": "/rest/v1/installments",
               "sorgu": [
                 "archived_at=is.null",
-                "order=sequence_no.asc,due_date.asc",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
                 "organization_id=eq.:id",
                 "plan_id=in.(:id,:id)",
                 "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
@@ -1292,8 +1266,8 @@
               "yol": "/rest/v1/daily_feed_posts",
               "sorgu": [
                 "archived_at=is.null",
-                "event_date=gte.2026-10-15",
-                "event_date=lte.2027-06-12",
+                "event_date=gte.2026-10-19",
+                "event_date=lte.2027-06-16",
                 "event_date=not.is.null",
                 "limit=200",
                 "order=event_date.asc",
@@ -1400,12 +1374,6 @@
               "alanlar": []
             },
             {
-              "yontem": "POST",
-              "yol": "/rest/v1/rpc/class_staff_names",
-              "sorgu": [],
-              "alanlar": ["target_class_ids"]
-            },
-            {
               "yontem": "GET",
               "yol": "/rest/v1/tasks",
               "sorgu": [
@@ -1430,12 +1398,6 @@
                 "select=id,organization_id,owner_membership_id,title,subtitle,starts_at,ends_at,archived_at,created_at,updated_at"
               ],
               "alanlar": []
-            },
-            {
-              "yontem": "POST",
-              "yol": "/rest/v1/rpc/class_staff_names",
-              "sorgu": [],
-              "alanlar": ["target_class_ids"]
             }
           ]
         },
@@ -1570,6 +1532,12 @@
               "yol": "/rest/v1/rpc/report_homework_weeks",
               "sorgu": [],
               "alanlar": ["p_class_id", "p_weeks"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_institution_exam_averages",
+              "sorgu": [],
+              "alanlar": ["p_exam_ids"]
             }
           ]
         },
@@ -1766,8 +1734,8 @@
               "yol": "/rest/v1/daily_feed_posts",
               "sorgu": [
                 "archived_at=is.null",
-                "event_date=gte.2026-10-15",
-                "event_date=lte.2027-06-12",
+                "event_date=gte.2026-10-19",
+                "event_date=lte.2027-06-16",
                 "event_date=not.is.null",
                 "limit=200",
                 "order=event_date.asc",
@@ -1834,6 +1802,19 @@
             },
             {
               "yontem": "GET",
+              "yol": "/rest/v1/payment_plans",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=1000",
+                "order=created_at.desc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,name,student_id,total_amount,students(full_name),archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
               "yol": "/rest/v1/students",
               "sorgu": [
                 "archived_at=is.null",
@@ -1851,7 +1832,7 @@
               "sorgu": [
                 "archived_at=is.null",
                 "limit=500",
-                "offset=1000",
+                "offset=1500",
                 "order=created_at.desc,id.desc",
                 "organization_id=eq.:id",
                 "select=id,name,student_id,total_amount,students(full_name),archived_at,created_at"
@@ -1874,6 +1855,47 @@
                 "order=full_name.asc,id.asc",
                 "organization_id=eq.:id",
                 "select=id,full_name,student_number,auth_user_id,branch_id,branches(name),class_enrollments(archived_at,classes(name,archived_at)),student_guardians(archived_at,guardians(full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=1500",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,full_name,student_number,auth_user_id,branch_id,branches(name),class_enrollments(archived_at,classes(name,archived_at)),student_guardians(archived_at,guardians(full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
               ],
               "alanlar": []
             },
@@ -1906,34 +1928,297 @@
               "yol": "/rest/v1/installments",
               "sorgu": [
                 "archived_at=is.null",
-                "order=sequence_no.asc,due_date.asc",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
                 "organization_id=eq.:id",
-                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
                 "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
               ],
               "alanlar": []
             },
             {
               "yontem": "POST",
-              "yol": "/rest/v1/rpc/report_client_error",
+              "yol": "/rest/v1/rpc/student_attendance_counts",
               "sorgu": [],
-              "alanlar": [
-                "report_app_version",
-                "report_kind",
-                "report_message",
-                "report_path",
-                "report_stack",
-                "report_user_agent"
-              ]
+              "alanlar": ["target_student_ids"]
             },
             {
               "yontem": "GET",
               "yol": "/rest/v1/installments",
               "sorgu": [
                 "archived_at=is.null",
-                "order=sequence_no.asc,due_date.asc",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
                 "organization_id=eq.:id",
-                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_payment_summaries",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_homework_ratios",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_latest_exam_scores",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_attendance_counts",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_payment_summaries",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_homework_ratios",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_latest_exam_scores",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
                 "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
               ],
               "alanlar": []
@@ -1976,19 +2261,6 @@
             },
             {
               "yontem": "GET",
-              "yol": "/rest/v1/schedule_entries",
-              "sorgu": [
-                "archived_at=is.null",
-                "limit=500",
-                "offset=500",
-                "order=day_of_week.asc,starts_at.asc,id.asc",
-                "organization_id=eq.:id",
-                "select=id,day_of_week,starts_at,ends_at,title,room_id,class_id,subject_id,membership_id,classes(id,name,archived_at),subjects(id,name,archived_at),rooms(name)"
-              ],
-              "alanlar": []
-            },
-            {
-              "yontem": "GET",
               "yol": "/rest/v1/tasks",
               "sorgu": [
                 "archived_at=is.null",
@@ -2014,10 +2286,30 @@
               "alanlar": []
             },
             {
-              "yontem": "POST",
-              "yol": "/rest/v1/rpc/class_staff_names",
-              "sorgu": [],
-              "alanlar": ["target_class_ids"]
+              "yontem": "GET",
+              "yol": "/rest/v1/schedule_entries",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=day_of_week.asc,starts_at.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,day_of_week,starts_at,ends_at,title,room_id,class_id,subject_id,membership_id,classes(id,name,archived_at),subjects(id,name,archived_at),rooms(name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/schedule_entries",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=1000",
+                "order=day_of_week.asc,starts_at.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,day_of_week,starts_at,ends_at,title,room_id,class_id,subject_id,membership_id,classes(id,name,archived_at),subjects(id,name,archived_at),rooms(name)"
+              ],
+              "alanlar": []
             }
           ]
         },
@@ -2028,6 +2320,9 @@
               "yontem": "GET",
               "yol": "/rest/v1/organization_memberships",
               "sorgu": [
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
                 "organization_id=eq.:id",
                 "select=id,user_id,branch_id,person_code,role,status,erased_at"
               ],
@@ -2048,38 +2343,37 @@
             },
             {
               "yontem": "GET",
-              "yol": "/rest/v1/profiles",
+              "yol": "/rest/v1/organization_memberships",
               "sorgu": [
-                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
-                "select=id,display_name"
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
               ],
               "alanlar": []
             },
             {
               "yontem": "GET",
-              "yol": "/rest/v1/branches",
-              "sorgu": ["id=in.(:id)", "select=id,name"],
-              "alanlar": []
-            },
-            {
-              "yontem": "GET",
-              "yol": "/rest/v1/students",
+              "yol": "/rest/v1/organization_memberships",
               "sorgu": [
-                "archived_at=is.null",
-                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "limit=500",
+                "offset=1000",
+                "order=id.asc",
                 "organization_id=eq.:id",
-                "select=id,full_name,auth_user_id"
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
               ],
               "alanlar": []
             },
             {
               "yontem": "GET",
-              "yol": "/rest/v1/guardians",
+              "yol": "/rest/v1/organization_memberships",
               "sorgu": [
-                "archived_at=is.null",
-                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "limit=500",
+                "offset=1500",
+                "order=id.asc",
                 "organization_id=eq.:id",
-                "select=id,full_name,auth_user_id"
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
               ],
               "alanlar": []
             },
@@ -2097,17 +2391,28 @@
               "alanlar": []
             },
             {
-              "yontem": "POST",
-              "yol": "/rest/v1/rpc/report_client_error",
-              "sorgu": [],
-              "alanlar": [
-                "report_app_version",
-                "report_kind",
-                "report_message",
-                "report_path",
-                "report_stack",
-                "report_user_agent"
-              ]
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=500",
+                "offset=2000",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=500",
+                "offset=2500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
+              ],
+              "alanlar": []
             },
             {
               "yontem": "GET",
@@ -2126,6 +2431,9 @@
               "yontem": "GET",
               "yol": "/rest/v1/organization_memberships",
               "sorgu": [
+                "limit=500",
+                "offset=3000",
+                "order=id.asc",
                 "organization_id=eq.:id",
                 "select=id,user_id,branch_id,person_code,role,status,erased_at"
               ],
@@ -2135,8 +2443,30 @@
               "yontem": "GET",
               "yol": "/rest/v1/profiles",
               "sorgu": [
-                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
                 "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
               ],
               "alanlar": []
             },
@@ -2148,10 +2478,229 @@
             },
             {
               "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=1500",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,full_name,phone,auth_user_id,archived_at,student_guardians(id,archived_at,students(id,full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
               "yol": "/rest/v1/students",
               "sorgu": [
                 "archived_at=is.null",
-                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
                 "organization_id=eq.:id",
                 "select=id,full_name,auth_user_id"
               ],
@@ -2162,9 +2711,159 @@
               "yol": "/rest/v1/guardians",
               "sorgu": [
                 "archived_at=is.null",
-                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
                 "organization_id=eq.:id",
                 "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
               ],
               "alanlar": []
             }
@@ -2186,15 +2885,6 @@
           "istekler": [
             {
               "yontem": "GET",
-              "yol": "/rest/v1/organization_memberships",
-              "sorgu": [
-                "organization_id=eq.:id",
-                "select=id,user_id,branch_id,person_code,role,status,erased_at"
-              ],
-              "alanlar": []
-            },
-            {
-              "yontem": "GET",
               "yol": "/rest/v1/substitute_assignments",
               "sorgu": [
                 "archived_at=is.null",
@@ -2206,93 +2896,10 @@
               "alanlar": []
             },
             {
-              "yontem": "GET",
-              "yol": "/rest/v1/profiles",
-              "sorgu": [
-                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
-                "select=id,display_name"
-              ],
-              "alanlar": []
-            },
-            {
-              "yontem": "GET",
-              "yol": "/rest/v1/branches",
-              "sorgu": ["id=in.(:id)", "select=id,name"],
-              "alanlar": []
-            },
-            {
-              "yontem": "GET",
-              "yol": "/rest/v1/students",
-              "sorgu": [
-                "archived_at=is.null",
-                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
-                "organization_id=eq.:id",
-                "select=id,full_name,auth_user_id"
-              ],
-              "alanlar": []
-            },
-            {
-              "yontem": "GET",
-              "yol": "/rest/v1/guardians",
-              "sorgu": [
-                "archived_at=is.null",
-                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
-                "organization_id=eq.:id",
-                "select=id,full_name,auth_user_id"
-              ],
-              "alanlar": []
-            },
-            {
               "yontem": "POST",
               "yol": "/rest/v1/rpc/online_lessons",
               "sorgu": [],
               "alanlar": ["target_entry_ids"]
-            },
-            {
-              "yontem": "GET",
-              "yol": "/rest/v1/organization_memberships",
-              "sorgu": [
-                "organization_id=eq.:id",
-                "select=id,user_id,branch_id,person_code,role,status,erased_at"
-              ],
-              "alanlar": []
-            },
-            {
-              "yontem": "GET",
-              "yol": "/rest/v1/profiles",
-              "sorgu": [
-                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
-                "select=id,display_name"
-              ],
-              "alanlar": []
-            },
-            {
-              "yontem": "GET",
-              "yol": "/rest/v1/branches",
-              "sorgu": ["id=in.(:id)", "select=id,name"],
-              "alanlar": []
-            },
-            {
-              "yontem": "GET",
-              "yol": "/rest/v1/students",
-              "sorgu": [
-                "archived_at=is.null",
-                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
-                "organization_id=eq.:id",
-                "select=id,full_name,auth_user_id"
-              ],
-              "alanlar": []
-            },
-            {
-              "yontem": "GET",
-              "yol": "/rest/v1/guardians",
-              "sorgu": [
-                "archived_at=is.null",
-                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
-                "organization_id=eq.:id",
-                "select=id,full_name,auth_user_id"
-              ],
-              "alanlar": []
             }
           ]
         },
@@ -2358,12 +2965,6 @@
                 "select=id,organization_id,class_id,subject_id,title,description,assigned_by_membership_id,assigned_on,due_date,submissions_recorded_at,archived_at,classes(id,name,archived_at),subjects(id,name,archived_at)"
               ],
               "alanlar": []
-            },
-            {
-              "yontem": "POST",
-              "yol": "/rest/v1/rpc/class_staff_names",
-              "sorgu": [],
-              "alanlar": ["target_class_ids"]
             },
             {
               "yontem": "POST",
@@ -2467,7 +3068,7 @@
             {
               "yontem": "GET",
               "yol": "/rest/v1/profiles",
-              "sorgu": ["id=in.(:id,:id)", "select=id,display_name"],
+              "sorgu": ["id=in.(:id,:id,:id,:id)", "select=id,display_name"],
               "alanlar": []
             }
           ]

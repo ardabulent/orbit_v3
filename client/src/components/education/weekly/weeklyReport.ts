@@ -61,21 +61,6 @@ export type AttendanceCounts = {
   excused: number;
 };
 
-export function attendanceInWeek(
-  records: { sessionDate: string; status: keyof AttendanceCounts }[],
-  week: WeekRange
-): AttendanceCounts {
-  const counts: AttendanceCounts = {
-    present: 0,
-    late: 0,
-    absent: 0,
-    excused: 0,
-  };
-  for (const record of records)
-    if (inWeek(record.sessionDate, week)) counts[record.status] += 1;
-  return counts;
-}
-
 export type HomeworkWeekCounts = {
   delivered: number;
   missed: number;

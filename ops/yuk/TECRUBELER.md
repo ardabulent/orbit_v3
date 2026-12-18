@@ -28,6 +28,17 @@
    (yaklaşık 180 dosya, örnek veriyi bozmaz).
 8. **Sunucuda gerçek HTTP ile doğrula.** #723'te veritabanı testi geçiyordu; yanıtın gerçekten 404 ve
    gövdenin aynı olduğu sunucuda istekle görüldü.
+9. **`EXPLAIN ANALYZE`'ın zaman ölçümü küçük adımı çok olan planı şişirir.** 18 Aralık'ta öğrencinin
+   yoklama listesi planda 20 ms görünüyordu; sürenin çoğu 708 kez tekrarlanan oturum aramasındaydı. Bunu
+   kısaltan yeni fonksiyon yazıldı, sonra plpgsql döngüsünde ısındırılıp 20 tekrarla ölçüldü: eski okuma
+   aslında 5–8 ms, yeni fonksiyon 9–14 ms. Fonksiyon bırakıldı (`sonuc-2026-12-17.md` §13.4). Kural: aday
+   ile bugünkü, **aynı oturumda, ısınmadan sonra, tekrarla** ölçülür (`karsilastir.sh` ya da döngü);
+   `EXPLAIN ANALYZE` yalnız "zaman nerede" sorusu içindir, "kaç ms" sorusu için değil.
+10. **Senaryo kaydı uygulamayla birlikte eskir.** Yük testi uygulamanın kaydedilen isteklerini tekrarlar;
+    öğretmen adı önbelleğinden (#728) sonra kayıt yenilenmediği için merdiven, uygulamanın artık atmadığı
+    istekleri ölçüyordu (tur başına 13 → gerçekte 4 `class_staff_names`). Ön yüzün istek düzenini
+    değiştiren her PR'dan sonra `kaydet.sh` yeniden koşulur; ön yüz değişikliğinin etkisi ancak böyle
+    ölçülür (`sira17.sh`).
 
 ## 2. Ürün/sorgu dersleri
 
@@ -152,6 +163,9 @@ limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict 
     diyordu ama örnekte listeye düşen öğrenci yoktu; pencereyi bir hafta kaydıran bozma yakalanmadı.
     Örneğe devamsız öğrenci, pencerenin hemen dışında kayıt ve sınav eklendi; "örnek dolu" maddesi
     (8b, 8c) bunu sabitler.
+23. **Sunucuda tırnaklı SQL, SSH'ye satır içi verilmez; dosya yazılıp `scp` ile gönderilir.** 18 Aralık'ta
+    üç deneme `'"'"'` iç içe tırnağında düştü (bir kez `\x27` de denendi). `olarak.sh` dosyayı kapsayıcıya
+    stdin'den verir; dosyadaki `\i` kapsayıcının içinde aranır, bulunmaz: göç metni dosyaya gömülür.
 
 ## 4. Araç ve kabuk tuzakları (Windows makinesi)
 
