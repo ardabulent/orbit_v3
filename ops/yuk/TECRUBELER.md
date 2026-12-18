@@ -78,6 +78,13 @@ limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict 
     bütün planlarıydı; her taksit 1.600 öğelik dizide aranıyordu (`student_payment_summaries` 350 ms).
     Önce ucuz ve geniş koşul (yöneticinin kurumu), sonra dizi: 56 ms. Eşdeğerliği yabancı anahtar sağlıyor
     (`sonuc-2026-12-17.md` §11).
+17. **Pahalılık veri miktarından geliyorsa sorgu yazımı çare değildir.** Yoklama raporları kural ve plan
+    olarak temizdi; 210.500 kaydı okumak pahalıydı. Çare türetilmiş sayaç (`attendance_weekly_counts`,
+    deyim başına tetikleyici, artı/eksi fark). Kural: türetilmiş tablonun eşdeğerlik testi, her yazma
+    yolundan (ekle, düzelt, sil, oturumu arşivle / taşı) sonra "kayıtlardan baştan sayılan = sayaç" der.
+18. **Ölçmeden "sebep bu" deme.** Dikkat listesinin yükünü yoklama sandık; sayaçla 1.165 → 1.057 ms oldu.
+    İç plan (`ic-plan.sql`, eşik 40 ms) asıl yükün öğrenci başına çalışan sınıf ortalaması alt sorgusu
+    olduğunu gösterdi (1,4 sn); tek birleştirmeyle 580 ms.
 
 ## 3. Test ortamı tuzakları
 
@@ -135,6 +142,16 @@ limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict 
 20. **Kasıtlı bozma yakalanmıyorsa koşul başka yerde de olabilir.** Taksit kuralından şifre koşulunu
     silmek hiçbir testi düşürmedi: aynı koşul kısıtlayıcı kiracı süzgecinde. Bozma etkisizse not edilir,
     test zorlanmaz.
+21. **Göç dosyası tek işlemde çalışmaz; işlem gerektiren adım `do` bloğuna girer.** `lock table` işlem
+    dışında hata verir. Önce elle `psql` ile denerken görüldü (önceki nesneler kurulmuş, sonrakiler
+    kurulmamış: yarım göç); `psql -1` ile geçti, ama bu sorunu gizledi: **Supabase CLI da göç dosyasını
+    tek işlemde çalıştırmıyor**, PR'da CI aynı hatayla düştü. Düzeltme: kilit + tetikleyiciler + ilk
+    doldurma tek `do $$ … $$` bloğunda (tek deyim = tek işlem). Kural: göç yerelde `psql -1` ile değil,
+    `supabase db reset` ile sınanır, CI'ın yolu odur.
+22. **Örnek veri, sınanan kuralı tetiklemiyorsa test boş geçer.** Dikkat listesi eşdeğerliği "yeni = eski"
+    diyordu ama örnekte listeye düşen öğrenci yoktu; pencereyi bir hafta kaydıran bozma yakalanmadı.
+    Örneğe devamsız öğrenci, pencerenin hemen dışında kayıt ve sınav eklendi; "örnek dolu" maddesi
+    (8b, 8c) bunu sabitler.
 
 ## 4. Araç ve kabuk tuzakları (Windows makinesi)
 

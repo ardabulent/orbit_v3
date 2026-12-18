@@ -22,6 +22,7 @@ const CONTENT_TABLE_LABELS: Record<string, string> = {
   attendance_sessions: "yoklama oturumu",
   attendance_records: "yoklama kaydı",
   attendance_monthly_summaries: "yoklama aylık özeti",
+  attendance_weekly_counts: "yoklama haftalık sayısı",
   exams: "sınav",
   exam_sections: "sınav bölümü",
   exam_results: "sınav sonucu",
