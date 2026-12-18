@@ -142,9 +142,12 @@ limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict 
 20. **Kasıtlı bozma yakalanmıyorsa koşul başka yerde de olabilir.** Taksit kuralından şifre koşulunu
     silmek hiçbir testi düşürmedi: aynı koşul kısıtlayıcı kiracı süzgecinde. Bozma etkisizse not edilir,
     test zorlanmaz.
-21. **Göç dosyası psql ile elle uygulanırken `-1` (tek işlem) şart.** `lock table` işlem dışında hata verdi;
-    ondan önceki tablo ve fonksiyonlar kurulmuş, sonrakiler kurulmamıştı (yarım göç). Supabase göçü tek
-    işlemde uygular; elle denerken de öyle: `psql -1 -v ON_ERROR_STOP=1`.
+21. **Göç dosyası tek işlemde çalışmaz; işlem gerektiren adım `do` bloğuna girer.** `lock table` işlem
+    dışında hata verir. Önce elle `psql` ile denerken görüldü (önceki nesneler kurulmuş, sonrakiler
+    kurulmamış: yarım göç); `psql -1` ile geçti, ama bu sorunu gizledi: **Supabase CLI da göç dosyasını
+    tek işlemde çalıştırmıyor**, PR'da CI aynı hatayla düştü. Düzeltme: kilit + tetikleyiciler + ilk
+    doldurma tek `do $$ … $$` bloğunda (tek deyim = tek işlem). Kural: göç yerelde `psql -1` ile değil,
+    `supabase db reset` ile sınanır, CI'ın yolu odur.
 22. **Örnek veri, sınanan kuralı tetiklemiyorsa test boş geçer.** Dikkat listesi eşdeğerliği "yeni = eski"
     diyordu ama örnekte listeye düşen öğrenci yoktu; pencereyi bir hafta kaydıran bozma yakalanmadı.
     Örneğe devamsız öğrenci, pencerenin hemen dışında kayıt ve sınav eklendi; "örnek dolu" maddesi

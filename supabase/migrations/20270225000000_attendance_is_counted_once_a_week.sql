@@ -49,6 +49,11 @@
 -- `ops/yuk/deney/sorgu4/` eski gövdeleri saklar); sonra
 -- `drop table public.attendance_weekly_counts cascade;` ve dört tetikleyici
 -- fonksiyonu düşürülür. Kayıtlara dokunulmaz.
+--
+-- ALLOW-DESTRUCTIVE: göç uygulanırken hiçbir satır silinmez. İki `delete from`
+-- yalnız yeni türetilmiş sayaç tablosuna yazılır: sıfıra inen sayaç satırını
+-- kaldırmak ve onarımda bir kurumun sayaç satırlarını yeniden kurmak. Kaynak
+-- yoklama kayıtlarına dokunulmaz.
 
 -- Tablo ------------------------------------------------------------------
 
@@ -345,44 +350,50 @@ $$;
 revoke all on function public.internal_rebuild_attendance_weekly_counts(uuid) from public, anon, authenticated;
 
 -- Tetikleyiciler ve ilk doldurma ----------------------------------------------
--- Aynı işlemde: tablolar kilitlenir, tetikleyiciler kurulur, sayaç doldurulur.
--- Kilit bırakılana kadar yoklama yazılamaz (okuma sürer).
+-- Tek `do` bloğunda, yani tek işlemde: tablolar kilitlenir, tetikleyiciler
+-- kurulur, sayaç doldurulur. Kilit bırakılana kadar yoklama yazılamaz (okuma
+-- sürer). Blok şart: Supabase CLI göç dosyasını tek işlemde çalıştırmıyor;
+-- düz `lock table` işlem dışında hata verir (CI'da görüldü, TECRUBELER §3).
 
-lock table public.attendance_records, public.attendance_sessions in share row exclusive mode;
+do $$
+begin
+  lock table public.attendance_records, public.attendance_sessions in share row exclusive mode;
 
-create trigger attendance_records_count_weekly_insert
-  after insert on public.attendance_records
-  referencing new table as yeni
-  for each statement execute function public.internal_attendance_records_count_weekly();
+  create trigger attendance_records_count_weekly_insert
+    after insert on public.attendance_records
+    referencing new table as yeni
+    for each statement execute function public.internal_attendance_records_count_weekly();
 
-create trigger attendance_records_count_weekly_update
-  after update on public.attendance_records
-  referencing old table as eski new table as yeni
-  for each statement execute function public.internal_attendance_records_count_weekly();
+  create trigger attendance_records_count_weekly_update
+    after update on public.attendance_records
+    referencing old table as eski new table as yeni
+    for each statement execute function public.internal_attendance_records_count_weekly();
 
-create trigger attendance_records_count_weekly_delete
-  after delete on public.attendance_records
-  referencing old table as eski
-  for each statement execute function public.internal_attendance_records_count_weekly();
+  create trigger attendance_records_count_weekly_delete
+    after delete on public.attendance_records
+    referencing old table as eski
+    for each statement execute function public.internal_attendance_records_count_weekly();
 
-create trigger attendance_sessions_count_weekly_update
-  after update on public.attendance_sessions
-  referencing old table as eski new table as yeni
-  for each statement execute function public.internal_attendance_sessions_count_weekly();
+  create trigger attendance_sessions_count_weekly_update
+    after update on public.attendance_sessions
+    referencing old table as eski new table as yeni
+    for each statement execute function public.internal_attendance_sessions_count_weekly();
 
-insert into public.attendance_weekly_counts
-  (organization_id, class_id, student_id, week_start,
-   present_count, late_count, absent_count, excused_count)
-select oturum.organization_id, oturum.class_id, kayit.student_id,
-       date_trunc('week', oturum.session_date::timestamp)::date,
-       count(*) filter (where kayit.status = 'present'),
-       count(*) filter (where kayit.status = 'late'),
-       count(*) filter (where kayit.status = 'absent'),
-       count(*) filter (where kayit.status = 'excused')
-from public.attendance_records as kayit
-join public.attendance_sessions as oturum on oturum.id = kayit.session_id
-where oturum.archived_at is null
-group by 1, 2, 3, 4;
+  insert into public.attendance_weekly_counts
+    (organization_id, class_id, student_id, week_start,
+     present_count, late_count, absent_count, excused_count)
+  select oturum.organization_id, oturum.class_id, kayit.student_id,
+         date_trunc('week', oturum.session_date::timestamp)::date,
+         count(*) filter (where kayit.status = 'present'),
+         count(*) filter (where kayit.status = 'late'),
+         count(*) filter (where kayit.status = 'absent'),
+         count(*) filter (where kayit.status = 'excused')
+  from public.attendance_records as kayit
+  join public.attendance_sessions as oturum on oturum.id = kayit.session_id
+  where oturum.archived_at is null
+  group by 1, 2, 3, 4;
+end
+$$;
 
 -- Okuyucular -----------------------------------------------------------------
 
