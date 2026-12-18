@@ -41,6 +41,17 @@
     istekleri ölçüyordu (tur başına 13 → gerçekte 4 `class_staff_names`). Ön yüzün istek düzenini
     değiştiren her PR'dan sonra `kaydet.sh` yeniden koşulur; ön yüz değişikliğinin etkisi ancak böyle
     ölçülür (`sira17.sh`).
+11. **Kapsayıcı başına işlemci, sunucunun doluluğunu düşük gösterir.** 19 Aralık'ta 700 kişide kapsayıcıların
+    toplamı ~%400 (6 çekirdekte), ama `/proc/stat` çekirdeklerin %94–96 dolu olduğunu gösterdi: işletim
+    sisteminin ağ işi (%16 sistem, %3 kesme) ve `docker-proxy` hiçbir kapsayıcıya yazılmıyor. Merdiven
+    özetindeki "işlemci ortalaması %44" de bütün basamakların ortalaması; dirsekteki basamağa bakılır.
+    Doluluk sorusu çekirdek başına `/proc/stat` ile cevaplanır.
+12. **Merdiveni yüksek basamaktan başlatmak giriş fırtınasını ölçer; aynı turda arka arkaya koşu kayar.**
+    `sira19` doğrudan 500 kişiyle başladı: p95 sorgulardan değil, aynı anda 500 girişin şifre
+    doğrulamasından geldi. Aynı turda dört koşu art arda 917 → 2.477 ms kaydı; yeniden başlatılmış koşuda
+    sorgu süresi ilk koşununkiyle aynı (28 ↔ 29 ms) ama p95 yine yüksekti. Ayar karşılaştırmasında
+    güvenilir sinyal **sorgu başına ortalama süre** oldu (pahalı sorgu listesi). Kural: karşılaştırma
+    merdiveni alttan başlar, taban araya serpiştirilir, p95 tek başına hüküm değildir.
 
 ## 2. Ürün/sorgu dersleri
 
