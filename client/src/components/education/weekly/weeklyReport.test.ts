@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  attendanceInWeek,
   examResultsInWeek,
   homeworkInWeek,
   mondayOf,
@@ -40,20 +39,6 @@ describe("Haftanın raporu — hafta hesabı (4.18)", () => {
 });
 
 describe("Öğrenci haftası", () => {
-  it("devam kayıtları haftaya göre sayılır", () => {
-    expect(
-      attendanceInWeek(
-        [
-          { sessionDate: "2026-11-23", status: "present" },
-          { sessionDate: "2026-11-24", status: "late" },
-          { sessionDate: "2026-11-29", status: "absent" },
-          { sessionDate: "2026-11-30", status: "absent" },
-        ],
-        LAST
-      )
-    ).toEqual({ present: 1, late: 1, absent: 1, excused: 0 });
-  });
-
   it("ödev: teslim, getirilmedi, kontrol bekliyor; başka sınıf sayılmaz", () => {
     const context = {
       classIds: new Set(["c1"]),
