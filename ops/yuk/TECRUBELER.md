@@ -74,6 +74,10 @@ limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict 
     bakmayan bir koşulla ayrılır (bir kez değerlendirilir, seçilmeyen dal çalışmaz); `lateral … offset 0`
     birleştirmeye açılmayı engeller. Eşik iki yolun ölçülüp kesiştiği yerden seçilir.
 15. **Union'ın ilk dalı sütun adlarını belirler;** sonradan eklenen dalın adları yok sayılır.
+16. **Kural "kümede mi" diye soruyorsa, küme büyük olabilir.** Yönetici için görünür planlar dizisi kurumun
+    bütün planlarıydı; her taksit 1.600 öğelik dizide aranıyordu (`student_payment_summaries` 350 ms).
+    Önce ucuz ve geniş koşul (yöneticinin kurumu), sonra dizi: 56 ms. Eşdeğerliği yabancı anahtar sağlıyor
+    (`sonuc-2026-12-17.md` §11).
 
 ## 3. Test ortamı tuzakları
 
@@ -125,6 +129,12 @@ limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict 
     ilk satırdan sonra durur; döngü içindeki çağrıya `</dev/null`. Dünkü `for`→`while` düzeltmesi hiç
     koşmadan "düzeltildi" sayılmıştı; deneyin kendi sayım kontrolü (4'te 1) yakaladı (`sonuc-2026-12-17.md`
     §10.6). Kural: deney betiğindeki düzeltme, deneyden önce küçük bir kuru koşuyla sınanır.
+19. **Ölçüm sarmalayıcısı ölçüleni hiç çalıştırmayabilir.** `select count(*) from (select f(x)) t` tek
+    değerli `f`'yi çağırmaz (kullanılmayan sütun). Süre şüpheli küçükse (0,05 ms) önce ölçümün kendisi
+    sınanır; sonuç `md5(string_agg(...))` ile okunursa çağrı garanti (`karsilastir.sh`, §11.5).
+20. **Kasıtlı bozma yakalanmıyorsa koşul başka yerde de olabilir.** Taksit kuralından şifre koşulunu
+    silmek hiçbir testi düşürmedi: aynı koşul kısıtlayıcı kiracı süzgecinde. Bozma etkisizse not edilir,
+    test zorlanmaz.
 
 ## 4. Araç ve kabuk tuzakları (Windows makinesi)
 

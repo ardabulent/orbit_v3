@@ -16,9 +16,10 @@ select set_config('request.jwt.claims', json_build_object('sub', '$k', 'role', '
 set local role authenticated;
 select 'SONUC ' || md5(coalesce(string_agg(t::text, '|' order by t::text), '')) from ($c) as t;
 do \$\$ declare t0 timestamptz; i int; begin
-  perform count(*) from ($c) as t;
+  -- Değer okunur: count(*) tek değerli fonksiyonu hiç çağırmıyordu (2026-12-17, §11).
+  perform md5(coalesce(string_agg(t::text, '|'), '')) from ($c) as t;
   t0 := clock_timestamp();
-  for i in 1..10 loop perform count(*) from ($c) as t; end loop;
+  for i in 1..10 loop perform md5(coalesce(string_agg(t::text, '|'), '')) from ($c) as t; end loop;
   raise notice 'SURE %', round((extract(epoch from clock_timestamp() - t0) * 100)::numeric, 2);
 end \$\$;
 rollback;
