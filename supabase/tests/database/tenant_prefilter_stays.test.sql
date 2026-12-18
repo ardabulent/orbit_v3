@@ -215,8 +215,11 @@ select is(
   -- Sonradan düzeltme (2026-12-13, D1b): 12. tablo
   -- `attendance_monthly_summaries` (geçmiş yılların yoklama özeti) yoklama
   -- ayrıntısının ön süzgeciyle doğdu; 11 → 12.
-  12::bigint,
-  'all twelve restrictive tenant prefilters are still in place — behaviour cannot detect their removal, only the schema can'
+  -- Sonradan düzeltme (2026-12-18, T3 sorgu 4, göç 20270225000000): 13. tablo
+  -- `attendance_weekly_counts` (yoklamanın haftalık sayacı) aynı ön süzgeçle
+  -- doğdu; 12 → 13.
+  13::bigint,
+  'all thirteen restrictive tenant prefilters are still in place — behaviour cannot detect their removal, only the schema can'
 );
 
 select * from finish();

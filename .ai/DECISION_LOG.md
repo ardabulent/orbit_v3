@@ -242,6 +242,7 @@
 - Öğretmen toplu hesap: önce bekleyen öğretmen kaydı, sonra 10'arlı partiler
 - Kayıt disiplini: iş, ölçüm, araştırma ve ders aynı gün repoya; git dışı not geçicidir
 - Yetki yardımcıları plpgsql yazılır (plan bağlantı boyunca saklanır)
+- Yoklama sayıları haftalık sayaçtan okunur (anında güncellenen türetilmiş tablo)
 
 ---
 
@@ -6698,3 +6699,32 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _Kilit sonucunu istek başına bir ayarda (`set_config`) saklamak._ Daha az fonksiyona dokunurdu, ama yetki kararını istemcinin de yazabileceği bir değere bağlamak güvenlik sınırını gevşetir; plpgsql aynı kazancı gövdeye dokunmadan veriyor.
 - _Yalnız kilit zincirini çevirmek._ Ölçüldü: öğretmen/öğrenci/veli çağrısı 18 → 8 ms; bütün yardımcılarla 4 ms. Kural tek ve basit kalsın diye hepsi.
 - _Yardımcıları kaldırıp yetkiyi her sorguda açık yazmak._ Yetki tek yerde yaşamalı (`AGENTS.md` — yetki SQL'de); kopyalar ayrışır.
+
+---
+
+### Karar: Yoklama sayıları haftalık sayaçtan okunur (anında güncellenen türetilmiş tablo)
+
+**Durum:** Kabul edildi · PR'da (göç `20270225000000_attendance_is_counted_once_a_week.sql`, test `attendance_weekly_counts.test.sql`)
+**Tarih:** 2026-12-18
+**Onaylayan:** Arda Bülent (iki seçenek, anında sayaç ve gece özeti, sunulduktan sonra _"kontrol et en uygunuyla devam edelim"_; seçim ajana bırakıldı)
+
+**Bağlam:** Sorgu turu 3'ten sonra (`ops/yuk/sonuc-2026-12-17.md` §11.6) en pahalı okumalar yoklama sayımıydı: haftalık rapor, öğrenci listesindeki devam sayıları, dikkat listesi. Kural süzgeçleri ucuzdu; maliyet okunan kayıt sayısındaydı (1.620 öğrencide 8 haftada 210.500 kayıt, dönemde 1,1 milyon).
+
+**Karar:**
+
+- `attendance_weekly_counts`: öğrenci × sınıf × hafta başına geldi / geç / gelmedi / izinli. **Türetilmiş veridir**, kaynak `attendance_records` olarak kalır; elle yazılmaz.
+- Aynı işlemde, deyim başına tetikleyiciyle güncellenir: kayıt ekleme, düzeltme, silme; oturum arşivleme, geri alma, tarih ya da sınıf değişimi. Artı/eksi farkla yazılır (`on conflict do update`); kayıt yazan deyim oturumu `for share` kilitler, böylece "kayıt eklenirken oturum arşivlendi" yarışı sayacı kaydırmaz.
+- Okuma kuralı, kayıtların kuralı ile oturumların kuralının birleşimidir; çağıranın yetkisiyle çalışan `report_attendance_weeks` aynı satırları görür. Kısıtlayıcı kiracı süzgeci var (13. tablo).
+- Onarım: `internal_rebuild_attendance_weekly_counts(kurum)`. Zamanlanmış iş yok; kayma şüphesinde elle çağrılır.
+- Okuyucular: `report_attendance_weeks`, `student_attendance_counts`, `report_attention_students` (onun asıl yükü olan sınıf ortalaması da öğrenci başına alt sorgudan tek birleştirmeye çevrildi). Öbür yoklama okuyucuları ölçülerek, tek tek taşınır.
+
+**Gerekçe:** Gün içinde alınan yoklama rapora hemen yansımalı (öğretmen yoklamayı alıp raporu açıyor). Yazma maliyeti küçük: sınıf yoklaması bir deyim, sayaçta en fazla sınıf mevcudu kadar satır. Okuma 18 kat az satır.
+
+**Ölçüm:** `ops/yuk/sonuc-2026-12-17.md` §12.
+
+**Reddedilen:**
+
+- _Gece yenilenen özet._ Daha basit, ama gün içindeki yoklama ertesi güne kadar raporda görünmez; "rapor yanlış" şikâyetini doğurur. Ayrıca gece işi kurulacak otomatik bir sistem olurdu.
+- _Postgres somut görünümü (materialized view)._ Yenilemesi bütünü baştan sayar; satır düzeyi okuma kuralı konamaz.
+- _Satır başına tetikleyici._ Toplu yoklama ve QR'da çarpan olur (`TECRUBELER.md` §2.3); deyim başına geçiş tablosu kullanıldı.
+- _Ayrı bir anahtar-değer önbelleği (Redis vb.)._ Yeni bağımlılık ve sağlayıcı (`AGENTS.md` kısıt 6); düz Postgres yetiyor.
