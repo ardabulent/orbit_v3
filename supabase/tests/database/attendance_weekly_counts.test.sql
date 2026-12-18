@@ -13,6 +13,8 @@
 --   7  student_attendance_counts: 13 kullanıcıda (3 ve 12 öğrenci) yeni = eski.
 --   8  Örnek boş geçmiyor: yönetici, öğretmen, veli, öğrenci haftalık raporda dolu;
 --      S1 dikkat listesinde (8b). 8 haftalık pencerenin bir hafta dışında bir kayıt var.
+--      8d: iki sınıflı S4'ün ortalaması iki sınıfın birleşiminden (20270226000000:
+--      sınıf kümesi başına bir kez hesaplanır).
 --   9  Okuma kuralı: öğretmen öbür kurumun, veli başka öğrencinin satırını görmüyor.
 --  10  ⛔ anon sayacı okuyamaz; authenticated yazamaz.
 --  11  Onarım fonksiyonu sayacı aynı sonuçla yeniden kurar; dışarıdan çağrılamaz.
@@ -20,7 +22,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 -- Eski gövdeler ----------------------------------------------------------------
 
@@ -566,6 +568,8 @@ from generate_series(0, 5) as n;
 -- Sınıf ortalaması: S4–S6 A1'de; iki net deneme. S1 son denemede 40 (önceki
 -- 60: net düşüşü), A1 ortalaması (40+70+75+80)/4 = 66,25 (ortalama altı). S2
 -- A3'te, A1 ortalamasına girmez. S4'ün iki sınıfı ortak (A1, A3): bir kez sayılır.
+-- S4 önceki denemede 90 (net düşüşü: listeye düşer); ortalaması A1 ∪ A3'ten:
+-- (40+70+75+80+10)/5 = 55 — yalnız A1'den alınsaydı 66,25 olurdu.
 insert into public.students (id, organization_id, full_name) values
   ('c8040000-0000-0000-0000-000000000000', 'c2a00000-0000-0000-0000-000000000000', 'Öğrenci Dört'),
   ('c8050000-0000-0000-0000-000000000000', 'c2a00000-0000-0000-0000-000000000000', 'Öğrenci Beş'),
@@ -581,6 +585,7 @@ insert into public.exams (id, organization_id, name, exam_date, net_penalty) val
 select set_config('orbit.writing_exam_net', 'on', true);
 insert into public.exam_results (organization_id, exam_id, student_id, score) values
   ('c2a00000-0000-0000-0000-000000000000', 'ca100000-0000-0000-0000-000000000000', 'c8010000-0000-0000-0000-000000000000', 60),
+  ('c2a00000-0000-0000-0000-000000000000', 'ca100000-0000-0000-0000-000000000000', 'c8040000-0000-0000-0000-000000000000', 90),
   ('c2a00000-0000-0000-0000-000000000000', 'ca200000-0000-0000-0000-000000000000', 'c8010000-0000-0000-0000-000000000000', 40),
   ('c2a00000-0000-0000-0000-000000000000', 'ca200000-0000-0000-0000-000000000000', 'c8040000-0000-0000-0000-000000000000', 70),
   ('c2a00000-0000-0000-0000-000000000000', 'ca200000-0000-0000-0000-000000000000', 'c8050000-0000-0000-0000-000000000000', 75),
@@ -650,6 +655,10 @@ select is(
   (select yeni from sonuc where ad = 'dikkat' and kisi = 'c1010000-0000-0000-0000-000000000000') ~ 'c8010000[^)]*,40[.0]*,60[.0]*,66\.25,t,f,t,t\)',
   true,
   '8c: S1 için sınıf ortalaması 66,25 (S4 iki ortak sınıfta bir kez); net düşüşü ve ortalama altı');
+select is(
+  (select yeni from sonuc where ad = 'dikkat' and kisi = 'c1010000-0000-0000-0000-000000000000') ~ 'c8040000[^)]*,70[.0]*,90[.0]*,55\.00,f,f,t,f\)',
+  true,
+  '8d: iki sınıflı S4 için ortalama iki sınıfın birleşiminden (55,00), kendisi bir kez');
 
 -- 9: satır düzeyi: B öğretmeni A'nın, veli 08 B dışının satırını görmüyor.
 do $$ begin perform set_config('request.jwt.claim.sub', 'c1090000-0000-0000-0000-000000000000', true); end $$;

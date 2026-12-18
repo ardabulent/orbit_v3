@@ -34,6 +34,8 @@
    aslında 5–8 ms, yeni fonksiyon 9–14 ms. Fonksiyon bırakıldı (`sonuc-2026-12-17.md` §13.4). Kural: aday
    ile bugünkü, **aynı oturumda, ısınmadan sonra, tekrarla** ölçülür (`karsilastir.sh` ya da döngü);
    `EXPLAIN ANALYZE` yalnız "zaman nerede" sorusu içindir, "kaç ms" sorusu için değil.
+   **Sonradan ek (2026-12-19):** `auto_explain` (`log_analyze`) de aynı şişirmeyi yapar: dikkat listesi
+   iç planda 210 ms, döngüde ısınmış 39–46 ms. İlk çağrı soğuk önbellekle 698 ms'ydi; ilk ölçüm atılır.
 10. **Senaryo kaydı uygulamayla birlikte eskir.** Yük testi uygulamanın kaydedilen isteklerini tekrarlar;
     öğretmen adı önbelleğinden (#728) sonra kayıt yenilenmediği için merdiven, uygulamanın artık atmadığı
     istekleri ölçüyordu (tur başına 13 → gerçekte 4 `class_staff_names`). Ön yüzün istek düzenini
@@ -163,6 +165,10 @@ limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict 
     diyordu ama örnekte listeye düşen öğrenci yoktu; pencereyi bir hafta kaydıran bozma yakalanmadı.
     Örneğe devamsız öğrenci, pencerenin hemen dışında kayıt ve sınav eklendi; "örnek dolu" maddesi
     (8b, 8c) bunu sabitler.
+    **Sonradan ek (2026-12-19):** aynı tuzak satır düzeyinde de var. Dikkat listesi yalnız işaretli
+    öğrencileri döndürür; iki sınıflı öğrencinin ortalamasını bozan değişiklik, o öğrenci listede
+    görünmediği için "yeni = eski" testinden geçti. Sınanan değerin çıktıda görünür olduğundan emin ol
+    (sorgu 6: S4'e net düşüşü verildi, 8d).
 23. **Sunucuda tırnaklı SQL, SSH'ye satır içi verilmez; dosya yazılıp `scp` ile gönderilir.** 18 Aralık'ta
     üç deneme `'"'"'` iç içe tırnağında düştü (bir kez `\x27` de denendi). `olarak.sh` dosyayı kapsayıcıya
     stdin'den verir; dosyadaki `\i` kapsayıcının içinde aranır, bulunmaz: göç metni dosyaya gömülür.
