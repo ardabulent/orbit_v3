@@ -196,6 +196,7 @@ client/src/
 │   ├── trDate.ts           # Türkçe tarih biçimlendirici + getOrbitToday (takvim gününün tek kaynağı)
 │   ├── attendanceStatus.ts # Yoklama durumu eşlemesi
 │   ├── studentAttendanceWeeks.ts # Öğrencinin haftalık devam sayıları, haftalık sayaçtan (`attendance_weekly_counts`); Haftalık Rapor (T3 sorgu 5, 2026-12-18)
+│   ├── studentClassScope.ts # Öğrencinin aktif sınıfları ve şubesi tek istekte; sınav ve ödev görünümü paylaşır (`queries/studentClassScopeQuery.ts`, T3 son test, 2026-12-19)
 │   ├── turkishSearch.ts    # Türkçe arama: `search_fold` / `turkish_name_key`'in istemci ikizi (#429)
 │   ├── substituteService.ts # Vekil öğretmen: aç, iptal et, listele (#369)
 │   ├── scheduleTemplateService.ts # Ders programı şablonu: kaydet, sınıflara ata, ön izle (#417)
