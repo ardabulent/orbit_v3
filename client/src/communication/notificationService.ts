@@ -86,27 +86,23 @@ const demoReadAt = (
     ? row.created_at
     : null);
 
+/**
+ * Zilin listesi: son bildirimler, okunmuş/okunmamış karışık. Okunmamış sayısı
+ * burada sayılmaz; "Gelişmeler" okuması (`loadUnreadNotifications`) aynı sayıyı
+ * zaten getiriyor ve girişte ikisi birlikte açılıyordu (T3 son test,
+ * 2026-12-19: girişte üç bildirim isteği ikiye indi).
+ */
 export async function loadNotifications(): Promise<{
   rows: AppNotification[];
-  unreadCount: number;
 }> {
   const demo = demoState();
-  const [list, unread] = await Promise.all([
-    supabase
-      .from("notifications")
-      .select("id, kind, title, body, section, entity_id, created_at, read_at")
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .limit(NOTIFICATION_PAGE),
-    withoutDemoRead(
-      supabase
-        .from("notifications")
-        .select("id", { count: "exact", head: true })
-        .is("read_at", null),
-      demo
-    ),
-  ]);
-  const error = list.error ?? unread.error;
+  const list = await supabase
+    .from("notifications")
+    .select("id, kind, title, body, section, entity_id, created_at, read_at")
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(NOTIFICATION_PAGE);
+  const error = list.error;
   if (error) {
     throw new Error(userFacingErrorText(error) ?? "Bildirimler alınamadı.", {
       cause: error,
@@ -134,7 +130,6 @@ export async function loadNotifications(): Promise<{
       createdAt: row.created_at,
       readAt: demoReadAt(demo, row),
     })),
-    unreadCount: unread.count ?? 0,
   };
 }
 

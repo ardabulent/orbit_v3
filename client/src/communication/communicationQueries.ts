@@ -68,13 +68,19 @@ export function useUnreadNotifications() {
   });
 }
 
-/** Girişte "Gelişmeler" penceresi tercihi (4.16). */
+/**
+ * Girişte "Gelişmeler" penceresi tercihi (4.16). İlk değer girişteki profil
+ * okumasından gelir (`identity.showUpdatesOnLogin`); yoksa kendi isteğiyle okunur.
+ */
 export function useUpdatesOnLogin() {
   const userId = useLiveUserId();
+  const { identity } = useAuth();
   return useQuery({
     queryKey: communicationKeys.updatesOnLogin(userId ?? ""),
     queryFn: () => loadUpdatesOnLogin(userId ?? ""),
     enabled: Boolean(userId),
+    initialData:
+      identity?.userId === userId ? identity?.showUpdatesOnLogin : undefined,
   });
 }
 

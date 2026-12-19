@@ -1,6 +1,6 @@
 // Sınavlar: son sınav, sınav listesi, öğrencinin sınavları.
 // `educationQueries.ts`ten bölündü (2026-10-25, ana plan 5.3).
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/auth/useAuth";
 import { loadLatestExam, type LatestExamResult } from "../examService";
 import { loadExams, type ExamListResult } from "../examNetService";
@@ -14,6 +14,7 @@ import {
   type SavedOpticalTemplate,
 } from "../opticalTemplateService";
 import { educationKeys } from "./educationKeys";
+import { fetchStudentClassScope } from "./studentClassScopeQuery";
 
 export type UseLatestExamOptions = {
   organizationId?: string;
@@ -74,6 +75,7 @@ export function useStudentExams(options: {
     (options.enabled ?? true) &&
     Boolean(organizationId) &&
     Boolean(options.studentId);
+  const queryClient = useQueryClient();
 
   return useQuery<StudentExamOverview, Error>({
     queryKey: educationKeys.studentExams(
@@ -81,11 +83,16 @@ export function useStudentExams(options: {
       options.studentId ?? "",
       options.today
     ),
-    queryFn: () =>
+    queryFn: async () =>
       loadStudentExams(
         organizationId as string,
         options.studentId as string,
-        options.today
+        options.today,
+        await fetchStudentClassScope(
+          queryClient,
+          organizationId as string,
+          options.studentId as string
+        )
       ),
     enabled: isEnabled,
   });

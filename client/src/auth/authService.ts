@@ -163,6 +163,7 @@ type ProfileRow = {
   must_change_password: boolean;
   password_expires_at: string | null;
   recovery_email: string | null;
+  show_updates_on_login: boolean | null;
 };
 
 /**
@@ -176,7 +177,9 @@ function readProfileRow(userId: string) {
   return supabase
     .from("profiles")
     .select(
-      "display_name, must_change_password, password_expires_at, recovery_email"
+      // "Gelişmeler" tercihi de burada okunur; ayrı bir profil isteği
+      // girişte ikinci kez gidiyordu (T3 son test, 2026-12-19).
+      "display_name, must_change_password, password_expires_at, recovery_email, show_updates_on_login"
     )
     .eq("id", userId)
     .maybeSingle<ProfileRow>();
@@ -268,6 +271,9 @@ export async function loadAuthenticatedIdentity(
     passwordExpiresAt: profileResult.data?.password_expires_at ?? null,
     recoveryChannel,
     recoveryEmail,
+    showUpdatesOnLogin: profileResult.data
+      ? (profileResult.data.show_updates_on_login ?? true)
+      : undefined,
     membership,
     platformOperator,
   };

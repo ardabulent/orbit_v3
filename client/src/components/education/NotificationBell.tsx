@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import {
   communicationKeys,
   useNotifications,
+  useUnreadNotifications,
 } from "@/communication/communicationQueries";
 import {
   markNotificationsRead,
@@ -39,6 +40,8 @@ export function NotificationBell({
 }) {
   const queryClient = useQueryClient();
   const notifications = useNotifications();
+  // Sayı "Gelişmeler" okumasından: girişte zaten açılıyor, ayrı sayım isteği yok.
+  const unreadNotifications = useUnreadNotifications();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -58,7 +61,7 @@ export function NotificationBell({
     };
   }, [open]);
 
-  const unread = notifications.data?.unreadCount ?? 0;
+  const unread = unreadNotifications.data?.unreadCount ?? 0;
   const rows = notifications.data?.rows ?? [];
 
   const markRead = async (ids?: string[]) => {
