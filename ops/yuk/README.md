@@ -142,3 +142,15 @@ Bir yetki fonksiyonunun yeni tanımını test kurulumunda dener:
 Önce bugünkü tanımla merdiven koşar. Sonra yeni tanımı uygular, `hesaplar.json`'daki
 **bütün** hesaplarda eski ve yeni sonucu karşılaştırır (tek fark işi durdurur) ve
 merdiveni yeniden koşar. Çıkışta eski tanımı geri koyar. Depodaki ürün kodu değişmez.
+
+## Kapasite ölçümü: iki kip ve çekirdek örneklemesi (2026-12-19)
+
+- **Gerçekçi kip** `ISTEMCI_ONBELLEK=1`: aynı okuma 60 sn içinde tekrar gitmez. Bu, uygulamanın
+  kendi önbelleğinin (`client/src/main.tsx`, `staleTime: 60_000`) taklididir. **Kötümser kip**
+  (varsayılan): her sekme açılışı soğuk. Önce/sonra karşılaştırmaları kötümser kipte yapıldı;
+  kapasite ve donanım hesabı ikisiyle birlikte verilir (`sonuc-2026-12-17.md` §16).
+- **Doluluk `/proc/stat`'tan okunur:** `bash ops/yuk/cekirdek-ornekle.sh <çıktı.csv>` çekirdek
+  başına birikimli tikleri 5 sn'de bir yazar. Kapsayıcı başına ölçüm işletim sisteminin ağ işini ve
+  `docker-proxy`'yi saymaz (`TECRUBELER.md` §1.11).
+- Karşılaştırma merdiveni alttan başlar; aynı turda art arda koşu kayar, kipler arasında tur yeniden
+  kurulur (`TECRUBELER.md` §1.12).
