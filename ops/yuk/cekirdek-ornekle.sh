@@ -4,6 +4,7 @@
 # (TECRUBELER.md §1.11); kapasite hesabı bu dosyadan yapılır.
 # Kullanım: bash cekirdek-ornekle.sh <çıktı.csv>   (öldürülene kadar yazar)
 # Sütunlar: zaman, cekirdek, user, nice, system, idle, iowait, irq, softirq, steal (birikimli tik)
+set -euo pipefail
 cikti="$1"
 echo "zaman,cekirdek,user,nice,system,idle,iowait,irq,softirq,steal" >"$cikti"
 while true; do

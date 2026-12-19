@@ -52,6 +52,14 @@
     sorgu süresi ilk koşununkiyle aynı (28 ↔ 29 ms) ama p95 yine yüksekti. Ayar karşılaştırmasında
     güvenilir sinyal **sorgu başına ortalama süre** oldu (pahalı sorgu listesi). Kural: karşılaştırma
     merdiveni alttan başlar, taban araya serpiştirilir, p95 tek başına hüküm değildir.
+13. **Kapasite sorusu, uygulamanın önbelleğini taklit eden kipte sorulur.** Sorgu turlarının merdivenleri
+    her sekme açılışını soğuk saydı; uygulama ise 60 sn önbellek tutuyor. 15 Aralık'ta bulunmuş, sonraki
+    merdivenlere taşınmamıştı. Aynı gece iki kip: 700 kişide gerçekçi 80 ms / 2,9 çekirdek, kötümser
+    2.448 ms / 5,3 çekirdek. Önce/sonra karşılaştırması her iki kipte de geçerli; "kaç kişi taşır"
+    sorusu gerçekçi kiple, güvenlik payı kötümserle cevaplanır (`sonuc-2026-12-17.md` §16).
+14. **Yük üreticisinin de sınırı var.** k6 1.000 sanal kişide 9 GB belleği aştı ve öldürüldü; kesik
+    `k6.csv.gz` okunurken `EOFError` verir (`scripts/yuk/kapasite.py` tolere ediyor). 1.000'in
+    üstü ayrı yük makinesiyle ölçülür.
 
 ## 2. Ürün/sorgu dersleri
 
