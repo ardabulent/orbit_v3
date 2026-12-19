@@ -1,6 +1,6 @@
 // Ödevler ve öğrencinin ödev bağlamı.
 // `educationQueries.ts`ten bölündü (2026-10-25, ana plan 5.3).
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/auth/useAuth";
 import {
   HOMEWORK_TOTAL_CAP,
@@ -12,6 +12,7 @@ import {
   type StudentHomeworkContext,
 } from "../studentHomeworkService";
 import { educationKeys } from "./educationKeys";
+import { fetchStudentClassScope } from "./studentClassScopeQuery";
 import {
   loadHomeworkAttachments,
   type HomeworkAttachment,
@@ -56,16 +57,22 @@ export function useStudentHomeworkContext(options: {
     (options.enabled ?? true) &&
     Boolean(organizationId) &&
     Boolean(options.studentId);
+  const queryClient = useQueryClient();
 
   return useQuery<StudentHomeworkContext, Error>({
     queryKey: educationKeys.studentHomework(
       organizationId ?? "",
       options.studentId ?? ""
     ),
-    queryFn: () =>
+    queryFn: async () =>
       loadStudentHomeworkContext(
         organizationId as string,
-        options.studentId as string
+        options.studentId as string,
+        await fetchStudentClassScope(
+          queryClient,
+          organizationId as string,
+          options.studentId as string
+        )
       ),
     enabled: isEnabled,
   });

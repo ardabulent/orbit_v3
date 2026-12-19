@@ -17,10 +17,12 @@ import {
 
 const fromMock = vi.fn();
 const invokeMock = vi.fn();
+const rpcMock = vi.fn();
 
 vi.mock("@/lib/supabaseClient", () => ({
   supabase: {
     from: (table: string) => fromMock(table),
+    rpc: (...args: unknown[]) => rpcMock(...args),
     functions: {
       invoke: (...args: unknown[]) => invokeMock(...args),
     },
@@ -287,131 +289,101 @@ describe("memberService", () => {
     });
   });
 
-  describe("loadOrganizationMembers (v1.4-10 · Bağlı Kişi)", () => {
+  describe("loadOrganizationMembers (v1.4-10 · Bağlı Kişi; T3 son test: tek okuma)", () => {
+    const satir = (
+      id: string,
+      role: string,
+      ek: Record<string, unknown> = {}
+    ) => ({
+      id,
+      user_id: `u-${id}`,
+      branch_id: null,
+      person_code: 1000,
+      role,
+      status: "active",
+      erased_at: null,
+      display_name: `${id} Profil`,
+      branch_name: null,
+      linked_id: null,
+      linked_name: null,
+      ...ek,
+    });
+
     it("öğrenci ve veli üyeliklerinin bağlı kişi bilgisini çözer, bağlı olmayana null atar", async () => {
-      fromMock.mockImplementation((table: string) => {
-        const chain: Record<string, unknown> = {};
-        chain.select = vi.fn().mockReturnValue(chain);
-        chain.eq = vi.fn().mockReturnValue(chain);
-        chain.is = vi.fn().mockReturnValue(chain);
-        chain.in = vi.fn().mockImplementation(() => {
-          if (table === "profiles") {
-            return Promise.resolve({
-              data: [
-                { id: "u-stu-1", display_name: "Ali Profil" },
-                { id: "u-stu-2", display_name: "Ayşe Profil" },
-                { id: "u-par-1", display_name: "Fatma Profil" },
-                { id: "u-adm-1", display_name: "Yönetici Profil" },
-              ],
-              error: null,
-            });
-          }
-          if (table === "branches") {
-            return Promise.resolve({ data: [], error: null });
-          }
-          if (table === "students") {
-            return Promise.resolve({
-              data: [
-                {
-                  id: "stu-rec-1",
-                  full_name: "Ali Öğrenci",
-                  auth_user_id: "u-stu-1",
-                },
-              ],
-              error: null,
-            });
-          }
-          if (table === "guardians") {
-            return Promise.resolve({
-              data: [
-                {
-                  id: "g-rec-1",
-                  full_name: "Fatma Veli",
-                  auth_user_id: "u-par-1",
-                },
-              ],
-              error: null,
-            });
-          }
-          return Promise.resolve({ data: [], error: null });
-        });
-
-        if (table === "organization_memberships") {
-          return {
-            select: vi.fn().mockReturnValue({
-              eq: vi.fn().mockReturnValue({
-                order: vi.fn().mockReturnValue({
-                  range: vi.fn().mockResolvedValue({
-                    data: [
-                      {
-                        id: "m-1",
-                        user_id: "u-stu-1",
-                        branch_id: null,
-                        person_code: 1001,
-                        role: "student",
-                        status: "active",
-                      },
-                      {
-                        id: "m-2",
-                        user_id: "u-stu-2",
-                        branch_id: null,
-                        person_code: 1002,
-                        role: "student",
-                        status: "active",
-                      },
-                      {
-                        id: "m-3",
-                        user_id: "u-par-1",
-                        branch_id: null,
-                        person_code: 1003,
-                        role: "parent",
-                        status: "active",
-                      },
-                      {
-                        id: "m-4",
-                        user_id: "u-adm-1",
-                        branch_id: null,
-                        person_code: 1004,
-                        role: "admin",
-                        status: "active",
-                      },
-                    ],
-                    error: null,
-                  }),
-                }),
-              }),
-            }),
-          };
-        }
-
-        return chain;
+      rpcMock.mockReset().mockResolvedValueOnce({
+        data: [
+          satir("m-1", "student", {
+            linked_id: "stu-rec-1",
+            linked_name: "Ali Öğrenci",
+          }),
+          satir("m-2", "student"),
+          satir("m-3", "parent", {
+            linked_id: "g-rec-1",
+            linked_name: "Fatma Veli",
+          }),
+          // Yönetici satırına bağ gelse bile yazılmaz (rol belirler).
+          satir("m-4", "admin", { linked_id: "x", linked_name: "x" }),
+          satir("m-5", "teacher", {
+            display_name: null,
+            branch_id: "b-1",
+            branch_name: "Kuzey",
+          }),
+        ],
+        error: null,
       });
 
       const members = await loadOrganizationMembers("org-1", 1001);
 
-      // m-4: admin
-      const admin = members.find(m => m.membershipId === "m-4");
-      expect(admin?.linkedPerson).toBeUndefined();
-
-      // m-1: bağlı öğrenci
-      const linkedStudent = members.find(m => m.membershipId === "m-1");
-      expect(linkedStudent?.linkedPerson).toEqual({
+      expect(rpcMock).toHaveBeenCalledTimes(1);
+      expect(rpcMock).toHaveBeenCalledWith("organization_member_directory", {
+        target_organization_id: "org-1",
+        after_membership_id: null,
+        page_size: 1000,
+      });
+      const uye = (id: string) => members.find(m => m.membershipId === id);
+      expect(uye("m-4")?.linkedPerson).toBeUndefined();
+      expect(uye("m-1")?.linkedPerson).toEqual({
         type: "student",
         id: "stu-rec-1",
         name: "Ali Öğrenci",
       });
-
-      // m-2: bağlı OLMAYAN öğrenci
-      const unlinkedStudent = members.find(m => m.membershipId === "m-2");
-      expect(unlinkedStudent?.linkedPerson).toBeNull();
-
-      // m-3: bağlı veli
-      const linkedGuardian = members.find(m => m.membershipId === "m-3");
-      expect(linkedGuardian?.linkedPerson).toEqual({
+      expect(uye("m-2")?.linkedPerson).toBeNull();
+      expect(uye("m-3")?.linkedPerson).toEqual({
         type: "guardian",
         id: "g-rec-1",
         name: "Fatma Veli",
       });
+      // Görülemeyen profil adı uydurulmaz (K-03); şube adı satırdan.
+      expect(uye("m-5")?.displayName).toBeNull();
+      expect(uye("m-5")?.branchName).toBe("Kuzey");
+      expect(uye("m-1")?.displayName).toBe("m-1 Profil");
+    });
+
+    it("sayfa dolu geldikçe son kimlikten devam eder, eksik sayfada durur", async () => {
+      const dolu = Array.from({ length: 1000 }, (_, n) =>
+        satir(`m-${String(n).padStart(4, "0")}`, "teacher")
+      );
+      rpcMock
+        .mockReset()
+        .mockResolvedValueOnce({ data: dolu, error: null })
+        .mockResolvedValueOnce({ data: [satir("m-z", "admin")], error: null });
+
+      const members = await loadOrganizationMembers("org-1", 1001);
+
+      expect(rpcMock).toHaveBeenCalledTimes(2);
+      expect(rpcMock.mock.calls[1][1]).toMatchObject({
+        after_membership_id: "m-0999",
+      });
+      expect(members).toHaveLength(1001);
+    });
+
+    it("okuma hatası yutulmaz, kesik liste dönmez", async () => {
+      rpcMock
+        .mockReset()
+        .mockResolvedValueOnce({ data: null, error: { message: "boom" } });
+      await expect(loadOrganizationMembers("org-1", 1001)).rejects.toThrow(
+        "Kurum üyeleri yüklenemedi"
+      );
     });
   });
 

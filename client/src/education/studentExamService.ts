@@ -2,6 +2,10 @@ import { supabase } from "@/lib/supabaseClient";
 import { loadExamAverages, netOf } from "./examNetService";
 import { isNetExam } from "./examScoring";
 import { translateExamError } from "./examService";
+import {
+  loadStudentClassScope,
+  type StudentClassScope,
+} from "./studentClassScope";
 
 /**
  * Öğrenci ve velinin sınav görünümü (karar 2026-09-28): yaklaşan sınavlar
@@ -59,37 +63,25 @@ function relationName(relation: unknown): string | null {
 export async function loadStudentExams(
   organizationId: string,
   studentId: string,
-  today: string
+  today: string,
+  /** Kanca ödev görünümüyle paylaşılan okumayı verir; yoksa burada okunur. */
+  scope?: StudentClassScope
 ): Promise<StudentExamOverview> {
   if (!organizationId || !studentId) return { upcoming: [], results: [] };
 
-  const { data: enrollments, error: enrollmentError } = await supabase
-    .from("class_enrollments")
-    .select("class_id")
-    .eq("organization_id", organizationId)
-    .eq("student_id", studentId)
-    .is("archived_at", null);
-  if (enrollmentError)
-    throw new Error(translateExamError(enrollmentError), {
-      cause: enrollmentError,
-    });
   // Şube geneli sınav (1.5) yalnız öğrencinin şubesine; RLS öğrenciye ve
   // veliye kendi/çocuğunun kaydını açar.
-  const { data: studentRow, error: studentError } = await supabase
-    .from("students")
-    .select("branch_id")
-    .eq("organization_id", organizationId)
-    .eq("id", studentId)
-    .maybeSingle();
-  if (studentError)
-    throw new Error(translateExamError(studentError), { cause: studentError });
-  const branchId = (studentRow as { branch_id?: string | null } | null)
-    ?.branch_id;
-  const classIds = [
-    ...new Set(
-      ((enrollments ?? []) as { class_id: string }[]).map(e => e.class_id)
-    ),
-  ];
+  let classScope = scope;
+  if (!classScope) {
+    try {
+      classScope = await loadStudentClassScope(organizationId, studentId);
+    } catch (error) {
+      throw new Error(translateExamError(error), {
+        cause: error,
+      });
+    }
+  }
+  const { branchId, classIds } = classScope;
 
   let examQuery = supabase
     .from("exams")
