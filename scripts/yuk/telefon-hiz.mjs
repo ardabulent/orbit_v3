@@ -116,9 +116,11 @@ async function tasmaVar(page) {
 }
 
 async function gelismeleriKapat(page) {
-  const pencere = page.getByRole("dialog", { name: "Gelişmeler" });
+  // "Gelişmeler" penceresi girişte açılır ve menüyü örter. "Kapat" ile
+  // kapatılır ("Gördüm" okundu işaretler; ölçüm veriyi değiştirmesin).
+  const pencere = page.getByRole("dialog");
   if (await pencere.isVisible().catch(() => false)) {
-    await page.keyboard.press("Escape");
+    await pencere.getByRole("button", { name: "Kapat", exact: true }).click();
     await pencere.waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
   }
 }
@@ -135,18 +137,42 @@ async function menuSekmeleri(page) {
         .map(d => d.getAttribute("aria-label") || d.textContent?.trim() || "")
         .filter(Boolean)
     );
-  await page.keyboard.press("Escape");
-  return adlar.filter(ad => !/Menüyü|Çıkış|daralt|genişlet|kapat/i.test(ad));
+  await menuyuKapat(page);
+  return adlar.filter(
+    ad => !/Menüyü|Çıkış|daralt|genişlet|kapat|Profili/i.test(ad)
+  );
+}
+
+/** Çekmece açıksa kapatır (Escape çekmeceyi kapatmaz; perde düğmesi kapatır). */
+async function menuyuKapat(page) {
+  // Çekmecenin içindeki "Menüyü kapat" kapalıyken de DOM'da (ekran dışında)
+  // durur; açık olduğunun işareti arkadaki perdedir (ikinci düğme).
+  const dugmeler = page.getByRole("button", { name: "Menüyü kapat" });
+  if ((await dugmeler.count()) > 1) {
+    await dugmeler.first().click();
+    await page
+      .waitForFunction(
+        () =>
+          document.querySelectorAll('button[aria-label="Menüyü kapat"]')
+            .length < 2,
+        null,
+        { timeout: 5000 }
+      )
+      .catch(() => {});
+  }
 }
 
 async function sekmeAc(page, ad) {
   await gelismeleriKapat(page);
+  await menuyuKapat(page);
   await page.getByRole("button", { name: "Menüyü aç" }).click();
   await page
     .getByRole("complementary")
     .getByRole("button", { name: ad, exact: true })
     .first()
     .click();
+  // Sekme seçilince çekmece kendiliğinden kapanmalı; kapanmadıysa kapatılır.
+  await menuyuKapat(page);
 }
 
 async function rolOlc(browser, rol) {
