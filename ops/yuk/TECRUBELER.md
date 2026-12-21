@@ -192,6 +192,28 @@ limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict 
     üç deneme `'"'"'` iç içe tırnağında düştü (bir kez `\x27` de denendi). `olarak.sh` dosyayı kapsayıcıya
     stdin'den verir; dosyadaki `\i` kapsayıcının içinde aranır, bulunmaz: göç metni dosyaya gömülür.
 
+24. **Yük aracı doyarsa ölçtüğü süre kendi sırasıdır.** 19 Aralık giriş fırtınasında k6 giriş p95'i 7,5 sn
+    gösterdi; yığın ilk 200 sn %13–21 meşguldü, k6'nın iki çekirdeği %100'dü. Yığının çekirdeklerinden
+    `curl` ile yapılan bağımsız sonda (`giris-sondasi.sh`) aynı anda 110 ms ortanca, 254 ms p95 ölçtü
+    (`sonuc-2026-12-17.md` §17.3). Kural: k6'nın işlemcisi %90'ın üstündeyse sonuç "k6 sınırlı" diye
+    işaretlenir ve bağımsız bir sondayla doğrulanır.
+25. **k6 gerçekçi kipte sanal kişi sayısıyla bellek tüketir.** Kötü gün senaryosu (~1.660 sanal kişi:
+    700 gezinti + 700 canlı + yazarlar) 9 GB sınırını aşıp öldürüldü (çıkış 137, `dmesg`'de
+    `oom-kill`); yığın %6 meşguldü, `k6.csv.gz` boş kaldı. Çıkış kodu 137 görülürse sonuç geçersizdir;
+    `dmesg -T | grep -i oom` ile doğrulanır. Kötümser kipte yeniden koşu (`sira23.sh`) da aynı
+    şekilde öldü: sebep önbellek taklidi değil, sanal kişi sayısı (700'ü açık WebSocket). Bu boyut tek
+    makinede iki çekirdek / 9 GB'lık k6'ya sığmaz; ayrı yük makinesi gerekir.
+26. **Herkes aynı saniyede girerse 1 saat sonra herkes aynı saniyede oturum yeniler.** Dayanıklılık
+    testinin 50–60. dakikasındaki sıçrama buydu; gerçek bir sorun değil, senaryonun eşzamanlı başlangıcı.
+    Kararlı dilim (10–50 dk) ayrı okunur.
+27. **Telefon testi betiğinde açılır pencereler ve menü engel olur.** "Gelişmeler" penceresi Escape ile
+    kapanmıyor; "Kapat" düğmesine basılır ("Gördüm" basılmaz, öğeleri okunmuş sayar). Yan menünün
+    "Menüyü kapat" düğmesi menü kapalıyken de ekran dışında DOM'da durur: görünürlük değil sayı (>1 ise
+    açık) denetlenir (`scripts/yuk/telefon-hiz.mjs`).
+28. **Sıkıştırmasız test sunucusu ilk açılışı büyük gösterir.** `python -m http.server` ile ilk ziyaret
+    4,1 sn / 1.433 KB ölçüldü; gzip'li sunucuyla 1,59 sn / 460 KB. İlk ziyaret ölçümü sıkıştıran bir
+    sunucuyla yapılır (`scripts/yuk/gzip-sunucu.mjs`); canlı Cloudflare zaten sıkıştırıyor.
+
 ## 4. Araç ve kabuk tuzakları (Windows makinesi)
 
 1. **Bash heredoc'unda `\\` teke iner;** kaçış dizisi gerekirse Write ile yazılmış `.py` dosyası.
@@ -221,6 +243,13 @@ limit 1)` ile sarılır (SQL'in "ilk satır" davranışı); `#variable_conflict 
     ya da numarasıyla durdurulur; veritabanı sorgusu `pg_cancel_backend` ile.
 16. **`auto_explain` `postgres` kullanıcısıyla yüklenmez** (kendi kurulumda süper kullanıcı değil);
     `supabase_admin` ile. İç içe dökümü binlerce satır olabilir; önce `explain analyze` ve sayım.
+
+17. **Yerel Supabase kapıları 543xx'tir** (API 54321, veritabanı 54322); eski notlardaki 553xx'e göre
+    derlenen uygulama `ERR_CONNECTION_REFUSED` verir. Anahtar `supabase status -o env`'den okunur.
+18. **Örnek veri yüklemeden önce Edge çalışma ortamı açık olmalı.** `supabase_edge_runtime_*` kapsayıcısı
+    durmuşsa tohumlama 503 "name resolution failed" verir: `docker start` ve sonra `db reset` + tohum.
+19. **Çalışma kopyasında `vite preview` yapılandırma hatasıyla düşer;** derlenmiş klasör düz bir statik
+    sunucuyla açılır (ilk ziyaret ölçümü için gzip'li olanı, madde 3.28).
 
 ## 5. Kayıt (not tutma) dersleri
 

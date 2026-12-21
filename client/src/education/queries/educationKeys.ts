@@ -187,6 +187,9 @@ export const educationKeys = {
     ["education", "homeworkAttachments", { organizationId }] as const,
   opticalTemplates: (organizationId: string) =>
     ["education", "opticalTemplates", { organizationId }] as const,
+  /** Öğrencinin aktif sınıfları ve şubesi; sınav ve ödev görünümü paylaşır. */
+  studentClassScope: (organizationId: string, studentId: string) =>
+    ["education", "studentClassScope", { organizationId, studentId }] as const,
   studentHomework: (organizationId: string, studentId: string) =>
     ["education", "studentHomework", { organizationId, studentId }] as const,
   studentExams: (organizationId: string, studentId: string, today: string) =>

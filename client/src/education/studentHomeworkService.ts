@@ -1,5 +1,9 @@
 import { supabase } from "@/lib/supabaseClient";
 import { translateHomeworkError } from "./homeworkService";
+import {
+  loadStudentClassScope,
+  type StudentClassScope,
+} from "./studentClassScope";
 
 /**
  * Öğrenci ve velinin ödev görünümü için öğrenciye özgü bağlam
@@ -17,19 +21,21 @@ export type StudentHomeworkContext = {
 
 export async function loadStudentHomeworkContext(
   organizationId: string,
-  studentId: string
+  studentId: string,
+  /** Kanca sınav görünümüyle paylaşılan okumayı verir; yoksa burada okunur. */
+  scope?: StudentClassScope
 ): Promise<StudentHomeworkContext> {
   if (!organizationId || !studentId) {
     return { classIds: new Set(), deliveredIds: new Set() };
   }
 
-  const [enrollments, submissions] = await Promise.all([
-    supabase
-      .from("class_enrollments")
-      .select("class_id")
-      .eq("organization_id", organizationId)
-      .eq("student_id", studentId)
-      .is("archived_at", null),
+  const [classScope, submissions] = await Promise.all([
+    scope ??
+      loadStudentClassScope(organizationId, studentId).catch(
+        (error: unknown) => {
+          throw new Error(translateHomeworkError(error), { cause: error });
+        }
+      ),
     supabase
       .from("homework_submissions")
       .select("homework_id")
@@ -37,15 +43,11 @@ export async function loadStudentHomeworkContext(
       .eq("student_id", studentId)
       .is("archived_at", null),
   ]);
-  if (enrollments.error)
-    throw new Error(translateHomeworkError(enrollments.error));
   if (submissions.error)
     throw new Error(translateHomeworkError(submissions.error));
 
   return {
-    classIds: new Set(
-      ((enrollments.data ?? []) as { class_id: string }[]).map(r => r.class_id)
-    ),
+    classIds: new Set(classScope.classIds),
     deliveredIds: new Set(
       ((submissions.data ?? []) as { homework_id: string }[]).map(
         r => r.homework_id

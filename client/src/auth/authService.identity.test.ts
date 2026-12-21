@@ -416,3 +416,40 @@ describe("loadAuthenticatedIdentity", () => {
     });
   });
 });
+
+// T3 son test (2026-12-19): "Gelişmeler" tercihi girişteki profil okumasıyla
+// gelir; ayrı profil isteği girişte ikinci kez gitmez.
+describe("showUpdatesOnLogin (girişteki profil okumasından)", () => {
+  const tablolar = (profil: QueryResult) => ({
+    organization_memberships: membershipRow,
+    organizations: organizationRow,
+    branches: branchRow,
+    platform_operators: empty,
+    profiles: profil,
+  });
+
+  it.each([
+    [true, true],
+    [false, false],
+    [null, true],
+  ])("sütun %s ise %s", async (sutun, beklenen) => {
+    mockTables(
+      tablolar(
+        ok({
+          display_name: "Test Kişi",
+          must_change_password: false,
+          show_updates_on_login: sutun,
+        })
+      )
+    );
+    const identity = await loadAuthenticatedIdentity(user);
+    expect(identity.showUpdatesOnLogin).toBe(beklenen);
+    expect(istenenTablolar.filter(t => t === "profiles")).toHaveLength(1);
+  });
+
+  it("profil okunamazsa tanımsız kalır (tercih kendi isteğiyle okunur)", async () => {
+    mockTables(tablolar(failed));
+    const identity = await loadAuthenticatedIdentity(user);
+    expect(identity.showUpdatesOnLogin).toBeUndefined();
+  });
+});
