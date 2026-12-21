@@ -1,3 +1,8 @@
+-- ALLOW-DESTRUCTIVE: göç uygulanırken hiçbir satır silinmez. `delete from`
+-- satırları undo_last_student_import gövdesindedir ve yalnız kurum yöneticisi
+-- "Geri al"a bastığında, yalnız son aktarımın kendi satırlarını, engel yoksa
+-- siler (kurum sahibi kararı 2026-12-21, DECISION_LOG "Son toplu aktarım geri
+-- alınabilir").
 -- "Son aktarımı geri al" (2026-12-21, kurum sahibi kararı).
 --
 -- T4 tatbikatının C senaryosu: 300 satırlık yanlış bir Excel 1 saniyede
