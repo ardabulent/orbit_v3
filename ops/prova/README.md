@@ -34,9 +34,20 @@ parçası değil.
 Kurulmayanlar: yönetim ekranı (Studio), günlük toplayıcı, bağlantı havuzu (Supavisor), görsel
 dönüştürücü. Yapay zekâ anahtarı boş; Turnstile Cloudflare'in her zaman geçen deneme anahtarıyla.
 
-**Gizli değerler:** depoda yok. `SERVICE_PASSWORD_*` ve `SERVICE_SUPABASE*_KEY` adlı değerleri
-Coolify ilk yayında kendisi üretir ve kaynağın **Environment Variables** sayfasında saklar. Sahte
-hesapların ortak şifresi `SERVICE_PASSWORD_TOHUM`'dadır.
+**Gizli değerler:** depoda yok. `SERVICE_PASSWORD_*` adlı şifreleri Coolify ilk yayında kendisi
+üretir ve kaynağın **Environment Variables** sayfasında saklar. Sahte hesapların ortak şifresi
+`SERVICE_PASSWORD_TOHUM`'dadır.
+
+Birbirine bağlı üçlüyü Coolify **üretmez** (yalnız kendi hazır Supabase şablonunda üretir; depodan
+gelen compose dosyasında boş bırakır, 2026-12-21'de ilk yayında görüldü): `PROVA_JWT_SECRET`
+(imza sırrı), `PROVA_ANON_KEY` ve `PROVA_SERVICE_KEY` (bu sırla imzalı iki anahtar). Üçü birlikte
+üretilir ve Coolify'a elle girilir:
+
+```bash
+node ops/prova/yerel-ortam.mjs /depo/disinda/prova.env   # yalnız PROVA_* satırları Coolify'a
+```
+
+Eksik kalırsa web derlemesi K-04 kilidinde durur ("VITE_SUPABASE_ANON_KEY tanımlı olmalı").
 
 **Örnek veri:** demo sitesindeki dört kurumlu sahte veri (`scripts/yerel-tohum-coklu.mjs`).
 Kart hesapları `client/src/auth/demoSiteAccounts.ts`'teki numaralar (yönetici 10001000 vb.).
@@ -64,7 +75,7 @@ Kart hesapları `client/src/auth/demoSiteAccounts.ts`'teki numaralar (yönetici 
 ## Yayından sonra kontrol
 
 ```bash
-curl -s https://prova-api.orbitk12.com/auth/v1/health -H "apikey: <SERVICE_SUPABASEANON_KEY>"
+curl -s https://prova-api.orbitk12.com/auth/v1/health -H "apikey: <PROVA_ANON_KEY>"
 curl -sI https://prova.orbitk12.com/ | grep -i -E "content-security|content-encoding"
 ```
 
@@ -87,7 +98,6 @@ yayında yapılır.
 ## Bilinen sınırlar
 
 - Sunucuda yedek alınmaz (ortak sunucu kuralı 6); içinde yalnız sahte veri vardır.
-- Gizli değerleri Coolify üretir: anahtar ve JWT imzası Coolify'ın aynı adlı Supabase şablonundaki
-  yöntemle. Yayından sonra yukarıdaki sağlık kontrolü bunu sınar.
+- İmza sırrı ve iki anahtar elle girilir (yukarıda); sağlık kontrolü üçünün uyumunu sınar.
 - Zamanlanmış işler kurulur ama dışarı istek atmaz (hata özeti, yavaş sorgu bildirimi adres ve
   parola sırrı olmadan "ayarsız" döner).

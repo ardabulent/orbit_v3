@@ -3,8 +3,9 @@
 # ops/ortak-sunucu-yonergesi.md (`provaOrtami.test.ts` denetler).
 #
 # Coolify'da "Docker Compose" kaynağı olarak, ORBIT projesinde yayınlanır.
-# Gizli değerleri Coolify üretir ve saklar (SERVICE_PASSWORD_*, SERVICE_SUPABASE*_KEY);
-# depoda gizli değer yok. Yerelde denemek için: ops/prova/README.md → "Yerelde deneme".
+# Gizli değerler depoda yok. SERVICE_PASSWORD_* adlı şifreleri Coolify üretir; birbirine
+# bağlı üçlüyü (PROVA_JWT_SECRET, PROVA_ANON_KEY, PROVA_SERVICE_KEY) Coolify üretmez,
+# ops/prova/yerel-ortam.mjs ile üretilip kaynağın Environment Variables sayfasına girilir. Yerelde denemek için: ops/prova/README.md → "Yerelde deneme".
 #
 # Parçalar resmî Supabase kurulum paketinden (self-hosted/v0.8.6, yük testiyle aynı
 # sürümler; ops/prova/KAYNAK.md). Farklar: yönetim ekranı (Studio), günlük
@@ -63,8 +64,8 @@ services:
       timeout: 5s
       retries: 3
     environment:
-      ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
-      SERVICE_ROLE_KEY: ${SERVICE_SUPABASESERVICE_KEY}
+      ANON_KEY: ${PROVA_ANON_KEY}
+      SERVICE_ROLE_KEY: ${PROVA_SERVICE_KEY}
       SUPABASE_PUBLIC_URL: ${PROVA_API_URL:-https://prova-api.orbitk12.com}
       DASHBOARD_USERNAME: ${SERVICE_USER_ADMIN}
       DASHBOARD_PASSWORD: ${SERVICE_PASSWORD_ADMIN}
@@ -113,7 +114,7 @@ services:
       GOTRUE_JWT_AUD: authenticated
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
       GOTRUE_JWT_EXP: 3600
-      GOTRUE_JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      GOTRUE_JWT_SECRET: ${PROVA_JWT_SECRET}
       GOTRUE_JWT_ISSUER: ${PROVA_API_URL:-https://prova-api.orbitk12.com}/auth/v1
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
       GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
@@ -155,7 +156,7 @@ services:
       PGRST_DB_POOL: 20
       PGRST_ADMIN_SERVER_PORT: 3001
       PGRST_ADMIN_SERVER_HOST: localhost
-      PGRST_JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      PGRST_JWT_SECRET: ${PROVA_JWT_SECRET}
       PGRST_APP_SETTINGS_JWT_EXP: 3600
     command: ["postgrest"]
 
@@ -179,7 +180,7 @@ services:
       retries: 3
       start_period: 20s
     environment:
-      ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
+      ANON_KEY: ${PROVA_ANON_KEY}
       PORT: 4000
       DB_HOST: db
       DB_PORT: 5432
@@ -188,9 +189,9 @@ services:
       DB_NAME: postgres
       DB_AFTER_CONNECT_QUERY: "SET search_path TO _realtime"
       DB_ENC_KEY: supabaserealtime
-      API_JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      API_JWT_SECRET: ${PROVA_JWT_SECRET}
       SECRET_KEY_BASE: ${SERVICE_PASSWORD_64_REALTIME}
-      METRICS_JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      METRICS_JWT_SECRET: ${PROVA_JWT_SECRET}
       ERL_AFLAGS: -proto_dist inet_tcp
       GEN_RPC_SOCKET_IP: 127.0.0.1
       CLUSTER_STRATEGIES: ""
@@ -225,9 +226,9 @@ services:
     volumes:
       - depo-veri:/var/lib/storage
     environment:
-      ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
-      SERVICE_KEY: ${SERVICE_SUPABASESERVICE_KEY}
-      AUTH_JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      ANON_KEY: ${PROVA_ANON_KEY}
+      SERVICE_KEY: ${PROVA_SERVICE_KEY}
+      AUTH_JWT_SECRET: ${PROVA_JWT_SECRET}
       DATABASE_URL: postgres://supabase_storage_admin:${SERVICE_PASSWORD_POSTGRES}@db:5432/postgres
       STORAGE_PUBLIC_URL: ${PROVA_API_URL:-https://prova-api.orbitk12.com}
       REQUEST_ALLOW_X_FORWARDED_PATH: "true"
@@ -253,11 +254,11 @@ services:
       timeout: 5s
       retries: 10
     environment:
-      JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      JWT_SECRET: ${PROVA_JWT_SECRET}
       SUPABASE_URL: http://kapi:8000
       SUPABASE_PUBLIC_URL: ${PROVA_API_URL:-https://prova-api.orbitk12.com}
-      SUPABASE_ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
-      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_SUPABASESERVICE_KEY}
+      SUPABASE_ANON_KEY: ${PROVA_ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${PROVA_SERVICE_KEY}
       SUPABASE_PUBLISHABLE_KEYS: '{"default":""}'
       SUPABASE_SECRET_KEYS: '{"default":""}'
       SUPABASE_DB_URL: postgresql://postgres:${SERVICE_PASSWORD_POSTGRES}@db:5432/postgres
@@ -319,8 +320,8 @@ services:
       PGDATABASE: postgres
       PGPASSWORD: ${SERVICE_PASSWORD_POSTGRES}
       API_URL: http://kapi:8000
-      ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
-      SERVICE_ROLE_KEY: ${SERVICE_SUPABASESERVICE_KEY}
+      ANON_KEY: ${PROVA_ANON_KEY}
+      SERVICE_ROLE_KEY: ${PROVA_SERVICE_KEY}
       ORBIT_PROVA_TOHUM: "1"
       ORBIT_YEREL_SIFRE: ${SERVICE_PASSWORD_TOHUM}
       ORBIT_TOHUM_ORIGIN: ${PROVA_SITE_URL:-https://prova.orbitk12.com}
@@ -332,7 +333,7 @@ services:
       dockerfile: ops/prova/web/Dockerfile
       args:
         VITE_SUPABASE_URL: ${PROVA_API_URL:-https://prova-api.orbitk12.com}
-        VITE_SUPABASE_ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
+        VITE_SUPABASE_ANON_KEY: ${PROVA_ANON_KEY}
         VITE_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
     restart: unless-stopped
     mem_limit: 128m

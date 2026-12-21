@@ -95,14 +95,14 @@ describe("prova ortamı ortak sunucu kurallarına uyuyor (H1)", () => {
     expect(toplam).toBeLessThanOrEqual(6 * 1024);
   });
 
-  it("gizli değer depoda değil: hepsini Coolify üretir", () => {
+  it("gizli değer depoda değil: hepsi Coolify'dan gelir", () => {
     // `$${X}` kapsayıcının kendi değişkenidir (compose kaçışı), dışarıdan gelmez.
     const degiskenler = [...compose.matchAll(/(?<!\$)\$\{([A-Z0-9_]+)/g)].map(
       e => e[1]
     );
     for (const ad of degiskenler) {
       expect(ad, ad).toMatch(
-        /^(SERVICE_[A-Z0-9_]+|PROVA_API_URL|PROVA_SITE_URL)$/
+        /^(SERVICE_[A-Z0-9_]+|PROVA_(API_URL|SITE_URL|JWT_SECRET|ANON_KEY|SERVICE_KEY))$/
       );
     }
   });

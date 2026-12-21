@@ -6742,7 +6742,8 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 
 - **Kurulum yolu:** Supabase'in resmî kendi kurulum paketi (`self-hosted/v0.8.6`, yük testiyle aynı sürümler), depoda `docker-compose.prova.yml` olarak; Coolify'da "Docker Compose" kaynağı, ORBIT projesinde. Yapılandırma dosyaları imajların içine kopyalanır, sunucu klasörü bağlanmaz. Aynı dosya M3'te ilk müşterinin sunucusunda kullanılır.
 - **Adres:** `prova.orbitk12.com` (uygulama), `prova-api.orbitk12.com` (API). Uygulama canlıyla aynı kaynaktan üretilen başlıklarla Caddy'de sunulur; CSP yalnız prova API'sine izin verir (`hostingConfig.ts` `"prova"` türü).
-- **Gizli değerler:** Coolify üretir ve saklar (`SERVICE_PASSWORD_*`, `SERVICE_SUPABASE*_KEY`); depoda ve konuşmada yok.
+- **Gizli değerler:** Coolify üretir ve saklar (`SERVICE_PASSWORD_*`); depoda ve konuşmada yok.
+  > **Sonradan düzeltme (2026-12-21, aynı gün):** Coolify `SERVICE_SUPABASE*_KEY` anahtarlarını depodan gelen compose dosyasında üretmedi (yalnız kendi Supabase şablonunda üretiyor); web derlemesi K-04 kilidinde durdu. İmza sırrı ve iki anahtar `PROVA_JWT_SECRET` / `PROVA_ANON_KEY` / `PROVA_SERVICE_KEY` adıyla `ops/prova/yerel-ortam.mjs` ile üretilip Coolify'a elle girilir. Kurum sahibi bu üç deneme anahtarını ajanın üretip girmesini onayladı; değerler depoda ve konuşmada yok.
 - **Veri:** demo sitesinin dört kurumlu sahte verisi; tohum kilidi provaya yalnız açık izinle ve iç ağ adıyla (`kapi`) yazar. E-posta içerideki sahte posta kutusuna düşer, yapay zekâ anahtarı yok.
 - **Çalışma:** gerektiğinde açılır, işi bitince durdurulur.
 - **Panel işleri (istisna):** `AGENTS.md` kısıt 2'ye göre panel ayarı insanın işidir. H1 için kurum sahibi, Cloudflare'de iki DNS kaydını ve Coolify'da ORBIT projesine kaynak ekleyip yayınlamayı ajana verdi. Şifre ve iki adımlı giriş kodunu kurum sahibi girer. Canlı Supabase, canlı site, başka projeler ve sunucu ayarları bu iznin dışındadır. Kural genel olarak değişmedi.

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Prova ortamını yerelde (Docker Desktop) denemek için gizli değer dosyası
-// üretir. Coolify'da buna gerek yok: aynı adlı değerleri Coolify kendisi üretir.
+// üretir. Coolify'da SERVICE_PASSWORD_* adlılarını Coolify üretir; PROVA_* üçlüsünü
+// üretmez, bu dosyadaki PROVA_* satırları Coolify'a elle girilir (README).
 // Dosya verilen yola yazılır; depoya girmez (yolu depo dışında seçin).
 // Kullanım: node ops/prova/yerel-ortam.mjs <dosya.env>
 import { createHmac, randomBytes } from "node:crypto";
@@ -31,9 +32,9 @@ function jwt(rol, gizli) {
 
 const jwtGizli = rastgele(40);
 const satirlar = {
-  SERVICE_PASSWORD_JWT: jwtGizli,
-  SERVICE_SUPABASEANON_KEY: jwt("anon", jwtGizli),
-  SERVICE_SUPABASESERVICE_KEY: jwt("service_role", jwtGizli),
+  PROVA_JWT_SECRET: jwtGizli,
+  PROVA_ANON_KEY: jwt("anon", jwtGizli),
+  PROVA_SERVICE_KEY: jwt("service_role", jwtGizli),
   SERVICE_PASSWORD_POSTGRES: rastgele(32),
   SERVICE_PASSWORD_64_REALTIME: rastgele(64),
   SERVICE_USER_ADMIN: "prova",
