@@ -137,6 +137,9 @@ demek. Bir aktarımın bütün satırları aynı `created_at` damgasını taşı
 damgayla tek işlemde geri alma 1,6 sn sürdü ve veri aktarım öncesiyle birebir oldu.
 Araç yazılıp yazılmayacağı kurum sahibinin kararı; o zamana kadar bu SQL'i ajan
 hazırlar, kurum sahibi çalıştırır.
+**Sonradan düzeltme (2026-12-21):** kurum sahibi aracı istedi; yukarıdaki tablonun
+"son 7 gün" satırı (Ayarlar → Veri içe aktarma → Son aktarım → **Geri al**). Bu
+"Açık" kapandı. 7 günden eski ya da sonradan veri girilmiş aktarımda eski yol geçerli.
 
 Uygulamada yolu olmayan kayıp (kalıcı silme, bozan göç):
 
