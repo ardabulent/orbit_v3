@@ -243,6 +243,7 @@
 - Kayıt disiplini: iş, ölçüm, araştırma ve ders aynı gün repoya; git dışı not geçicidir
 - Yetki yardımcıları plpgsql yazılır (plan bağlantı boyunca saklanır)
 - Yoklama sayıları haftalık sayaçtan okunur (anında güncellenen türetilmiş tablo)
+- H1 prova ortamı kendi kurulum dosyamızla; panel işlerini bu kez ajan yapar
 
 ---
 
@@ -6728,3 +6729,28 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _Postgres somut görünümü (materialized view)._ Yenilemesi bütünü baştan sayar; satır düzeyi okuma kuralı konamaz.
 - _Satır başına tetikleyici._ Toplu yoklama ve QR'da çarpan olur (`TECRUBELER.md` §2.3); deyim başına geçiş tablosu kullanıldı.
 - _Ayrı bir anahtar-değer önbelleği (Redis vb.)._ Yeni bağımlılık ve sağlayıcı (`AGENTS.md` kısıt 6); düz Postgres yetiyor.
+
+### Karar: H1 prova ortamı kendi kurulum dosyamızla; panel işlerini bu kez ajan yapar
+
+**Durum:** Kabul edildi · PR'da (`docker-compose.prova.yml`, `ops/prova/`, test `provaOrtami.test.ts`)
+**Tarih:** 2026-12-21
+**Onaylayan:** Arda Bülent (üç soru önerilenle cevaplandı; panel işleri için _"panel işlerini de sen yap"_, ardından açık soruya _"evet onaylıyorum"_)
+
+**Bağlam:** T3 kapandı (2026-12-19). H1, ORBIT'in tamamını canlı veri olmadan ortak sunucuda kurmaktır: T4 geri dönüş tatbikatı, Supabase bulutuyla karşılaştırma ve 6.5/M3 taşınma provası buna dayanır (`ALTYAPI.md` §5.1). Yük testi düzeni (`/opt/orbit-yuk`) H1 değildi: ön yüz, alan adı, Coolify yönetimi yoktu.
+
+**Karar:**
+
+- **Kurulum yolu:** Supabase'in resmî kendi kurulum paketi (`self-hosted/v0.8.6`, yük testiyle aynı sürümler), depoda `docker-compose.prova.yml` olarak; Coolify'da "Docker Compose" kaynağı, ORBIT projesinde. Yapılandırma dosyaları imajların içine kopyalanır, sunucu klasörü bağlanmaz. Aynı dosya M3'te ilk müşterinin sunucusunda kullanılır.
+- **Adres:** `prova.orbitk12.com` (uygulama), `prova-api.orbitk12.com` (API). Uygulama canlıyla aynı kaynaktan üretilen başlıklarla Caddy'de sunulur; CSP yalnız prova API'sine izin verir (`hostingConfig.ts` `"prova"` türü).
+- **Gizli değerler:** Coolify üretir ve saklar (`SERVICE_PASSWORD_*`, `SERVICE_SUPABASE*_KEY`); depoda ve konuşmada yok.
+- **Veri:** demo sitesinin dört kurumlu sahte verisi; tohum kilidi provaya yalnız açık izinle ve iç ağ adıyla (`kapi`) yazar. E-posta içerideki sahte posta kutusuna düşer, yapay zekâ anahtarı yok.
+- **Çalışma:** gerektiğinde açılır, işi bitince durdurulur.
+- **Panel işleri (istisna):** `AGENTS.md` kısıt 2'ye göre panel ayarı insanın işidir. H1 için kurum sahibi, Cloudflare'de iki DNS kaydını ve Coolify'da ORBIT projesine kaynak ekleyip yayınlamayı ajana verdi. Şifre ve iki adımlı giriş kodunu kurum sahibi girer. Canlı Supabase, canlı site, başka projeler ve sunucu ayarları bu iznin dışındadır. Kural genel olarak değişmedi.
+
+**Gerekçe:** Coolify'ın hazır Supabase şablonu daha hızlı kurulurdu ama sürümleri geride kalabiliyor ve müşteri kurulumunda izlenecek yolu sınamazdı. Dosya depoda olunca prova, M3'ün kendisinin provası olur ve her değişiklik PR'dan geçer.
+
+**Reddedilen:**
+
+- _Coolify'ın Supabase şablonu._ Yukarıdaki sebep.
+- _Adressiz, yalnız sunucu içi kurulum._ Ön yüz, e-posta bağlantıları ve telefon testi yapılamaz.
+- _Sürekli açık._ Boşta ~2–3 GB bellek; ortak sunucudaki öbür proje ve yük testleri için kaynak bırakılır.

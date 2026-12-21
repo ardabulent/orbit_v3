@@ -62,9 +62,15 @@ if (!API_URL || !ANON_KEY || !SERVICE_ROLE_KEY) {
   console.error("[tohum] API adresi veya anahtarlar okunamadı.");
   process.exit(1);
 }
-if (!tohumHedefiUygunMu(API_URL, process.env.ORBIT_DEMO_TOHUM === "1")) {
+if (
+  !tohumHedefiUygunMu(
+    API_URL,
+    process.env.ORBIT_DEMO_TOHUM === "1",
+    process.env.ORBIT_PROVA_TOHUM === "1"
+  )
+) {
   console.error(
-    `[tohum] ${API_URL} yerel bir adres değil. Tohum yalnız yerel veritabanına (ve ORBIT_DEMO_TOHUM=1 ile demo projesine) yazılır.`
+    `[tohum] ${API_URL} yerel bir adres değil. Tohum yalnız yerel veritabanına (ORBIT_DEMO_TOHUM=1 ile demo projesine, ORBIT_PROVA_TOHUM=1 ile prova ortamına) yazılır.`
   );
   process.exit(1);
 }

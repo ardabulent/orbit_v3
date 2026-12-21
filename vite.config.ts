@@ -17,6 +17,7 @@ import {
   contentSecurityPolicy,
   renderHeadersFile,
   renderRedirectsFile,
+  renderCaddyfile,
   renderVersionFile,
   VERSION_FILE,
   type SiteVariant,
@@ -82,6 +83,14 @@ function barindirmaDosyalari(variant: SiteVariant): Plugin {
         fileName: "_redirects",
         source: renderRedirectsFile(),
       });
+      // Prova ortamı kendi sunucusunda Caddy ile yayınlanır (H1).
+      if (variant === "prova") {
+        this.emitFile({
+          type: "asset",
+          fileName: "Caddyfile",
+          source: renderCaddyfile(variant),
+        });
+      }
     },
   };
 }
@@ -221,13 +230,23 @@ export default defineConfig(({ mode }) => {
   // `checkCspAllowsSupabase`'in birim testi (mantık) ve `vercel.json`'ı tek
   // başına ölçen tutarlılık testi (ortam değişkeni gerekmiyor). İkisi de
   // `supabase/tests/deployment/cspMatchesSupabaseUrl.test.ts` içinde.
+  // Prova ortamı (H1, 2026-12-21): `ORBIT_PROVA=1` başlıkları prova API'sine
+  // açar. Demo sitesi önce gelir; prova bayrağı canlıyı açamaz, çünkü aşağıdaki
+  // kapı CSP ile VITE_SUPABASE_URL'nin aynı adrese baktığını denetler.
+  const siteVariant: SiteVariant = flavor.demoSite
+    ? "demo"
+    : process.env.ORBIT_PROVA === "1"
+      ? "prova"
+      : "live";
+
   if (process.env.VERCEL_ENV && supabaseUrl) {
     const vercelConfig = JSON.parse(
       readFileSync(path.resolve(import.meta.dirname, "vercel.json"), "utf8")
     );
     const csp = extractCspFromVercelConfig(
       vercelConfig,
-      flavor.demoSite ? "demo" : "live"
+      // Prova Vercel'de yayınlanmaz; vercel.json yalnız canlı ve demoyu taşır.
+      siteVariant === "demo" ? "demo" : "live"
     );
 
     if (!csp) {
@@ -246,7 +265,7 @@ export default defineConfig(({ mode }) => {
     // yazılır; aynı kapı oraya bakar. `vercel.json` ile aynı olduğunu
     // `hostingConfig.test.ts` zorlar.
     const sorun = checkCspAllowsSupabase(
-      contentSecurityPolicy(flavor.demoSite ? "demo" : "live"),
+      contentSecurityPolicy(siteVariant),
       supabaseUrl
     );
     if (sorun) {
@@ -259,7 +278,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       ...plugins,
-      barindirmaDosyalari(flavor.demoSite ? "demo" : "live"),
+      barindirmaDosyalari(siteVariant),
       supabaseOndenBaglanti(flavor.demoMode ? undefined : supabaseUrl),
       surumDosyasi(surum),
     ],

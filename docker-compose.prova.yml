@@ -1,0 +1,358 @@
+# H1 prova ortamı (2026-12-21): ORBIT'in tamamı kendi sunucuda, sahte veriyle.
+# Tarif ve gerekçe: ops/prova/README.md. Ortak sunucu kuralları:
+# ops/ortak-sunucu-yonergesi.md (`provaOrtami.test.ts` denetler).
+#
+# Coolify'da "Docker Compose" kaynağı olarak, ORBIT projesinde yayınlanır.
+# Gizli değerleri Coolify üretir ve saklar (SERVICE_PASSWORD_*, SERVICE_SUPABASE*_KEY);
+# depoda gizli değer yok. Yerelde denemek için: ops/prova/README.md → "Yerelde deneme".
+#
+# Parçalar resmî Supabase kurulum paketinden (self-hosted/v0.8.6, yük testiyle aynı
+# sürümler; ops/prova/KAYNAK.md). Farklar: yönetim ekranı (Studio), günlük
+# toplayıcı, bağlantı havuzu (Supavisor) ve görsel dönüştürücü kurulmaz; hiçbir
+# kapı dışarı açılmaz (alan adını Coolify'ın vekili verir); yapılandırma dosyaları
+# imajın içine kopyalanır (sunucu klasörü bağlanmaz).
+
+name: orbit-prova
+
+services:
+  db:
+    build: { context: ., dockerfile: ops/prova/db/Dockerfile }
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: 2
+    volumes:
+      - db-veri:/var/lib/postgresql/data
+      - db-ayar:/etc/postgresql-custom
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGPASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+      JWT_EXP: 3600
+    command:
+      [
+        "postgres",
+        "-c",
+        "config_file=/etc/postgresql/postgresql.conf",
+        "-c",
+        "log_min_messages=fatal",
+      ]
+
+  # API ağ geçidi (Envoy). Coolify alan adını buna verir: prova-api, iç kapı 8000.
+  kapi:
+    build: { context: ., dockerfile: ops/prova/kapi/Dockerfile }
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 1
+    networks:
+      default:
+        aliases: [envoy, kong, api-gw]
+    dns_opt: ["ndots:1"]
+    dns_search: .
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 1 bash -c '</dev/tcp/127.0.0.1/8000'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    environment:
+      ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
+      SERVICE_ROLE_KEY: ${SERVICE_SUPABASESERVICE_KEY}
+      SUPABASE_PUBLIC_URL: ${PROVA_API_URL:-https://prova-api.orbitk12.com}
+      DASHBOARD_USERNAME: ${SERVICE_USER_ADMIN}
+      DASHBOARD_PASSWORD: ${SERVICE_PASSWORD_ADMIN}
+
+  auth:
+    image: supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:9999/health",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${PROVA_API_URL:-https://prova-api.orbitk12.com}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${SERVICE_PASSWORD_POSTGRES}@db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: 10
+      GOTRUE_DB_MAX_IDLE_POOL_SIZE: 10
+      GOTRUE_SITE_URL: ${PROVA_SITE_URL:-https://prova.orbitk12.com}
+      GOTRUE_URI_ALLOW_LIST: ${PROVA_SITE_URL:-https://prova.orbitk12.com}
+      # Canlıyla aynı (supabase/config.toml [auth]): kendiliğinden kayıt yok,
+      # hesabı kurum açar; şifre en az 8 karakter, büyük-küçük harf ve rakam.
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_PASSWORD_MIN_LENGTH: 8
+      GOTRUE_PASSWORD_REQUIRED_CHARACTERS: "abcdefghijklmnopqrstuvwxyz:ABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789"
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
+      GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: 10
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
+      GOTRUE_MFA_MAX_ENROLLED_FACTORS: 10
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      GOTRUE_JWT_ISSUER: ${PROVA_API_URL:-https://prova-api.orbitk12.com}/auth/v1
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      # E-posta dışarı çıkmaz: içerideki sahte posta kutusuna (mailpit) düşer.
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_SMTP_ADMIN_EMAIL: prova@orbit.invalid
+      GOTRUE_SMTP_HOST: mailpit
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_USER: prova
+      GOTRUE_SMTP_PASS: prova
+      GOTRUE_SMTP_SENDER_NAME: ORBIT prova
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+
+  rest:
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "postgrest", "--ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # 700 kişilik yükte varsayılan 1024 açık dosya yetmedi (ops/yuk/docker-compose.yuk.yml).
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${SERVICE_PASSWORD_POSTGRES}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,graphql_public
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_DB_EXTRA_SEARCH_PATH: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_POOL: 20
+      PGRST_ADMIN_SERVER_PORT: 3001
+      PGRST_ADMIN_SERVER_HOST: localhost
+      PGRST_JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      PGRST_APP_SETTINGS_JWT_EXP: 3600
+    command: ["postgrest"]
+
+  realtime:
+    build: { context: ., dockerfile: ops/prova/realtime/Dockerfile }
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1
+    depends_on:
+      db: { condition: service_healthy }
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'curl -sSfL --head -o /dev/null -H "Authorization: Bearer $${ANON_KEY}" http://localhost:4000/api/tenants/realtime-dev/health',
+        ]
+      timeout: 5s
+      interval: 30s
+      retries: 3
+      start_period: 20s
+    environment:
+      ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: "SET search_path TO _realtime"
+      DB_ENC_KEY: supabaserealtime
+      API_JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      SECRET_KEY_BASE: ${SERVICE_PASSWORD_64_REALTIME}
+      METRICS_JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      ERL_AFLAGS: -proto_dist inet_tcp
+      GEN_RPC_SOCKET_IP: 127.0.0.1
+      CLUSTER_STRATEGIES: ""
+      RLIMIT_NOFILE: "10000"
+      APP_NAME: realtime
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+      DISABLE_HEALTHCHECK_LOGGING: "true"
+    command: ["/app/bin/server"]
+
+  storage:
+    image: supabase/storage-api:v1.98.7
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://127.0.0.1:5000/status",
+        ]
+      timeout: 5s
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    volumes:
+      - depo-veri:/var/lib/storage
+    environment:
+      ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
+      SERVICE_KEY: ${SERVICE_SUPABASESERVICE_KEY}
+      AUTH_JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      DATABASE_URL: postgres://supabase_storage_admin:${SERVICE_PASSWORD_POSTGRES}@db:5432/postgres
+      STORAGE_PUBLIC_URL: ${PROVA_API_URL:-https://prova-api.orbitk12.com}
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: 52428800
+      UPLOAD_SIGNED_URL_EXPIRATION_TIME: 7200
+      STORAGE_BACKEND: file
+      GLOBAL_S3_BUCKET: stub
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: stub
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+
+  functions:
+    build: { context: ., dockerfile: ops/prova/fonksiyonlar/Dockerfile }
+    restart: unless-stopped
+    mem_limit: 768m
+    cpus: 1
+    volumes:
+      - deno-onbellek:/root/.cache/deno
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 1 bash -c '</dev/tcp/127.0.0.1/9000'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      JWT_SECRET: ${SERVICE_PASSWORD_JWT}
+      SUPABASE_URL: http://kapi:8000
+      SUPABASE_PUBLIC_URL: ${PROVA_API_URL:-https://prova-api.orbitk12.com}
+      SUPABASE_ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_SUPABASESERVICE_KEY}
+      SUPABASE_PUBLISHABLE_KEYS: '{"default":""}'
+      SUPABASE_SECRET_KEYS: '{"default":""}'
+      SUPABASE_DB_URL: postgresql://postgres:${SERVICE_PASSWORD_POSTGRES}@db:5432/postgres
+      VERIFY_JWT: "false"
+      ALLOWED_ORIGINS: ${PROVA_SITE_URL:-https://prova.orbitk12.com}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_USER: prova
+      SMTP_PASSWORD: prova
+      SMTP_FROM: prova@orbit.invalid
+      SMTP_FROM_NAME: ORBIT prova
+      # Cloudflare'in herkese açık deneme anahtarı: her doğrulama geçer.
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+      # Yapay zekâ kapalı: anahtar yok, fonksiyonlar "ayarlı değil" der.
+      ANTHROPIC_API_KEY: ""
+    command:
+      [
+        "start",
+        "--user-worker-request-idle-timeout",
+        "150000",
+        "--event-worker",
+        "/home/deno/functions/main/events",
+        "--main-service",
+        "/home/deno/functions/main",
+      ]
+
+  # Sahte posta kutusu: giriş ve fonksiyon e-postaları burada kalır, dışarı çıkmaz.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
+
+  # Kurulum: göçleri uygular, veritabanı boşsa sahte örnek veriyi yükler, giriş
+  # yapılabildiğini sınar; sonra boşta bekler (Coolify'ın sağlık görünümü için).
+  # Her açılışta yeniden koşar: uygulanmış göçü ve dolu veritabanını atlar.
+  kurulum:
+    build: { context: ., dockerfile: ops/prova/kurulum/Dockerfile }
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1
+    depends_on:
+      db: { condition: service_healthy }
+      auth: { condition: service_healthy }
+      rest: { condition: service_healthy }
+      storage: { condition: service_healthy }
+      functions: { condition: service_healthy }
+      kapi: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/kurulum-bitti"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15m
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: postgres
+      PGDATABASE: postgres
+      PGPASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      API_URL: http://kapi:8000
+      ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
+      SERVICE_ROLE_KEY: ${SERVICE_SUPABASESERVICE_KEY}
+      ORBIT_PROVA_TOHUM: "1"
+      ORBIT_YEREL_SIFRE: ${SERVICE_PASSWORD_TOHUM}
+      ORBIT_TOHUM_ORIGIN: ${PROVA_SITE_URL:-https://prova.orbitk12.com}
+
+  # Uygulama. Coolify alan adını buna verir: prova, iç kapı 80.
+  web:
+    build:
+      context: .
+      dockerfile: ops/prova/web/Dockerfile
+      args:
+        VITE_SUPABASE_URL: ${PROVA_API_URL:-https://prova-api.orbitk12.com}
+        VITE_SUPABASE_ANON_KEY: ${SERVICE_SUPABASEANON_KEY}
+        VITE_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost/",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  db-veri:
+  db-ayar:
+  depo-veri:
+  deno-onbellek:
