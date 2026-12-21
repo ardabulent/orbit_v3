@@ -44,6 +44,7 @@ export ORBIT_YUK_REST_METRIK=http://localhost:3001/metrics
 export ORBIT_YUK_KAPSAYICI_DESEN=,$PROJE-
 EOF
 )
+chmod 600 "$KOK/ortam.sh"
 [ -f "$KOK/boyut" ] || echo prova >"$KOK/boyut"
 
 # 3.
