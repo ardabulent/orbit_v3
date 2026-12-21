@@ -22,7 +22,14 @@ import {
  * dokunan hiçbir şey buraya giremez.
  */
 
-export type SiteVariant = "live" | "demo";
+/**
+ * `prova`: ortak sunucudaki H1 prova ortamı (2026-12-21). Kendi kurulan
+ * Supabase'e bağlanır; içinde yalnız sahte veri vardır.
+ */
+export type SiteVariant = "live" | "demo" | "prova";
+
+/** Prova ortamının API adresi (H1, `docker-compose.prova.yml`). */
+export const PROVA_API_HOST = "prova-api.orbitk12.com";
 
 /**
  * Adres çubuğuna yazıldığında uygulamayı açması gereken yollar (kök hariç).
@@ -42,13 +49,16 @@ export const SPA_ROUTES = [
 ] as const;
 
 /**
- * Canlı ve demo sitesinin CSP'si. Fark yalnız Supabase adresidir: canlı
- * yalnız canlı veritabanına, demo yalnız demo veritabanına bağlanabilir
+ * Canlı, demo ve prova sitesinin CSP'si. Fark yalnız Supabase adresidir: canlı
+ * yalnız canlı veritabanına, demo yalnız demo veritabanına, prova yalnız
+ * prova API'sine bağlanabilir
  * (A2, 2026-12-04; `cspConnectSrc.ts`).
  */
 export function contentSecurityPolicy(variant: SiteVariant): string {
-  const ref = variant === "demo" ? DEMO_SUPABASE_REF : LIVE_SUPABASE_REF;
-  const host = `${ref}.supabase.co`;
+  const host =
+    variant === "prova"
+      ? PROVA_API_HOST
+      : `${variant === "demo" ? DEMO_SUPABASE_REF : LIVE_SUPABASE_REF}.supabase.co`;
   return [
     "default-src 'self'",
     // A4: Cloudflare Turnstile betiği ve çerçevesi.
@@ -135,4 +145,40 @@ export function renderHeadersFile(variant: SiteVariant): string {
  */
 export function renderRedirectsFile(): string {
   return [URETILDI, ...SPA_ROUTES.map(yol => `/${yol} / 200`), ""].join("\n");
+}
+
+/**
+ * Prova ortamının (H1) Caddy ayarı: Cloudflare'in `_headers` ve `_redirects`
+ * dosyalarının kendi sunucudaki karşılığı. Aynı başlıklar, aynı bilinen
+ * yollar; bilinmeyen yol gerçek 404 alır. TLS'i Coolify'ın vekili sonlandırır,
+ * Caddy içeride düz HTTP dinler.
+ */
+export function renderCaddyfile(variant: SiteVariant): string {
+  const tirnakla = (deger: string) => `"${deger.replaceAll('"', '\\"')}"`;
+  const herYanit = [
+    ...SECURITY_HEADERS,
+    HSTS_HEADER,
+    ["Content-Security-Policy", contentSecurityPolicy(variant)] as const,
+  ];
+  return [
+    URETILDI,
+    "{",
+    "\tauto_https off",
+    "\tadmin off",
+    "}",
+    "",
+    ":80 {",
+    "\troot * /srv",
+    "\tencode zstd gzip",
+    "\theader {",
+    ...herYanit.map(([ad, deger]) => `\t\t${ad} ${tirnakla(deger)}`),
+    "\t\t-Server",
+    "\t}",
+    `\theader /assets/* Cache-Control ${tirnakla(ASSET_CACHE_CONTROL)}`,
+    `\t@uygulama path ${SPA_ROUTES.map(yol => `/${yol}`).join(" ")}`,
+    "\trewrite @uygulama /index.html",
+    "\tfile_server",
+    "}",
+    "",
+  ].join("\n");
 }

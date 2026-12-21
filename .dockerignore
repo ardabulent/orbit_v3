@@ -1,0 +1,15 @@
+# Prova ortamının imajları (docker-compose.prova.yml) depo kökünden derlenir.
+# Sır klasörü, ortam dosyaları ve git geçmişi derleme bağlamına hiç girmez.
+gizli
+**/.env
+**/.env.*
+.git
+node_modules
+**/node_modules
+dist
+e2e
+test-results
+playwright-report
+coverage
+ops/yuk/sonuc*
+*.asc

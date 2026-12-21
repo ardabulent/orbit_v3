@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# H1 prova ortamının kurulum adımı (docker-compose.prova.yml → kurulum).
+#
+# 1. Depolama servisinin kendi şemasını kurmasını bekler (göçler kovaya yazar).
+# 2. Göçleri sırayla uygular: Supabase CLI'nin yaptığı gibi her göç tek işlemde,
+#    `supabase_migrations.schema_migrations`'a yazılır; uygulanmışlar atlanır
+#    (ops/yuk/goc-yukle.sh'in ağ üzerinden çalışan ikizi).
+# 3. Veritabanında kurum yoksa dört kurumlu sahte örnek veriyi yükler
+#    (scripts/yerel-tohum-coklu.mjs, demo sitesiyle aynı veri).
+# 4. Yönetici kart hesabıyla giriş yapılabildiğini ve profilin okunduğunu sınar.
+# Sonra boşta bekler; kapsayıcı yeniden başlarsa adımlar yeniden koşar ve
+# yapılmış olanı atlar. Bir adım düşerse kapsayıcı hata koduyla çıkar.
+set -euo pipefail
+
+log() { printf '[kurulum] %s\n' "$*"; }
+dur() { printf '[kurulum] DURDU: %s\n' "$*" >&2; exit 1; }
+psql_() { PGOPTIONS='-c client_min_messages=warning' psql -qtA -v ON_ERROR_STOP=1 "$@"; }
+
+rm -f /tmp/kurulum-bitti
+
+# 1.
+for _ in $(seq 1 90); do
+  var="$(psql_ -c "select to_regclass('storage.buckets') is not null" 2>/dev/null || true)"
+  [ "$var" = "t" ] && break
+  sleep 2
+done
+[ "$var" = "t" ] || dur "depolama şeması 3 dakikada kurulmadı"
+
+# 2.
+psql_ <<'SQL'
+create schema if not exists supabase_migrations;
+create table if not exists supabase_migrations.schema_migrations (
+  version text primary key,
+  name text,
+  statements text[]
+);
+SQL
+uygulanan="$(psql_ -c 'select version from supabase_migrations.schema_migrations')"
+yeni=0
+for dosya in supabase/migrations/*.sql; do
+  ad="$(basename "$dosya" .sql)"
+  surum="${ad%%_*}"
+  grep -qx "$surum" <<<"$uygulanan" && continue
+  psql_ --single-transaction -f "$dosya" >/dev/null || dur "$ad uygulanamadı"
+  psql_ -c "insert into supabase_migrations.schema_migrations (version, name) values ('$surum', '${ad#*_}')"
+  yeni=$((yeni + 1))
+done
+log "$yeni yeni göç uygulandı; toplam $(psql_ -c 'select count(*) from supabase_migrations.schema_migrations')"
+
+# PostgREST yeni tabloları ve fonksiyonları görsün.
+psql_ -c "notify pgrst, 'reload schema'"
+
+# 3.
+kurum="$(psql_ -c 'select count(*) from public.organizations')"
+if [ "$kurum" = "0" ]; then
+  [ -n "${ORBIT_YEREL_SIFRE:-}" ] || dur "ORBIT_YEREL_SIFRE (SERVICE_PASSWORD_TOHUM) boş"
+  log "Veritabanı boş: sahte örnek veri yükleniyor (birkaç dakika)"
+  node scripts/yerel-tohum-coklu.mjs
+else
+  log "$kurum kurum var: örnek veri atlandı"
+fi
+
+# 4.
+no="$(grep -o 'admin: { loginNumber: "[0-9]*"' client/src/auth/demoSiteAccounts.ts | grep -o '[0-9]\+' || true)"
+[ -n "$no" ] || dur "yönetici kart hesabı demoSiteAccounts.ts'te bulunamadı"
+govde="$(jq -nc --arg e "$no@orbit.invalid" --arg p "$ORBIT_YEREL_SIFRE" '{email:$e,password:$p}')"
+jeton="$(curl -sf -X POST "$API_URL/auth/v1/token?grant_type=password" \
+  -H "apikey: $ANON_KEY" -H 'Content-Type: application/json' -d "$govde" | jq -r '.access_token // empty')" \
+  || dur "yönetici girişi başarısız"
+[ -n "$jeton" ] || dur "yönetici girişi jeton döndürmedi"
+profil="$(curl -sf "$API_URL/rest/v1/profiles?select=display_name&limit=1" \
+  -H "apikey: $ANON_KEY" -H "Authorization: Bearer $jeton" | jq -r 'length')" \
+  || dur "profil okunamadı"
+[ "$profil" = "1" ] || dur "yönetici kendi profilini göremedi"
+log "Giriş sınandı: yönetici kart hesabı ($no) girdi, profil okundu"
+
+touch /tmp/kurulum-bitti
+log "Hazır."
+exec sleep infinity
