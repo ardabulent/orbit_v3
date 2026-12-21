@@ -10,6 +10,11 @@
 # 4. Yönetici kart hesabıyla giriş yapılabildiğini ve profilin okunduğunu sınar.
 # Sonra boşta bekler; kapsayıcı yeniden başlarsa adımlar yeniden koşar ve
 # yapılmış olanı atlar. Bir adım düşerse kapsayıcı hata koduyla çıkar.
+#
+# Kurtarma kipi (T4, 2026-12-21): PROVA_KURTARMA=evet ise yalnız 1–2 koşar.
+# Veritabanı göçlerle kurulur ama boş kalır: gerçek felakette açılan yeni
+# veritabanı gibi. Veri ve dosyalar ops/yedek/geri-yukle.sh ile yedekten gelir
+# (ops/tatbikat/README.md). Boş veritabanında giriş sınanamaz; 4. adım da atlanır.
 set -euo pipefail
 
 log() { printf '[kurulum] %s\n' "$*"; }
@@ -49,6 +54,14 @@ log "$yeni yeni göç uygulandı; toplam $(psql_ -c 'select count(*) from supaba
 
 # PostgREST yeni tabloları ve fonksiyonları görsün.
 psql_ -c "notify pgrst, 'reload schema'"
+
+if [ "${PROVA_KURTARMA:-}" = "evet" ]; then
+  log "Kurtarma kipi: örnek veri yüklenmedi, giriş sınanmadı ($(psql_ -c 'select count(*) from public.organizations') kurum)"
+  log "Veri yedekten gelir: ops/yedek/geri-yukle.sh"
+  touch /tmp/kurulum-bitti
+  log "Hazır."
+  exec sleep infinity
+fi
 
 # 3.
 kurum="$(psql_ -c 'select count(*) from public.organizations')"

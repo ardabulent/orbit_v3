@@ -323,6 +323,8 @@ services:
       ANON_KEY: ${PROVA_ANON_KEY}
       SERVICE_ROLE_KEY: ${PROVA_SERVICE_KEY}
       ORBIT_PROVA_TOHUM: "1"
+      # T4: Coolify'da PROVA_KURTARMA=evet → yalnız göçler, veri yedekten gelir.
+      PROVA_KURTARMA: ${PROVA_KURTARMA:-}
       ORBIT_YEREL_SIFRE: ${SERVICE_PASSWORD_TOHUM}
       ORBIT_TOHUM_ORIGIN: ${PROVA_SITE_URL:-https://prova.orbitk12.com}
 
