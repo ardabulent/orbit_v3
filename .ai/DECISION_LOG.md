@@ -244,6 +244,7 @@
 - Yetki yardımcıları plpgsql yazılır (plan bağlantı boyunca saklanır)
 - Yoklama sayıları haftalık sayaçtan okunur (anında güncellenen türetilmiş tablo)
 - H1 prova ortamı kendi kurulum dosyamızla; panel işlerini bu kez ajan yapar
+- Son toplu aktarım geri alınabilir: siler, yalnız sonuncusu, 7 gün, veri girildiyse durur
 
 ---
 
@@ -6755,3 +6756,25 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _Coolify'ın Supabase şablonu._ Yukarıdaki sebep.
 - _Adressiz, yalnız sunucu içi kurulum._ Ön yüz, e-posta bağlantıları ve telefon testi yapılamaz.
 - _Sürekli açık._ Boşta ~2–3 GB bellek; ortak sunucudaki öbür proje ve yük testleri için kaynak bırakılır.
+
+### Karar: Son toplu aktarım geri alınabilir: siler, yalnız sonuncusu, 7 gün, veri girildiyse durur
+
+**Durum:** Kabul edildi · PR'da (göç `20270228000000_an_import_can_be_undone.sql`, `LastImportCard.tsx`)
+**Tarih:** 2026-12-21
+**Karar veren:** kurum sahibi
+
+**Bağlam:** T4 tatbikatının C senaryosu: 300 satırlık yanlış bir Excel 1 saniyede aktarıldı, ön izleme itiraz etmedi; uygulamada geri almak ≈ 600 tek tek arşivleme demekti (`ops/tatbikat/README.md` "Sonuçlar").
+
+**Karar:**
+
+- Ayarlar → Veri içe aktarma'da "Son aktarım" kartı ve **Geri al**. Yalnız kurum yöneticisi; yalnız kurumun **en son** aktarımı, **7 gün** içinde, bir kez.
+- Geri alma **tamamen siler**: aktarımın öğrencileri, sınıf kayıtları, veli bağları; aktarımın açtığı veli ve sınıflar başka bir şeye bağlanmadıysa onlar da. Kurumda önceden olan veli ve sınıflara dokunulmaz.
+- Aktarımdan sonra o öğrencilere **herhangi bir şey** girildiyse (yoklama, not, ödeme planı, başka sınıfa kayıt, hesap…) hiçbir şey silinmez; yöneticiye döküm gösterilir. Engel taraması yabancı anahtarlardan dinamik yapılır: ileride eklenen tablolar da kendiliğinden engel sayılır.
+- Aktarım, işlemin `now()` damgasıyla tanınır (aktarımın bütün satırları aynı `created_at`'ı taşır); damga `student_import_batches`'te saklanır, mevcut tablolara sütun eklenmez.
+
+**Reddedilen:**
+
+- _Arşive taşımak._ Geri açılabilir olurdu ama yüzlerce yanlış kayıt arşiv listesini doldururdu; "hiç yapılmamış gibi" daha anlaşılır.
+- _Veri girilmişse arşivle, değilse sil._ Yönetici için ne olduğunu anlamak zorlaşır.
+- _Son 7 günün bütün aktarımları._ Ekran büyür; eski aktarımlar başka verilerle karışmış olur.
+- _Beş tabloya "hangi aktarımdan" sütunu._ Daha açık ama beş tabloya dokunur; damga yetiyor.

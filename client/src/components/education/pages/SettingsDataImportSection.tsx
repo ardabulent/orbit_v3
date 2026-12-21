@@ -18,6 +18,7 @@ import {
   type ImportDraft,
 } from "@/education/importDraft";
 import { readImportTable } from "@/education/importFile";
+import { lastImportKey } from "@/education/studentImportUndo";
 import { guessMapping } from "@/education/importMapping";
 import { turkishNameKey } from "@/education/importNormalize";
 import {
@@ -31,6 +32,7 @@ import {
 import { ImportMappingStep } from "./ImportMappingStep";
 import { ImportOptionsPanel } from "./ImportOptionsPanel";
 import { ImportPreview } from "./ImportPreview";
+import { LastImportCard } from "./LastImportCard";
 
 type Checked = {
   draft: ImportDraft;
@@ -175,6 +177,9 @@ export function SettingsDataImportSection() {
       }
       setStep({ kind: "saved", result, skipped: step.skipped });
       void queryClient.invalidateQueries({ queryKey: educationKeys.all });
+      void queryClient.invalidateQueries({
+        queryKey: lastImportKey(organizationId),
+      });
     } catch (error) {
       setStep({
         kind: "idle",
@@ -243,6 +248,10 @@ export function SettingsDataImportSection() {
           liste hazırlayacaklar için.
         </span>
       </div>
+
+      {!isDemoMode && organizationId ? (
+        <LastImportCard organizationId={organizationId} />
+      ) : null}
 
       {isDemoMode ? (
         <p className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[11px] text-slate-600">
