@@ -16,8 +16,13 @@ const tur = {
 };
 http
   .createServer((q, r) => {
-    let p = path.join(kok, decodeURIComponent(q.url.split("?")[0]));
-    if (!p.startsWith(kok) || !fs.existsSync(p) || fs.statSync(p).isDirectory())
+    // Kök dışına çıkan yol ("../") reddedilir: yalnız derlenmiş klasör sunulur.
+    let p = path.resolve(kok, "." + decodeURIComponent(q.url.split("?")[0]));
+    if (!p.startsWith(kok + path.sep)) {
+      r.writeHead(403).end();
+      return;
+    }
+    if (!fs.existsSync(p) || fs.statSync(p).isDirectory())
       p = path.join(kok, "index.html");
     const ext = path.extname(p);
     const govde = fs.readFileSync(p);
