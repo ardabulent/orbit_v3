@@ -97,6 +97,14 @@ yayında yapılır.
 
 ## Bilinen sınırlar
 
+- **İlk kurulumda görülenler (2026-12-21):** Coolify alan adı eklenince kendiliğinden bir `www.`
+  adresi de ekler; DNS kaydı olmadığı için sertifika alamaz, silinir (silerken "DNS kaydını da sil"
+  kutusu kapalı). Alan adı penceresi 8000/80 kapısını "tanınmayan kapı" diye uyarır; "Use This Port
+  Anyway" doğrudur. DNS kaydı eklenmeden önce adres sorgulandıysa bilgisayar ya da modem "yok"
+  cevabını bir süre (en fazla ~30 dk) önbellekte tutar; `curl --doh-url https://1.1.1.1/dns-query`
+  ile beklemeden sınanır. Depolama servisinin sağlık denetimi `127.0.0.1` ile yazılır: `localhost`
+  IPv6'ya çözülür, servis yalnız IPv4 dinler.
+
 - Sunucuda yedek alınmaz (ortak sunucu kuralı 6); içinde yalnız sahte veri vardır.
 - İmza sırrı ve iki anahtar elle girilir (yukarıda); sağlık kontrolü üçünün uyumunu sınar.
 - Zamanlanmış işler kurulur ama dışarı istek atmaz (hata özeti, yavaş sorgu bildirimi adres ve
