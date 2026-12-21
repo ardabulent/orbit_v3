@@ -102,7 +102,7 @@ describe("prova ortamı ortak sunucu kurallarına uyuyor (H1)", () => {
     );
     for (const ad of degiskenler) {
       expect(ad, ad).toMatch(
-        /^(SERVICE_[A-Z0-9_]+|PROVA_(API_URL|SITE_URL|JWT_SECRET|ANON_KEY|SERVICE_KEY))$/
+        /^(SERVICE_[A-Z0-9_]+|PROVA_(API_URL|SITE_URL|JWT_SECRET|ANON_KEY|SERVICE_KEY|KURTARMA))$/
       );
     }
   });
@@ -170,5 +170,19 @@ describe("prova sitesi yalnız prova API'sine bağlanır", () => {
     expect(uygun("https://vlduktyygzfjpjdzuhxy.supabase.co", true, true)).toBe(
       false
     );
+  });
+
+  it("kurtarma kipi (T4) göçlerden sonra, örnek veriden önce çıkar", () => {
+    const betik = readFileSync(
+      path.join(provaKlasoru, "kurulum/kurulum.sh"),
+      "utf8"
+    );
+    const kip = betik.indexOf('if [ "${PROVA_KURTARMA:-}" = "evet" ]');
+    const goc = betik.indexOf("notify pgrst, 'reload schema'");
+    const tohum = betik.indexOf("node scripts/yerel-tohum-coklu.mjs");
+    expect(kip).toBeGreaterThan(goc);
+    expect(kip).toBeLessThan(tohum);
+    expect(betik.slice(kip, tohum)).toMatch(/exec sleep infinity/);
+    expect(compose).toMatch(/PROVA_KURTARMA: \$\{PROVA_KURTARMA:-\}/);
   });
 });

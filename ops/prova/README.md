@@ -71,6 +71,9 @@ Kart hesapları `client/src/auth/demoSiteAccounts.ts`'teki numaralar (yönetici 
 - **Güncellemek:** kaynak → **Redeploy** (`main`'in son hâli; yeni göçler kendiliğinden uygulanır).
 - **Sıfırlamak:** kaynağı durdur, birimleri sil (Storages), yeniden yayınla: boş veritabanına
   örnek veri yeniden yüklenir.
+- **Kurtarma kipi (T4, 2026-12-21):** ortam değişkeni `PROVA_KURTARMA=evet` ise kurulum yalnız
+  göçleri uygular; veritabanı boş kalır ve veri yedekten gelir (`ops/tatbikat/README.md`). İşi
+  bitince değişken silinir.
 
 ## Yayından sonra kontrol
 
