@@ -42,7 +42,7 @@ if [ "$SENARYO" = "kotu" ]; then
   (
     sleep 300
     printf '[koş] yedek başladı %s\n' "$(date +%T)" >>"$CIKTI/yedek.log"
-    docker exec supabase-db pg_dump -U supabase_admin -d postgres -Fc >/dev/null
+    docker exec "${ORBIT_YUK_DB:-supabase-db}" pg_dump -U supabase_admin -d postgres -Fc >/dev/null
     printf '[koş] yedek bitti %s\n' "$(date +%T)" >>"$CIKTI/yedek.log"
   ) &
   yedek=$!

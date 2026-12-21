@@ -14,7 +14,10 @@ set -euo pipefail
 KOMUT="${1:?basla ya da bitir}"
 KLASOR="${2:?sonuç klasörü}"
 mkdir -p "$KLASOR"
-psql_db() { docker exec -i supabase-db psql -U supabase_admin -d postgres -qtA -F, -v ON_ERROR_STOP=1 "$@"; }
+# T6 (2026-12-21): prova kurulumunda kapsayıcı adları farklı; ortam.sh ikisini de verir.
+DB="${ORBIT_YUK_DB:-supabase-db}"
+DESEN="${ORBIT_YUK_KAPSAYICI_DESEN:-,supabase-|,realtime-|,mailpit}"
+psql_db() { docker exec -i "$DB" psql -U supabase_admin -d postgres -qtA -F, -v ON_ERROR_STOP=1 "$@"; }
 
 grup_yolu() { printf '/sys/fs/cgroup%s' "$(systemctl show -P ControlGroup "$1")"; }
 cekirdek_say() {
@@ -57,7 +60,7 @@ olc_dongu() {
       onceki_us[$g]="$simdi_us"
     done
     docker stats --no-stream --format "$simdi,{{.Name}},{{.CPUPerc}},{{.MemUsage}}" \
-      | grep -E ',supabase-|,realtime-|,mailpit' | tr -d '%' >>"$KLASOR/kapsayici.csv"
+      | grep -E "$DESEN" | tr -d '%' >>"$KLASOR/kapsayici.csv"
     psql_db -c "select $simdi, count(*), count(*) filter (where state = 'active'),
                 count(*) filter (where wait_event_type = 'Lock')
                 from pg_stat_activity where backend_type = 'client backend'" >>"$KLASOR/postgres.csv"

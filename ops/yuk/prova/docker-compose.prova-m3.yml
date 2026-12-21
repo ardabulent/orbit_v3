@@ -1,0 +1,38 @@
+# T6 (2026-12-21): "müşteri sunucusu" boyutu. `docker-compose.prova-yuk.yml`'nin üstüne
+# biner; `boyut.sh m3` bağlar. Tarif: ops/yuk/prova/README.md.
+#
+# Prova dosyasındaki sınırlar ortak sunucuya göre küçüktür (veritabanı 2 çekirdek /
+# 2 GB). Müşteri sunucusunda bütün makine ORBIT'indir. T3'ün önerisi 8 çekirdek / 16 GB;
+# bu makinede yığına 6 çekirdek / 12 GB düşer (T3'ün L turu, 2 çekirdek yük aracına).
+# T3'te veritabanı payı büyük, API payı küçük çıktı (sonuc-2026-12-14.md); sınırlar
+# buna göre. Hangi sınırın dolduğunu kapsayıcı başına işlemci ölçümü gösterir.
+services:
+  db:
+    mem_limit: 8g
+    cpus: 5
+
+  rest:
+    mem_limit: 1g
+    cpus: 2
+    environment:
+      PGRST_DB_POOL: 40
+
+  auth:
+    mem_limit: 512m
+    cpus: 1.5
+
+  realtime:
+    mem_limit: 1g
+    cpus: 1.5
+
+  kapi:
+    mem_limit: 512m
+    cpus: 2
+
+  storage:
+    mem_limit: 768m
+    cpus: 1
+
+  functions:
+    mem_limit: 1g
+    cpus: 1

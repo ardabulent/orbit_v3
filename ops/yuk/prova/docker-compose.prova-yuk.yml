@@ -1,0 +1,59 @@
+# T6 (2026-12-21): prova kurulum dosyasının yük testi eki (tarif: ops/yuk/prova/README.md).
+#
+# `docker-compose.prova.yml`'nin üstüne biner; Coolify'daki prova kaynağından bağımsız,
+# ayrı bir proje adıyla (`orbit-prova-yuk`) ve kendi birimleriyle koşar. Yalnız sahte veri.
+#
+# 1. Hiçbir kapı dışarı açılmaz: API kapısı yalnız 127.0.0.1:18100'de (Coolify 8000'i,
+#    T2 yük kurulumu 18000'i kullanır). `yukTakimi.test.ts` her kapının 127.0.0.1 ile
+#    başladığını denetler.
+# 2. Ölçüm T2/T3 ile aynı düzende: veritabanı `orbit-yuk-db.slice`, öteki parçalar
+#    `orbit-yuk-api.slice` altında; `boyut.sh` bu gruplara çekirdek ve bellek sınırı koyar.
+# 3. Örnek veri yük profilinde (1.000 öğrencilik beşinci kurum) kurulum adımında yüklenir.
+# 4. Uygulama kapsayıcısı (web) kurulmaz: istek kaydı uygulamayı kendisi derler (kaydet.sh).
+services:
+  db:
+    cgroup_parent: orbit-yuk-db.slice
+
+  kapi:
+    cgroup_parent: orbit-yuk-api.slice
+    ports:
+      - "127.0.0.1:18100:8000"
+
+  auth:
+    cgroup_parent: orbit-yuk-api.slice
+    environment:
+      # 700 kişi tek makineden gelir; giriş sınırı kişi başına işlesin diye her sanal
+      # kullanıcı bu başlıkta kendi kimliğini yollar (T2 ile aynı; docker-compose.yuk.yml).
+      # Gerçek kurulumda bu başlık AÇILMAZ: istemci kendisi yazabilir.
+      GOTRUE_RATE_LIMIT_HEADER: X-Yuk-Istemci
+
+  rest:
+    cgroup_parent: orbit-yuk-api.slice
+
+  realtime:
+    cgroup_parent: orbit-yuk-api.slice
+
+  storage:
+    cgroup_parent: orbit-yuk-api.slice
+
+  functions:
+    cgroup_parent: orbit-yuk-api.slice
+    environment:
+      ALLOWED_ORIGINS: http://127.0.0.1:5173
+
+  mailpit:
+    cgroup_parent: orbit-yuk-api.slice
+
+  kurulum:
+    cgroup_parent: orbit-yuk-api.slice
+    # Yük profilinin örnek verisi bellekte büyür; 512 MB yetmez.
+    mem_limit: 3g
+    cpus: 2
+    healthcheck:
+      start_period: 90m
+    environment:
+      ORBIT_TOHUM_PROFIL: yuk
+      ORBIT_TOHUM_ORIGIN: http://127.0.0.1:5173
+
+  web:
+    profiles: ["kapali"]

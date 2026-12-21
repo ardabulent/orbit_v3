@@ -7,8 +7,9 @@
 # Kullanım: bash giris-sondasi.sh <çıktı.csv>   (öldürülene kadar yazar)
 set -euo pipefail
 cikti="$1"
-source /opt/orbit-yuk/ortam.sh
-no=$(python3 -c 'import json; h=json.load(open("/opt/orbit-yuk/veri/hesaplar.json")); print([x for x in h if x["rol"]=="student"][-1]["no"])')
+KOK="${ORBIT_YUK_KOK:-/opt/orbit-yuk}"
+source "$KOK/ortam.sh"
+no=$(python3 -c 'import json, sys; h=json.load(open(sys.argv[1])); print([x for x in h if x["rol"]=="student"][-1]["no"])' "$KOK/veri/hesaplar.json")
 govde=$(printf '{"email":"%s@orbit.invalid","password":"%s"}' "$no" "$ORBIT_YEREL_SIFRE")
 echo "zaman,kod,sure_ms" >"$cikti"
 while true; do
