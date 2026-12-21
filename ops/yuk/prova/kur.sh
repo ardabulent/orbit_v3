@@ -40,7 +40,6 @@ export ORBIT_TOHUM_ORIGIN=http://127.0.0.1:5173
 export ORBIT_YUK_KOK=$KOK
 export ORBIT_YUK_DB=$PROJE-db-1
 export ORBIT_YUK_REST=$PROJE-rest-1
-export ORBIT_YUK_REST_METRIK=http://localhost:3001/metrics
 export ORBIT_YUK_KAPSAYICI_DESEN=,$PROJE-
 EOF
 )
