@@ -105,12 +105,13 @@ Supabase göçleri yalnız ileri gider; geri düğmesi yoktur.
 
 Önce uygulamanın kendi geri dönüş yolları:
 
-| Ne oldu                                                 | Uygulamadaki yol                                             |
-| ------------------------------------------------------- | ------------------------------------------------------------ |
-| Öğrenci, sınıf, veli ya da sınav yanlışlıkla arşivlendi | Ayarlar → Arşiv'den geri açılır                              |
-| Yanlış kişi eklendi                                     | Yönetici çıkarır; gerekirse 7.3 hesap silme                  |
-| Yanlış Excel aktarıldı (az kayıt)                       | Eklenen kayıtlar tek tek arşivlenir                          |
-| Kurum yanlışlıkla kapatıldı                             | 30 gün içinde geri açılır (kurum kapatma kararı, 2026-10-25) |
+| Ne oldu                                                  | Uygulamadaki yol                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------- |
+| Öğrenci, sınıf, veli ya da sınav yanlışlıkla arşivlendi  | Ayarlar → Arşiv'den geri açılır                                     |
+| Yanlış kişi eklendi                                      | Yönetici çıkarır; gerekirse 7.3 hesap silme                         |
+| Yanlış Excel aktarıldı (az kayıt)                        | Eklenen kayıtlar tek tek arşivlenir                                 |
+| Yanlış Excel aktarıldı (son 7 gün, sonra veri girilmedi) | Ayarlar → Veri içe aktarma → Son aktarım → **Geri al** (2026-12-21) |
+| Kurum yanlışlıkla kapatıldı                              | 30 gün içinde geri açılır (kurum kapatma kararı, 2026-10-25)        |
 
 **Açık:** toplu içe aktarmanın "son aktarımı geri al" düğmesi yok. Yüzlerce yanlış
 kayıtta tek tek arşivlemek pratik değildir; T4 tatbikatında bu senaryo denenir ve
