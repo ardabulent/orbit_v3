@@ -24,3 +24,8 @@ ec2646169d7448ceaa744ea972bdacdf1a9a6332:.github/workflows/demo-sifirla.yml:gene
 # gerçek ad, şifre ve imza anahtarı yalnız Cloudflare Worker sırrıdır. Sonraki
 # commit'te değer çalışırken üretilecek biçime çevrildi.
 cbc4daee5fd23ed3e5366d37f7940f165b6729d6:cloudflare/demoGate.test.ts:generic-api-key:17
+
+# H1 prova ortamının API adresi (2026-12-21): `PROVA_API_HOST` sabiti herkese
+# açık bir alan adı ("prova-api" + kurum alanı); adında "API" geçtiği için
+# generic-api-key kuralına takıldı. Sır değil, DNS'te zaten görünür.
+66b43746da87fc08a558521f2cf74ee78867958c:client/src/lib/hostingConfig.ts:generic-api-key:32

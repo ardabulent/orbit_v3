@@ -39,3 +39,8 @@ Thumbs.db
 # yok sayiyor ama Prettier .gitignore'lari okumaz, bu yuzden burada da durmalari
 # gerekiyor. Olmayinca `pnpm format:check` yesil depoda bile kirmizi donuyor.
 supabase/.temp/
+
+# Supabase'in resmî kurulum paketinden (self-hosted/v0.8.6) olduğu gibi alınan
+# dosyalar: upstream'le birebir aynı kalsınlar diye biçimlendirilmez (H1).
+ops/prova/fonksiyonlar/main/
+ops/prova/kapi/*.yaml
