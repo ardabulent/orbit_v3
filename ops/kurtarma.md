@@ -12,6 +12,12 @@ Kurumlara gidecek metinler `ops/acilis.md` §5'te hazır.
 > edilmedi. Yedekten geri dönüş 2026-10-07'de yerelde bir kez denendi (yalnız
 > veritabanı). Tam tatbikat kurum sahibinin kararıyla H1 prova sunucusunda
 > yapılacak (2026-12-13). Prova edilen her senaryonun başına tarih yazılır.
+>
+> **Sonradan düzeltme (2026-12-21, T4):** H1 prova sunucusunda dört senaryo prova edildi:
+> tam felaket (§3.2 madde 4), bir sınıfın kalıcı kaybı ve hatalı içe aktarma (§3.5),
+> veritabanı ve API kesintisi (§3.2). Canlının gece yedeği kurum sahibinin bilgisayarında
+> ayrıca açıldı. Süreler ve bulgular: `ops/tatbikat/README.md` "Sonuçlar". Prova
+> edilmeyenler: §3.1, §3.3, §3.4, §3.6–§3.9.
 
 ## 0. Önce bunlar (her olayda)
 
@@ -71,6 +77,11 @@ Kurumlara gidecek metinler `ops/acilis.md` §5'te hazır.
 
 ### 3.2 Kimse giremiyor / her ekran hata veriyor
 
+> **Prova edildi (2026-12-21, T4 D):** kısa bir veritabanı ya da API kesintisinde
+> kullanıcı sarı şerit görür, gezdiği sayfalar tarayıcı kopyasından saatle gösterilir,
+> kayıt düğmeleri kapanır; servis dönünce uygulama 30 saniye içinde kendiliğinden
+> toparlanır ve oturum açık kalır. Kısa kesintide kullanıcıya bir şey yaptırmak gerekmez.
+
 1. `saglik` adresini açın. Yanıt yoksa veritabanı ya da Supabase düşmüştür.
 2. `status.supabase.com` kesinti diyorsa: bekleyin, §5 "kesinti" metnini gönderin,
    yarım saatte bir güncelleyin.
@@ -80,7 +91,11 @@ Kurumlara gidecek metinler `ops/acilis.md` §5'te hazır.
 4. Proje kalıcı olarak kayıpsa (silinmiş, hesaba erişim yok): yeni proje + yedekten
    dönüş, `ops/yedek/README.md` "Felakette geri yükleme". Beklenen kayıp: son gece
    yedeğinden sonraki veri (en çok bir gün). Bu yol **prova edilmedi**; süre tahmini
-   yok. Geri yüklemeden sonra Cloudflare'deki `VITE_SUPABASE_URL`, Supabase Auth
+   yok. **Sonradan düzeltme (2026-12-21, T4 A):** prova sunucusunda prova edildi —
+   veritabanı ve dosya deposu silindi, boş sistem göçlerle 1 dk 48 sn'de kuruldu,
+   geri yükleme 43 sn sürdü; veri, kullanıcı hesapları ve 32 dosya birebir döndü,
+   dört rol girdi. Canlıda süre, yeni Supabase projesini açmak ve aşağıdaki adresleri
+   çevirmekle uzar; bunlar prova edilmedi. Geri yüklemeden sonra Cloudflare'deki `VITE_SUPABASE_URL`, Supabase Auth
    adresleri, Edge sırları ve UptimeRobot/Healthchecks adresleri yeni projeye çevrilir
    (`.ai/ALTYAPI.md` §5.2 "Taşıma sırasında unutulmaması gereken üç şey").
 
@@ -115,6 +130,12 @@ Supabase göçleri yalnız ileri gider; geri düğmesi yoktur.
 **Açık:** toplu içe aktarmanın "son aktarımı geri al" düğmesi yok. Yüzlerce yanlış
 kayıtta tek tek arşivlemek pratik değildir; T4 tatbikatında bu senaryo denenir ve
 gerekirse bir araç yazılır.
+**Sonradan ek (2026-12-21, T4 C):** denendi. 300 satırlık yanlış dosya 1 saniyede
+aktarıldı; ön izleme itiraz etmedi. Uygulamada geri almak ≈ 600 tek tek arşivleme
+demek. Bir aktarımın bütün satırları aynı `created_at` damgasını taşıdığı için o
+damgayla tek işlemde geri alma 1,6 sn sürdü ve veri aktarım öncesiyle birebir oldu.
+Araç yazılıp yazılmayacağı kurum sahibinin kararı; o zamana kadar bu SQL'i ajan
+hazırlar, kurum sahibi çalıştırır.
 
 Uygulamada yolu olmayan kayıp (kalıcı silme, bozan göç):
 
@@ -125,6 +146,10 @@ Uygulamada yolu olmayan kayıp (kalıcı silme, bozan göç):
    yedeğinden sonra girilen bütün veri silinir.
 3. Kaybolan satırlar oradan seçilip canlıya elle eklenir. SQL'i ajan hazırlar,
    kurum sahibi okur ve çalıştırır.
+   **Sonradan ek (2026-12-21, T4 B):** kaybolan öğrenciler için hazır araç
+   `ops/tatbikat/ogrenci-geri-getir.sh` (ön izleme, sonra `GERI_GETIR=evet`; bağlı
+   bütün tablolar, tek işlem). Prova sunucusunda 10 öğrenci ve ~2.100 bağlı satır
+   1 dakikada birebir geri kondu.
 4. Dosyalar (ödev eki, fotoğraf) yedeğin `files/` klasöründen
    `ops/yedek/dosyalar.py yukle` ile geri konur; yalnız gereken satırlar bırakılmış
    bir `LISTE.tsv` ile.
