@@ -3,6 +3,7 @@ import {
   type ColumnField,
   type OpticalTemplate,
 } from "@/education/opticalDat";
+import { FIELD_LEGEND, SECTION_COLORS, fieldClass } from "./opticalFieldColors";
 
 /**
  * Optik .dat satırlarının renkli önizlemesi (4.20). Her karakter, şablonda
@@ -11,34 +12,6 @@ import {
  *
  * Ham dosya yalnız bu tarayıcıda okunur; sunucuya gitmez.
  */
-
-const SECTION_COLORS = [
-  "bg-emerald-100 text-emerald-900",
-  "bg-violet-100 text-violet-900",
-  "bg-sky-100 text-sky-900",
-  "bg-rose-100 text-rose-900",
-];
-
-const FIELD_LEGEND: {
-  kind: ColumnField["kind"];
-  label: string;
-  className: string;
-}[] = [
-  { kind: "name", label: "Ad", className: "bg-slate-200 text-slate-900" },
-  { kind: "number", label: "Numara", className: "bg-blue-200 text-blue-900" },
-  {
-    kind: "booklet",
-    label: "Kitapçık",
-    className: "bg-amber-200 text-amber-900",
-  },
-];
-
-function classOf(field: ColumnField | null): string {
-  if (!field) return "text-slate-400";
-  if (field.kind === "section")
-    return SECTION_COLORS[field.index % SECTION_COLORS.length];
-  return FIELD_LEGEND.find(item => item.kind === field.kind)?.className ?? "";
-}
 
 const sameField = (a: ColumnField | null, b: ColumnField | null) =>
   a?.kind === b?.kind &&
@@ -110,7 +83,7 @@ export function OpticalLinePreview({
           {lines.map((line, row) => (
             <span key={row} className="block whitespace-pre">
               {segments(line, template, width).map((part, index) => (
-                <span key={index} className={classOf(part.field)}>
+                <span key={index} className={fieldClass(part.field)}>
                   {part.text}
                 </span>
               ))}

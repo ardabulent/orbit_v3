@@ -17,6 +17,7 @@ import {
 } from "@/education/opticalTemplateService";
 import { EXAM_TEMPLATES } from "@/education/examNetService";
 import { OpticalTemplateEditor } from "./OpticalTemplateEditor";
+import { OpticalTemplateWizard } from "./OpticalTemplateWizard";
 
 /**
  * Ayarlar → Optik Okuyucu (ana plan 4.20, 2026-12-02).
@@ -26,7 +27,18 @@ import { OpticalTemplateEditor } from "./OpticalTemplateEditor";
  * yalnız kullanıcı deneyimi).
  */
 
-type Editing = { id: string | null; name: string; template: OpticalTemplate };
+/**
+ * Yeni şablon önce sihirbazla (örnek dosyadan tahmin, 2026-12-23); sayılı
+ * düzenleyici var olanı düzenlemek ve "Gelişmiş" için kalır.
+ */
+type Editing =
+  | { mode: "wizard" }
+  | {
+      mode: "editor";
+      id: string | null;
+      name: string;
+      template: OpticalTemplate;
+    };
 
 const errorText = (error: unknown, fallback: string) =>
   error instanceof Error && error.message ? error.message : fallback;
@@ -55,7 +67,7 @@ export function SettingsOpticalSection() {
     try {
       await saveOpticalTemplate({
         organizationId,
-        id: editing.id,
+        id: editing.mode === "editor" ? editing.id : null,
         name,
         template,
       });
@@ -83,6 +95,30 @@ export function SettingsOpticalSection() {
       setArchivingId(null);
     }
   };
+
+  if (editing?.mode === "wizard") {
+    return (
+      <div>
+        <h2 className="font-display text-[18px] font-extrabold text-slate-900">
+          Optik okuyucuyu tanıtın
+        </h2>
+        <p className="mt-0.5 max-w-xl text-[12px] text-slate-500">
+          Bir kez yapılır. Sonuç girerken yalnız dosyayı seçersiniz.
+        </p>
+        <div className="mt-5">
+          <OpticalTemplateWizard
+            saving={saving}
+            canSave={!isDemoMode}
+            onSave={(name, template) => void save(name, template)}
+            onCancel={() => setEditing(null)}
+            onAdvanced={(name, template) =>
+              setEditing({ mode: "editor", id: null, name, template })
+            }
+          />
+        </div>
+      </div>
+    );
+  }
 
   if (editing) {
     return (
@@ -120,30 +156,24 @@ export function SettingsOpticalSection() {
             Optik okuyucu
           </h2>
           <p className="mt-0.5 max-w-xl text-[12px] text-slate-500">
-            Okuyucunuzun .dat dosyasında numaranın, adın, kitapçığın ve ders
-            cevaplarının hangi sütunlarda olduğunu bir kez tanıtın. Sonuç
+            Okuyucunuzun ürettiği bir dosyayı bir kez gösterin; numarayı, adı ve
+            cevapları biz buluruz, siz yalnız doğru mu diye bakarsınız. Sonuç
             girerken yalnız dosyayı seçersiniz.
           </p>
         </div>
         <button
           type="button"
-          onClick={() =>
-            setEditing({
-              id: null,
-              name: "",
-              template: startingTemplate(EXAM_TEMPLATES[0].sections),
-            })
-          }
+          onClick={() => setEditing({ mode: "wizard" })}
           className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-[11px] font-bold text-white hover:bg-slate-800"
         >
-          <Plus className="h-3.5 w-3.5" aria-hidden /> Yeni şablon
+          <Plus className="h-3.5 w-3.5" aria-hidden /> Okuyucuyu tanıt
         </button>
       </div>
 
       <div className="mt-5 rounded-xl border border-slate-200/80 bg-white shadow-sm">
         {isDemoMode ? (
           <p className="p-6 text-center text-[13px] text-slate-500">
-            Örnek veri kipinde şablon saklanmaz. "Yeni şablon" ile düzenleyiciyi
+            Örnek veri kipinde şablon saklanmaz. "Okuyucuyu tanıt" ile sihirbazı
             deneyebilirsiniz.
           </p>
         ) : query.isLoading ? (
@@ -207,6 +237,7 @@ export function SettingsOpticalSection() {
                         type="button"
                         onClick={() =>
                           setEditing({
+                            mode: "editor",
                             id: item.id,
                             name: item.name,
                             template:
