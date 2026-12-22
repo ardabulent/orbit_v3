@@ -21,6 +21,17 @@
 //   SENARYO=yenileme  KISI kişi girer; YENILEME_SN sonra hepsi 60 sn içinde
 //                     jetonunu yeniler (uygulamanın ~55. dakikası). ORTAK_IP
 //                     burada da geçerli.
+//   SENARYO=dersici   (T6) ders sırasında her şey birden: KISI öğrenci derse
+//                     katılır (derse ile aynı), aynı anda 60 öğretmen yoklama
+//                     + teslim, 200 öğrenci yüz yüze sınıfta QR okutur, KISI'nin
+//                     %10'u ders saatinden sonraki 5 dk içinde fotoğraf yükler.
+//                     SURE boyunca (öneri 10m). DERSLER gerekir.
+//   SENARYO=karma     (T6) farklı işler aynı anda: 300 kişi gezinir, 200 kişi
+//                     giriş yapar, 150 öğrenci derse katılır, 100 kişi sonuç
+//                     sekmelerini açar, 60 öğretmen yoklama alır, 100 öğrenci
+//                     QR okutur, 70 öğrenci fotoğraf yükler, 100 kişi canlı
+//                     kanalda bekler ve 3 duyuru yayınlanır. Ders ve sonuç
+//                     fırtınası aynı saniyeye (t0) denk gelir. DERSLER gerekir.
 //
 // Sanal kullanıcı rolü karması %60 öğrenci, %30 veli, %8 öğretmen, %2
 // yönetici (`yerine.js` → rolSec). Gezinti, uygulamanın kayıttaki
@@ -186,6 +197,38 @@ SENARYOLAR.derse = tekSefer("derseKatil");
 SENARYOLAR.ortakip = tekSefer("ortakIpGiris", "5m");
 SENARYOLAR.yenileme = tekSefer("topluYenileme", "15m");
 
+// T6 birleşik senaryolar. Her grup ayrı hesaplar kullanır: k6 sanal kişi
+// numarası (idInTest) senaryolar arasında artarak sürer.
+const birKez = (vus, fonksiyon, sure = "15m") => ({
+  executor: "per-vu-iterations",
+  vus,
+  iterations: 1,
+  maxDuration: sure,
+  exec: fonksiyon,
+});
+SENARYOLAR.dersici = {
+  derse: birKez(KISI, "derseKatil"),
+  ogretmen: { ...yazmaSenaryolari.ogretmen },
+  qr: { ...yazmaSenaryolari.qr },
+  foto: birKez(Math.ceil(KISI / 10), "fotoDersSirasinda"),
+};
+SENARYOLAR.karma = {
+  gezinti: {
+    executor: "constant-vus",
+    vus: 300,
+    duration: SURE,
+    exec: "gezinti",
+  },
+  giris: birKez(200, "girisFirtinasi", "5m"),
+  derse: birKez(150, "derseKatil"),
+  sonuc: birKez(100, "sonucFirtinasi"),
+  ogretmen: { ...yazmaSenaryolari.ogretmen },
+  qr: { ...yazmaSenaryolari.qr, vus: 100 },
+  foto: birKez(70, "fotoDersSirasinda"),
+  canli: birKez(100, "canliBekler"),
+  yayinci: birKez(1, "duyuruYayinlar"),
+};
+
 if (!SENARYOLAR[SENARYO]) throw new Error(`bilinmeyen SENARYO: ${SENARYO}`);
 
 export const options = {
@@ -224,7 +267,8 @@ const kurum = () => hesaplar[0].kimlik.kurum;
  */
 export function setup() {
   const t0 = Date.now() + HAZIRLIK_SN * 1000;
-  if (SENARYO !== "yazma" && SENARYO !== "kotu") return { t0, qr: {} };
+  if (!["yazma", "kotu", "dersici", "karma"].includes(SENARYO))
+    return { t0, qr: {} };
   const qr = {};
   const ogretmenler = hesaplar.filter(
     h => h.rol === "teacher" && h.kimlik.sinif
@@ -498,6 +542,16 @@ const FOTO = (() => {
 /** Öğrenci yanlış defterine kayıt ekler ve ~300 KB fotoğraf bağlar. */
 export function fotoYukler() {
   sleep(Math.random() * 60);
+  fotoYukle();
+}
+
+/** Ders sırasında: ders saatinden (t0) sonraki 5 dk içinde yükler. */
+export function fotoDersSirasinda(veri) {
+  sleep(Math.max(0, (veri.t0 - Date.now()) / 1000) + Math.random() * 300);
+  fotoYukle();
+}
+
+function fotoYukle() {
   const hesap = hesapSec(exec.vu.idInTest - 1, "student");
   const jeton = giris(hesap);
   if (!jeton) return;
@@ -553,10 +607,10 @@ export function fotoYukler() {
 const ORTAK_IP = Number(__ENV.ORTAK_IP || 0);
 const OLCUM_YAYMA = __ENV.OLCUM_YAYMA === "1";
 const YENILEME_SN = Number(__ENV.YENILEME_SN || 150);
-const DERSLER =
-  SENARYO === "derse"
-    ? JSON.parse(open(__ENV.DERSLER || "/veri/derse-dersler.json"))
-    : {};
+const DERS_ISTEYEN = ["derse", "dersici", "karma"];
+const DERSLER = DERS_ISTEYEN.includes(SENARYO)
+  ? JSON.parse(open(__ENV.DERSLER || "/veri/derse-dersler.json"))
+  : {};
 const katilma = new Trend("katilma_suresi", true);
 const olcumPaketi = new Trend("olcum_paketi_suresi", true);
 
