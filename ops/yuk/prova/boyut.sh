@@ -61,7 +61,7 @@ done
 sinirlar="$(for k in $(dc ps -q); do
   docker inspect -f '{"ad":"{{.Name}}","cpus":{{.HostConfig.NanoCpus}},"bellek":{{.HostConfig.Memory}}}' "$k"
 done | jq -s 'map({ad: (.ad | ltrimstr("/")), cekirdek: (.cpus / 1e9), bellek_mb: (.bellek / 1048576 | floor)})')"
-pg="$(psql_admin -c "select json_object_agg(name, setting || coalesce(unit, '')) from pg_settings
+pg="$(psql_admin -c "select json_object_agg(name, current_setting(name)) from pg_settings
   where name in ('shared_buffers', 'effective_cache_size', 'work_mem', 'max_connections')")"
 havuz="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$PROJE-rest-1" | grep '^PGRST_DB_POOL=' | cut -d= -f2)"
 jq -n --arg tur "$TUR" --arg boyut "$BOYUT" --argjson sinirlar "$sinirlar" --argjson postgres "$pg" \
