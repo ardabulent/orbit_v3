@@ -3,7 +3,7 @@
  */
 import { createHmac } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
-import { sekmeyeGit } from "./hesaplar";
+import { gelismelerAcikkenTikla, sekmeyeGit } from "./hesaplar";
 
 /** RFC 6238 TOTP (SHA-1, 6 hane, 30 sn) — doğrulama uygulamasının yaptığı. */
 export function totp(secret: string, adim: number): string {
@@ -42,16 +42,21 @@ export function kodUretici(secret: string) {
 
 export async function guvenlikAyarlari(page: Page) {
   await sekmeyeGit(page, "Ayarlar");
-  await page
-    .getByRole("main")
-    .getByRole("button", { name: /Güvenlik/ })
-    .first()
-    .click();
+  await gelismelerAcikkenTikla(
+    page,
+    page
+      .getByRole("main")
+      .getByRole("button", { name: /Güvenlik/ })
+      .first()
+  );
   await expect(page.getByText("Güvenlik Tercihleri")).toBeVisible();
 }
 
 export async function cikisYap(page: Page) {
-  await page.getByRole("button", { name: "Çıkış Yap" }).first().click();
+  await gelismelerAcikkenTikla(
+    page,
+    page.getByRole("button", { name: "Çıkış Yap" }).first()
+  );
   const onay = page.getByRole("alertdialog").or(page.getByRole("dialog"));
   await onay.getByRole("button", { name: /Çıkış/ }).click();
   await expect(page.getByRole("button", { name: "Giriş yap" })).toBeVisible();
