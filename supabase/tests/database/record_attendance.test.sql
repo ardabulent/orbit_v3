@@ -211,28 +211,32 @@ select is(
 reset role;
 
 select is(
-  (select count(*) from public.audit_events where action = 'attendance_record.updated'),
+  (select count(*) from public.audit_events where action = 'attendance_record.updated'
+     and organization_id = 'ff000000-0000-0000-0000-0000000000ff'),
   1::bigint,
   'changing a status afterwards does leave a trace'
 );
 
 select is(
   (select metadata ->> 'status' from public.audit_events
-   where action = 'attendance_record.updated'),
+   where action = 'attendance_record.updated'
+     and organization_id = 'ff000000-0000-0000-0000-0000000000ff'),
   'excused',
   'the audit row carries the new status'
 );
 
 select is(
   (select metadata -> 'changed' from public.audit_events
-   where action = 'attendance_record.updated'),
+   where action = 'attendance_record.updated'
+     and organization_id = 'ff000000-0000-0000-0000-0000000000ff'),
   '["status"]'::jsonb,
   'and names the field that changed'
 );
 
 select is(
   (select metadata ->> 'student_id' from public.audit_events
-   where action = 'attendance_record.updated'),
+   where action = 'attendance_record.updated'
+     and organization_id = 'ff000000-0000-0000-0000-0000000000ff'),
   '5f000000-0000-0000-0000-00000000f001',
   'and says which student it was about'
 );

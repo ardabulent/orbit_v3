@@ -156,7 +156,7 @@ select ('ce' || lpad(n::text, 2, '0') || '0000-0000-0000-0000-000000000000')::uu
        'Deneme ' || n, current_date - n, case when n = 6 then now() end
 from generate_series(1, 10) as n;
 insert into public.exam_score_totals (exam_id, result_count, score_sum)
-select id, 3, 210 from public.exams where id::text like 'ce%';
+select id, 3, 210 from public.exams where id::text like 'ce__0000-0000-0000-0000-000000000000';
 insert into public.exam_sections (id, organization_id, exam_id, name, question_count, position, archived_at) values
   ('cf010000-0000-0000-0000-000000000000', 'c2a00000-0000-0000-0000-000000000000', 'ce100000-0000-0000-0000-000000000000', 'Türkçe', 40, 1, null),
   ('cf020000-0000-0000-0000-000000000000', 'c2a00000-0000-0000-0000-000000000000', 'ce100000-0000-0000-0000-000000000000', 'Fen', 20, 2, now());
@@ -172,7 +172,7 @@ update public.profiles set must_change_password = true where id = 'c1170000-0000
 create function pg_temp.iki_sonuc(kisi uuid, out yeni text[], out eski text[], out gorulen text)
 language plpgsql as $$
 declare
-  hepsi uuid[] := array(select id from public.exams where id::text like 'ce%');
+  hepsi uuid[] := array(select id from public.exams where id::text like 'ce__0000-0000-0000-0000-000000000000');
 begin
   perform set_config('request.jwt.claim.sub', kisi::text, true);
   perform set_config('request.jwt.claim.role', 'authenticated', true);
