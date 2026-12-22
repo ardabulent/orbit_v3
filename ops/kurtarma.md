@@ -120,12 +120,13 @@ Supabase göçleri yalnız ileri gider; geri düğmesi yoktur.
 
 Önce uygulamanın kendi geri dönüş yolları:
 
-| Ne oldu                                                 | Uygulamadaki yol                                             |
-| ------------------------------------------------------- | ------------------------------------------------------------ |
-| Öğrenci, sınıf, veli ya da sınav yanlışlıkla arşivlendi | Ayarlar → Arşiv'den geri açılır                              |
-| Yanlış kişi eklendi                                     | Yönetici çıkarır; gerekirse 7.3 hesap silme                  |
-| Yanlış Excel aktarıldı (az kayıt)                       | Eklenen kayıtlar tek tek arşivlenir                          |
-| Kurum yanlışlıkla kapatıldı                             | 30 gün içinde geri açılır (kurum kapatma kararı, 2026-10-25) |
+| Ne oldu                                                  | Uygulamadaki yol                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------- |
+| Öğrenci, sınıf, veli ya da sınav yanlışlıkla arşivlendi  | Ayarlar → Arşiv'den geri açılır                                     |
+| Yanlış kişi eklendi                                      | Yönetici çıkarır; gerekirse 7.3 hesap silme                         |
+| Yanlış Excel aktarıldı (az kayıt)                        | Eklenen kayıtlar tek tek arşivlenir                                 |
+| Yanlış Excel aktarıldı (son 7 gün, sonra veri girilmedi) | Ayarlar → Veri içe aktarma → Son aktarım → **Geri al** (2026-12-21) |
+| Kurum yanlışlıkla kapatıldı                              | 30 gün içinde geri açılır (kurum kapatma kararı, 2026-10-25)        |
 
 **Açık:** toplu içe aktarmanın "son aktarımı geri al" düğmesi yok. Yüzlerce yanlış
 kayıtta tek tek arşivlemek pratik değildir; T4 tatbikatında bu senaryo denenir ve
@@ -136,6 +137,9 @@ demek. Bir aktarımın bütün satırları aynı `created_at` damgasını taşı
 damgayla tek işlemde geri alma 1,6 sn sürdü ve veri aktarım öncesiyle birebir oldu.
 Araç yazılıp yazılmayacağı kurum sahibinin kararı; o zamana kadar bu SQL'i ajan
 hazırlar, kurum sahibi çalıştırır.
+**Sonradan düzeltme (2026-12-21):** kurum sahibi aracı istedi; yukarıdaki tablonun
+"son 7 gün" satırı (Ayarlar → Veri içe aktarma → Son aktarım → **Geri al**). Bu
+"Açık" kapandı. 7 günden eski ya da sonradan veri girilmiş aktarımda eski yol geçerli.
 
 Uygulamada yolu olmayan kayıp (kalıcı silme, bozan göç):
 

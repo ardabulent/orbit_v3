@@ -207,6 +207,7 @@ client/src/
 │   ├── examNetService.ts   # Sınav listesi ve deneme netleri (ders bölümü, doğru/yanlış → net)
 │   ├── examScoring.ts      # Net kuralı yardımcıları: netli mi (ceza 0 dahil), LGS/YKS/Kurum içi etiketi, kural cümlesi
 │   ├── studentImport.ts / importMapping.ts # Toplu öğrenci aktarımı (`import_students`) ve sütun eşleme (2026-09-29, 10-01)
+│   ├── studentImportUndo.ts      # Son aktarımı geri al (`student_import_batches`, `undo_last_student_import`; 2026-12-21)
 │   ├── newStudentFlow.ts   # "Yeni öğrenci" tek akışı: öğrenci + veli + sınıf (karar 2026-09-28)
 │   ├── bulkAccounts.ts     # Toplu hesap açma: `create-members-bulk`, 10'arlı partiler (1.8, 2026-10-23); ekranı `pages/BulkAccountsDialog.tsx`, fişler `credentials/PrintableSlipSheet.tsx`
 │   ├── accountForRecord.ts / useOpenAccountForRecord.ts # Var olan öğrenci/veli kaydına hesap aç + bağla; liste fiş kapanınca tazelenir (1.7, 2026-10-23). Ekranı `pages/AssignAccountPopover.tsx` (öğrenci + veli ortak), pencere sayfada sabit: `OpenAccountHost.tsx` + `openAccountRequest.ts` → `OpenAccountDialog.tsx`
