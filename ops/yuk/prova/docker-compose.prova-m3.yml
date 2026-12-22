@@ -19,7 +19,9 @@ services:
 
   auth:
     mem_limit: 512m
-    cpus: 1.5
+    # T6: 1,5 çekirdekte 700 kişilik giriş fırtınası tavana dayandı (şifre doğrulama
+    # işlemci yer); 3 bir tavan, ayrılmış pay değil — yalnız giriş anlarında kullanılır.
+    cpus: 3
 
   realtime:
     mem_limit: 1g
