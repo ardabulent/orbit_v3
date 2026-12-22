@@ -30,7 +30,13 @@ Sabah: `/opt/orbit-yuk-prova/ozet.md`, ham sonuçlar `/opt/orbit-yuk-prova/sonuc
 Çalıştırıcı günlüğü `/opt/orbit-yuk-prova/kuyruk/calistirici.log`. Durdurmak için
 `touch /opt/orbit-yuk-prova/kuyruk/DUR` (sıradaki iş başlamaz; koşan iş biter).
 
-Tek senaryo elle: `bash ops/yuk/prova/olcerek-kos.sh M giris giris KISI=700`.
+Tek senaryo elle: `bash ops/yuk/prova/olcerek-kos.sh M giris giris KISI=700`. Birleşik senaryolar
+(2026-12-22): `dersici` (700 kişi derse katılır, öğretmen yoklama, QR, ders sırasında fotoğraf) ve
+`karma` (giriş, gezinti, derse katılma, sonuç, yoklama, fotoğraf, duyuru aynı anda), `supabase/perf/yuk/senaryo.js`.
+
+İşlev testleri (yük verisi gider, tek kurumlu tohum gelir): `bash ops/yuk/prova/e2e-sifirla.sh`, sonra
+`pgtap-kos.sh`, `node eposta-sina.mjs`, `node dosya-sina.mjs` (sunucuda, `source ortam.sh` ile) ve
+bilgisayarda `ORBIT_YUK_SUNUCU=root@<adres> bash ops/yuk/prova/e2e-tunel.sh . e2e.log`.
 Kaldırmak: `source ops/yuk/prova/ortak.sh && dc down -v` (birimler dahil).
 
 ## Betikler
@@ -44,6 +50,11 @@ Kaldırmak: `source ops/yuk/prova/ortak.sh && dc down -v` (birimler dahil).
 | `gece.sh [saat]`               | Gece sırasını kuyruğa yazar, çalıştırıcıyı başlatır                                             |
 | `docker-compose.prova-yuk.yml` | Ek: kapı 127.0.0.1:18100, ölçüm grupları, yük profili, giriş sınırı başlığı, web yok            |
 | `docker-compose.prova-m3.yml`  | Ek: müşteri sunucusu sınırları (veritabanı 5 çekirdek / 8 GB, PostgREST havuzu 40 …)            |
+| `pgtap-kos.sh`                 | Veritabanı testlerinin hepsini test kopyasında koşar, `sonuclar/islev/pgtap/ozet.txt`           |
+| `e2e-sifirla.sh`               | Test kopyasını boşaltır, yalnız göçlerle kurar, tek kurumlu tohumu yükler (uçtan uca için)      |
+| `e2e-tunel.sh`                 | Bilgisayardan SSH tüneliyle uçtan uca testleri koşar (`ORBIT_YUK_SUNUCU=root@<adres>`)          |
+| `eposta-sina.mjs`              | E-posta zinciri: kurtarma kodu, onay, şifre sıfırlama, olmayan hesapta aynı yanıt (mailpit)     |
+| `dosya-sina.mjs`               | Dosya yükleme: öğretmen yükler, öğrenci indirir (bayt bayt), veli göremez, sınırlar             |
 
 Ölçüm betikleri T3'ünkülerdir (`ops/yuk/kos.sh`, `olc.sh`, örnekleyiciler); kapsayıcı adlarını
 `ortam.sh`'taki `ORBIT_YUK_DB`, `ORBIT_YUK_REST`, `ORBIT_YUK_KAPSAYICI_DESEN`'den okurlar.

@@ -245,6 +245,7 @@
 - Yoklama sayıları haftalık sayaçtan okunur (anında güncellenen türetilmiş tablo)
 - H1 prova ortamı kendi kurulum dosyamızla; panel işlerini bu kez ajan yapar
 - Son toplu aktarım geri alınabilir: siler, yalnız sonuncusu, 7 gün, veri girildiyse durur
+- Müşteri sunucusu boyutu: 8 çekirdek / 16 GB, giriş servisi 3 çekirdek ve havuz 30 (T6)
 
 ---
 
@@ -6778,3 +6779,25 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _Veri girilmişse arşivle, değilse sil._ Yönetici için ne olduğunu anlamak zorlaşır.
 - _Son 7 günün bütün aktarımları._ Ekran büyür; eski aktarımlar başka verilerle karışmış olur.
 - _Beş tabloya "hangi aktarımdan" sütunu._ Daha açık ama beş tabloya dokunur; damga yetiyor.
+
+### Karar: Müşteri sunucusu boyutu: 8 çekirdek / 16 GB, giriş servisi 3 çekirdek ve havuz 30 (T6)
+
+**Durum:** Kabul edildi · PR'da (`ops/yuk/prova/docker-compose.prova-m3.yml`, `ops/musteri-kurulum.md`)
+**Tarih:** 2026-12-22
+**Onaylayan:** Arda Bülent (giriş servisi denemesi için _"uygun, şuan denemeye başlayabilirsin"_; havuz 30 ve sonuç için _"uygun, sonucu yaz"_)
+
+**Bağlam:** T6, T3'ün yük ölçümlerini kendi kurulum dosyamızın (H1) üstünde, veritabanı dahil her şey sunucudayken tekrarladı (`ops/yuk/sonuc-2026-12-22.md`). Müşteri boyutunda (M) 700 kişilik okuma, dayanıklılık ve fırtınalar geçti; yalnız giriş fırtınası düştü: giriş servisi 1,5 çekirdek tavanındaydı (şifre doğrulama işlemci yer). Karma senaryoda dakikada ~1.200 girişte giriş servisi veritabanı havuzunda (10) bekledi.
+
+**Karar:**
+
+- Önerilen müşteri sunucusu **8 çekirdek / 16 GB** (T3 önerisi T6'da doğrulandı).
+- Giriş servisinin işlemci tavanı **3 çekirdek** (ayrılmış pay değil, yalnız giriş anlarında kullanılır); veritabanı havuzu **30** (boşta 10).
+- Canlı bildirim kurum sınırı **2.000** (prova varsayılanı 200).
+- Ölçülen sınır dakikada ~700–950 giriş rahat; ~1.200'de bir kısmı 10 sn'de düşer. Dakikada 1.000'den fazla giriş bekleyen müşteri için giriş servisine 4+ çekirdek.
+- Kurulum sırası: `ops/musteri-kurulum.md` (19 adım, A–F).
+
+**Reddedilen:**
+
+- _Giriş servisini 1,5 çekirdekte bırakmak._ 700 kişilik giriş fırtınasında ölçülü olarak düştü.
+- _Havuzu 10'da bırakmak._ Havuz 30 zaman aşımını üçte bir azalttı; maliyeti yalnız boşta birkaç bağlantı.
+- _Sınırı tamamen kaldırmak için şimdi daha büyük makine._ Gerçekte oturum açık kaldığı için herkes her sabah şifre girmez; ölçülen yığılma uç durum.

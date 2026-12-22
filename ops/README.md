@@ -180,6 +180,7 @@ Burada yalnız **adlar** yazar, değerler asla.
 | Yedekten geri yükleme, felaket tarifi              | `ops/kurtarma.md`               |
 | Anahtar yenileme                                   | `ops/anahtar-yenileme.md`       |
 | Yeni bir kurumu açmak                              | `ops/acilis.md`                 |
+| Müşterinin kendi sunucusuna kurulum sırası         | `ops/musteri-kurulum.md`        |
 | Ortak sunucunun ikinci kullanıcısı için kurallar   | `ops/ortak-sunucu-yonergesi.md` |
 | Yük testi (T2): kurulum, senaryolar, ölçüt         | `ops/yuk/README.md`             |
 | Hangi parça düşerse ne olur?                       | `.ai/ALTYAPI.md`                |
