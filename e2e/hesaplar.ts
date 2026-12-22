@@ -6,7 +6,12 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { expect, type Browser, type Page } from "@playwright/test";
+import {
+  expect,
+  type Browser,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import type { Nobetci } from "./nobetci";
 import { SIFRE, UYGULAMA_ADRESI } from "./ortam";
 
@@ -46,6 +51,19 @@ export async function panelHazir(page: Page) {
     }
     await expect(cikis).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
+}
+
+/**
+ * "Gelişmeler" penceresi açılırsa kapatıp tıklar. Pencere bildirimler
+ * yüklenince açılır; ağ yavaşsa (T6: test kopyasına SSH tüneli) panel ve
+ * sekme göründükten sonra da açılıp düğmeyi örtebilir.
+ */
+export async function gelismelerAcikkenTikla(page: Page, hedef: Locator) {
+  const gelismeler = page.getByRole("dialog", { name: "Gelişmeler" });
+  await expect(async () => {
+    if (await gelismeler.isVisible()) await page.keyboard.press("Escape");
+    await hedef.click({ timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
 }
 
 /** Kenar çubuğundaki bir sekmeye geçer. */

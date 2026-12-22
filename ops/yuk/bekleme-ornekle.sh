@@ -18,15 +18,15 @@ mkdir -p "$CIKTI"
 echo "zaman,durum,bekleme_turu,bekleme,sayi" >"$CIKTI/bekleme-db.csv"
 echo "zaman,olcu,deger" >"$CIKTI/bekleme-rest.csv"
 docker rm -f orbit-yuk-bekleme >/dev/null 2>&1 || true
-docker run -d --rm --name orbit-yuk-bekleme --network container:supabase-rest --memory 64m \
-  busybox:musl sh -c 'while true; do date +%s; wget -qO- "http://[::1]:3001/metrics" | grep "^pgrst_db_pool"; echo ---; sleep 1; done' >/dev/null
+docker run -d --rm --name orbit-yuk-bekleme --network container:"${ORBIT_YUK_REST:-supabase-rest}" -e METRIK="${ORBIT_YUK_REST_METRIK:-http://[::1]:3001/metrics}" --memory 64m \
+  busybox:musl sh -c 'while true; do date +%s; wget -qO- "$METRIK" | grep "^pgrst_db_pool"; echo ---; sleep 1; done' >/dev/null
 durdur() { docker rm -f orbit-yuk-bekleme >/dev/null 2>&1 || true; exit 0; }
 trap durdur TERM INT
 ( docker logs -f orbit-yuk-bekleme 2>/dev/null | awk -v f="$CIKTI/bekleme-rest.csv" '
     /^[0-9]+$/ { t=$1; next } /^---/ { fflush(f); next }
     { split($0, a, " "); print t "," a[1] "," a[2] >> f }' ) &
 while true; do
-  docker exec supabase-db psql -U supabase_admin -d postgres -qtA -F, -c "
+  docker exec "${ORBIT_YUK_DB:-supabase-db}" psql -U supabase_admin -d postgres -qtA -F, -c "
     select extract(epoch from now())::bigint, coalesce(state, '-'), coalesce(wait_event_type, '-'),
            coalesce(wait_event, '-'), count(*)
     from pg_stat_activity where backend_type = 'client backend' and pid <> pg_backend_pid()

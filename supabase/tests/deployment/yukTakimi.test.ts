@@ -98,6 +98,51 @@ describe("güvenlik: test kurulumu dışarı açılmaz, canlıya yazılmaz", () 
   });
 });
 
+describe("prova kurulumunda yük testi (T6)", () => {
+  const PROVA = `${OPS}/prova`;
+  const ek = oku(`${PROVA}/docker-compose.prova-yuk.yml`);
+
+  it("ekteki her kapı yalnız 127.0.0.1'e bağlanır, uygulama kapsayıcısı kurulmaz", () => {
+    const kapilar = ek
+      .split("\n")
+      .filter(s => /^\s+-\s+"?[\d.:]+:\d+"?\s*$/.test(s));
+    expect(kapilar.length).toBeGreaterThan(0);
+    for (const kapi of kapilar) expect(kapi).toMatch(/-\s+"?127\.0\.0\.1:/);
+    expect(ek).toMatch(/web:\s*\n\s+profiles: \["kapali"\]/);
+    expect(oku(`${PROVA}/docker-compose.prova-m3.yml`)).not.toMatch(/ports:/);
+  });
+
+  it("giriş sınırı başlığı yalnız test ekinde; asıl kurulum dosyasında yok", () => {
+    expect(ek).toMatch(/GOTRUE_RATE_LIMIT_HEADER: X-Yuk-Istemci/);
+    expect(oku("docker-compose.prova.yml")).not.toMatch(
+      /GOTRUE_RATE_LIMIT_HEADER/
+    );
+  });
+
+  it("her betik ilk hatada durur; gizli değerler sunucuda üretilir ve 600 kalır", () => {
+    const betikler = readdirSync(PROVA).filter(
+      d => d.endsWith(".sh") && d !== "ortak.sh"
+    );
+    expect(betikler.length).toBeGreaterThanOrEqual(4);
+    for (const betik of betikler)
+      expect(oku(`${PROVA}/${betik}`), betik).toMatch(/^set -euo pipefail$/m);
+    const kur = oku(`${PROVA}/kur.sh`);
+    expect(kur).toMatch(/node "\$DEPO\/ops\/prova\/yerel-ortam\.mjs"/);
+    expect(kur).toMatch(/chmod 600 "\$ENV_DOSYASI"/);
+    expect(kur).toMatch(/chmod 600 "\$KOK\/ortam\.sh"/);
+    expect(kur).toMatch(/export API_URL=http:\/\/127\.0\.0\.1:/);
+  });
+
+  it("canlı bildirim sınırı kurulumda, kurtarma kipinden önce yazılır", () => {
+    const kurulum = oku("ops/prova/kurulum/kurulum.sh");
+    const sinir = kurulum.indexOf("max_concurrent_users = $CANLI_SINIR");
+    expect(sinir).toBeGreaterThan(0);
+    expect(sinir).toBeLessThan(
+      kurulum.indexOf('if [ "${PROVA_KURTARMA:-}" = "evet" ]')
+    );
+  });
+});
+
 describe("istek kaydı ve tekrar", () => {
   const A = "11111111-1111-4111-8111-111111111111";
   const B = "22222222-2222-4222-8222-222222222222";

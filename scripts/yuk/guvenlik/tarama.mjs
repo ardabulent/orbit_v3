@@ -39,9 +39,20 @@ if (!API || !/^http:\/\/127\.0\.0\.1[:/]/.test(API)) {
 }
 fs.mkdirSync(CIKTI, { recursive: true });
 
+// T2/T3 kurulumu sırrı $KOK/supabase/.env'de JWT_SECRET adıyla, prova kurulumu (T6)
+// $KOK/prova.env'de PROVA_JWT_SECRET adıyla tutar; ORBIT_YUK_ENV_DOSYASI ikisini de ezer.
+const ENV_DOSYASI = [
+  process.env.ORBIT_YUK_ENV_DOSYASI,
+  `${KOK}/supabase/.env`,
+  `${KOK}/prova.env`,
+].find(d => d && fs.existsSync(d));
+if (!ENV_DOSYASI) {
+  console.error("[güvenlik] JWT sırrının durduğu dosya bulunamadı; durdu.");
+  process.exit(2);
+}
 const JWT_SECRET = fs
-  .readFileSync(`${KOK}/supabase/.env`, "utf8")
-  .match(/^JWT_SECRET=(.*)$/m)?.[1]
+  .readFileSync(ENV_DOSYASI, "utf8")
+  .match(/^(?:PROVA_)?JWT_SECRET=(.*)$/m)?.[1]
   ?.trim();
 
 const bulgular = [];
