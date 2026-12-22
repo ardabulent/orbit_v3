@@ -291,6 +291,13 @@ services:
     restart: unless-stopped
     mem_limit: 128m
     cpus: 0.25
+    environment:
+      # Göndericiler kullanıcı adı ve şifre tanımlıysa AUTH yollar (fonksiyonların
+      # _shared/mailer.ts'i, GoTrue). Mailpit AUTH'u varsayılan olarak tanımaz ve
+      # "502" ile reddeder: T6'da provada kurtarma kodu ve şifre sıfırlama postası
+      # hiç gitmiyordu. Sahte posta kutusu her kimliği kabul eder; dışarı çıkış yok.
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
 
   # Kurulum: göçleri uygular, veritabanı boşsa sahte örnek veriyi yükler, giriş
   # yapılabildiğini sınar; sonra boşta bekler (Coolify'ın sağlık görünümü için).
