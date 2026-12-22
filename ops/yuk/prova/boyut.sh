@@ -23,6 +23,13 @@ systemctl set-property --runtime orbit-yuk.slice AllowedCPUs=0-5 MemoryMax=12G
 systemctl set-property --runtime orbit-yuk-db.slice AllowedCPUs=0-5 MemoryMax=infinity
 systemctl set-property --runtime orbit-yuk-api.slice AllowedCPUs=0-5 MemoryMax=infinity
 
+# Yığın durmuş olabilir (gece sırası sonunda durdurur); ayarı yazmak için önce veritabanı.
+dc up -d db
+for _ in $(seq 1 60); do
+  docker exec "$PROJE-db-1" pg_isready -q -U postgres && break
+  sleep 2
+done
+
 if [ "$BOYUT" = "m3" ]; then
   psql_admin <<'SQL'
 alter system set shared_buffers = '2048MB';
