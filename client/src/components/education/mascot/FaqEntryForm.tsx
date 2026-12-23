@@ -9,6 +9,7 @@ import {
   type FaqCategory,
   type FaqEntryInput,
 } from "@/communication/faqService";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const fieldClass =
   "h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-semibold text-slate-700";
@@ -71,7 +72,7 @@ export function FaqEntryForm({
     <div className="grid gap-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
       <label className="grid gap-1 text-[11px] font-bold text-slate-500">
         Kategori
-        <select
+        <ChoiceSelect
           value={category}
           onChange={e => setCategory(e.target.value as FaqCategory)}
           className={fieldClass}
@@ -81,7 +82,7 @@ export function FaqEntryForm({
               {FAQ_CATEGORY_LABELS[value]}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <label className="grid gap-1 text-[11px] font-bold text-slate-500">
         Soru

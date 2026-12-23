@@ -16,6 +16,7 @@ import { Badge, CardSkeleton, EmptyState, ErrorState } from "../shared";
 import type { ScheduleItem } from "../types";
 import { GeneratorScenarios } from "./GeneratorScenarios";
 import { useLessonTimetable } from "./useLessonTimetable";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const DAY_NAMES = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const HOURS = Array.from({ length: 21 }, (_, i) => i);
@@ -198,7 +199,7 @@ export function GeneratorSetupTab({
 
                     <label className="mt-3 flex flex-wrap items-center gap-2 text-[12px] font-bold text-slate-700">
                       Derslik
-                      <select
+                      <ChoiceSelect
                         value={group.defaultRoomId ?? ""}
                         disabled={setupLocked || busyKey !== null}
                         onChange={e =>
@@ -217,7 +218,7 @@ export function GeneratorSetupTab({
                             {room.name}
                           </option>
                         ))}
-                      </select>
+                      </ChoiceSelect>
                     </label>
 
                     <ul className="mt-3 divide-y divide-slate-100">
@@ -242,7 +243,7 @@ export function GeneratorSetupTab({
                                 </p>
                               )}
                             </div>
-                            <select
+                            <ChoiceSelect
                               aria-label={`${group.className} ${lesson.subjectName} haftalık saat`}
                               value={lesson.weeklyHours}
                               disabled={setupLocked || busyKey !== null}
@@ -262,7 +263,7 @@ export function GeneratorSetupTab({
                                   {hour} saat
                                 </option>
                               ))}
-                            </select>
+                            </ChoiceSelect>
                           </li>
                         );
                       })}

@@ -11,6 +11,7 @@ import { WEEK_DAYS, weekDayToIso, type WeekDay } from "@/education/weekDays";
 import { FORM_INPUT, FormField, PRIMARY_BUTTON } from "../FormLayout";
 import { Badge, CardSkeleton, ErrorState } from "../shared";
 import { useTeacherUnavailability } from "./useTeacherUnavailability";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Bir öğretmenin "uygun değilim" aralıkları (U2): liste, kaldırma ve ekleme.
@@ -144,7 +145,7 @@ export function AvailabilityEditor({
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr]">
           <FormField label="Gün">
-            <select
+            <ChoiceSelect
               value={day}
               onChange={e => setDay(e.target.value as WeekDay)}
               className={FORM_INPUT}
@@ -154,7 +155,7 @@ export function AvailabilityEditor({
                   {item}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </FormField>
           <FormField label="Başlangıç">
             <input

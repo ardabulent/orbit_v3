@@ -35,6 +35,7 @@ import {
 import { CardSkeleton } from "../shared";
 import { InstallmentScheduleTable } from "./InstallmentScheduleTable";
 import { useSubmissionKey } from "@/lib/submissionKey";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export type EditablePlan = {
   id: string;
@@ -264,7 +265,7 @@ function PlanEditorForm({
               plan ? "Var olan planın öğrencisi değiştirilemez." : undefined
             }
           >
-            <select
+            <ChoiceSelect
               value={studentId}
               onChange={e => setStudentId(e.target.value)}
               disabled={Boolean(plan) || saving}
@@ -276,7 +277,7 @@ function PlanEditorForm({
                   {s.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </FormField>
           <FormField label="Paket adı">
             <input

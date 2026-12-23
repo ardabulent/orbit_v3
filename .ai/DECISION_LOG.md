@@ -246,6 +246,7 @@
 - H1 prova ortamı kendi kurulum dosyamızla; panel işlerini bu kez ajan yapar
 - Son toplu aktarım geri alınabilir: siler, yalnız sonuncusu, 7 gün, veri girildiyse durur
 - Müşteri sunucusu boyutu: 8 çekirdek / 16 GB, giriş servisi 3 çekirdek ve havuz 30 (T6)
+- Telefonda seçim kutusu uygulamanın kendi listesini açar; bilgisayarda tarayıcının kutusu kalır
 - İletişim sekmesi ekranda "Duyurular" adını taşır; iç anahtar değişmez. Teslim günü olan görev takvimde görünür
 
 ---
@@ -6821,3 +6822,28 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 
 - _Anahtarı da "Duyurular" yapmak._ Göç gerektirir (eski bildirimler, saklı sekme), kullanıcıya görünen hiçbir fark yaratmaz.
 - _Görevi takvimden kaldırma/tamamlama düğmeleri._ Bu işler Yapılacaklar'da; takvim yalnız günü gösterir, iki yerden yönetim karışıklık getirir.
+
+---
+
+### Karar: Telefonda seçim kutusu uygulamanın kendi listesini açar; bilgisayarda tarayıcının kutusu kalır
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (_"seçim yapılması istenen yerlerde android ve ios kullanıcısına (mobilde) tasarımı kötü bir bar açılıyor"_; üç PR'lık plan için _"uygun"_)
+
+**Bağlam:** 56 dosyada 87 yerel `<select>` vardı. Telefonda listeyi işletim sistemi çiziyor; uygulamanın tasarımına uymuyor ve biçimlendirilemiyor.
+
+**Karar:**
+
+- Ortak bileşen `ChoiceSelect` (`client/src/components/`). Bilgisayarda düz `<select>`.
+- Telefonda (dar ekran ya da dokunmatik): kutunun yerinde aynı görünümde bir düğme, alttan açılan uygulama listesi. Başlık bağlı etiketten okunur; 10'dan fazla seçenekte arama; seçili satır işaretli; satırlar en az 48 px.
+- Gerçek `<select>` telefonda da gizli olarak durur. Seçim ona yazılır ve gerçek bir `change` olayı atılır; böylece 87 kullanımın `onChange`/`ref` kodu değişmedi, yalnız etiket adı değişti.
+- `matchMedia` olmayan ortamda düz kutu kalır.
+- Yeni bağımlılık yok (zaten kurulu Radix Dialog).
+
+**Reddedilen:**
+
+- _Radix Select'e geçmek._ Her kullanımın yeniden yazılması gerekirdi. Bilgisayardaki uçtan uca testler de `selectOption` ile yerel kutuya dayanıyor.
+- _Kutunun üstüne görünmez düğme koymak._ Kutu sarılmak zorunda kalırdı; `flex-1`, `w-full` gibi yerleşim sınıfları bozulurdu.
+
+**Sırada:** tarih/saat seçici ve fotoğraf/dosya ekleme (aynı planın 2. ve 3. PR'ları).

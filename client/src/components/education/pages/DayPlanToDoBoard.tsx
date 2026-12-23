@@ -22,6 +22,7 @@ import {
   TASK_STATUS_META,
 } from "./taskBoardMeta";
 import { matchesSearch } from "@/education/turkishSearch";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /** Veritabanı durumu ↔ panonun sütun anahtarı (demo verisiyle ortak). */
 const STATUS_TO_COLUMN: Record<TaskStatus, DayPlanTaskStatus> = {
@@ -195,7 +196,7 @@ export function DayPlanToDoBoard({
           />
         </div>
         {isProduction ? (
-          <select
+          <ChoiceSelect
             value={priority}
             aria-label="Önceliğe göre süz"
             onChange={event =>
@@ -209,9 +210,9 @@ export function DayPlanToDoBoard({
                 {TASK_PRIORITY_META[item].label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         ) : (
-          <select
+          <ChoiceSelect
             value={category}
             onChange={event =>
               setCategory(event.target.value as "Tümü" | DayPlanTaskCategory)
@@ -224,7 +225,7 @@ export function DayPlanToDoBoard({
                 {item}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         )}
       </div>
 

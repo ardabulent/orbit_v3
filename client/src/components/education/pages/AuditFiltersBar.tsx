@@ -5,6 +5,7 @@ import {
   type AuditActionKind,
   type AuditFilters,
 } from "@/audit/auditService";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const SELECT =
   "h-9 min-w-40 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-semibold text-slate-700";
@@ -28,7 +29,7 @@ export function AuditFiltersBar({
     <div className="mt-6 flex flex-wrap items-end gap-3">
       <label className="grid gap-1 text-[11px] font-bold text-slate-500">
         Kim yaptı
-        <select
+        <ChoiceSelect
           value={filters.actorUserId ?? ""}
           onChange={e =>
             onChange({ ...filters, actorUserId: e.target.value || null })
@@ -41,11 +42,11 @@ export function AuditFiltersBar({
               {actor.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <label className="grid gap-1 text-[11px] font-bold text-slate-500">
         İşlem türü
-        <select
+        <ChoiceSelect
           value={filters.actionKind ?? ""}
           onChange={e =>
             onChange({
@@ -61,11 +62,11 @@ export function AuditFiltersBar({
               {label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <label className="grid gap-1 text-[11px] font-bold text-slate-500">
         Kayıt türü
-        <select
+        <ChoiceSelect
           value={filters.entityType ?? ""}
           onChange={e =>
             onChange({ ...filters, entityType: e.target.value || null })
@@ -78,7 +79,7 @@ export function AuditFiltersBar({
               {option.label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <label className="grid gap-1 text-[11px] font-bold text-slate-500">
         Başlangıç

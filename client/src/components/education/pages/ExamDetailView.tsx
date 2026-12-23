@@ -40,6 +40,7 @@ import {
 import { isNetExam } from "@/education/examScoring";
 import { useTeachingScope } from "../teachingScopeContext";
 import { canWriteClass } from "@/organization/teachingScope";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export type ExamDetailViewProps = {
   role: Role;
@@ -651,7 +652,7 @@ export function ExamDetailView({
                 {groupOptions.length > 1 ? (
                   <label className="mt-2 flex items-center gap-2 text-[11px] font-bold text-slate-500">
                     Sınıf
-                    <select
+                    <ChoiceSelect
                       value={groupFilter}
                       onChange={e => setGroupFilter(e.target.value)}
                       className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[12px] font-semibold text-slate-800"
@@ -662,7 +663,7 @@ export function ExamDetailView({
                           {g === NO_GROUP ? "Sınıfsız" : g}
                         </option>
                       ))}
-                    </select>
+                    </ChoiceSelect>
                   </label>
                 ) : null}
               </div>

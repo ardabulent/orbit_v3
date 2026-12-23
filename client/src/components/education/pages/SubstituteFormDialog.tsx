@@ -16,6 +16,7 @@ import type { OrganizationMember } from "@/organization/memberService";
 import type { ScheduleItem } from "../types";
 import { TeacherOptionGroups } from "./TeacherOptionGroups";
 import { timeRange } from "./scheduleGrid";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const SELECT =
   "h-9 rounded-lg border border-slate-200 bg-white px-2 text-[12px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500";
@@ -115,7 +116,7 @@ export function SubstituteFormDialog({
                 <Label htmlFor="substitute-absent" className="text-[11px]">
                   İzinli öğretmen
                 </Label>
-                <select
+                <ChoiceSelect
                   id="substitute-absent"
                   value={absentId}
                   onChange={e => {
@@ -127,13 +128,13 @@ export function SubstituteFormDialog({
                 >
                   <option value="">Seçin</option>
                   <TeacherOptionGroups members={teachers} />
-                </select>
+                </ChoiceSelect>
               </div>
               <div className="grid gap-1">
                 <Label htmlFor="substitute-cover" className="text-[11px]">
                   Vekil
                 </Label>
-                <select
+                <ChoiceSelect
                   id="substitute-cover"
                   value={substituteId}
                   onChange={e => {
@@ -147,7 +148,7 @@ export function SubstituteFormDialog({
                   <TeacherOptionGroups
                     members={teachers.filter(t => t.membershipId !== absentId)}
                   />
-                </select>
+                </ChoiceSelect>
               </div>
             </div>
 

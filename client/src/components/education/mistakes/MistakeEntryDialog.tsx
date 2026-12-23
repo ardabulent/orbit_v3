@@ -17,6 +17,7 @@ import {
 import { photoProblem } from "@/education/mistakePhoto";
 import { MistakePhotoThumb } from "./MistakePhotoThumb";
 import { PhotoPreview } from "./PhotoPreview";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /** Kayıtla birlikte fotoğraf işi: yeni dosya, kaldırma ya da dokunma. */
 export type PhotoChange =
@@ -85,7 +86,7 @@ export function MistakeEntryDialog({
         <div className="grid gap-3">
           <label className="text-[11px] font-bold text-slate-600">
             Ders
-            <select
+            <ChoiceSelect
               className={FIELD}
               value={draft.subjectId ?? ""}
               onChange={e => set({ subjectId: e.target.value || null })}
@@ -96,7 +97,7 @@ export function MistakeEntryDialog({
                   {subject.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="text-[11px] font-bold text-slate-600">
             Konu

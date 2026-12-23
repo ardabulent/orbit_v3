@@ -27,6 +27,7 @@ import {
   type NetImportMapping,
   type NetImportStudent,
 } from "@/education/netImport";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const SELECT =
   "h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500";
@@ -152,7 +153,7 @@ export function NetImportDialog({
     onChange: (value: number | null) => void,
     label: string
   ) => (
-    <select
+    <ChoiceSelect
       aria-label={label}
       className={SELECT}
       value={value ?? ""}
@@ -164,7 +165,7 @@ export function NetImportDialog({
           {option.text}
         </option>
       ))}
-    </select>
+    </ChoiceSelect>
   );
 
   return (
@@ -227,7 +228,7 @@ export function NetImportDialog({
               {loaded.sheets.length > 1 ? (
                 <label className="block text-[11px] font-bold text-slate-600">
                   Sayfa
-                  <select
+                  <ChoiceSelect
                     className={`${SELECT} mt-1`}
                     value={loaded.sheetIndex}
                     onChange={e => chooseSheet(Number(e.target.value))}
@@ -237,12 +238,12 @@ export function NetImportDialog({
                         {sheet.name}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceSelect>
                 </label>
               ) : null}
               <label className="block text-[11px] font-bold text-slate-600">
                 Başlık satırı
-                <select
+                <ChoiceSelect
                   className={`${SELECT} mt-1`}
                   value={mapping.headerRow}
                   onChange={e =>
@@ -258,7 +259,7 @@ export function NetImportDialog({
                       {row.filter(Boolean).slice(0, 4).join(" · ")}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
               <label className="block text-[11px] font-bold text-slate-600">
                 Öğrenci numarası

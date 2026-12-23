@@ -11,6 +11,7 @@ import {
   targetFromHistory,
   type AttendanceTarget,
 } from "./attendanceSheet";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /** Geçmiş listesinin kapsadığı gün sayısı. */
 const HISTORY_DAYS = 30;
@@ -67,7 +68,7 @@ export function AttendanceHistory({
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <label className="grid gap-1 text-[11px] font-bold text-slate-500">
             Sınıf
-            <select
+            <ChoiceSelect
               value={otherClassId}
               onChange={e => {
                 setOtherClassId(e.target.value);
@@ -80,7 +81,7 @@ export function AttendanceHistory({
                   {c.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="grid gap-1 text-[11px] font-bold text-slate-500">
             Tarih
@@ -97,7 +98,7 @@ export function AttendanceHistory({
           </label>
           <label className="grid gap-1 text-[11px] font-bold text-slate-500">
             Ders
-            <select
+            <ChoiceSelect
               value={selectedEntry?.id ?? ""}
               onChange={e => setOtherEntryId(e.target.value)}
               disabled={otherLessons.length === 0}
@@ -112,7 +113,7 @@ export function AttendanceHistory({
                   </option>
                 ))
               )}
-            </select>
+            </ChoiceSelect>
           </label>
           <button
             type="button"
@@ -137,7 +138,7 @@ export function AttendanceHistory({
           </h3>
           <label className="flex items-center gap-2 text-[11px] font-bold text-slate-500">
             Sınıf
-            <select
+            <ChoiceSelect
               value={classId}
               onChange={e => setClassId(e.target.value)}
               className={SELECT}
@@ -148,7 +149,7 @@ export function AttendanceHistory({
                   {c.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
         </div>
 

@@ -35,6 +35,7 @@ import { roleMeta } from "../roleMeta";
 import { educationKeys, useSubjects } from "@/education/educationQueries";
 import { setTeacherSubjects } from "@/education/teacherSubjectService";
 import { TeacherSubjectPicker } from "./TeacherSubjectPicker";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Buradan yalnız öğretmen hesabı açılır (karar 2026-09-28).
@@ -337,7 +338,7 @@ export function MemberCreateDialog({
               label="Rol"
               hint='Öğrenci ve veli hesapları Öğrenciler sekmesindeki "Yeni öğrenci" ile, kayıtla birlikte açılır.'
             >
-              <select
+              <ChoiceSelect
                 id="member-role"
                 value={role}
                 onChange={event =>
@@ -350,10 +351,10 @@ export function MemberCreateDialog({
                     {roleMeta[memberRole].label}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </FormField>
             <FormField label="Şube">
-              <select
+              <ChoiceSelect
                 id="member-branch"
                 value={effectiveBranchKey}
                 onChange={event => setSelectedBranchKey(event.target.value)}
@@ -369,7 +370,7 @@ export function MemberCreateDialog({
                     {branch.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
               {branchLoading ? (
                 <div
                   role="status"

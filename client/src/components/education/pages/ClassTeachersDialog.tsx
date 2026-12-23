@@ -38,6 +38,7 @@ import type { ClassGroup } from "../types";
 import { eligibleTeachers } from "./teacherEligibility";
 import { TeacherOptionGroups } from "./TeacherOptionGroups";
 import { BranchAssignPanel } from "./BranchAssignPanel";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export type ClassTeachersDialogProps = {
   open: boolean;
@@ -251,7 +252,7 @@ export function ClassTeachersDialog({
                   >
                     Ders
                   </label>
-                  <select
+                  <ChoiceSelect
                     id="assign-subject"
                     value={selectedSubjectId}
                     onChange={e => chooseSubject(e.target.value)}
@@ -264,7 +265,7 @@ export function ClassTeachersDialog({
                         {s.name}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceSelect>
                 </div>
                 <div className="space-y-1">
                   <label
@@ -273,7 +274,7 @@ export function ClassTeachersDialog({
                   >
                     Öğretmen
                   </label>
-                  <select
+                  <ChoiceSelect
                     id="assign-teacher"
                     value={selectedMembershipId}
                     onChange={e => setSelectedMembershipId(e.target.value)}
@@ -285,7 +286,7 @@ export function ClassTeachersDialog({
                       members={eligibleMembers}
                       preferredIds={branchIds}
                     />
-                  </select>
+                  </ChoiceSelect>
                   {selectedSubjectId && branchIds.length === 0 ? (
                     <p className="text-[11px] text-slate-500">
                       Bu dersin branşında öğretmen yok; listeden seçebilirsiniz.

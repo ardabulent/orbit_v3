@@ -12,6 +12,7 @@ import {
   STUDENT_FILTERS,
   type StudentFilter,
 } from "./studentFilters";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Öğrenci listesi: arama, hızlı süzgeçler, sınıf seçimi ve tablo.
@@ -119,7 +120,7 @@ export function StudentsTable({
               className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50/50 pl-9 pr-3 text-[12px] outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-50"
             />
           </div>
-          <select
+          <ChoiceSelect
             value={classFilter}
             onChange={event => setClassFilter(event.target.value)}
             aria-label="Sınıfa göre süz"
@@ -131,7 +132,7 @@ export function StudentsTable({
                 {name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </div>
         {filters.length > 1 ? (
           <div

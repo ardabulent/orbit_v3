@@ -40,6 +40,7 @@ import {
 } from "@/education/opticalImport";
 import { NetImportSkipped } from "./NetImportSkipped";
 import { OpticalTemplateWizard } from "./OpticalTemplateWizard";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const SELECT =
   "h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500";
@@ -294,7 +295,7 @@ export function OpticalImportDialog({
           <div className="space-y-4">
             <label className="block text-[11px] font-bold text-slate-600">
               Form şablonu
-              <select
+              <ChoiceSelect
                 className={`${SELECT} mt-1`}
                 value={selected?.id ?? ""}
                 onChange={e => {
@@ -309,7 +310,7 @@ export function OpticalImportDialog({
                     {t.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
 
             {!loaded ? (
@@ -367,7 +368,7 @@ export function OpticalImportDialog({
                           {section.questionCount} soru
                         </span>
                       </span>
-                      <select
+                      <ChoiceSelect
                         aria-label={`${section.name} hangi derse yazılsın`}
                         className={SELECT}
                         value={map[index] ?? ""}
@@ -383,7 +384,7 @@ export function OpticalImportDialog({
                             {exam.name} ({exam.questionCount} soru)
                           </option>
                         ))}
-                      </select>
+                      </ChoiceSelect>
                     </div>
                   ))}
                 </div>

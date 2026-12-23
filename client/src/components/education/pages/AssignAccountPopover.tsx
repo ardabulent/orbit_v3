@@ -7,6 +7,7 @@ import {
 import type { OrganizationMember } from "@/organization/memberService";
 import type { AccountRecordKind } from "@/education/accountForRecord";
 import { requestOpenAccount } from "./openAccountRequest";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Öğrenci ya da veli KAYDINA giriş HESABI atar — iki yol (ana plan 1.7):
@@ -136,7 +137,7 @@ export function AssignAccountPopover({
                 {canOpenAccount ? "ya da " : ""}henüz hiçbir {text.listNoun}{" "}
                 atanmamış bir hesabı seçin:
               </p>
-              <select
+              <ChoiceSelect
                 value={selectedMembershipId}
                 onChange={e => setSelectedMembershipId(e.target.value)}
                 disabled={linking}
@@ -149,7 +150,7 @@ export function AssignAccountPopover({
                     {m.loginNumber ? `(${m.loginNumber})` : ""}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
               {linkError ? (
                 <p className="text-[11px] font-semibold text-rose-600">
                   {linkError}

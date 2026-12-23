@@ -1,5 +1,6 @@
 import { UserRound } from "lucide-react";
 import { useGuardianChild } from "./guardianChildState";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Üst çubuktaki çocuk seçici (2026-10-02). Yalnız birden çok çocuğu olan
@@ -19,7 +20,7 @@ export function ChildSwitcher({
       <label className="flex items-center gap-2 border-b border-slate-200/80 bg-white/80 px-4 py-2 text-[11px] font-bold text-slate-500 sm:px-6">
         <UserRound className="h-3.5 w-3.5" />
         Öğrenci
-        <select
+        <ChoiceSelect
           value={child.id}
           onChange={e => select(e.target.value)}
           aria-label="Takip edilen öğrenci"
@@ -30,7 +31,7 @@ export function ChildSwitcher({
               {candidate.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
     );
   }
