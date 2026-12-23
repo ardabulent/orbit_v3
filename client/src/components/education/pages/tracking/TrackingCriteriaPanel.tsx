@@ -8,6 +8,7 @@ import {
   type LimitsByMetric,
   type MetricKey,
 } from "@/education/tracking/trackingMetrics";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const inputClass =
   "h-9 w-24 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-semibold text-slate-700";
@@ -100,7 +101,7 @@ export function TrackingCriteriaPanel({
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-[11px] font-bold text-slate-500">
           Neye göre
-          <select
+          <ChoiceSelect
             value={criterion}
             onChange={e => onCriterionChange(e.target.value as Criterion)}
             className={selectClass}
@@ -111,13 +112,13 @@ export function TrackingCriteriaPanel({
                 {TRACKING_METRICS[key].label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         {metric?.needsSubject ||
         (criterion === "overall" && subjects.length > 0) ? (
           <label className="grid gap-1 text-[11px] font-bold text-slate-500">
             Ders
-            <select
+            <ChoiceSelect
               value={subjectId ?? ""}
               onChange={e => onSubjectChange(e.target.value || undefined)}
               className={selectClass}
@@ -130,7 +131,7 @@ export function TrackingCriteriaPanel({
                   {s.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
         ) : null}
         {metric ? (

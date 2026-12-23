@@ -36,6 +36,7 @@ import {
   TASK_PRIORITY_META,
   TASK_STATUS_META,
 } from "./taskBoardMeta";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const statusOptions: DayPlanTaskStatus[] = [
   "Planla",
@@ -113,7 +114,7 @@ export function DayPlanTaskCard({
           </span>
         </div>
         {setTasks ? (
-          <select
+          <ChoiceSelect
             value={task.status}
             onChange={event => {
               const nextStatus = event.target.value as DayPlanTaskStatus;
@@ -130,7 +131,7 @@ export function DayPlanTaskCard({
                 {status}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         ) : null}
       </div>
     );
@@ -305,7 +306,7 @@ export function DayPlanTaskCard({
         </div>
 
         {/* Sütun elle seçilir (C-10, MoneyFlow mantığı). */}
-        <select
+        <ChoiceSelect
           value={task.status}
           disabled={loading}
           aria-label="Görevin sütunu"
@@ -319,7 +320,7 @@ export function DayPlanTaskCard({
               {TASK_STATUS_META[status].label}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </div>
 
       {/* Arşivleme (Kaldırma) Onay Diyalogu — window.confirm kullanılmaz (#290) */}

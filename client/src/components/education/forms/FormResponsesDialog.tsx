@@ -21,6 +21,7 @@ import { formatTrDate, orbitLocalDate } from "@/education/trDate";
 import { downloadCsv } from "@/organization/accountListService";
 import { ConvertResponsePanel } from "./ConvertResponsePanel";
 import { RatingSummaryPanel } from "./RatingSummaryPanel";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Bir formun yanıtları (U5a): başvuru kodu, tarih, durum (Alındı /
@@ -114,7 +115,7 @@ export function FormResponsesDialog({
                       {dateOf(row.createdAt)}
                     </span>
                   </p>
-                  <select
+                  <ChoiceSelect
                     value={row.status}
                     aria-label={`${row.code} durumu`}
                     onChange={event =>
@@ -134,7 +135,7 @@ export function FormResponsesDialog({
                         {RESPONSE_STATUS_LABEL[status]}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceSelect>
                 </div>
                 <dl className="mt-2 grid gap-x-4 gap-y-1 text-[12px] sm:grid-cols-2">
                   {form.fields.map(field =>

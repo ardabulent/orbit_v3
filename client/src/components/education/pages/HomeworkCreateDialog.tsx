@@ -42,6 +42,7 @@ import { classes as demoClasses } from "../educationData";
 import type { Homework, ClassGroup } from "../types";
 import { useWritableClasses } from "../teachingScopeContext";
 import { useSubmissionKey } from "@/lib/submissionKey";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export type HomeworkCreateDialogProps = {
   open: boolean;
@@ -350,7 +351,7 @@ export function HomeworkCreateDialog({
                       : undefined
                 }
               >
-                <select
+                <ChoiceSelect
                   id="hw-class"
                   value={classId}
                   onChange={event => setClassId(event.target.value)}
@@ -383,10 +384,10 @@ export function HomeworkCreateDialog({
                       </option>
                     ))
                   )}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField label="Ders">
-                <select
+                <ChoiceSelect
                   id="hw-subject"
                   value={subjectId}
                   onChange={event => setSubjectId(event.target.value)}
@@ -399,7 +400,7 @@ export function HomeworkCreateDialog({
                       {item.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
             </div>
           </FormStep>

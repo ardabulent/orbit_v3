@@ -17,6 +17,7 @@ import type {
   Guardian,
   StudentGuardianLink,
 } from "@/education/guardianService";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export type StudentDetailProps = {
   student: Student;
@@ -104,7 +105,7 @@ export function LinkGuardianPopover({
             </p>
           ) : (
             <div className="space-y-2">
-              <select
+              <ChoiceSelect
                 value={selectedGuardianId}
                 onChange={e => setSelectedGuardianId(e.target.value)}
                 disabled={linking}
@@ -116,7 +117,7 @@ export function LinkGuardianPopover({
                     {g.fullName}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
               {linkError ? (
                 <p className="text-[11px] font-semibold text-rose-600">
                   {linkError}

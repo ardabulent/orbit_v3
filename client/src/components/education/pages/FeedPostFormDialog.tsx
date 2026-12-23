@@ -30,6 +30,7 @@ import {
 import type { Role } from "../types";
 import { useWritableClasses } from "../teachingScopeContext";
 import { useSubmissionKey } from "@/lib/submissionKey";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export type FeedPostFormDialogProps = {
   open: boolean;
@@ -205,7 +206,7 @@ export function FeedPostFormDialog({
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Duyuru hedefi">
-                <select
+                <ChoiceSelect
                   id="feed-target"
                   value={classId}
                   onChange={e => setClassId(e.target.value)}
@@ -220,10 +221,10 @@ export function FeedPostFormDialog({
                       {cls.name} Sınıfı
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField label="Kimler görsün">
-                <select
+                <ChoiceSelect
                   id="feed-audience"
                   value={audience}
                   onChange={e => setAudience(e.target.value as FeedAudience)}
@@ -237,10 +238,10 @@ export function FeedPostFormDialog({
                       </option>
                     )
                   )}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField label="Duyuru türü">
-                <select
+                <ChoiceSelect
                   id="feed-kind"
                   value={kind}
                   onChange={e => setKind(e.target.value as FeedKind)}
@@ -252,7 +253,7 @@ export function FeedPostFormDialog({
                       {FEED_KIND_LABELS[value]}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField
                 label={

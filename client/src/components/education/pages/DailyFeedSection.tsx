@@ -24,6 +24,7 @@ import {
   type FeedKind,
 } from "@/education/feedService";
 import { formatTrDate } from "@/education/trDate";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /** Duyuru türü rozet rengi (2026-09-30). */
 const FEED_KIND_TONES: Record<
@@ -143,7 +144,7 @@ export function DailyFeedSection({
           >
             Kapsam:
           </label>
-          <select
+          <ChoiceSelect
             id="class-filter"
             value={selectedClassId}
             onChange={e => setSelectedClassId(e.target.value)}
@@ -156,7 +157,7 @@ export function DailyFeedSection({
                 {cls.name} Sınıfı
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </div>
 
         {/* Yalnızca Admin için Arşiv Filtresi */}

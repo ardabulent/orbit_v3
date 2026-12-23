@@ -35,6 +35,7 @@ import { TrackingList } from "./TrackingList";
 import { TrackingStudentProfile } from "./TrackingStudentProfile";
 import { useSubviewHistory } from "../../subviewHistory";
 import { useTrackingPrefsSync } from "./useTrackingPrefsSync";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /** Derleme anında belli olan demo bayrağı (bkz. `ReportsPage`). */
 const DEMO_BUILD =
@@ -242,7 +243,7 @@ export function TrackingTab({
           {mode === "class" ? (
             <label className="grid gap-1 text-[11px] font-bold text-slate-500">
               Sınıf
-              <select
+              <ChoiceSelect
                 value={classId ?? ""}
                 onChange={e => {
                   setClassId(e.target.value || undefined);
@@ -256,7 +257,7 @@ export function TrackingTab({
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
           ) : (
             <div className="relative grid gap-1 text-[11px] font-bold text-slate-500">

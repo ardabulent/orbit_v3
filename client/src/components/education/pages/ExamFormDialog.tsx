@@ -41,6 +41,7 @@ import {
 import { isNetExam } from "@/education/examScoring";
 import { useWritableClasses } from "../teachingScopeContext";
 import { useSubmissionKey } from "@/lib/submissionKey";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export type ExamFormDialogProps = {
   open: boolean;
@@ -317,7 +318,7 @@ export function ExamFormDialog({
                   : undefined
               }
             >
-              <select
+              <ChoiceSelect
                 id="exam-class"
                 value={scope}
                 onChange={e => setScope(e.target.value)}
@@ -348,7 +349,7 @@ export function ExamFormDialog({
                       : null}
                   </optgroup>
                 ) : null}
-              </select>
+              </ChoiceSelect>
             </FormField>
             {isAdmin ? (
               <BranchLoader
@@ -382,7 +383,7 @@ export function ExamFormDialog({
                     : undefined
                 }
               >
-                <select
+                <ChoiceSelect
                   id="exam-scoring"
                   value={scoring}
                   onChange={e => setScoring(e.target.value as ScoringChoice)}
@@ -394,7 +395,7 @@ export function ExamFormDialog({
                       {option.label}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
             </div>
             {isNet ? (

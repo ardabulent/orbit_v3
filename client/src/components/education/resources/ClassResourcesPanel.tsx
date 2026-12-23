@@ -17,6 +17,7 @@ import {
 import { formatTrDate, orbitLocalDate } from "@/education/trDate";
 import { ResourcePlayerDialog } from "./ResourcePlayerDialog";
 import { openClassFileInNewTab } from "./openClassFile";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Sınıfın "Kaynaklar" bölümü (U4a, 2026-12-07) — sınıf detayında, öğretmen
@@ -262,7 +263,7 @@ export function ClassResourcesPanel({ classId }: { classId: string }) {
             <span className="mb-1 block text-[11px] font-bold text-slate-600">
               Ders (isteğe bağlı)
             </span>
-            <select
+            <ChoiceSelect
               value={subjectId}
               onChange={event => setSubjectId(event.target.value)}
               className="h-9 w-full rounded-md border border-input bg-background px-2 text-[12px]"
@@ -273,7 +274,7 @@ export function ClassResourcesPanel({ classId }: { classId: string }) {
                   {subject.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           {mode === "link" ? (
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-900">

@@ -14,6 +14,7 @@ import {
 } from "@/communication/questionService";
 import { EmptyBox, ErrorBox, LoadingText } from "./QuestionStates";
 import { shortDate } from "./questionDate";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const ROLE_TEXT = {
   student: "Öğrenci",
@@ -194,7 +195,7 @@ function RecipientSetting() {
       <span className="mb-1.5 block text-[12px] font-bold text-slate-700">
         Kurum sorularını kim cevaplar?
       </span>
-      <select
+      <ChoiceSelect
         value={query.data.recipientMembershipId ?? ""}
         disabled={saving}
         onChange={event => void change(event.target.value)}
@@ -205,7 +206,7 @@ function RecipientSetting() {
             {admin.name}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
       <span className="mt-1 block text-[11px] text-slate-500">
         Cevaplanmamış kurum soruları seçilen yöneticiye geçer.
       </span>

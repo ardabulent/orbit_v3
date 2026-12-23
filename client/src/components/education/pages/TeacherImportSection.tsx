@@ -22,6 +22,7 @@ import { turkishNameKey } from "@/education/turkishSearch";
 import { downloadCsv } from "@/organization/accountListService";
 import { toTurkishCsv } from "@/lib/turkishCsv";
 import { PendingTeachersPanel } from "./PendingTeachersPanel";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Öğretmenleri toplu ekle (K1b, 2026-12-07). Ayarlar → Veri içe aktarma'da
@@ -366,7 +367,7 @@ function PreviewStep({
                   <span className="min-w-0 font-semibold text-slate-800">
                     {name}
                   </span>
-                  <select
+                  <ChoiceSelect
                     aria-label={`${name} için karar`}
                     value={decisions[k] ?? "create"}
                     onChange={event =>
@@ -391,7 +392,7 @@ function PreviewStep({
                           {s.name} dersine eşle
                         </option>
                       ))}
-                  </select>
+                  </ChoiceSelect>
                 </li>
               );
             })}

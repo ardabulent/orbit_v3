@@ -17,6 +17,7 @@ import {
   submitPublicForm,
   type PublicForm,
 } from "@/education/publicFormService";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Girişsiz form sayfası (U5a, 2026-12-07): `/form?k=<anahtar>`. Kurumun
@@ -51,7 +52,7 @@ function FieldInput({
   }
   if (field.type === "choice") {
     return (
-      <select
+      <ChoiceSelect
         id={id}
         value={value}
         onChange={event => onChange(event.target.value)}
@@ -63,7 +64,7 @@ function FieldInput({
             {option}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     );
   }
   if (field.type === "rating") {

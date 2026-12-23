@@ -16,6 +16,7 @@ import { useSettingsBranches } from "@/settings/settingsQueries";
 import { createStudent, updateStudent } from "@/education/studentService";
 import { educationKeys } from "@/education/educationQueries";
 import type { Student } from "../types";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export type StudentFormDialogProps = {
   open: boolean;
@@ -226,7 +227,7 @@ export function StudentFormDialog({
             <Label htmlFor="student-branch">
               Şube <span className="text-rose-500">*</span>
             </Label>
-            <select
+            <ChoiceSelect
               id="student-branch"
               value={effectiveBranchId}
               onChange={event => setSelectedBranchId(event.target.value)}
@@ -241,7 +242,7 @@ export function StudentFormDialog({
                   {branch.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
             {branchLoading ? (
               <div
                 role="status"

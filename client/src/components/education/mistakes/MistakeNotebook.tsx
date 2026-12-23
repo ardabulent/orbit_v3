@@ -28,6 +28,7 @@ import { MistakeSuggestions } from "./MistakeSuggestions";
 import { suggestionLabel } from "./mistakeLabels";
 import { MistakeNotebookPrint } from "./MistakeNotebookPrint";
 import { useSubmissionKey } from "@/lib/submissionKey";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 type Editing =
   | { kind: "new"; draft: MistakeDraft; sourceLabel?: string }
@@ -244,7 +245,7 @@ export function MistakeNotebook({
               </button>
             ))}
           </div>
-          <select
+          <ChoiceSelect
             aria-label="Derse göre süz"
             className={SELECT}
             value={subjectFilter}
@@ -258,9 +259,9 @@ export function MistakeNotebook({
                   {s.name}
                 </option>
               ))}
-          </select>
+          </ChoiceSelect>
           {topics.length > 0 ? (
-            <select
+            <ChoiceSelect
               aria-label="Konuya göre süz"
               className={SELECT}
               value={topicFilter}
@@ -272,7 +273,7 @@ export function MistakeNotebook({
                   {topic}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           ) : null}
         </div>
         <div className="flex gap-2">

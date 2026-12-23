@@ -38,6 +38,7 @@ import { eligibleTeachers } from "./teacherEligibility";
 import { TeacherOptionGroups } from "./TeacherOptionGroups";
 import { ScheduleFormWarnings } from "../availability/ScheduleFormWarnings";
 import { useScheduleFormWarnings } from "../availability/useScheduleFormWarnings";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export type ScheduleEntryFormDialogProps = {
   open: boolean;
@@ -290,7 +291,7 @@ export function ScheduleEntryFormDialog({
                   : undefined
               }
             >
-              <select
+              <ChoiceSelect
                 id="schedule-class"
                 value={classId}
                 onChange={e => setClassId(e.target.value)}
@@ -303,11 +304,11 @@ export function ScheduleEntryFormDialog({
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </FormField>
             <div className="grid gap-4 sm:grid-cols-3">
               <FormField label="Gün">
-                <select
+                <ChoiceSelect
                   id="schedule-day"
                   value={day}
                   onChange={e => setDay(e.target.value as WeekDay)}
@@ -319,7 +320,7 @@ export function ScheduleEntryFormDialog({
                       {d}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField label="Başlangıç">
                 <Input
@@ -383,7 +384,7 @@ export function ScheduleEntryFormDialog({
             </div>
             {subjectMode === "subject" ? (
               <FormField label="Ders">
-                <select
+                <ChoiceSelect
                   id="schedule-subject"
                   value={subjectId}
                   onChange={e => setSubjectId(e.target.value)}
@@ -396,7 +397,7 @@ export function ScheduleEntryFormDialog({
                       {s.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
             ) : (
               <FormField label="Başlık">
@@ -420,7 +421,7 @@ export function ScheduleEntryFormDialog({
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Öğretmen">
-                <select
+                <ChoiceSelect
                   id="schedule-teacher"
                   value={membershipId}
                   onChange={e => setMembershipId(e.target.value)}
@@ -429,7 +430,7 @@ export function ScheduleEntryFormDialog({
                 >
                   <option value="">Öğretmensiz</option>
                   <TeacherOptionGroups members={eligibleMembers} />
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField
                 label="Derslik"
@@ -439,7 +440,7 @@ export function ScheduleEntryFormDialog({
                     : undefined
                 }
               >
-                <select
+                <ChoiceSelect
                   id="schedule-room"
                   value={roomId}
                   onChange={e => setRoomId(e.target.value)}
@@ -454,7 +455,7 @@ export function ScheduleEntryFormDialog({
                       {r.archivedAt ? " (kapatılmış)" : ""}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
             </div>
           </FormStep>

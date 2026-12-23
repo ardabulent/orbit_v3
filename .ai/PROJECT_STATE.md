@@ -120,6 +120,8 @@ client/src/
 │   ├── educationAccess.ts  # Rol bazlı yetki matrisi (RBAC)
 │   ├── educationAccess.test.ts # Vitest yetki testleri
 │   ├── OrbitMark.tsx       # Logo / Marka bileşeni
+│   ├── ChoiceSelect.tsx    # Seçim kutusu: telefonda alttan açılan liste, bilgisayarda <select> (2026-12-23)
+│   ├── choiceOptions.ts    # Seçim kutusunun seçeneklerini <option> çocuklarından okur
 │   └── ErrorBoundary.tsx   # React Hata Yakalayıcı
 ├── auth/                   # Kimlik katmanı — servis modülleri, bileşen değil
 │   ├── AuthProvider.tsx    # Oturum, şifre kurtarma ayrıştırması, demo kimliği

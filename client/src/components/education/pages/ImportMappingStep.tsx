@@ -8,6 +8,7 @@ import {
   type ImportMapping,
   type ImportTable,
 } from "@/education/importMapping";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const SELECT =
   "h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500";
@@ -80,7 +81,7 @@ export function ImportMappingStep({
 
       <label className="grid max-w-xs gap-1 text-[11px] font-bold text-slate-600">
         Başlıklar hangi satırda?
-        <select
+        <ChoiceSelect
           value={headerRow}
           onChange={e => onHeaderRowChange(Number(e.target.value))}
           className={SELECT}
@@ -92,7 +93,7 @@ export function ImportMappingStep({
                 "(boş)"}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
 
       <div className="overflow-hidden rounded-xl border border-slate-200">
@@ -123,7 +124,7 @@ export function ImportMappingStep({
                     ) : null}
                   </td>
                   <td className="px-3 py-2 align-top">
-                    <select
+                    <ChoiceSelect
                       aria-label={`${field.label} sütunu`}
                       value={index ?? ""}
                       onChange={e => setField(field.key, e.target.value)}
@@ -135,7 +136,7 @@ export function ImportMappingStep({
                           {column.label}
                         </option>
                       ))}
-                    </select>
+                    </ChoiceSelect>
                   </td>
                   <td className="px-3 py-2 align-top text-slate-600">
                     {index === null ? "—" : sample[index] || "(boş)"}

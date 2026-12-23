@@ -16,6 +16,7 @@ import {
 import { formatTrDate, orbitLocalDate } from "@/education/trDate";
 import { FormEditorDialog, type FormDraft } from "./FormEditorDialog";
 import { FormResponsesDialog } from "./FormResponsesDialog";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Kayıt ve Ödemeler → Formlar (U5a, 2026-12-07; yalnız yönetici). Şablondan
@@ -87,7 +88,7 @@ export function FormsTab() {
           <span className="mb-1 block text-[11px] font-bold text-slate-600">
             Şablon
           </span>
-          <select
+          <ChoiceSelect
             value={template}
             onChange={event => setTemplate(event.target.value as FormTemplate)}
             className="h-9 w-full rounded-md border border-input bg-background px-2 text-[13px]"
@@ -97,7 +98,7 @@ export function FormsTab() {
                 {TEMPLATE_LABEL[t]}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <button
           type="button"

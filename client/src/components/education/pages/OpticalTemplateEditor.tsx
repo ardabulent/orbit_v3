@@ -12,6 +12,7 @@ import {
   type OpticalTemplate,
 } from "@/education/opticalDat";
 import { OpticalLinePreview } from "./OpticalLinePreview";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Optik okuyucu form şablonu düzenleyicisi (4.20, 2026-12-02).
@@ -194,7 +195,7 @@ export function OpticalTemplateEditor({
           <Label className="text-[10px] font-extrabold uppercase tracking-[.06em] text-slate-400">
             Hazır başlangıç
           </Label>
-          <select
+          <ChoiceSelect
             className="mt-1.5 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-[13px]"
             defaultValue=""
             onChange={event => {
@@ -211,7 +212,7 @@ export function OpticalTemplateEditor({
                 {exam.label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <p className="mt-0.5 text-[10px] text-slate-400">
             Dersleri ve soru sayılarını doldurur; sütunlar yaygın düzene
             göredir, önizlemeye bakıp düzeltin.

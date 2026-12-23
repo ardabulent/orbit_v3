@@ -23,6 +23,7 @@ import {
 } from "@/education/topicRanges";
 import { educationKeys } from "@/education/queries/educationKeys";
 import { formatTrDate } from "@/education/trDate";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Konu dağılımı penceresi (konu bazlı başarı KB1, 2026-12-12).
@@ -197,7 +198,7 @@ export function ExamTopicsDialog({
                 <span className="text-[11px] font-bold text-slate-600">
                   Ders
                 </span>
-                <select
+                <ChoiceSelect
                   value={section.id}
                   onChange={event => setSectionId(event.target.value)}
                   className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-[13px]"
@@ -214,7 +215,7 @@ export function ExamTopicsDialog({
                       </option>
                     );
                   })}
-                </select>
+                </ChoiceSelect>
               </label>
               {booklets.length > 1 ? (
                 <div
@@ -297,7 +298,7 @@ export function ExamTopicsDialog({
                 <span className="text-[11px] font-bold text-slate-600">
                   Başka denemeden kopyala
                 </span>
-                <select
+                <ChoiceSelect
                   value=""
                   onChange={event => {
                     const source = sources.data[Number(event.target.value)];
@@ -315,7 +316,7 @@ export function ExamTopicsDialog({
                       {source.booklet ? ` · ${source.booklet} kitapçığı` : ""}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </label>
             ) : null}
 

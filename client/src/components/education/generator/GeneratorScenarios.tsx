@@ -27,6 +27,7 @@ import { Badge, ErrorState } from "../shared";
 import { GeneratorApplyDialog } from "./GeneratorApplyDialog";
 import { LastGeneratorRun } from "./LastGeneratorRun";
 import type { ScheduleItem } from "../types";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const DAY_NAMES = [
   "Pazartesi",
@@ -396,7 +397,7 @@ export function GeneratorScenarios({
           <div>
             <label className="flex flex-wrap items-center gap-2 text-[12px] font-bold text-slate-700">
               Önizlenen sınıf
-              <select
+              <ChoiceSelect
                 value={previewClass}
                 onChange={e => setPreviewClass(e.target.value)}
                 className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-[12px] font-semibold text-slate-800"
@@ -408,7 +409,7 @@ export function GeneratorScenarios({
                       {option.className}
                     </option>
                   ))}
-              </select>
+              </ChoiceSelect>
             </label>
             {/* Ana program sayfasıyla aynı: geniş ekranda tablo, telefonda gün listesi. */}
             <div className="mt-3 hidden md:block">

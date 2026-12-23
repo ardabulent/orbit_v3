@@ -4,6 +4,7 @@ import {
   turkishNameKey,
   type ClassMap,
 } from "@/education/importNormalize";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const SELECT =
   "h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500";
@@ -69,7 +70,7 @@ export function ImportOptionsPanel({
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <label className="grid gap-1 text-[11px] font-bold text-slate-600">
               Hangi sayfalar?
-              <select
+              <ChoiceSelect
                 value={sheetChoice}
                 onChange={e =>
                   onSheetChoice(
@@ -84,7 +85,7 @@ export function ImportOptionsPanel({
                     Yalnız “{name}”
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="flex items-center gap-2 self-end pb-2 text-[12px] text-slate-700">
               <input
@@ -134,7 +135,7 @@ export function ImportOptionsPanel({
                         {value}
                       </td>
                       <td className="px-3 py-2">
-                        <select
+                        <ChoiceSelect
                           aria-label={`${value} sınıfının ORBIT karşılığı`}
                           value={
                             chosen === undefined
@@ -164,7 +165,7 @@ export function ImportOptionsPanel({
                             + Yeni sınıf olarak aç: {value}
                           </option>
                           <option value={NO_CLASS}>— Sınıfsız aktar —</option>
-                        </select>
+                        </ChoiceSelect>
                       </td>
                     </tr>
                   );
