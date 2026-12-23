@@ -5,7 +5,6 @@ import {
   Plus,
   Trash2,
   TriangleAlert,
-  UploadCloud,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +33,7 @@ import {
 } from "@/education/opticalTap";
 import { FIELD_LEGEND, SECTION_COLORS } from "./opticalFieldColors";
 import { OpticalTapLine } from "./OpticalTapLine";
+import { FileDropZone } from "@/components/FileDropZone";
 
 /**
  * Optik okuyucu sihirbazı (2026-12-23). Kurum sahibi: "optik form şablonu
@@ -207,18 +207,12 @@ export function OpticalTemplateWizard({
           nerede durduğunu dosyanın kendisinden çıkarırız; sizden sütun numarası
           istemeyiz. Dosya yalnız bu tarayıcıda okunur, kaydedilmez.
         </p>
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-6 py-8 text-center hover:border-slate-300">
-          <UploadCloud className="h-7 w-7 text-slate-400" aria-hidden />
-          <span className="text-[13px] font-bold text-slate-700">
-            Dosya seç
-          </span>
-          <input
-            type="file"
-            accept=".dat,.txt,text/plain"
-            className="sr-only"
-            onChange={e => void readFile(e.target.files?.[0])}
-          />
-        </label>
+        <FileDropZone
+          accept=".dat,.txt,text/plain"
+          title="Dosya seçin"
+          hint=".dat ya da .txt"
+          onFiles={files => void readFile(files[0])}
+        />
         {readError ? (
           <p role="alert" className="text-[12px] font-bold text-rose-600">
             {readError}

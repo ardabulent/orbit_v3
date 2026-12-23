@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Download, UploadCloud } from "lucide-react";
+import { CheckCircle2, Download } from "lucide-react";
 import { useAuth } from "@/auth/useAuth";
 import { isDemoMode, isDemoSite } from "@/auth/runtime";
 import { readImportTable } from "@/education/importFile";
@@ -23,6 +23,7 @@ import { downloadCsv } from "@/organization/accountListService";
 import { toTurkishCsv } from "@/lib/turkishCsv";
 import { PendingTeachersPanel } from "./PendingTeachersPanel";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { FileDropZone } from "@/components/FileDropZone";
 
 /**
  * Öğretmenleri toplu ekle (K1b, 2026-12-07). Ayarlar → Veri içe aktarma'da
@@ -77,7 +78,6 @@ export function TeacherImportSection() {
     [subjectsQuery.data]
   );
   const [step, setStep] = useState<Step>({ kind: "idle" });
-  const fileInput = useRef<HTMLInputElement>(null);
 
   const downloadTemplate = () =>
     downloadCsv(
@@ -232,29 +232,14 @@ export function TeacherImportSection() {
           {organizationId ? (
             <PendingTeachersPanel organizationId={organizationId} />
           ) : null}
-          <input
-            ref={fileInput}
-            type="file"
+          <FileDropZone
             accept=".xlsx,.csv,text/csv"
-            className="hidden"
-            onChange={event => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file) void readFile(file);
-            }}
-          />
-          <button
-            type="button"
             disabled={isDemoSite || !organizationId}
-            title={isDemoSite ? "Demo sitesinde hesap açılmaz" : undefined}
-            onClick={() => fileInput.current?.click()}
-            className="flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 px-4 py-6 text-slate-600 transition hover:border-blue-300 hover:bg-blue-50/40 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <UploadCloud className="h-6 w-6 text-blue-600" aria-hidden />
-            <span className="text-[13px] font-bold">
-              Öğretmen listesini seçin
-            </span>
-          </button>
+            tooltip={isDemoSite ? "Demo sitesinde hesap açılmaz" : undefined}
+            title="Öğretmen listesini seçin"
+            hint=".xlsx ya da .csv · şablondaki sütunlarla"
+            onFiles={files => void readFile(files[0])}
+          />
           {step.problem ? (
             <p
               role="alert"

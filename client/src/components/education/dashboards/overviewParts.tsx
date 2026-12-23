@@ -20,6 +20,7 @@ import {
 import { Badge, CardSkeleton, EmptyState, ErrorState } from "../shared";
 import type { Section } from "../types";
 import type { StudentFilter } from "../pages/studentFilters";
+import { sectionTitle } from "../navigation";
 
 /**
  * Genel Bakış ekranlarının ortak parçaları.
@@ -165,7 +166,7 @@ export function AttentionPanel({
               </span>
             </span>
             <span className="hidden text-[10px] font-bold text-amber-800 sm:inline">
-              {item.target}
+              {sectionTitle(item.target)}
             </span>
             <ChevronRight className="h-4 w-4 text-amber-400" />
           </button>
@@ -210,7 +211,9 @@ export function QuickActions({
             <span className="text-[12px] font-bold text-slate-800">
               {action.label}
             </span>
-            <span className="text-[10px] text-slate-500">{action.target}</span>
+            <span className="text-[10px] text-slate-500">
+              {sectionTitle(action.target)}
+            </span>
           </button>
         ))}
       </div>
