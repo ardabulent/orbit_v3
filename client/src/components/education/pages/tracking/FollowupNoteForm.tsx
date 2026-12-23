@@ -9,6 +9,7 @@ import {
 } from "@/education/followupNoteService";
 import { getOrbitToday } from "@/education/trDate";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { DateField } from "@/components/DateField";
 
 const fieldClass =
   "h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-semibold text-slate-700";
@@ -76,8 +77,7 @@ export function FollowupNoteForm({
         </label>
         <label className="grid gap-1 text-[11px] font-bold text-slate-500">
           Tarih
-          <input
-            type="date"
+          <DateField
             value={occurredOn}
             max={today}
             onChange={e => setOccurredOn(e.target.value)}

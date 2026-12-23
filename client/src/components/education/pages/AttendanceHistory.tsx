@@ -12,6 +12,7 @@ import {
   type AttendanceTarget,
 } from "./attendanceSheet";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { DateField } from "@/components/DateField";
 
 /** Geçmiş listesinin kapsadığı gün sayısı. */
 const HISTORY_DAYS = 30;
@@ -85,8 +86,7 @@ export function AttendanceHistory({
           </label>
           <label className="grid gap-1 text-[11px] font-bold text-slate-500">
             Tarih
-            <input
-              type="date"
+            <DateField
               value={otherDate}
               max={today}
               onChange={e => {

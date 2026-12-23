@@ -12,6 +12,7 @@ import { FORM_INPUT, FormField, PRIMARY_BUTTON } from "../FormLayout";
 import { Badge, CardSkeleton, ErrorState } from "../shared";
 import { useTeacherUnavailability } from "./useTeacherUnavailability";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { TimeField } from "@/components/TimeField";
 
 /**
  * Bir öğretmenin "uygun değilim" aralıkları (U2): liste, kaldırma ve ekleme.
@@ -158,16 +159,14 @@ export function AvailabilityEditor({
             </ChoiceSelect>
           </FormField>
           <FormField label="Başlangıç">
-            <input
-              type="time"
+            <TimeField
               value={startsAt}
               onChange={e => setStartsAt(e.target.value)}
               className={FORM_INPUT}
             />
           </FormField>
           <FormField label="Bitiş">
-            <input
-              type="time"
+            <TimeField
               value={endsAt}
               onChange={e => setEndsAt(e.target.value)}
               className={FORM_INPUT}

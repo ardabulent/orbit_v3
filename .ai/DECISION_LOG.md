@@ -249,6 +249,7 @@
 - İletişim sekmesi ekranda "Duyurular" adını taşır; iç anahtar değişmez. Teslim günü olan görev takvimde görünür
 - Takip seçimi hesaba bağlanır; kişi yalnız kendi satırını görür, iz bırakmaz
 - Telefonda seçim kutusu uygulamanın kendi listesini açar; bilgisayarda tarayıcının kutusu kalır
+- Telefonda tarih ve saat uygulamanın kendi seçicisiyle seçilir; seçiciler ekranın ortasında açılır
 
 ---
 
@@ -6876,3 +6877,31 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _Kutunun üstüne görünmez düğme koymak._ Kutu sarılmak zorunda kalırdı; `flex-1`, `w-full` gibi yerleşim sınıfları bozulurdu.
 
 **Sırada:** tarih/saat seçici ve fotoğraf/dosya ekleme (aynı planın 2. ve 3. PR'ları).
+
+**Sonradan düzeltme (2026-12-23):** liste artık alttan değil, ekranın ortasında açılıyor (kurum sahibi: _"alttan açılır yapmak yerine sekmeleri ortada pop up gibi göstersek olur mu diğer yerlerde yaptığımız gibi"_). Bkz. sonraki kayıt.
+
+---
+
+### Karar: Telefonda tarih ve saat uygulamanın kendi seçicisiyle seçilir; seçiciler ekranın ortasında açılır
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (üç PR'lık telefon seçici planı için _"uygun"_; ortada açılma için _"alttan açılır yapmak yerine sekmeleri ortada pop up gibi göstersek olur mu diğer yerlerde yaptığımız gibi"_)
+
+**Bağlam:** 17 dosyada 26 tarih/saat alanı vardı. Telefonda bunları da işletim sistemi çiziyor; seçim kutusundaki sorunun aynısı.
+
+**Karar:**
+
+- `DateField` ve `TimeField` (`client/src/components/`), `ChoiceSelect` ile aynı yöntem: bilgisayarda düz `<input type="date|time">`; telefonda aynı görünümde düğme ve uygulamanın kendi penceresi. Gerçek alan gizli kalır, seçilen değer ona yazılıp gerçek olay atılır; çağıranın kodu değişmez.
+- Tarih: pazartesiden başlayan ay takvimi, Türkçe ay ve gün adları, bugün işaretli, "Bugün" düğmesi, zorunlu değilse "Temizle". `min`/`max` dışındaki günler basılamaz.
+- Saat: 24 saat düğmesi ve 5'er dakika (alanın `step`'i varsa ona göre); kayıtlı dakika adıma uymuyorsa o da listede kalır, açıp kapatınca değer değişmez. "Tamam" ile yazılır.
+- Ortak `Input` bileşeni `type="date"` / `"time"` alınca kendiliğinden bu bileşenlere geçer; 13 alan böyle kapsandı, gelecekte eklenecekler de kapsanır. Diğer 13 alan doğrudan çevrildi.
+- Üç seçicinin penceresi tek dosyada (`picker/PickerDialog.tsx`) ve uygulamanın öteki pencereleri gibi **ekranın ortasında** açılır. İlk sürüm (#747) alttan açılıyordu.
+- Yeni bağımlılık yok (zaten kurulu `date-fns` ve Radix Dialog).
+
+**Reddedilen:**
+
+- _Takvim paketi eklemek (ör. react-day-picker)._ Yeni bağımlılık; ihtiyaç bir ay ızgarası kadar küçük.
+- _Saat için kaydırmalı tekerlek._ Dokunmatikte kaydırma hassas; düğme ızgarası tek dokunuşla seçiliyor.
+
+**Sırada:** fotoğraf/dosya ekleme (planın 3. PR'ı).

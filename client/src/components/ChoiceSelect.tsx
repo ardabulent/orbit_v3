@@ -4,17 +4,18 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type ComponentPropsWithoutRef,
   type ForwardedRef,
 } from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import { Check, ChevronDown, Search } from "lucide-react";
 import {
   collectChoiceOptions,
   matchesChoiceSearch,
   type ChoiceOption,
 } from "./choiceOptions";
+import { PickerDialog } from "./picker/PickerDialog";
+import { labelTextOf, writeNativeValue } from "./picker/nativeField";
+import { useCompactPicker } from "./picker/useCompactPicker";
 
 /**
  * Seçim kutusu (2026-12-23, kurum sahibi: "mobilde seçim yapılan yerlerde
@@ -22,8 +23,8 @@ import {
  *
  * Bilgisayarda düz `<select>`: tarayıcının listesi orada sorun değil, uçtan
  * uca testler de onu kullanır. Telefonda (dar ekran ya da dokunmatik)
- * kutunun yerinde aynı sınıfları taşıyan bir düğme çizilir ve alttan
- * uygulamanın kendi listesi açılır; telefonun kendi seçicisi hiç açılmaz.
+ * kutunun yerinde aynı sınıfları taşıyan bir düğme çizilir ve ekranın
+ * ortasında uygulamanın kendi listesi açılır; telefonun kendi seçicisi hiç açılmaz.
  *
  * Gerçek `<select>` telefonda da DOM'da kalır (gizli): seçim ona yazılır ve
  * gerçek bir `change` olayı atılır, böylece çağıran tarafın `onChange`'i
@@ -31,50 +32,11 @@ import {
  * adı değişti.
  */
 
-const COMPACT_QUERY = "(max-width: 639px), (pointer: coarse)";
-
-// `matchMedia` olmayan ortamda (eski tarayıcı, test ortamı) düz kutu kalır:
-// bilinmeyen durumda bugünkü davranış korunur.
-function compactQuery(): MediaQueryList | null {
-  return typeof window !== "undefined" &&
-    typeof window.matchMedia === "function"
-    ? window.matchMedia(COMPACT_QUERY)
-    : null;
-}
-
-function subscribeCompact(onChange: () => void) {
-  const query = compactQuery();
-  query?.addEventListener("change", onChange);
-  return () => query?.removeEventListener("change", onChange);
-}
-
-function useCompactPicker(): boolean {
-  return useSyncExternalStore(
-    subscribeCompact,
-    () => compactQuery()?.matches ?? false,
-    () => false
-  );
-}
-
-/**
- * Listenin başlığı için kutunun etiketi: `for` ile bağlı ya da kutuyu saran
- * `<label>`. Saran etiketin içindeki düğme ve kutu metni çıkarılır.
- */
-function labelTextOf(trigger: HTMLButtonElement): string | undefined {
-  const label = trigger.labels?.[0];
-  if (!label) return undefined;
-  const copy = label.cloneNode(true) as HTMLElement;
-  copy
-    .querySelectorAll("button, select, input, textarea")
-    .forEach(node => node.remove());
-  return copy.textContent?.replace(/\s+/g, " ").trim() || undefined;
-}
-
 /** Aramayı göstermek için en az seçenek sayısı. */
 const SEARCH_FROM = 10;
 
 type ChoiceSelectProps = ComponentPropsWithoutRef<"select"> & {
-  /** Alttan açılan listenin başlığı; yoksa bağlı `<label>` ya da `aria-label`. */
+  /** Açılan listenin başlığı; yoksa bağlı `<label>` ya da `aria-label`. */
   sheetTitle?: string;
 };
 
@@ -168,14 +130,7 @@ function CompactChoice({
     setOpen(false);
     const element = nativeRef.current;
     if (!element || option.value === current) return;
-    // Gerçek kutuya yazılır ve gerçek olay atılır: React `onChange`'i bu
-    // olayla, `event.target.value` yeni değerken çağırır.
-    const setter = Object.getOwnPropertyDescriptor(
-      HTMLSelectElement.prototype,
-      "value"
-    )?.set;
-    setter?.call(element, option.value);
-    element.dispatchEvent(new Event("change", { bubbles: true }));
+    writeNativeValue(element, option.value);
     if (value === undefined) setUncontrolled(option.value);
   };
 
@@ -215,85 +170,63 @@ function CompactChoice({
       >
         {children}
       </select>
-      <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-slate-900/40" />
-          <DialogPrimitive.Content
-            aria-describedby={undefined}
-            // Telefonda klavye kendiliğinden açılmasın; odak listede kalır.
-            onOpenAutoFocus={event => event.preventDefault()}
-            className="fixed inset-x-0 bottom-0 z-[60] flex max-h-[75dvh] flex-col rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none"
-          >
-            <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-slate-200" />
-            <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-3">
-              <DialogPrimitive.Title className="truncate text-[15px] font-extrabold text-slate-900">
-                {title}
-              </DialogPrimitive.Title>
-              <DialogPrimitive.Close
-                aria-label="Kapat"
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </DialogPrimitive.Close>
-            </div>
-            {options.length > SEARCH_FROM ? (
-              <div className="mx-4 mb-2 flex h-11 shrink-0 items-center gap-2 rounded-xl border border-slate-200 px-3 text-slate-400 focus-within:border-blue-500">
-                <Search className="h-4 w-4 shrink-0" aria-hidden />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={event => setQuery(event.target.value)}
-                  placeholder="Ara"
-                  aria-label="Seçeneklerde ara"
-                  className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-slate-800 outline-none"
-                />
+      <PickerDialog open={open} onOpenChange={setOpen} title={title}>
+        {options.length > SEARCH_FROM ? (
+          <div className="mx-4 mb-2 flex h-11 shrink-0 items-center gap-2 rounded-xl border border-slate-200 px-3 text-slate-400 focus-within:border-blue-500">
+            <Search className="h-4 w-4 shrink-0" aria-hidden />
+            <input
+              type="search"
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+              placeholder="Ara"
+              aria-label="Seçeneklerde ara"
+              className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-slate-800 outline-none"
+            />
+          </div>
+        ) : null}
+        <div
+          role="listbox"
+          aria-label={title}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3"
+        >
+          {visible.length === 0 ? (
+            <p className="px-3 py-6 text-center text-[13px] text-slate-400">
+              Eşleşen seçenek yok.
+            </p>
+          ) : null}
+          {rows.map(({ option, heading }, index) => {
+            const isSelected = option.value === current;
+            return (
+              <div key={`${option.group ?? ""}-${option.value}-${index}`}>
+                {heading ? (
+                  <p className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                    {heading}
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  disabled={option.disabled}
+                  onClick={() => choose(option)}
+                  className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] transition active:scale-[.99] disabled:opacity-40 ${
+                    isSelected
+                      ? "bg-blue-50 font-bold text-blue-700"
+                      : "text-slate-800 hover:bg-slate-50"
+                  }`}
+                >
+                  <span className="min-w-0 break-words">
+                    {option.label || "—"}
+                  </span>
+                  {isSelected ? (
+                    <Check className="h-4 w-4 shrink-0" aria-hidden />
+                  ) : null}
+                </button>
               </div>
-            ) : null}
-            <div
-              role="listbox"
-              aria-label={title}
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3"
-            >
-              {visible.length === 0 ? (
-                <p className="px-3 py-6 text-center text-[13px] text-slate-400">
-                  Eşleşen seçenek yok.
-                </p>
-              ) : null}
-              {rows.map(({ option, heading }, index) => {
-                const isSelected = option.value === current;
-                return (
-                  <div key={`${option.group ?? ""}-${option.value}-${index}`}>
-                    {heading ? (
-                      <p className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-                        {heading}
-                      </p>
-                    ) : null}
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      disabled={option.disabled}
-                      onClick={() => choose(option)}
-                      className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] transition active:scale-[.99] disabled:opacity-40 ${
-                        isSelected
-                          ? "bg-blue-50 font-bold text-blue-700"
-                          : "text-slate-800 hover:bg-slate-50"
-                      }`}
-                    >
-                      <span className="min-w-0 break-words">
-                        {option.label || "—"}
-                      </span>
-                      {isSelected ? (
-                        <Check className="h-4 w-4 shrink-0" aria-hidden />
-                      ) : null}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
+            );
+          })}
+        </div>
+      </PickerDialog>
     </>
   );
 }

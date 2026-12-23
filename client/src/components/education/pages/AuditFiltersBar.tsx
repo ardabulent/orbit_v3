@@ -6,6 +6,7 @@ import {
   type AuditFilters,
 } from "@/audit/auditService";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { DateField } from "@/components/DateField";
 
 const SELECT =
   "h-9 min-w-40 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-semibold text-slate-700";
@@ -83,8 +84,7 @@ export function AuditFiltersBar({
       </label>
       <label className="grid gap-1 text-[11px] font-bold text-slate-500">
         Başlangıç
-        <input
-          type="date"
+        <DateField
           value={filters.from ?? ""}
           max={filters.to ?? undefined}
           onChange={e => onChange({ ...filters, from: e.target.value || null })}
@@ -93,8 +93,7 @@ export function AuditFiltersBar({
       </label>
       <label className="grid gap-1 text-[11px] font-bold text-slate-500">
         Bitiş
-        <input
-          type="date"
+        <DateField
           value={filters.to ?? ""}
           min={filters.from ?? undefined}
           onChange={e => onChange({ ...filters, to: e.target.value || null })}
