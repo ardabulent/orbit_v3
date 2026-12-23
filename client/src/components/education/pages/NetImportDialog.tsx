@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { FileSpreadsheet, UploadCloud } from "lucide-react";
+import { FileSpreadsheet } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +28,7 @@ import {
   type NetImportStudent,
 } from "@/education/netImport";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { FileDropZone } from "@/components/FileDropZone";
 
 const SELECT =
   "h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500";
@@ -182,22 +183,15 @@ export function NetImportDialog({
         </DialogHeader>
 
         {!loaded ? (
-          <label className="mt-2 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-6 py-10 text-center hover:border-slate-300">
-            <UploadCloud className="h-7 w-7 text-slate-400" aria-hidden />
-            <span className="text-[13px] font-bold text-slate-700">
-              {reading ? "Dosya okunuyor…" : "Dosya seçin"}
-            </span>
-            <span className="text-[11px] text-slate-500">
-              .xlsx en çok 300 KB · .csv en çok 1 MB
-            </span>
-            <input
-              type="file"
+          <div className="mt-2">
+            <FileDropZone
               accept=".xlsx,.csv,.txt"
-              className="sr-only"
               disabled={reading}
-              onChange={e => void handleFile(e.target.files?.[0])}
+              title={reading ? "Dosya okunuyor…" : "Dosya seçin"}
+              hint=".xlsx en çok 300 KB · .csv en çok 1 MB"
+              onFiles={files => void handleFile(files[0])}
             />
-          </label>
+          </div>
         ) : null}
         {readError ? (
           <p role="alert" className="text-[12px] font-bold text-red-700">

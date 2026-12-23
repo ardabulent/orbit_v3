@@ -250,6 +250,7 @@
 - Takip seçimi hesaba bağlanır; kişi yalnız kendi satırını görür, iz bırakmaz
 - Telefonda seçim kutusu uygulamanın kendi listesini açar; bilgisayarda tarayıcının kutusu kalır
 - Telefonda tarih ve saat uygulamanın kendi seçicisiyle seçilir; seçiciler ekranın ortasında açılır
+- Dosya alanları tek görünümde; yanlış defterinde telefonda "Fotoğraf çek" ve "Galeriden seç"
 
 ---
 
@@ -6905,3 +6906,27 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _Saat için kaydırmalı tekerlek._ Dokunmatikte kaydırma hassas; düğme ızgarası tek dokunuşla seçiliyor.
 
 **Sırada:** fotoğraf/dosya ekleme (planın 3. PR'ı).
+
+---
+
+### Karar: Dosya alanları tek görünümde; yanlış defterinde telefonda "Fotoğraf çek" ve "Galeriden seç"
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (_"hatta içeri fotoğraf aktarmada da öyle"_; üç PR'lık plan için _"uygun"_)
+
+**Bağlam:** Dokuz dosya alanı üç ayrı görünümdeydi: kesik çizgili alan, küçük düğme ve tarayıcının çıplak "Dosya seç" kutusu (sınıf kaynakları). Yanlış defterindeki alan `capture="environment"` taşıyordu; telefonda doğrudan kamerayı açtığı için galerideki bir fotoğraf seçilemiyordu.
+
+**Karar:**
+
+- Ortak `FileDropZone` (`client/src/components/`): kesik çizgili alan, simge, başlık, kısa açıklama; seçilen dosyanın adı alanda yazar. Dokunulunca işletim sisteminin dosya penceresi açılır. Bilgisayarda sürükleyip bırakmak da çalışır; "ya da sürükleyin" yalnız orada yazar.
+- Bırakılan dosya alanın `accept` listesine vurulur (`picker/fileAccept.ts`), çünkü sürükle-bırakta tarayıcı türü denetlemez. Uymayan dosya alınmaz ve alanda söylenir. Boyut ve içerik denetimi çağıranda kalır.
+- Yanlış defteri `PhotoPicker` kullanır. Telefonda iki düğme var: "Fotoğraf çek" (kamera) ve "Galeriden seç". Bilgisayarda aynı ortak alan. Önizleme üstte, seçici altta tam genişlikte; telefonda yan yana sığmıyordu.
+- İşletim sisteminin dosya/kamera penceresi tarayıcının elindedir, biçimlendirilemez. Değişen, o pencereyi açan alanın görünümüdür.
+- Aynı PR'da: ana sayfa kısayol kartları sekme adını görünen adla yazar (`sectionTitle`). Öğrenci kartında "İletişim" kalmıştı (#745'te kaçmış).
+
+**Reddedilen:**
+
+- _Dosya alanında sürükle-bırakı hiç açmamak._ Bilgisayarda Excel/.dat dosyasını pencereye bırakmak, alışılmış ve kısa bir yol.
+
+**Sırada:** Yapay Zekâ sekmesi.

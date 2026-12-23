@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ScanLine, UploadCloud } from "lucide-react";
+import { ScanLine } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -41,6 +41,7 @@ import {
 import { NetImportSkipped } from "./NetImportSkipped";
 import { OpticalTemplateWizard } from "./OpticalTemplateWizard";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { FileDropZone } from "@/components/FileDropZone";
 
 const SELECT =
   "h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500";
@@ -314,18 +315,12 @@ export function OpticalImportDialog({
             </label>
 
             {!loaded ? (
-              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-6 py-8 text-center hover:border-slate-300">
-                <UploadCloud className="h-7 w-7 text-slate-400" aria-hidden />
-                <span className="text-[13px] font-bold text-slate-700">
-                  .dat ya da .txt dosyasını seçin
-                </span>
-                <input
-                  type="file"
-                  accept=".dat,.txt,text/plain"
-                  className="sr-only"
-                  onChange={e => void handleFile(e.target.files?.[0])}
-                />
-              </label>
+              <FileDropZone
+                accept=".dat,.txt,text/plain"
+                title=".dat ya da .txt dosyasını seçin"
+                hint="Optik okuyucunun ürettiği sonuç dosyası"
+                onFiles={files => void handleFile(files[0])}
+              />
             ) : (
               <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2 text-[12px] text-slate-700">
                 <ScanLine

@@ -123,6 +123,8 @@ client/src/
 │   ├── ChoiceSelect.tsx    # Seçim kutusu: telefonda ortada açılan liste, bilgisayarda <select> (2026-12-23)
 │   ├── DateField.tsx       # Tarih alanı: telefonda kendi ay takvimi, bilgisayarda <input type="date">
 │   ├── TimeField.tsx       # Saat alanı: telefonda saat/dakika düğmeleri, bilgisayarda <input type="time">
+│   ├── FileDropZone.tsx    # Dosya alanı: tek görünüm, bilgisayarda sürükle-bırak, türe göre süzme
+│   ├── PhotoPicker.tsx     # Fotoğraf: telefonda "Fotoğraf çek" + "Galeriden seç", bilgisayarda FileDropZone
 │   ├── picker/             # Üç seçicinin ortak parçaları: pencere, telefon kontrolü, gerçek alana yazma, tarih/saat hesapları
 │   ├── choiceOptions.ts    # Seçim kutusunun seçeneklerini <option> çocuklarından okur
 │   └── ErrorBoundary.tsx   # React Hata Yakalayıcı
