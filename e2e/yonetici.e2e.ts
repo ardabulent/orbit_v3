@@ -30,7 +30,7 @@ test("4 · kurum geneline duyuru paylaşılır, öğrenci görür", async ({
 }) => {
   const baslik = `Test duyurusu ${ek()}`;
   await paneliAc(page, "yonetici");
-  await sekmeyeGit(page, "İletişim");
+  await sekmeyeGit(page, "Duyurular");
 
   await page.getByRole("button", { name: "Duyuru Paylaş" }).click();
   const pencere = page.getByRole("dialog", { name: "Yeni Duyuru Paylaş" });
@@ -41,7 +41,7 @@ test("4 · kurum geneline duyuru paylaşılır, öğrenci görür", async ({
   await expect(page.getByRole("main").getByText(baslik)).toBeVisible();
 
   const ogrenci = await rolSayfasi(browser, nobetci, "ogrenci");
-  await sekmeyeGit(ogrenci, "İletişim");
+  await sekmeyeGit(ogrenci, "Duyurular");
   await expect(ogrenci.getByRole("main").getByText(baslik)).toBeVisible();
 });
 

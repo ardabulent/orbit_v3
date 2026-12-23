@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { TaskItem } from "@/education/dayPlanService";
 import type { DayPlanEvent, DayPlanTask } from "../types";
 import {
   buildMonthDisplayEvents,
@@ -137,5 +138,50 @@ describe("buildMonthDisplayEvents — sınavlar (C-07)", () => {
       isExam: true,
     });
     expect(exams[0].rawEvent).toBeUndefined();
+  });
+});
+
+describe("buildMonthDisplayEvents — görevler takvimde (2026-12-23)", () => {
+  const gorev = (id: string, fields: Partial<TaskItem> = {}): TaskItem => ({
+    id,
+    organizationId: "org",
+    ownerMembershipId: "uye",
+    title: `Görev ${id}`,
+    detail: null,
+    dueOn: "2026-12-15",
+    dueTime: null,
+    status: "planned",
+    priority: "normal",
+    label: null,
+    estimatedMinutes: null,
+    completedAt: null,
+    archivedAt: null,
+    createdAt: "2026-12-01T00:00:00Z",
+    updatedAt: "2026-12-01T00:00:00Z",
+    ...fields,
+  });
+
+  it("teslim günü olan görev o güne düşer; saatsiz, arşivli ve ay dışı olan düşmez", () => {
+    const events = buildMonthDisplayEvents(
+      new Date(2026, 11, 1),
+      [],
+      [],
+      [],
+      [],
+      [
+        gorev("a"),
+        gorev("b", { dueTime: "14:30" }),
+        gorev("c", { dueOn: null }),
+        gorev("d", { archivedAt: "2026-12-10T00:00:00Z" }),
+        gorev("e", { dueOn: "2027-03-01" }),
+        gorev("f", { status: "done" }),
+      ]
+    );
+    const gorevler = events.filter(e => e.rawTask);
+    expect(gorevler.map(e => e.id)).toEqual(["task-a", "task-b", "task-f"]);
+    expect(gorevler.every(e => e.date === "2026-12-15")).toBe(true);
+    expect(gorevler.find(e => e.id === "task-b")?.startTime).toBe("14:30");
+    expect(gorevler.find(e => e.id === "task-a")?.startTime).toBe("");
+    expect(gorevler.find(e => e.id === "task-f")?.subtitle).toBe("Tamamlandı");
   });
 });

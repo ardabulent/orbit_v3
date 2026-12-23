@@ -9,7 +9,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns";
-import type { CalendarEventItem } from "@/education/dayPlanService";
+import type { CalendarEventItem, TaskItem } from "@/education/dayPlanService";
 import { orbitLocalDate } from "@/education/trDate";
 import { dateToIsoWeekDay } from "@/education/weekDays";
 import type {
@@ -31,8 +31,10 @@ export type DayPlanDisplayEvent = {
   isLesson: boolean;
   /** Sınav günü (salt okunur; Sınavlar sekmesinden gelir). */
   isExam?: boolean;
-  /** Tarihli duyuru (salt okunur; İletişim'den gelir, 2026-09-30). */
+  /** Tarihli duyuru (salt okunur; Duyurular'dan gelir, 2026-09-30). */
   noticeKind?: FeedKind;
+  /** Teslim günü olan görev (Yapılacaklar'dan, 2026-12-23). */
+  rawTask?: TaskItem;
   rawEvent?: CalendarEventItem;
   rawLesson?: ScheduleItem;
   mode?: DayPlanAppointmentMode;
@@ -98,7 +100,8 @@ export function buildMonthDisplayEvents(
   personalEvents: CalendarEventItem[],
   schedule: ScheduleItem[],
   exams: CalendarExam[] = [],
-  notices: CalendarNotice[] = []
+  notices: CalendarNotice[] = [],
+  tasks: TaskItem[] = []
 ): DayPlanDisplayEvent[] {
   const days = getMonthGridDays(month);
   const result: DayPlanDisplayEvent[] = [];
@@ -131,6 +134,23 @@ export function buildMonthDisplayEvents(
       subtitle: notice.className,
       isLesson: false,
       noticeKind: notice.kind,
+    });
+  }
+
+  // Teslim günü olan görevler (kurum sahibi 2026-12-23: "Yapılacaklar
+  // takvimde görünsün"). Saat yazıldıysa o saatte, yoksa günün başında.
+  // Arşivlenen görev görünmez; tamamlanan görünür ama işaretlenir.
+  for (const task of tasks) {
+    if (!task.dueOn || task.archivedAt) continue;
+    if (!visibleDates.has(task.dueOn)) continue;
+    result.push({
+      id: `task-${task.id}`,
+      date: task.dueOn,
+      startTime: task.dueTime ?? "",
+      title: task.title,
+      subtitle: task.status === "done" ? "Tamamlandı" : null,
+      isLesson: false,
+      rawTask: task,
     });
   }
 

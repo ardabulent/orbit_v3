@@ -246,6 +246,7 @@
 - H1 prova ortamı kendi kurulum dosyamızla; panel işlerini bu kez ajan yapar
 - Son toplu aktarım geri alınabilir: siler, yalnız sonuncusu, 7 gün, veri girildiyse durur
 - Müşteri sunucusu boyutu: 8 çekirdek / 16 GB, giriş servisi 3 çekirdek ve havuz 30 (T6)
+- İletişim sekmesi ekranda "Duyurular" adını taşır; iç anahtar değişmez. Teslim günü olan görev takvimde görünür
 
 ---
 
@@ -6801,3 +6802,22 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _Giriş servisini 1,5 çekirdekte bırakmak._ 700 kişilik giriş fırtınasında ölçülü olarak düştü.
 - _Havuzu 10'da bırakmak._ Havuz 30 zaman aşımını üçte bir azalttı; maliyeti yalnız boşta birkaç bağlantı.
 - _Sınırı tamamen kaldırmak için şimdi daha büyük makine._ Gerçekte oturum açık kaldığı için herkes her sabah şifre girmez; ölçülen yığılma uç durum.
+
+### Karar: İletişim sekmesi ekranda "Duyurular" adını taşır; iç anahtar değişmez. Teslim günü olan görev takvimde görünür
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (_"iletişim sekmesinin adı duyurular olsun"_; sıra için _"merge edildi devam et"_)
+
+**Bağlam:** Sekmede yalnız duyurular var; sayfa başlığı zaten "Duyurular" diyordu, menü ise "İletişim". Ayrıca Yapılacaklar'da teslim günü verilen görevler Gün Planı takviminde hiç görünmüyordu; takvim yalnız kişisel etkinlik, ders programı, sınav ve tarihli duyuruyu topluyordu.
+
+**Karar:**
+
+- Menüde, telefondaki alt çubukta ve Ayarlar → Roller ve Erişim tablosunda sekmenin adı **"Duyurular"**. Ad tek yerden gelir: `navigation.ts` → `sectionTitle`.
+- Sekmenin **iç anahtarı "İletişim" olarak kalır.** Anahtar veritabanındaki bildirim satırlarında (tıklayınca açılacak sekme, dört göç), son açılan sekme belleğinde ve erişim listelerinde saklanıyor; değiştirmek eski bildirimlerin hiçbir yere gitmemesi demekti.
+- Teslim günü olan görev takvimde o güne düşer: saati yazıldıysa o saatte, yoksa günün başında; "Görev" rozeti ve kalem düğmesi (Yapılacaklar'daki formu açar). Tamamlanan görev üstü çizili görünür, arşivlenen görünmez.
+
+**Reddedilen:**
+
+- _Anahtarı da "Duyurular" yapmak._ Göç gerektirir (eski bildirimler, saklı sekme), kullanıcıya görünen hiçbir fark yaratmaz.
+- _Görevi takvimden kaldırma/tamamlama düğmeleri._ Bu işler Yapılacaklar'da; takvim yalnız günü gösterir, iki yerden yönetim karışıklık getirir.
