@@ -63,16 +63,18 @@ const CEKIMLER = [
       { ad: "yonetici-odemeler", sekme: "Kayıt ve Ödemeler" },
       { ad: "yonetici-raporlar", sekme: "Raporlar" },
       // Yapay zekâ kartları (GH4): kurum ve öğrenci profil analizi.
+      // 2026-12-23'ten beri Yapay Zekâ sekmesinde; öğrenci analizine
+      // Takip'teki bağlantıyla gidilir (öğrenci seçili açılır).
       {
         ad: "yz-kurum",
-        sekme: "Raporlar",
+        sekme: "Yapay Zekâ",
         odak: "Kurum profil analizi",
         kirp: 1,
       },
       {
         ad: "yz-ogrenci",
         sekme: "Raporlar",
-        sonra: ["Takip", "Esra Karaca"],
+        sonra: ["Takip", "Esra Karaca", "Bu öğrencinin yapay zekâ analizi"],
         odak: "Öğrenci profil analizi",
         kirp: 1,
       },

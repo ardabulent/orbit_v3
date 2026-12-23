@@ -12,6 +12,7 @@ import {
   PlayCircle,
   NotebookPen,
   School,
+  Sparkles,
   Settings,
   Users,
   WalletCards,
@@ -81,6 +82,12 @@ export const allNav: {
   {
     label: "İletişim",
     icon: MessageSquare,
+    group: "Ana çalışma alanı",
+  },
+  {
+    // 2026-12-23: menüde yalnız yapay zekâ açıkken görünür (`useAiInsightsEnabled`).
+    label: "Yapay Zekâ",
+    icon: Sparkles,
     group: "Ana çalışma alanı",
   },
   {

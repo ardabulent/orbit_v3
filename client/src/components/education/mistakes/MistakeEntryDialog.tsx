@@ -19,6 +19,7 @@ import { MistakePhotoThumb } from "./MistakePhotoThumb";
 import { PhotoPreview } from "./PhotoPreview";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
 import { PhotoPicker } from "@/components/PhotoPicker";
+import { useAiTab } from "../ai/aiTab";
 
 /** Kayıtla birlikte fotoğraf işi: yeni dosya, kaldırma ya da dokunma. */
 export type PhotoChange =
@@ -57,6 +58,7 @@ export function MistakeEntryDialog({
   onSave: (draft: MistakeDraft, photo: PhotoChange) => void;
   onClose: () => void;
 }) {
+  const ai = useAiTab();
   const [draft, setDraft] = useState<MistakeDraft>(initial);
   const [photo, setPhoto] = useState<PhotoChange>({ kind: "keep" });
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -128,6 +130,12 @@ export function MistakeEntryDialog({
           </label>
           <div className="text-[11px] font-bold text-slate-600">
             Sorunun fotoğrafı
+            {ai.visible && !preview && !showsExisting ? (
+              <span className="mt-0.5 block text-[11px] font-normal text-violet-700">
+                Soru görselini eklerseniz yapay zekâ benzer soruları daha
+                isabetli hazırlar.
+              </span>
+            ) : null}
             {/* Önizleme üstte, seçici altta tam genişlikte: telefonda iki
                 düğme önizlemenin yanına sığmıyordu (2026-12-23). */}
             <div className="mt-1 grid gap-2">

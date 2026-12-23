@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { AiInstitutionInsightCard } from "../ai/AiInstitutionInsightCard";
+import { AiTabLink } from "../ai/AiTabLink";
 import { isDemoMode } from "@/auth/runtime";
 import type { Criterion } from "@/education/tracking/trackingMetrics";
 import { formatTrWeekLabel, getOrbitToday } from "@/education/trDate";
@@ -175,9 +175,9 @@ export function ReportsPage({
             : "Akademik, devam ve operasyon görünümünü karar vermeyi kolaylaştıracak şekilde izleyin."
         }
       />
-      {/* 6.6 / YZ2: yapay zekâ kurum analizi (yalnız yönetici). */}
+      {/* 6.6 / YZ2: kurum analizi (yalnız yönetici) artık Yapay Zekâ sekmesinde. */}
       {!isTeacher && !activeDemo ? (
-        <AiInstitutionInsightCard className="mt-4" />
+        <AiTabLink className="mt-4" text="Kurum analizi" />
       ) : null}
       <div
         role="tablist"

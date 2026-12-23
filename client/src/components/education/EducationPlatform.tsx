@@ -98,6 +98,8 @@ import { ProfileCard } from "./profile/ProfileCard";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { useRecordActions } from "./useRecordActions";
 import { useEducationLists } from "./useEducationLists";
+import { AiPage } from "./ai/AiPage";
+import { AiTabContext, useAiInsightsEnabled } from "./ai/aiTab";
 import type {
   AttendanceState,
   ClassGroup,
@@ -199,8 +201,12 @@ export function EducationPlatform({
   const paymentAccess = paymentAccessFor(role, myDuties);
   const canManagePayments =
     paymentAccess === "admin" || paymentAccess === "manage";
-  const navItems = allNav.filter(item =>
-    availableEducationSections(role, myDuties).includes(item.label)
+  // Yapay Zekâ sekmesi yalnız kurumda açıkken (ya da demo tanıtımında) menüde.
+  const aiVisible = useAiInsightsEnabled(organizationId ?? "");
+  const navItems = allNav.filter(
+    item =>
+      availableEducationSections(role, myDuties).includes(item.label) &&
+      (item.label !== "Yapay Zekâ" || aiVisible)
   );
   // Y2 (2026-12-11): "tüm sınıflar" görevli öğretmen okutmadığı sınıfları da
   // görür; yazma düğmeleri yalnız okuttuğu kapsamda (`teachingScopeContext`).
@@ -417,6 +423,10 @@ export function EducationPlatform({
   const [studentFilterPreset, setStudentFilterPreset] =
     useState<StudentFilter | null>(null);
 
+  // Takip'teki "Yapay Zekâ sekmesinde aç" bağlantısı öğrenciyi seçili getirir.
+  const [aiFocusStudentId, setAiFocusStudentId] = useState<string | undefined>(
+    undefined
+  );
   const navigate = (section: Section) => {
     setStudentFilterPreset(null);
     if (shouldConfirmLeaving(active, section, isCurrentSectionDirty)) {
@@ -505,6 +515,15 @@ export function EducationPlatform({
       );
     if (active === "Yanlış Defteri") return <MistakeNotebookPage role={role} />;
     if (active === "Kaynaklar") return <StudentResourcesPage />;
+    if (active === "Yapay Zekâ")
+      return (
+        <AiPage
+          role={role}
+          students={activeStudents}
+          focusStudentId={aiFocusStudentId}
+          onNavigate={navigate}
+        />
+      );
     if (active === "Haftalık Rapor")
       return (
         <WeeklyReportPage
@@ -930,288 +949,298 @@ export function EducationPlatform({
   };
 
   return (
-    <TeachingScopeContext.Provider value={teachingScope}>
-      <GuardianChildContext.Provider value={guardianChild}>
-        <div className="min-h-screen bg-[#f6f8fc] dark:bg-[#0b1120] text-slate-900">
-          <div className="flex min-h-screen">
-            <EducationSidebar
-              role={role}
-              displayName={currentDisplayName}
-              navItems={navItems}
-              active={active}
-              mobileNav={mobileNav}
-              navCollapsed={navCollapsed}
-              onCloseMobileNav={() => setMobileNav(false)}
-              onToggleNavCollapsed={() => setNavCollapsed(value => !value)}
-              onOpenProfile={() => setProfileOpen(true)}
-              onNavigate={navigate}
-              canAccessPlatform={canAccessPlatform}
-              onLogout={requestLogout}
-            />
-            {/* `overflow-x-clip` (2026-10-15): geniş bir tablo içeriği taşırsa
+    <AiTabContext.Provider
+      value={{
+        visible: aiVisible,
+        open: studentId => {
+          setAiFocusStudentId(studentId);
+          navigate("Yapay Zekâ");
+        },
+      }}
+    >
+      <TeachingScopeContext.Provider value={teachingScope}>
+        <GuardianChildContext.Provider value={guardianChild}>
+          <div className="min-h-screen bg-[#f6f8fc] dark:bg-[#0b1120] text-slate-900">
+            <div className="flex min-h-screen">
+              <EducationSidebar
+                role={role}
+                displayName={currentDisplayName}
+                navItems={navItems}
+                active={active}
+                mobileNav={mobileNav}
+                navCollapsed={navCollapsed}
+                onCloseMobileNav={() => setMobileNav(false)}
+                onToggleNavCollapsed={() => setNavCollapsed(value => !value)}
+                onOpenProfile={() => setProfileOpen(true)}
+                onNavigate={navigate}
+                canAccessPlatform={canAccessPlatform}
+                onLogout={requestLogout}
+              />
+              {/* `overflow-x-clip` (2026-10-15): geniş bir tablo içeriği taşırsa
               bütün sayfa yana kaymaz — üst çubuk ve kenar çubuğu düğmesi
               yerinde kalır, tablo kendi kutusunda kayar. `hidden` değil
               `clip`: kaydırma kabı oluşturmaz, yapışkan üst çubuk çalışır. */}
-            <main className="min-w-0 flex-1 overflow-x-clip">
-              <ConnectionBanner channelStatus={organizationChannel.status} />
-              <EducationTopBar
-                role={role}
-                displayName={currentDisplayName}
-                organizationName={organizationName}
-                branchName={branchName}
-                onOpenMobileNav={() => setMobileNav(true)}
-                onNavigate={navigateFromNotification}
-                canSwitchRole={canSwitchRole}
-                onChangeRole={changeRole}
-                onOpenProfile={() => setProfileOpen(true)}
-              />
-              {/* Gelişmeler (4.11): okunmamış bildirim varsa oturumda bir kez. */}
-              {!isDemoMode ? (
-                <UpdatesDialog onNavigate={navigateFromNotification} />
-              ) : null}
-              {/* QR yoklama (U8): okutulan kodun sonucu, girişten sonra bir kez. */}
-              {!isDemoMode ? <QrCheckInDialog role={role} /> : null}
-              <div className="sm:hidden">
-                <ChildSwitcher variant="compact" />
-              </div>
-              <div
-                className={`mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 lg:pb-24 ${hasBottomNav ? "pb-40" : "pb-24"}`}
-              >
-                {/* Sekme değişince sınır sıfırlanır; çökme yalnız o sekmeyi kapatır. */}
-                <ErrorBoundary key={active} variant="section">
-                  <Suspense
-                    fallback={
-                      <div
-                        role="status"
-                        className="mx-auto mt-16 text-center text-[12px] font-semibold text-slate-400"
-                      >
-                        Yükleniyor…
-                      </div>
-                    }
-                  >
-                    {/* K2b: açık ORBIT kurulum erişimi yöneticilere her sayfada görünür. */}
-                    {!isDemoMode && role === "admin" ? (
-                      <SetupAccessBanner />
-                    ) : null}
-                    {renderPage()}
-                  </Suspense>
-                </ErrorBoundary>
-              </div>
-            </main>
-          </div>
-          {/* Maskot (U6): SSS; telefonda alt menünün üstünde. Sayfanın alt
-            boşluğu (pb-40 / pb-24) en alttaki içerik maskotun altında kalmasın diye. */}
-          <OrbitAssistant hasBottomNav={hasBottomNav} />
-          {hasBottomNav ? (
-            <BottomNav
-              role={role}
-              active={active}
-              available={navItems.map(item => item.label)}
-              onNavigate={navigate}
-              onOpenMenu={() => setMobileNav(true)}
-            />
-          ) : null}
-          {selectedClass ? (
-            <ClassDetail
-              cls={selectedClass}
-              role={role}
-              summary={summaryFor(classSummaries, selectedClass.id)}
-              lessons={activeSchedule.filter(
-                l => l.classId === selectedClass.id
-              )}
-              onClose={() => setSelectedClassId(null)}
-              onOpenStudent={studentId => {
-                const student = activeStudents.find(s => s.id === studentId);
-                if (!student) return;
-                setSelectedClassId(null);
-                setSelectedStudentSnapshot(student);
-              }}
-              onManageEnrollments={
-                !isDemoMode
-                  ? cls => {
-                      setClassForEnrollment(cls);
-                      setClassEnrollmentOpen(true);
-                    }
-                  : undefined
-              }
-              onManageTeachers={
-                !isDemoMode && role === "admin"
-                  ? cls => {
-                      setClassForTeachers(cls);
-                      setClassTeachersOpen(true);
-                    }
-                  : undefined
-              }
-              onEdit={
-                !isDemoMode
-                  ? cls => {
-                      setClassForEdit(cls);
-                      setClassFormOpen(true);
-                    }
-                  : undefined
-              }
-              onArchive={
-                !isDemoMode
-                  ? cls => {
-                      setSelectedClassId(null);
-                      void handleArchiveClass(cls);
-                    }
-                  : undefined
-              }
-            />
-          ) : null}
-          {selectedStudent ? (
-            <StudentDetail
-              student={selectedStudent}
-              onClose={() => setSelectedStudentSnapshot(null)}
-              role={role}
-              studentGuardians={
-                !isDemoMode ? (studentGuardiansQuery.data ?? []) : undefined
-              }
-              availableGuardians={
-                !isDemoMode
-                  ? (guardiansQuery.data?.rows ?? []).filter(
-                      g =>
-                        !(studentGuardiansQuery.data ?? []).some(
-                          link => link.guardianId === g.id
-                        )
-                    )
-                  : []
-              }
-              onLinkGuardian={
-                role === "admin" && !isDemoMode
-                  ? handleLinkGuardianToStudent
-                  : undefined
-              }
-              onUnlinkGuardian={
-                role === "admin" && !isDemoMode
-                  ? handleUnlinkGuardianFromStudent
-                  : undefined
-              }
-            />
-          ) : null}
-          {!isDemoMode && (
-            <>
-              <NewStudentDialog
-                open={newStudentOpen}
-                onOpenChange={setNewStudentOpen}
-                organizationId={organizationId}
-              />
-              <StudentFormDialog
-                open={studentFormOpen}
-                onOpenChange={setStudentFormOpen}
-                organizationId={organizationId}
-                student={studentForEdit}
-                onDone={() => setStudentForEdit(null)}
-              />
-              <GuardianFormDialog
-                open={guardianFormOpen}
-                onOpenChange={setGuardianFormOpen}
-                organizationId={organizationId}
-                guardian={guardianForEdit}
-                onDone={() => setGuardianForEdit(null)}
-              />
-              <ClassFormDialog
-                open={classFormOpen}
-                onOpenChange={setClassFormOpen}
-                organizationId={organizationId}
-                classData={classForEdit}
-                onDone={() => setClassForEdit(null)}
-              />
-              {classForEnrollment && (
-                <ClassEnrollmentDialog
-                  open={classEnrollmentOpen}
-                  onOpenChange={setClassEnrollmentOpen}
-                  organizationId={organizationId}
-                  classData={classForEnrollment}
-                />
-              )}
-              {classForTeachers && (
-                <ClassTeachersDialog
-                  open={classTeachersOpen}
-                  onOpenChange={setClassTeachersOpen}
-                  organizationId={organizationId}
-                  classData={classForTeachers}
-                />
-              )}
-              <PaymentPlanEditorDialog
-                open={paymentPlanFormOpen}
-                onOpenChange={setPaymentPlanFormOpen}
-                organizationId={organizationId}
-                students={
-                  // Y1: görevli öğretmen öğrencileri görev kapsamından seçer
-                  // (öğrenci tablosu ona açılmaz).
-                  role === "teacher"
-                    ? (paymentDutyStudents ?? [])
-                    : activeStudents.map(s => ({ id: s.id, name: s.name }))
-                }
-                plan={paymentPlanForEdit}
-                onDone={() => setPaymentPlanForEdit(null)}
-              />
-              {selectedPaymentPlan && (
-                <PaymentPlanDetailDialog
-                  open={paymentPlanDetailOpen}
-                  onOpenChange={setPaymentPlanDetailOpen}
-                  organizationId={organizationId}
+              <main className="min-w-0 flex-1 overflow-x-clip">
+                <ConnectionBanner channelStatus={organizationChannel.status} />
+                <EducationTopBar
                   role={role}
-                  canManage={canManagePayments}
-                  canArchive={paymentAccess === "admin"}
-                  plan={selectedPaymentPlan}
-                  onEditPlan={plan => {
-                    setPaymentPlanForEdit(plan);
-                    setPaymentPlanFormOpen(true);
-                  }}
-                  onPlanArchived={() => setSelectedPaymentPlan(null)}
+                  displayName={currentDisplayName}
+                  organizationName={organizationName}
+                  branchName={branchName}
+                  onOpenMobileNav={() => setMobileNav(true)}
+                  onNavigate={navigateFromNotification}
+                  canSwitchRole={canSwitchRole}
+                  onChangeRole={changeRole}
+                  onOpenProfile={() => setProfileOpen(true)}
                 />
-              )}
-            </>
-          )}
-          <ProfileCard
-            open={profileOpen}
-            onOpenChange={setProfileOpen}
-            role={role}
-            displayName={currentDisplayName}
-            organizationName={organizationName}
-            branchName={branchName}
-            organizationCode={identity?.membership?.organizationCode ?? null}
-            onOpenSettings={category => {
-              setProfileOpen(false);
-              setSettingsStart(prev => ({ category, n: prev.n + 1 }));
-              navigate("Ayarlar");
-            }}
-            onLogout={() => {
-              setProfileOpen(false);
-              requestLogout();
-            }}
-          />
-          <LogoutConfirmDialog
-            open={logoutAskOpen}
-            onOpenChange={setLogoutAskOpen}
-            onConfirm={() => {
-              setLogoutAskOpen(false);
-              void onLogout();
-            }}
-          />
-          <UnsavedChangesDialog
-            open={confirmDialogOpen}
-            onOpenChange={setConfirmDialogOpen}
-            onCancel={() => {
-              setConfirmDialogOpen(false);
-              setPendingNavAction(null);
-            }}
-            onConfirm={() => {
-              setIsAttendanceDirty(false);
-              setIsExamDirty(false);
-              setConfirmDialogOpen(false);
-              if (pendingNavAction) {
-                const action = pendingNavAction;
+                {/* Gelişmeler (4.11): okunmamış bildirim varsa oturumda bir kez. */}
+                {!isDemoMode ? (
+                  <UpdatesDialog onNavigate={navigateFromNotification} />
+                ) : null}
+                {/* QR yoklama (U8): okutulan kodun sonucu, girişten sonra bir kez. */}
+                {!isDemoMode ? <QrCheckInDialog role={role} /> : null}
+                <div className="sm:hidden">
+                  <ChildSwitcher variant="compact" />
+                </div>
+                <div
+                  className={`mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 lg:pb-24 ${hasBottomNav ? "pb-40" : "pb-24"}`}
+                >
+                  {/* Sekme değişince sınır sıfırlanır; çökme yalnız o sekmeyi kapatır. */}
+                  <ErrorBoundary key={active} variant="section">
+                    <Suspense
+                      fallback={
+                        <div
+                          role="status"
+                          className="mx-auto mt-16 text-center text-[12px] font-semibold text-slate-400"
+                        >
+                          Yükleniyor…
+                        </div>
+                      }
+                    >
+                      {/* K2b: açık ORBIT kurulum erişimi yöneticilere her sayfada görünür. */}
+                      {!isDemoMode && role === "admin" ? (
+                        <SetupAccessBanner />
+                      ) : null}
+                      {renderPage()}
+                    </Suspense>
+                  </ErrorBoundary>
+                </div>
+              </main>
+            </div>
+            {/* Maskot (U6): SSS; telefonda alt menünün üstünde. Sayfanın alt
+            boşluğu (pb-40 / pb-24) en alttaki içerik maskotun altında kalmasın diye. */}
+            <OrbitAssistant hasBottomNav={hasBottomNav} />
+            {hasBottomNav ? (
+              <BottomNav
+                role={role}
+                active={active}
+                available={navItems.map(item => item.label)}
+                onNavigate={navigate}
+                onOpenMenu={() => setMobileNav(true)}
+              />
+            ) : null}
+            {selectedClass ? (
+              <ClassDetail
+                cls={selectedClass}
+                role={role}
+                summary={summaryFor(classSummaries, selectedClass.id)}
+                lessons={activeSchedule.filter(
+                  l => l.classId === selectedClass.id
+                )}
+                onClose={() => setSelectedClassId(null)}
+                onOpenStudent={studentId => {
+                  const student = activeStudents.find(s => s.id === studentId);
+                  if (!student) return;
+                  setSelectedClassId(null);
+                  setSelectedStudentSnapshot(student);
+                }}
+                onManageEnrollments={
+                  !isDemoMode
+                    ? cls => {
+                        setClassForEnrollment(cls);
+                        setClassEnrollmentOpen(true);
+                      }
+                    : undefined
+                }
+                onManageTeachers={
+                  !isDemoMode && role === "admin"
+                    ? cls => {
+                        setClassForTeachers(cls);
+                        setClassTeachersOpen(true);
+                      }
+                    : undefined
+                }
+                onEdit={
+                  !isDemoMode
+                    ? cls => {
+                        setClassForEdit(cls);
+                        setClassFormOpen(true);
+                      }
+                    : undefined
+                }
+                onArchive={
+                  !isDemoMode
+                    ? cls => {
+                        setSelectedClassId(null);
+                        void handleArchiveClass(cls);
+                      }
+                    : undefined
+                }
+              />
+            ) : null}
+            {selectedStudent ? (
+              <StudentDetail
+                student={selectedStudent}
+                onClose={() => setSelectedStudentSnapshot(null)}
+                role={role}
+                studentGuardians={
+                  !isDemoMode ? (studentGuardiansQuery.data ?? []) : undefined
+                }
+                availableGuardians={
+                  !isDemoMode
+                    ? (guardiansQuery.data?.rows ?? []).filter(
+                        g =>
+                          !(studentGuardiansQuery.data ?? []).some(
+                            link => link.guardianId === g.id
+                          )
+                      )
+                    : []
+                }
+                onLinkGuardian={
+                  role === "admin" && !isDemoMode
+                    ? handleLinkGuardianToStudent
+                    : undefined
+                }
+                onUnlinkGuardian={
+                  role === "admin" && !isDemoMode
+                    ? handleUnlinkGuardianFromStudent
+                    : undefined
+                }
+              />
+            ) : null}
+            {!isDemoMode && (
+              <>
+                <NewStudentDialog
+                  open={newStudentOpen}
+                  onOpenChange={setNewStudentOpen}
+                  organizationId={organizationId}
+                />
+                <StudentFormDialog
+                  open={studentFormOpen}
+                  onOpenChange={setStudentFormOpen}
+                  organizationId={organizationId}
+                  student={studentForEdit}
+                  onDone={() => setStudentForEdit(null)}
+                />
+                <GuardianFormDialog
+                  open={guardianFormOpen}
+                  onOpenChange={setGuardianFormOpen}
+                  organizationId={organizationId}
+                  guardian={guardianForEdit}
+                  onDone={() => setGuardianForEdit(null)}
+                />
+                <ClassFormDialog
+                  open={classFormOpen}
+                  onOpenChange={setClassFormOpen}
+                  organizationId={organizationId}
+                  classData={classForEdit}
+                  onDone={() => setClassForEdit(null)}
+                />
+                {classForEnrollment && (
+                  <ClassEnrollmentDialog
+                    open={classEnrollmentOpen}
+                    onOpenChange={setClassEnrollmentOpen}
+                    organizationId={organizationId}
+                    classData={classForEnrollment}
+                  />
+                )}
+                {classForTeachers && (
+                  <ClassTeachersDialog
+                    open={classTeachersOpen}
+                    onOpenChange={setClassTeachersOpen}
+                    organizationId={organizationId}
+                    classData={classForTeachers}
+                  />
+                )}
+                <PaymentPlanEditorDialog
+                  open={paymentPlanFormOpen}
+                  onOpenChange={setPaymentPlanFormOpen}
+                  organizationId={organizationId}
+                  students={
+                    // Y1: görevli öğretmen öğrencileri görev kapsamından seçer
+                    // (öğrenci tablosu ona açılmaz).
+                    role === "teacher"
+                      ? (paymentDutyStudents ?? [])
+                      : activeStudents.map(s => ({ id: s.id, name: s.name }))
+                  }
+                  plan={paymentPlanForEdit}
+                  onDone={() => setPaymentPlanForEdit(null)}
+                />
+                {selectedPaymentPlan && (
+                  <PaymentPlanDetailDialog
+                    open={paymentPlanDetailOpen}
+                    onOpenChange={setPaymentPlanDetailOpen}
+                    organizationId={organizationId}
+                    role={role}
+                    canManage={canManagePayments}
+                    canArchive={paymentAccess === "admin"}
+                    plan={selectedPaymentPlan}
+                    onEditPlan={plan => {
+                      setPaymentPlanForEdit(plan);
+                      setPaymentPlanFormOpen(true);
+                    }}
+                    onPlanArchived={() => setSelectedPaymentPlan(null)}
+                  />
+                )}
+              </>
+            )}
+            <ProfileCard
+              open={profileOpen}
+              onOpenChange={setProfileOpen}
+              role={role}
+              displayName={currentDisplayName}
+              organizationName={organizationName}
+              branchName={branchName}
+              organizationCode={identity?.membership?.organizationCode ?? null}
+              onOpenSettings={category => {
+                setProfileOpen(false);
+                setSettingsStart(prev => ({ category, n: prev.n + 1 }));
+                navigate("Ayarlar");
+              }}
+              onLogout={() => {
+                setProfileOpen(false);
+                requestLogout();
+              }}
+            />
+            <LogoutConfirmDialog
+              open={logoutAskOpen}
+              onOpenChange={setLogoutAskOpen}
+              onConfirm={() => {
+                setLogoutAskOpen(false);
+                void onLogout();
+              }}
+            />
+            <UnsavedChangesDialog
+              open={confirmDialogOpen}
+              onOpenChange={setConfirmDialogOpen}
+              onCancel={() => {
+                setConfirmDialogOpen(false);
                 setPendingNavAction(null);
-                action();
-              }
-            }}
-          />
-        </div>
-      </GuardianChildContext.Provider>
-    </TeachingScopeContext.Provider>
+              }}
+              onConfirm={() => {
+                setIsAttendanceDirty(false);
+                setIsExamDirty(false);
+                setConfirmDialogOpen(false);
+                if (pendingNavAction) {
+                  const action = pendingNavAction;
+                  setPendingNavAction(null);
+                  action();
+                }
+              }}
+            />
+          </div>
+        </GuardianChildContext.Provider>
+      </TeachingScopeContext.Provider>
+    </AiTabContext.Provider>
   );
 }
