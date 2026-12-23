@@ -246,6 +246,7 @@
 - H1 prova ortamı kendi kurulum dosyamızla; panel işlerini bu kez ajan yapar
 - Son toplu aktarım geri alınabilir: siler, yalnız sonuncusu, 7 gün, veri girildiyse durur
 - Müşteri sunucusu boyutu: 8 çekirdek / 16 GB, giriş servisi 3 çekirdek ve havuz 30 (T6)
+- Takip seçimi hesaba bağlanır; kişi yalnız kendi satırını görür, iz bırakmaz
 - İletişim sekmesi ekranda "Duyurular" adını taşır; iç anahtar değişmez. Teslim günü olan görev takvimde görünür
 
 ---
@@ -4553,6 +4554,8 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 7. **Hedef net (4.10b):** toplam ve isteğe bağlı ders ders; yönetici ve okutan öğretmen yazar, öğrenci ve veli görür ama değiştiremez. Uygulandı (4.10b PR'ı): okuma kuralı `students`'ın okuma kuralına dayanır (öğrenciyi gören hedefi görür; ikinci yetki mantığı yok); kaldırma silme değil değeri boşaltmaktır (denetim izi kalır). "Hedefe uzaklık" = hedef − son üç deneme ortalaması (ders seçiliyse ders hedefi − ders ortalaması), varsayılan 10 / 5 net; hedefi olmayan öğrencide ölçüt uygulanmaz, "yetersiz veri" de yazılmaz. **Bilinen sınır:** sınav türü (TYT/AYT) alanı yok; toplam hedef her denemenin toplamıyla karşılaştırılır, ekranda uyarı gösterilir. Sınav türü ayrı bir iştir.
 8. **Notlar (4.10c):** personel görür (yönetici hepsini; öğretmen okuttuğu öğrencinin notunu, yazanı fark etmeksizin), öğrenci ve veli görmez; yalnız yazan ya da yönetici düzeltir/arşivler. Metin denetim kaydına yazılmaz. Notlar öğrenci kaydı durdukça kalır, ayrı saklama süresi yok; kurum boşaltmasıyla silinir (`organization_id` taşıyan her tablo boşaltmaya kendiliğinden girer, 2026-11-18). Uygulandı (4.10c PR'ı): türler gözlem / öğrenci görüşmesi / veli görüşmesi; tarih bugünden ileri olamaz; en fazla 2000 karakter; silme yok, arşiv var. Öğretmen başka üyenin profilini okuyamadığı için liste yazar adıyla tek bir `security definer` fonksiyondan (`student_followup_notes_list`) gelir; kapsamı tablonun okuma kuralıyla aynıdır ve pgTAP her rol için iki yolun aynı satırları verdiğini sınar. Denetim izinde metin değil yalnız "metin değişti" bilgisi durur (`~body`).
 
+> **Sonradan düzeltme (2026-12-23):** 5. maddedeki _"kişinin son seçimi tarayıcıda"_ artık geçerli değil: seçim hesapta (`tracking_personal_prefs`), tarayıcıdaki kopya yalnız hızlı açılış ve sunucuya ulaşılamayan an için. Bkz. "Takip seçimi hesaba bağlanır".
+
 **Ölçüldü (yerel, 1 kurum × 20 sınıf × 30 öğrenci × 12 hafta; 34.200 yoklama, 28.800 bölüm sonucu):** bütün sınıflar 12 hafta ≈ 102 ms, 4 hafta ≈ 52 ms, tek sınıf 18–35 ms, tek öğrenci ≈ 9 ms. Plan doğrusal: her kaynak bir kez geçiliyor, yoklama ve bölüm sonuçları dizinle okunuyor; dizin eklenmedi.
 
 **Reddedilen:**
@@ -6821,3 +6824,29 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 
 - _Anahtarı da "Duyurular" yapmak._ Göç gerektirir (eski bildirimler, saklı sekme), kullanıcıya görünen hiçbir fark yaratmaz.
 - _Görevi takvimden kaldırma/tamamlama düğmeleri._ Bu işler Yapılacaklar'da; takvim yalnız günü gösterir, iki yerden yönetim karışıklık getirir.
+
+---
+
+### Karar: Takip seçimi hesaba bağlanır; kişi yalnız kendi satırını görür, iz bırakmaz
+
+**Durum:** Kabul edildi · PR'da (`20270301000000_a_tracking_choice_follows_the_account.sql`)
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (iyileştirme listesi: öğretmenin risk sınırı ayarı; hesaba bağlama önerisi ve sıra _"merge edildi devam et"_)
+
+**Bağlam:** 2026-11-24 kararıyla kişinin Takip seçimi (ölçüt, ders, hafta, kişisel sınırlar) yalnız tarayıcıda duruyordu. Öğretmen başka bilgisayarda ya da telefonda açınca kendi sınırlarını değil kurum varsayılanını görüyordu; tarayıcı verisi silinince seçim kayboluyordu.
+
+**Karar:**
+
+- Yeni tablo `tracking_personal_prefs`: üyelik başına bir satır, değer doğrulanmış bir nesne (en çok 4.000 bayt). Kişi **yalnız kendi** satırını okur ve yazar; aynı kurumun yöneticisi bile başkasının seçimini görmez. Yalnız yönetici ve öğretmen (Takip personele açık).
+- **İz bırakmaz** (`every_write_leaves_a_trace` istisnasına dördüncü satır): `tasks` ve `calendar_events` ile aynı gerekçe. Kişinin ekran tercihi, kurum yöneticisine açık deftere düşmez. Kurumun ortak varsayılanı iz bırakmaya devam eder.
+- İstemci (`useTrackingPrefsSync`):
+  - Açılışta hesaptaki seçimi bir kez okur ve uygular.
+  - Okuma bitmeden ya da okuma başarısızsa hesaba **yazmaz**; yazsaydı tarayıcıdaki eski seçim hesaptakini ezerdi.
+  - Değişikliği bir saniye durulunca yazar.
+  - Hesapta satır yoksa tarayıcıdaki seçim ilk yazıda hesaba taşınır.
+- Tarayıcıdaki kopya kalır: hızlı açılış ve sunucuya ulaşılamayan an için.
+
+**Reddedilen:**
+
+- _Kurum varsayılanı tablosuna kişi sütunu eklemek._ O tablonun yazma yetkisi ve izi kurum kararı içindir; kişisel tercihle karışırdı.
+- _Her değişikliği anında yazmak._ Sınır kutusuna yazarken her tuş bir istek olurdu.

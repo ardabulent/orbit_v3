@@ -11,6 +11,10 @@ import {
   type Limits,
   type MetricKey,
 } from "./tracking/trackingMetrics";
+import {
+  parseTrackingPrefs,
+  type TrackingPrefs,
+} from "./tracking/trackingPrefs";
 import type {
   TrackingStudentRow,
   TrackingSubjectNet,
@@ -198,6 +202,43 @@ export async function saveTrackingDefaults(
   const { error } = await supabase
     .from("tracking_threshold_defaults")
     .upsert(rows, { onConflict: "organization_id,metric" });
+  if (error) {
+    throw new Error(translateTrackingError(error), { cause: error });
+  }
+}
+
+/**
+ * Kişinin kendi Takip seçimi (2026-12-23). Satır yoksa `null`: ekran
+ * tarayıcıdaki seçimle ya da kurum varsayılanıyla açılır. Kişi yalnız kendi
+ * satırını görür (RLS); başkasının kimliği verilse de boş döner.
+ */
+export async function loadPersonalTrackingPrefs(
+  membershipId: string
+): Promise<TrackingPrefs | null> {
+  const { data, error } = await supabase
+    .from("tracking_personal_prefs")
+    .select("prefs")
+    .eq("membership_id", membershipId)
+    .maybeSingle();
+  if (error) {
+    throw new Error(translateTrackingError(error), { cause: error });
+  }
+  return data ? parseTrackingPrefs((data as { prefs: unknown }).prefs) : null;
+}
+
+export async function savePersonalTrackingPrefs(
+  organizationId: string,
+  membershipId: string,
+  prefs: TrackingPrefs
+): Promise<void> {
+  const { error } = await supabase.from("tracking_personal_prefs").upsert(
+    {
+      membership_id: membershipId,
+      organization_id: organizationId,
+      prefs,
+    },
+    { onConflict: "membership_id" }
+  );
   if (error) {
     throw new Error(translateTrackingError(error), { cause: error });
   }
