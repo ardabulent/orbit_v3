@@ -169,8 +169,10 @@ client/src/
 │   ├── homeworkService.ts / homeworkSubmission (v1.4-05, v1.4-15)
 │   ├── homeworkAttachmentService.ts # Ödev ekleri: tür/boyut denetimi, yükle–kaydet, kaldır, süreli bağlantı (ana plan 4.19)
 │   ├── opticalDat.ts        # Optik .dat: şablonla ayrıştırma, kitapçık anahtarı, değerlendirme, ekrandaki kural notu (ana plan 4.20)
+│   ├── opticalDetect.ts     # Optik sihirbaz: örnek dosyadan şablon tahmini (numara, ad, kitapçık, dersler, anahtar satırı), 2026-12-23
 │   ├── opticalTemplateService.ts # Optik form şablonlarını oku/kaydet/arşivle; saklanan tarifi denetler (ana plan 4.20)
 │   ├── opticalImport.ts     # Optik aktarma: ders eşleme, aynı numaralı satır seçimi, elle anahtar, Excel eşleştirmesine bağlama (ana plan 4.20)
+│   ├── opticalTap.ts        # Optik sihirbaz: satıra dokunarak alan düzeltme (sütun numarası yazılmaz), 2026-12-23
 │   ├── answerSheetService.ts # Optik cevap kâğıdı: kaydet (RPC), oku, anahtarla soru soru karşılaştır (ana plan 4.20 C)
 │   ├── examTopicService.ts / topicRanges.ts # Sınavın soru→konu dağılımı (KB1, 2026-12-12): bölüm ve kitapçık başına aralıklar, yapıştırılan metni ayrıştırma, başka denemeden kopyalama, konu önerisi; ekranı `pages/ExamTopicsDialog.tsx`. KB2: öğrencinin konu başarısı (`student_topic_success`), kartı `pages/TopicSuccessCard.tsx` (öğrenci/veli Sınavlar, Takip öğrenci profili). KB3: denemenin konu tablosu (`exam_topic_success`), `pages/ExamTopicTable.tsx` (sonuç tablosunun altında)
 │   ├── progressSummary.ts   # Gelişim özeti (4.8 R1, 2026-12-12): `student_progress_facts` sayılarından kural cümleleri (dikkat listesi eşikleri); kartı `pages/ProgressSummaryCard.tsx`, öğrenci/veli Sınavlar ekranı ve Takip profili
