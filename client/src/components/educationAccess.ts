@@ -15,6 +15,7 @@ export type EducationSection =
   | "İletişim"
   | "Kayıt ve Ödemeler"
   | "Raporlar"
+  | "Yapay Zekâ"
   | "Denetim Kaydı"
   | "Ayarlar";
 
@@ -32,6 +33,7 @@ const access: Record<EducationRole, EducationSection[]> = {
     "İletişim",
     "Kayıt ve Ödemeler",
     "Raporlar",
+    "Yapay Zekâ",
     "Denetim Kaydı",
     "Ayarlar",
   ],
@@ -47,6 +49,7 @@ const access: Record<EducationRole, EducationSection[]> = {
     "Ödevler",
     "İletişim",
     "Raporlar",
+    "Yapay Zekâ",
     "Ayarlar",
   ],
   student: [
@@ -56,6 +59,7 @@ const access: Record<EducationRole, EducationSection[]> = {
     "Sınavlar",
     "Ödevler",
     "Yanlış Defteri",
+    "Yapay Zekâ",
     // U4a (2026-12-07): sınıf kaynakları; veli görmez (kurum sahibi).
     "Kaynaklar",
     "İletişim",
@@ -68,6 +72,7 @@ const access: Record<EducationRole, EducationSection[]> = {
     "Sınavlar",
     "Ödevler",
     "Yanlış Defteri",
+    "Yapay Zekâ",
     "İletişim",
     "Kayıt ve Ödemeler",
     "Ayarlar",

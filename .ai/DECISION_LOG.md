@@ -251,6 +251,7 @@
 - Telefonda seçim kutusu uygulamanın kendi listesini açar; bilgisayarda tarayıcının kutusu kalır
 - Telefonda tarih ve saat uygulamanın kendi seçicisiyle seçilir; seçiciler ekranın ortasında açılır
 - Dosya alanları tek görünümde; yanlış defterinde telefonda "Fotoğraf çek" ve "Galeriden seç"
+- Yapay zekâ analizleri tek sekmede; eski yerlerde sekmeye götüren bağlantı, benzer soru Yanlış Defteri'nde kalır
 
 ---
 
@@ -6930,3 +6931,32 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 - _Dosya alanında sürükle-bırakı hiç açmamak._ Bilgisayarda Excel/.dat dosyasını pencereye bırakmak, alışılmış ve kısa bir yol.
 
 **Sırada:** Yapay Zekâ sekmesi.
+
+---
+
+### Karar: Yapay zekâ analizleri tek sekmede; eski yerlerde sekmeye götüren bağlantı, benzer soru Yanlış Defteri'nde kalır
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (_"sol tarafta Yapay Zeka diye bir sekme"_; _"yeni sekmeye götüren bağlantı olsun yeni soru üret yerinde kalsın yanlış defterine bir uyarı gir soru görseli eklerseler daha verimli çalışır diye"_)
+
+**Bağlam:** Yapay zekâ analizleri (6.6) üç ayrı yerdeydi: kurum analizi Raporlar'da, öğrenci analizi Takip'teki öğrenci profilinde ve öğrencinin/velinin Sınavlar sayfasında. Benzer soru Yanlış Defteri'ndeydi.
+
+**Karar:**
+
+- Menüde **"Yapay Zekâ"** sekmesi (dört rol, Duyurular'ın altında). Sekme yalnız kurumda yapay zekâ açıkken (`ai_insights` özellik anahtarı) ya da demo tanıtımında görünür. Böylece 2026-12-11 kuralı korunur: gerçek kurumda "varmış gibi" görünmez. Kapalıyken sayfa açılırsa (ör. yenilemede son sekme) "kurumunuzda açık değil" der.
+- İçerik rol başına:
+  - yönetici: kurum analizi ve öğrenci seçerek öğrenci analizi;
+  - öğretmen: öğrenci seçerek öğrenci analizi;
+  - öğrenci ve veli: kendi (çocuğunun) analizi ve Yanlış Defteri'ne yönlendirme.
+
+  Seçilebilen öğrenciler kişinin zaten gördüğü listedir; kim neyi görür, sunucuda (değişmedi).
+
+- Raporlar, Takip ve Sınavlar'daki kartların yerinde **sekmeye götüren bağlantı** var. Takip'ten gelince o öğrenci seçili açılır.
+- **"Benzer soru üret" Yanlış Defteri'nde kalır.** Fotoğrafı olmayan soruda benzer soru üretirken ve soru eklerken "soru görselini eklerseniz daha isabetli olur" notu çıkar.
+- Sunucu, tablo ve göç değişmedi; yalnız arayüz.
+
+**Reddedilen:**
+
+- _Sekmeyi her zaman göstermek._ Yapay zekâ kapalı kurumda boş bir vaat olurdu.
+- _Benzer soruyu da sekmeye taşımak._ Kurum sahibi yerinde kalmasını istedi; soru defterdeki kayda bağlı.

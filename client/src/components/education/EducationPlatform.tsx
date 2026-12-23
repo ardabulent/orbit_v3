@@ -98,6 +98,8 @@ import { ProfileCard } from "./profile/ProfileCard";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { useRecordActions } from "./useRecordActions";
 import { useEducationLists } from "./useEducationLists";
+import { AiPage } from "./ai/AiPage";
+import { AiTabContext, useAiInsightsEnabled } from "./ai/aiTab";
 import type {
   AttendanceState,
   ClassGroup,
@@ -199,8 +201,12 @@ export function EducationPlatform({
   const paymentAccess = paymentAccessFor(role, myDuties);
   const canManagePayments =
     paymentAccess === "admin" || paymentAccess === "manage";
-  const navItems = allNav.filter(item =>
-    availableEducationSections(role, myDuties).includes(item.label)
+  // Yapay Zekâ sekmesi yalnız kurumda açıkken (ya da demo tanıtımında) menüde.
+  const aiVisible = useAiInsightsEnabled(organizationId ?? "");
+  const navItems = allNav.filter(
+    item =>
+      availableEducationSections(role, myDuties).includes(item.label) &&
+      (item.label !== "Yapay Zekâ" || aiVisible)
   );
   // Y2 (2026-12-11): "tüm sınıflar" görevli öğretmen okutmadığı sınıfları da
   // görür; yazma düğmeleri yalnız okuttuğu kapsamda (`teachingScopeContext`).
@@ -417,6 +423,10 @@ export function EducationPlatform({
   const [studentFilterPreset, setStudentFilterPreset] =
     useState<StudentFilter | null>(null);
 
+  // Takip'teki "Yapay Zekâ sekmesinde aç" bağlantısı öğrenciyi seçili getirir.
+  const [aiFocusStudentId, setAiFocusStudentId] = useState<string | undefined>(
+    undefined
+  );
   const navigate = (section: Section) => {
     setStudentFilterPreset(null);
     if (shouldConfirmLeaving(active, section, isCurrentSectionDirty)) {
@@ -432,6 +442,14 @@ export function EducationPlatform({
     setActive(section);
     setMobileNav(false);
     pushSection(browserHistory(), section);
+  };
+
+  const aiTab = {
+    visible: aiVisible,
+    open: (studentId?: string) => {
+      setAiFocusStudentId(studentId);
+      navigate("Yapay Zekâ");
+    },
   };
 
   // Zil ve Gelişmeler: bildirimden Ayarlar'a gelen tek tür saklama uyarısıdır
@@ -505,6 +523,15 @@ export function EducationPlatform({
       );
     if (active === "Yanlış Defteri") return <MistakeNotebookPage role={role} />;
     if (active === "Kaynaklar") return <StudentResourcesPage />;
+    if (active === "Yapay Zekâ")
+      return (
+        <AiPage
+          role={role}
+          students={activeStudents}
+          focusStudentId={aiFocusStudentId}
+          onNavigate={navigate}
+        />
+      );
     if (active === "Haftalık Rapor")
       return (
         <WeeklyReportPage
@@ -993,7 +1020,9 @@ export function EducationPlatform({
                     {!isDemoMode && role === "admin" ? (
                       <SetupAccessBanner />
                     ) : null}
-                    {renderPage()}
+                    <AiTabContext.Provider value={aiTab}>
+                      {renderPage()}
+                    </AiTabContext.Provider>
                   </Suspense>
                 </ErrorBoundary>
               </div>

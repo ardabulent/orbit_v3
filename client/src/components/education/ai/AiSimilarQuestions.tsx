@@ -220,7 +220,14 @@ function SimilarPanel({
                 da yüzün olmadığını kontrol ettim.
               </span>
             </label>
-          ) : null}
+          ) : (
+            // Kurum sahibi 2026-12-23: "soru görseli eklerseler daha verimli
+            // çalışır" uyarısı.
+            <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 font-semibold text-amber-800">
+              Bu soruda fotoğraf yok. Sorunun fotoğrafını eklersen benzer
+              sorular daha isabetli olur.
+            </p>
+          )}
           <div className="flex flex-wrap gap-1.5">
             <Button
               type="button"
