@@ -82,6 +82,8 @@ export function operationOf(url: string): string {
  *   - 23505: aynı kaydı ikinci kez ekleme
  *   - P0001: uygulamanın kendi kural mesajı ("bu sınav kapalı" gibi)
  *   - hata kaydının kendisi: döngüye girmesin
+ *   - yanıt süresi paketi (2026-12-23): ölçüm en iyi çabadır; düşmesi
+ *     kullanıcının işini bozmaz, kaydı ölçümün gürültüsüyle doldurmasın
  *   - oturumsuz sunucu fonksiyonlarının 4xx yanıtları (2026-12-07, U5b):
  *     yanlış başvuru kodu, yanlış ilk giriş kodu, kapalı form, deneme
  *     sınırı — ziyaretçinin girdisi, arıza değil. 5xx yine yazılır.
@@ -94,7 +96,12 @@ const PUBLIC_FUNCTIONS = new Set([
 ]);
 
 export function isExpectedFailure(failure: ServerFailure): boolean {
-  if (failure.operation === "rpc/report_client_error") return true;
+  if (
+    failure.operation === "rpc/report_client_error" ||
+    failure.operation === "rpc/report_request_latency"
+  ) {
+    return true;
+  }
   if (
     PUBLIC_FUNCTIONS.has(failure.operation) &&
     failure.status !== null &&

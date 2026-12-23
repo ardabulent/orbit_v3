@@ -68,6 +68,12 @@ describe("sunucu hatasının sebebi (A3c-3)", () => {
     expect(
       isExpectedFailure(failure({ operation: "rpc/report_client_error" }))
     ).toBe(true);
+    // 2026-12-23: ölçüm paketinin düşmesi arıza kaydı değil.
+    expect(
+      isExpectedFailure(
+        failure({ operation: "rpc/report_request_latency", status: 401 })
+      )
+    ).toBe(true);
   });
 
   it("sistem hataları yazılır", () => {

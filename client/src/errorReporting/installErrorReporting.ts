@@ -1,5 +1,6 @@
 import { isDemoMode } from "@/auth/runtime";
 import { setServerFailureListener } from "@/lib/observedFetch";
+import { watchSessionPresence } from "@/lib/sessionPresence";
 import { supabaseConfigured } from "@/lib/supabaseClient";
 import { createErrorReporter } from "./errorReporter";
 import { sendErrorReport, type ErrorReportKind } from "./errorReportService";
@@ -30,11 +31,12 @@ export function reportError(kind: ErrorReportKind, error: unknown): void {
 
 /**
  * Yakalanmamış hataları ve reddedilmiş sözleri dinler. Uygulama açılışında
- * bir kez çağrılır. Oturum açılmadan oluşan hatalar sunucuda düşer —
- * anonim yazma bilinçli olarak kapalı.
+ * bir kez çağrılır. Oturum açılmadan oluşan hatalar gönderilmez —
+ * anonim yazma bilinçli olarak kapalı (sunucuda da).
  */
 export function installErrorReporting(): void {
   if (!report) return;
+  watchSessionPresence();
   // A3c-3: sunucudan dönen başarısız yanıtlar. Kullanıcı hataları (yanlış
   // şifre, çift kayıt, kural mesajı) yazılmaz; kurum sahibi kararı.
   setServerFailureListener(failure => {
