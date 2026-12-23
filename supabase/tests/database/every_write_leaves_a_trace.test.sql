@@ -22,11 +22,16 @@
 -- `information_schema.role_table_grants` onları göstermiyor (v1.4-11'de bu
 -- ölçümü yanlış yapıp neredeyse "politikalar ölü" diye yazacaktım).
 --
--- Üç istisna var ve üçü de **karar**, ihmal değil:
+-- Dört istisna var ve dördü de **karar**, ihmal değil:
 --
 --   `tasks`, `calendar_events` → Kişisel kayıt. `audit_events` kurum
 --     yöneticisine açık; iz düşmek RLS'in bilerek sakladığını deftere taşırdı
 --     (v1.4-13 kararı, `personal_records_stay_personal.test.sql`).
+--
+--   `tracking_personal_prefs` → Kişinin Takip seçimi (2026-12-23). Aynı
+--     gerekçe: kişiye ait bir tercih; kurum yöneticisine açık deftere düşmesi
+--     kişinin kendi ekran ayarını başkasına gösterirdi. Kurumun ortak
+--     varsayılanı (`tracking_threshold_defaults`) iz bırakmaya devam eder.
 --
 --   `profiles` → **v1.4 kapanış taramasında (2026-09-14) ölçülerek kapandı.**
 --     v1.4-14 bunu v1.4-17'ye ertelemişti (K-12) ve v1.4-17'de karar "evet, iz
@@ -75,7 +80,7 @@ select is(
         and yetki.grantee = 'authenticated'
         and yetki.privilege_type in ('INSERT', 'UPDATE')
         and rel.relkind = 'r'
-        and rel.relname not in ('tasks', 'calendar_events', 'profiles')
+        and rel.relname not in ('tasks', 'calendar_events', 'profiles', 'tracking_personal_prefs')
         and not exists (
           select 1
           from pg_trigger as tg
@@ -86,7 +91,7 @@ select is(
     ) as eksik
   ),
   '',
-  'every table writable by authenticated has an audit trigger (three documented exceptions aside)'
+  'every table writable by authenticated has an audit trigger (four documented exceptions aside)'
 );
 
 -- =========================================================================
@@ -104,10 +109,10 @@ select is(
     where yetki.table_schema = 'public'
       and yetki.grantee = 'authenticated'
       and yetki.privilege_type in ('INSERT', 'UPDATE')
-      and yetki.table_name in ('tasks', 'calendar_events', 'profiles')
+      and yetki.table_name in ('tasks', 'calendar_events', 'profiles', 'tracking_personal_prefs')
   ),
-  3::bigint,
-  'and all three exceptions are still writable — otherwise their exemption is stale and the line should go'
+  4::bigint,
+  'and all four exceptions are still writable — otherwise their exemption is stale and the line should go'
 );
 
 -- =========================================================================
