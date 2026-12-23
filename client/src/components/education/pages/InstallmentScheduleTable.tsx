@@ -2,6 +2,7 @@ import { Lock, Plus, X } from "lucide-react";
 import { formatCurrency, type Installment } from "@/education/paymentService";
 import type { ScheduleRow } from "@/education/paymentSchedule";
 import { formatTrDate, orbitLocalDate } from "@/education/trDate";
+import { DateField } from "@/components/DateField";
 
 const INPUT =
   "h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500";
@@ -64,8 +65,7 @@ export function InstallmentScheduleTable({
                 ) : null}
               </td>
               <td className="px-3 py-1.5">
-                <input
-                  type="date"
+                <DateField
                   aria-label={`${paid.length + index + 1}. taksit vadesi`}
                   value={row.dueDate}
                   disabled={disabled}

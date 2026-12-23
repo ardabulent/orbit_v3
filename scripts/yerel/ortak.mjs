@@ -62,9 +62,15 @@ if (!API_URL || !ANON_KEY || !SERVICE_ROLE_KEY) {
   console.error("[tohum] API adresi veya anahtarlar okunamadı.");
   process.exit(1);
 }
-if (!tohumHedefiUygunMu(API_URL, process.env.ORBIT_DEMO_TOHUM === "1")) {
+if (
+  !tohumHedefiUygunMu(
+    API_URL,
+    process.env.ORBIT_DEMO_TOHUM === "1",
+    process.env.ORBIT_PROVA_TOHUM === "1"
+  )
+) {
   console.error(
-    `[tohum] ${API_URL} yerel bir adres değil. Tohum yalnız yerel veritabanına (ve ORBIT_DEMO_TOHUM=1 ile demo projesine) yazılır.`
+    `[tohum] ${API_URL} yerel bir adres değil. Tohum yalnız yerel veritabanına (ORBIT_DEMO_TOHUM=1 ile demo projesine, ORBIT_PROVA_TOHUM=1 ile prova ortamına) yazılır.`
   );
   process.exit(1);
 }
@@ -118,18 +124,37 @@ export const rpc = (adim, jeton, fonksiyon, argumanlar = {}) =>
     body: JSON.stringify(argumanlar),
   });
 
-export const edge = async (adim, jeton, fonksiyon, govde) =>
-  (
-    await cagir(adim, `${API_URL}/functions/v1/${fonksiyon}`, {
-      method: "POST",
-      headers: {
-        ...json(jeton),
-        Origin: ORIGIN,
-        "Idempotency-Key": randomUUID(),
-      },
-      body: JSON.stringify(govde),
-    })
-  )?.data ?? {};
+/**
+ * Sunucu fonksiyonu çağrısı. Fonksiyonların çağıran başına saatlik sınırı
+ * vardır (`internal_begin_function_call`; ör. create-member saatte 60).
+ * Büyük yük kurumunda (90 öğretmen) tek yönetici bu sınırı aşar; 429
+ * gelirse dakikada bir yeniden denenir, en çok 70 dakika. Reddedilen çağrı
+ * iş yapmadığı için yeniden denemek güvenlidir.
+ */
+export async function edge(adim, jeton, fonksiyon, govde) {
+  const bitis = Date.now() + 70 * 60e3;
+  for (;;) {
+    try {
+      const yanit = await cagir(adim, `${API_URL}/functions/v1/${fonksiyon}`, {
+        method: "POST",
+        headers: {
+          ...json(jeton),
+          Origin: ORIGIN,
+          "Idempotency-Key": randomUUID(),
+        },
+        body: JSON.stringify(govde),
+      });
+      return yanit?.data ?? {};
+    } catch (error) {
+      if (!(error instanceof TohumHatasi) || error.durum !== 429) throw error;
+      if (Date.now() > bitis) throw error;
+      console.log(
+        `[tohum] Fonksiyon sınırına takıldı (${fonksiyon}); 60 sn bekleniyor…`
+      );
+      await bekle(60e3);
+    }
+  }
+}
 
 const bekle = ms => new Promise(coz => setTimeout(coz, ms));
 

@@ -8,11 +8,15 @@
 --   6. Gece işi tanımlı, her gün 00:00 UTC.
 --   7. ⛔ Fonksiyon oturum açmış kullanıcıya kapalı.
 --   8. Silinen gecede denetim kaydına sayılar yazılır; boş gecede yazılmaz.
+--   9. D1 (2026-12-13): öteki bildirimler okunmuşsa 90 gün, okunmamışsa
+--      1 yıl kalır.
+--  10. D1: denetim kaydı 1 yıl kalır; `membership.removed` (hesap silmenin
+--      eski üyeliğe giden tek izi) süresiz kalır.
 
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(15);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at, updated_at)
 select ('5a' || n || '00000-0000-0000-0000-0000000005a' || n)::uuid,
@@ -63,6 +67,26 @@ values
   ('5a900000-0000-0000-0000-0000000005a9', '5a200000-0000-0000-0000-0000000005a2',
    'homework', 'Ödev', null, now() - interval '31 days');
 
+-- 9 · Öteki bildirimler: okunmuş 91/89 gün, okunmamış 366/200 gün.
+insert into public.notifications (organization_id, user_id, kind, title, body, created_at, read_at)
+values
+  ('5a900000-0000-0000-0000-0000000005a9', '5a200000-0000-0000-0000-0000000005a2',
+   'exam_result', 'Sonuç', 'okunmus-91', now() - interval '91 days', now() - interval '90 days'),
+  ('5a900000-0000-0000-0000-0000000005a9', '5a200000-0000-0000-0000-0000000005a2',
+   'exam_result', 'Sonuç', 'okunmus-89', now() - interval '89 days', now() - interval '80 days'),
+  ('5a900000-0000-0000-0000-0000000005a9', '5a200000-0000-0000-0000-0000000005a2',
+   'announcement', 'Duyuru', 'okunmamis-366', now() - interval '366 days', null),
+  ('5a900000-0000-0000-0000-0000000005a9', '5a200000-0000-0000-0000-0000000005a2',
+   'announcement', 'Duyuru', 'okunmamis-200', now() - interval '200 days', null);
+
+-- 10 · Denetim kaydı: 366 ve 364 günlük; 400 günlük üyelikten çıkarma.
+insert into public.audit_events (organization_id, action, entity_type, entity_id, metadata, created_at)
+values
+  ('5a900000-0000-0000-0000-0000000005a9', 'student.updated', 'student', null, '{"iz":"eski"}', now() - interval '366 days'),
+  ('5a900000-0000-0000-0000-0000000005a9', 'student.updated', 'student', null, '{"iz":"yeni"}', now() - interval '364 days'),
+  ('5a900000-0000-0000-0000-0000000005a9', 'membership.removed', 'membership',
+   '5a310000-0000-0000-0000-0000000005a3', '{"iz":"cikarma"}', now() - interval '400 days');
+
 insert into public.client_error_reports (organization_id, kind, message, created_at)
 values
   ('5a900000-0000-0000-0000-0000000005a9', 'error', 'saklama-eski', now() - interval '31 days'),
@@ -103,7 +127,12 @@ select is(
                      'function_calls', 0, 'password_reset_sources', 0,
                      'first_login_attempts', 0,
                      -- U5a (2026-12-07): form yanıtları 1 yıl, gönderim denemeleri 1 gün.
-                     'form_responses', 0, 'form_submit_attempts', 0),
+                     'form_responses', 0, 'form_submit_attempts', 0,
+                     -- D1 (2026-12-13): okunmuş 91 gün + okunmamış 366 gün;
+                     -- 366 günlük denetim olayı.
+                     'old_notifications', 2, 'audit_events', 1,
+                     -- D1b: bu testte geçen yıla ait yoklama yok.
+                     'attendance_records', 0, 'attendance_sessions', 0),
   'a purge that deleted something leaves a receipt with the counts only'
 );
 select public.internal_purge_expired_records();
@@ -125,8 +154,19 @@ select is(
 select is(
   (select array_agg(kind || ':' || coalesce(body, '-') order by kind, body) from public.notifications
     where organization_id = '5a900000-0000-0000-0000-0000000005a9'),
-  array['homework:-', 'message:Yeni'],
-  'old message notifications go with the message; other kinds stay'
+  array['announcement:okunmamis-200', 'exam_result:okunmus-89', 'homework:-', 'message:Yeni'],
+  'old message notifications go with the message; other kinds stay up to 90 days read, a year unread'
+);
+-- 10
+select is(
+  (select array_agg(metadata ->> 'iz' order by metadata ->> 'iz') from public.audit_events
+    where organization_id = '5a900000-0000-0000-0000-0000000005a9'),
+  array['cikarma', 'yeni'],
+  'audit events older than a year are gone, except the removal that erasure still needs'
+);
+select ok(
+  not exists (select 1 from pg_indexes where indexname = 'attendance_records_session_idx'),
+  'the attendance index that only repeated the unique key is gone'
 );
 -- 3
 select is(

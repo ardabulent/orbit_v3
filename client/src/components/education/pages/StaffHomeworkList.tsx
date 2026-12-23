@@ -3,6 +3,7 @@ import { Badge, EmptyState } from "../shared";
 import type { ClassGroup, Homework } from "../types";
 import { groupStaffHomework } from "./homeworkGroups";
 import { HomeworkGroup, HomeworkRow } from "./HomeworkRow";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Yönetici ve öğretmenin Ödevler listesi (karar 2026-09-29):
@@ -81,7 +82,7 @@ export function StaffHomeworkList({
       {classes.length > 1 ? (
         <label className="mb-4 flex items-center gap-2 text-[11px] font-bold text-slate-500">
           Sınıf
-          <select
+          <ChoiceSelect
             value={classFilter}
             onChange={e => setClassFilter(e.target.value)}
             className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[12px] font-semibold text-slate-800"
@@ -92,7 +93,7 @@ export function StaffHomeworkList({
                 {cls.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       ) : null}
 

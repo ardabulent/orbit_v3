@@ -436,6 +436,9 @@ commit;
 
 reset session_replication_role;
 
+-- Tetikleyicisiz yazıldı; deneme ortalaması toplamları baştan sayılır (20270209000000).
+select public.internal_exam_totals_rebuild();
+
 -- ---------------------------------------------------------------------------
 -- 10. İstatistikler
 --     Bu satır atlanırsa EXPLAIN ANALYZE yanlış plan ölçer: planlayıcı boş

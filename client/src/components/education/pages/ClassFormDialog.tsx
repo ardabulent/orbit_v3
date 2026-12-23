@@ -26,6 +26,7 @@ import { educationKeys } from "@/education/educationQueries";
 import type { ClassGroup } from "../types";
 import { eligibleTeachers } from "./teacherEligibility";
 import { TeacherOptionGroups } from "./TeacherOptionGroups";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export type ClassFormDialogProps = {
   open: boolean;
@@ -261,7 +262,7 @@ export function ClassFormDialog({
           </FormField>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Şube *">
-              <select
+              <ChoiceSelect
                 id="class-branch"
                 value={selectedBranchId}
                 onChange={event => setSelectedBranchId(event.target.value)}
@@ -276,7 +277,7 @@ export function ClassFormDialog({
                     {branch.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
               {branchLoading ? (
                 <div
                   role="status"
@@ -318,7 +319,7 @@ export function ClassFormDialog({
               label="Rehber öğretmen"
               hint="Yalnızca öğretmen veya yönetici rolündeki üyeler seçilebilir."
             >
-              <select
+              <ChoiceSelect
                 id="class-mentor"
                 value={mentorMembershipId}
                 onChange={event => setMentorMembershipId(event.target.value)}
@@ -327,7 +328,7 @@ export function ClassFormDialog({
               >
                 <option value="">Seçilmedi</option>
                 <TeacherOptionGroups members={eligibleMentors} />
-              </select>
+              </ChoiceSelect>
             </FormField>
             <FormField
               label="Kontenjan (1–1000)"

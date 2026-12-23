@@ -83,21 +83,136 @@ export type ParsedDat = {
   keys: AnswerKeys;
   rows: DatRow[];
   problems: DatProblem[];
+  /**
+   * Dosyanın tamamı için okuma notları (T5, 2026-12-13): şıklar rakamla
+   * yazılmışsa ya da sütunlar bayt genişliğiyle hizalanmışsa kullanıcıya
+   * nasıl okunduğu söylenir.
+   */
+  notes: string[];
 };
 
 const CHOICES = new Set(["A", "B", "C", "D", "E"]);
 /** Okuyucuların boş için yazdığı karakterler. */
 const BLANKS = new Set([" ", "-", ".", "_", "0", ""]);
 
-export function readMark(char: string | undefined): Mark {
+/** Bazı okuyucular şıkları rakamla yazar: 1=A … 5=E (0 boş). */
+const DIGIT_CHOICES: Record<string, Mark> = {
+  "1": "A",
+  "2": "B",
+  "3": "C",
+  "4": "D",
+  "5": "E",
+};
+
+export type ChoiceCoding = "letters" | "digits";
+
+export function readMark(
+  char: string | undefined,
+  coding: ChoiceCoding = "letters"
+): Mark {
   const c = (char ?? "").toLocaleUpperCase("tr");
+  if (coding === "digits" && DIGIT_CHOICES[c]) return DIGIT_CHOICES[c];
   if (CHOICES.has(c)) return c as Mark;
   if (BLANKS.has(c)) return "";
   return "?";
 }
 
-const slice = (line: string, range: ColumnRange | null) =>
-  range ? line.slice(range.start - 1, range.end).trim() : "";
+/**
+ * Bir satırın sütunları. Okuyucular sütunu çoğunlukla karakterle sayar
+ * (Windows-1254'te karakter = bayt), ama UTF-8 yazan ve alanı **baytla**
+ * dolduran okuyucuda Türkçe harf iki bayt tutar ve karakterle saymak sonraki
+ * bütün alanları kaydırır (T5 ölçümü, 2026-12-13). Hangisi olduğu dosya
+ * düzeyinde `usesByteColumns` ile seçilir.
+ */
+type Columns = {
+  length: number;
+  cut: (range: ColumnRange | null) => string;
+  at: (index: number) => string | undefined;
+};
+
+const encoder = new TextEncoder();
+const utf8 = new TextDecoder("utf-8");
+
+const charColumns = (line: string): Columns => ({
+  length: line.length,
+  cut: range => (range ? line.slice(range.start - 1, range.end).trim() : ""),
+  at: index => line[index],
+});
+
+const byteColumns = (line: string): Columns => {
+  const bytes = encoder.encode(line);
+  return {
+    length: bytes.length,
+    cut: range =>
+      range ? utf8.decode(bytes.slice(range.start - 1, range.end)).trim() : "",
+    // Cevap sütununda ASCII dışı bayt şık olamaz: geçersiz işaret sayılır.
+    at: index =>
+      index < bytes.length
+        ? bytes[index] < 128
+          ? String.fromCharCode(bytes[index])
+          : "?"
+        : undefined,
+  };
+};
+
+const mostCommon = (values: number[]) => {
+  const counts = new Map<number, number>();
+  let best = -1;
+  let bestCount = 0;
+  for (const v of values) {
+    const c = (counts.get(v) ?? 0) + 1;
+    counts.set(v, c);
+    if (c > bestCount) {
+      best = v;
+      bestCount = c;
+    }
+  }
+  return best;
+};
+
+/**
+ * Sabit genişlikli dosyada satırların hepsi aynı uzunluktadır. Türkçe harf
+ * içeren satırların uzunluğu baytla sayınca tutuyor, karakterle sayınca
+ * tutmuyorsa dosya baytla hizalanmıştır. Eşitlikte karakter (bugünkü
+ * davranış) seçilir.
+ */
+export function usesByteColumns(lines: string[]): boolean {
+  const filled = lines.filter(line => line.trim());
+  const byteLengths = filled.map(line => encoder.encode(line).length);
+  const byteMode = mostCommon(byteLengths);
+  const charMode = mostCommon(filled.map(line => line.length));
+  let byByte = 0;
+  let byChar = 0;
+  filled.forEach((line, i) => {
+    if (byteLengths[i] === line.length) return; // yalnız ASCII
+    if (byteLengths[i] === byteMode) byByte++;
+    if (line.length === charMode) byChar++;
+  });
+  return byByte > byChar;
+}
+
+/**
+ * Şıklar rakamla mı yazılmış? Cevap sütunlarında hiç A–E harfi yoksa ve
+ * 1–5 rakamı varsa evet. Aksi halde rakamlar geçersiz işaret sayılır ve
+ * anahtar baştan sona "iptal" olur: herkes tam puan alırdı (T5 ölçümü).
+ */
+function choiceCodingOf(
+  rows: Columns[],
+  template: OpticalTemplate
+): ChoiceCoding {
+  let letters = 0;
+  let digits = 0;
+  for (const row of rows) {
+    for (const s of template.sections) {
+      for (let q = 0; q < s.questionCount; q++) {
+        const c = (row.at(s.start - 1 + q) ?? "").toLocaleUpperCase("tr");
+        if (CHOICES.has(c)) letters++;
+        else if (DIGIT_CHOICES[c]) digits++;
+      }
+    }
+  }
+  return letters === 0 && digits > 0 ? "digits" : "letters";
+}
 
 /** Şablon tutarlı mı? Sorun varsa ilkini Türkçe döndürür, yoksa null. */
 export function templateProblem(template: OpticalTemplate): string | null {
@@ -145,10 +260,14 @@ export function templateProblem(template: OpticalTemplate): string | null {
   return null;
 }
 
-const answersOf = (line: string, template: OpticalTemplate): Mark[][] =>
+const answersOf = (
+  line: Columns,
+  template: OpticalTemplate,
+  coding: ChoiceCoding
+): Mark[][] =>
   template.sections.map(s =>
     Array.from({ length: s.questionCount }, (_, q) =>
-      readMark(line[s.start - 1 + q])
+      readMark(line.at(s.start - 1 + q), coding)
     )
   );
 
@@ -166,19 +285,47 @@ const lastColumn = (template: OpticalTemplate) =>
  * bakmalıdır.
  */
 export function parseDat(text: string, template: OpticalTemplate): ParsedDat {
-  const result: ParsedDat = { keys: {}, rows: [], problems: [] };
-  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const result: ParsedDat = { keys: {}, rows: [], problems: [], notes: [] };
+  // \r tek başına da satır sonudur (eski Mac biçimi).
+  const lines = text.replace(/^\uFEFF/, "").split(/\r\n|\r|\n/);
+  const byBytes = usesByteColumns(lines);
+  const columns = lines.map(line =>
+    byBytes ? byteColumns(line) : charColumns(line)
+  );
+  const coding = choiceCodingOf(
+    columns.filter((_, i) => lines[i].trim()),
+    template
+  );
+  if (byBytes)
+    result.notes.push(
+      "Sütunlar bayt genişliğiyle hizalanmış (UTF-8); Türkçe harfler buna göre okundu."
+    );
+  if (coding === "digits")
+    result.notes.push(
+      "Şıklar rakamla yazılmış; 1=A, 2=B, 3=C, 4=D, 5=E okundu."
+    );
+
   const width = lastColumn(template);
+  const identityEnd = Math.max(
+    template.number.end,
+    template.name?.end ?? 0,
+    template.booklet?.end ?? 0
+  );
   const keyRows = template.keyRows;
+  /** Yalnız sondaki cevapları eksik satırlar: tek uyarıda toplanır. */
+  const shortAnswers: number[] = [];
+  let filledIndex = 0;
 
   lines.forEach((raw, index) => {
     const lineNo = index + 1;
     if (!raw.trim()) return; // boş satır (dosya sonu dahil)
-    const number = slice(raw, template.number);
-    const booklet = slice(raw, template.booklet).toLocaleUpperCase("tr");
+    filledIndex++;
+    const line = columns[index];
+    const number = line.cut(template.number);
+    const booklet = line.cut(template.booklet).toLocaleUpperCase("tr");
 
     const isKey =
-      (keyRows.kind === "firstLines" && lineNo <= keyRows.count) ||
+      (keyRows.kind === "firstLines" && filledIndex <= keyRows.count) ||
       (keyRows.kind === "numberEquals" &&
         number.replace(/\s+/g, "") === keyRows.value.replace(/\s+/g, ""));
     if (isKey) {
@@ -192,17 +339,29 @@ export function parseDat(text: string, template: OpticalTemplate): ParsedDat {
         return;
       }
       // Anahtarda boş ya da geçersiz karakter = iptal soru.
-      result.keys[booklet] = answersOf(raw, template).map(section =>
+      const key = answersOf(line, template, coding).map(section =>
         section.map(mark => (mark === "" ? "?" : mark))
       );
+      result.keys[booklet] = key;
+      // Bütün soruları iptal bir ders neredeyse her zaman yanlış şablondur
+      // (sütun kaymış ya da şık biçimi tanınmamış): herkes tam puan alırdı.
+      template.sections.forEach((section, s) => {
+        if (key[s].every(mark => mark === "?"))
+          result.problems.push({
+            line: lineNo,
+            message: `${booklet ? `${booklet} kitapçığı, ` : ""}${section.name}: anahtarda hiç şık okunamadı, bütün sorular iptal (herkese doğru) sayılır. Şablondaki sütunları kontrol edin.`,
+          });
+      });
       return;
     }
 
-    if (raw.length < width) {
+    if (line.length < identityEnd) {
       result.problems.push({
         line: lineNo,
-        message: `Satır şablondan kısa (${raw.length} < ${width} karakter); eksik sorular boş sayıldı.`,
+        message: `Satır şablondan kısa (${line.length} < ${width} karakter); eksik sorular boş sayıldı.`,
       });
+    } else if (line.length < width) {
+      shortAnswers.push(lineNo);
     }
     if (!number) {
       result.problems.push({
@@ -214,11 +373,20 @@ export function parseDat(text: string, template: OpticalTemplate): ParsedDat {
     result.rows.push({
       line: lineNo,
       number,
-      name: slice(raw, template.name),
+      name: line.cut(template.name),
       booklet,
-      answers: answersOf(raw, template),
+      answers: answersOf(line, template, coding),
     });
   });
+  if (shortAnswers.length > 0)
+    result.problems.push({
+      line: shortAnswers[0],
+      message:
+        shortAnswers.length === 1
+          ? "Satırın sonundaki sorular eksik; boş sayıldı."
+          : `${shortAnswers.length} satırın sonundaki sorular eksik (ilki bu satır); boş sayıldı. Okuyucu sondaki boşlukları silmiş olabilir.`,
+    });
+  result.problems.sort((a, b) => a.line - b.line);
   return result;
 }
 

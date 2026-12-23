@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { QueryLoadAlert } from "./QueryLoadAlert";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  CheckCircle2,
-  Download,
-  FileSpreadsheet,
-  UploadCloud,
-} from "lucide-react";
+import { CheckCircle2, Download, FileSpreadsheet } from "lucide-react";
 import { useAuth } from "@/auth/useAuth";
 import { isDemoMode } from "@/auth/runtime";
 import { educationKeys, useClasses } from "@/education/educationQueries";
@@ -18,6 +13,7 @@ import {
   type ImportDraft,
 } from "@/education/importDraft";
 import { readImportTable } from "@/education/importFile";
+import { lastImportKey } from "@/education/studentImportUndo";
 import { guessMapping } from "@/education/importMapping";
 import { turkishNameKey } from "@/education/importNormalize";
 import {
@@ -31,6 +27,8 @@ import {
 import { ImportMappingStep } from "./ImportMappingStep";
 import { ImportOptionsPanel } from "./ImportOptionsPanel";
 import { ImportPreview } from "./ImportPreview";
+import { LastImportCard } from "./LastImportCard";
+import { FileDropZone } from "@/components/FileDropZone";
 
 type Checked = {
   draft: ImportDraft;
@@ -175,6 +173,9 @@ export function SettingsDataImportSection() {
       }
       setStep({ kind: "saved", result, skipped: step.skipped });
       void queryClient.invalidateQueries({ queryKey: educationKeys.all });
+      void queryClient.invalidateQueries({
+        queryKey: lastImportKey(organizationId),
+      });
     } catch (error) {
       setStep({
         kind: "idle",
@@ -244,6 +245,10 @@ export function SettingsDataImportSection() {
         </span>
       </div>
 
+      {!isDemoMode && organizationId ? (
+        <LastImportCard organizationId={organizationId} />
+      ) : null}
+
       {isDemoMode ? (
         <p className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[11px] text-slate-600">
           Demo modunda toplu aktarım kapalıdır.
@@ -295,44 +300,37 @@ export function SettingsDataImportSection() {
           onCancel={() => setStep({ kind: "idle" })}
         />
       ) : (
-        <label className="mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-10 text-center hover:border-blue-300">
-          <span className="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-600">
-            <UploadCloud className="h-6 w-6" />
-          </span>
-          <span className="text-[13px] font-extrabold text-slate-700">
-            {step.kind === "reading"
-              ? "Dosya okunuyor…"
-              : "Excel ya da CSV dosyası seçin"}
-          </span>
-          <span className="text-[11px] text-slate-500">
-            .xlsx veya .csv · eski .xls için Excel'de “Farklı Kaydet → .xlsx”
-          </span>
-          {/* Sınıflar okunamazsa her satır "sınıf bulunamadı" derdi. */}
-          {classesQuery.isError ? (
-            <QueryLoadAlert
-              what="Sınıf listesi"
-              onRetry={() => void classesQuery.refetch()}
-            />
-          ) : null}
-          {step.kind === "idle" && step.problem ? (
-            <span role="alert" className="text-[11px] font-bold text-rose-600">
-              {step.problem}
-            </span>
-          ) : null}
-          <input
-            type="file"
+        <div className="mt-5">
+          <FileDropZone
             accept=".xlsx,.csv,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             disabled={
               step.kind === "reading" || !organizationId || classesQuery.isError
             }
-            className="sr-only"
-            onChange={e => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (file) void readFile(file);
-            }}
-          />
-        </label>
+            title={
+              step.kind === "reading"
+                ? "Dosya okunuyor…"
+                : "Excel ya da CSV dosyası seçin"
+            }
+            hint="Eski .xls için Excel'de “Farklı Kaydet → .xlsx”"
+            onFiles={files => void readFile(files[0])}
+          >
+            {/* Sınıflar okunamazsa her satır "sınıf bulunamadı" derdi. */}
+            {classesQuery.isError ? (
+              <QueryLoadAlert
+                what="Sınıf listesi"
+                onRetry={() => void classesQuery.refetch()}
+              />
+            ) : null}
+            {step.kind === "idle" && step.problem ? (
+              <span
+                role="alert"
+                className="text-[11px] font-bold text-rose-600"
+              >
+                {step.problem}
+              </span>
+            ) : null}
+          </FileDropZone>
+        </div>
       )}
     </>
   );

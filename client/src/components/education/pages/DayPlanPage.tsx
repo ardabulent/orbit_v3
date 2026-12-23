@@ -259,11 +259,13 @@ export function DayPlanPage({
                 schedule={activeSchedule}
                 exams={exams}
                 notices={notices}
+                tasks={realTasks}
                 role={role}
                 organizationId={organizationId}
                 membershipId={membershipId}
                 isDemo={false}
                 onEditEvent={handleEditCalendarEvent}
+                onEditTask={handleEditTask}
               />
             </div>
           )

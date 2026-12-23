@@ -18,6 +18,7 @@ import {
   type FormFieldType,
   type FormTemplate,
 } from "@/education/formService";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Form düzenleyici (U5a). Ad, açıklama, alanlar: ad, tür, zorunlu, seçenekler;
@@ -141,7 +142,7 @@ export function FormEditorDialog({
                     }
                     className="min-w-0 flex-1 basis-48"
                   />
-                  <select
+                  <ChoiceSelect
                     value={field.type}
                     aria-label={`${index + 1}. alanın türü`}
                     disabled={draft.hasResponses}
@@ -164,7 +165,7 @@ export function FormEditorDialog({
                         </option>
                       )
                     )}
-                  </select>
+                  </ChoiceSelect>
                 </div>
                 {field.type === "choice" ? (
                   <label className="block">

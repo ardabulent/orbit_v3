@@ -309,6 +309,17 @@ reset role;
 --      **Sonradan düzeltme (2026-10-14, göç 20261104000000):** yoklama 3 —
 --      yetki dizileri (`yetki`), velinin sınıfları (`veli_siniflari`) ve
 --      (öğrenci, sınıf) toplamları (`toplam`). Toplam 11.
+--      **Sonradan düzeltme (2026-12-16, göç 20270215000000, T3b-5):** sınav
+--      puanı 1 — eski `ham` ve `cift` kalktı; görünürlük tek satırlık
+--      `yetki` kümesinde (materyalize) bir kez hesaplanıyor ve görünmeyen
+--      öğrencinin sonucu hiç toplanmıyor. Toplam 10.
+--      **Sonradan düzeltme (2026-12-16, göç 20270216000000, T3b-6):** rapor 3
+--      — eski `uye_kurum` ve `admin_kurum` tek satırlık `yetki` kümesinde
+--      (materyalize) birleşti; `gorunur_ogrenci` ve `aday` yerinde. Toplam 9.
+--      **Sonradan düzeltme (2026-12-17, göç 20270223000000, T3 sorgu 2):**
+--      ödeme 4 — velinin öğrencileri (`veli_ogrenci`) ve "bugün"ün gün
+--      sınırları (`sinir`) plan ve taksit başına sorulmak yerine bir kez
+--      hesaplanıyor. Yoklama yine 3. Toplam 11.
 --      Yeni bir CTE eklendiğinde bu iddia kırılır — istenen de o: ekleyen kişi
 --      onu materyalize etmesi gerekip gerekmediğini düşünmek zorunda kalsın.
 select is(

@@ -42,6 +42,12 @@ import {
 } from "./yerel/ortak.mjs";
 import { gorusmeVerisiniKur } from "./yerel/tohum-gorusme.mjs";
 import { ozellikleriKur } from "./yerel/tohum-ozellikler.mjs";
+import {
+  denemeGunleri as denemeGunleriSec,
+  haftaSayisi,
+  profilSec,
+  yukKurumu,
+} from "./yerel/yukProfili.mjs";
 
 // --- Sabit tohumlu rastgelelik ---------------------------------------------
 
@@ -160,10 +166,15 @@ const SOYAD = [
 function adUretici() {
   const kullanilan = new Set();
   // Soyad verildiyse korunur (kardeş ve veli aynı soyadı taşır); çakışmada
-  // önce başka bir ad denenir.
+  // önce başka bir ad denenir. Tek adlar 48 × 32 = 1536 bileşim verir; yük
+  // profilindeki ~2500 kişide tükenir ve döngü sonsuza giderdi (T2,
+  // 2026-12-13). Tükenince çift ad kullanılır ("Ayşe Nur Kaya"); dört küçük
+  // kurum o noktaya hiç gelmez, demo verisi değişmez.
   return (soyad = sec(SOYAD), cins = rnd() < 0.5 ? KIZ : ERKEK) => {
     for (let deneme = 0; ; deneme++) {
-      const ad = `${sec(deneme < 40 ? cins : [...KIZ, ...ERKEK])} ${soyad}`;
+      const ilk = sec(deneme < 40 ? cins : [...KIZ, ...ERKEK]);
+      const ad =
+        deneme < 400 ? `${ilk} ${soyad}` : `${ilk} ${sec(cins)} ${soyad}`;
       if (!kullanilan.has(ad)) {
         kullanilan.add(ad);
         return ad;
@@ -214,6 +225,10 @@ const SINAV = {
   yks: { bolumler: TYT, ceza: 4, ad: "TYT Deneme", ucret: 60000 },
   lgs: { bolumler: LGS, ceza: 3, ad: "LGS Deneme", ucret: 45000 },
 };
+
+// `ORBIT_TOHUM_PROFIL=yuk` (T2 yük testi) beşinci, büyük bir kurum ekler ve
+// geçmişi ders yılına uzatır; verilmezse demo verisi aynen kalır.
+const PROFIL = profilSec(process.env);
 
 const KURUMLAR = [
   {
@@ -287,13 +302,15 @@ const KURUMLAR = [
   },
 ];
 
+if (PROFIL === "yuk") KURUMLAR.push(yukKurumu());
+
 // Ders programı: günde 3 ders, hafta içi.
 const DERS_SAATLERI = [
   ["09:00", "09:40"],
   ["10:00", "10:40"],
   ["11:00", "11:40"],
 ];
-const HAFTA = 8;
+const HAFTA = haftaSayisi(PROFIL);
 
 // Profil: devam olasılığı, ödev teslim olasılığı, net oranı, eğilim.
 const PROFILLER = {
@@ -488,22 +505,31 @@ async function kurumKur(OP, kurum, kurumSira) {
         organization_id: org,
         name,
         branch_id: sube.id,
-        capacity: 20,
+        capacity: kurum.sinifKapasitesi ?? 20,
       }))
     );
     for (const sinif of yeni) siniflar.push({ ...sinif, sube });
   }
   const sinifOgretmeni = [];
   siniflar.forEach((sinif, sira) => {
+    // Bir dersin birden çok öğretmeni olabilir (yük profilinde altı); sınıfa
+    // her dersten biri düşer.
     const dersleri =
-      sinif.sube.tur === "lgs" ? LGS_DERSLER : sinif.sube.ogretmen;
+      sinif.sube.tur === "lgs"
+        ? LGS_DERSLER
+        : [...new Set(sinif.sube.ogretmen)];
     sinif.dersler = [];
     for (const ders of dersleri) {
       const adaylar = ogretmenler.filter(
         o => o.ders === ders && o.sube === sinif.sube.id
       );
       if (adaylar.length === 0) continue;
-      const ogretmen = adaylar[sira % adaylar.length];
+      // Programda sınıf c, (c mod ders sayısı) aynı olan sınıflarla aynı
+      // saatte aynı dersi alır (7. adım). O sınıflar farklı öğretmene düşmeli:
+      // sıra ders sayısına bölünür. Eski "sira % adaylar" Y-01 ile Y-31'e aynı
+      // öğretmeni veriyordu (T2, 2026-12-13). Tek öğretmenli derste fark yok.
+      const ogretmen =
+        adaylar[Math.floor(sira / dersleri.length) % adaylar.length];
       sinif.dersler.push({ ders, dersId: dersId[ders], ogretmen });
       sinifOgretmeni.push({
         organization_id: org,
@@ -531,7 +557,7 @@ async function kurumKur(OP, kurum, kurumSira) {
   // iki kardeş çifti ortak veliyle (28 veli), iki öğrenciye ikinci veli: 30.
   const satirlar = [];
   let numara = 1001;
-  const toplamOgrenci = 30;
+  const toplamOgrenci = kurum.toplamOgrenci ?? 30;
   const sinifBasi = Math.ceil(toplamOgrenci / siniflar.length);
   let telefon = 0;
   const ogrenciPlan = [];
@@ -576,17 +602,32 @@ async function kurumKur(OP, kurum, kurumSira) {
       guardian_phone: ogrenci.telefon,
     });
   }
-  await rpc("öğrenci içe aktarma", ADM, "import_students", {
-    p_organization_id: org,
-    p_rows: satirlar,
-    p_dry_run: false,
-  });
-  const ogrList = await tablo(
-    "öğrenci listesi",
-    ADM,
-    "GET",
-    `students?organization_id=eq.${org}&select=id,student_number`
-  );
+  // İçe aktarma tek seferde en çok 500 satır alır (Excel ekranıyla aynı
+  // sınır); yük profilinin 1000 öğrencisi parçalara bölünür. Kardeşler ilk
+  // parçada olduğu için ortak veli aynı çağrıda eşleşir. Parça 50: içe
+  // aktarma her satırda kurumun bütün velilerini telefon anahtarıyla tarıyor
+  // (dizin yok) ve oturum kilidi denetimini satır başına yeniden hesaplıyor;
+  // 400 öğrencili kurumda 200 satır 11 sn sürdü, 8 sn sınırına takıldı (T2
+  // ölçümü 2026-12-13; düzeltme T3'te).
+  for (const parti of parcala(satirlar, 50))
+    await rpc("öğrenci içe aktarma", ADM, "import_students", {
+      p_organization_id: org,
+      p_rows: parti,
+      p_dry_run: false,
+    });
+  // PostgREST bir istekte en çok 1000 satır döndürür (max-rows); 1500
+  // öğrencili büyük yük kurumu sayfa sayfa okunur.
+  const ogrList = [];
+  for (let sayfa = 0; ; sayfa += 1000) {
+    const parca = await tablo(
+      "öğrenci listesi",
+      ADM,
+      "GET",
+      `students?organization_id=eq.${org}&select=id,student_number&order=id&limit=1000&offset=${sayfa}`
+    );
+    ogrList.push(...parca);
+    if (parca.length < 1000) break;
+  }
   const ogrId = Object.fromEntries(ogrList.map(o => [o.student_number, o.id]));
   for (const ogrenci of ogrenciPlan) ogrenci.id = ogrId[ogrenci.no];
 
@@ -716,7 +757,7 @@ async function kurumKur(OP, kurum, kurumSira) {
   // Yaklaşan deneme bu haftanın pazarında: "bu haftanın planı" her gün dolu.
   // Son geçmiş denemenin optik cevap kâğıtları da kurulur (sonuçlarla tutarlı)
   // ve girmeyenlerin bir kısmı "girmedi" diye işaretlenir.
-  const denemeGunleri = [-52, -42, -31, -21, -10, -3];
+  const denemeGunleri = denemeGunleriSec(PROFIL);
   const sonDenemeler = [];
   const girmeyenler = [];
   for (const sube of subeler) {
@@ -801,16 +842,22 @@ async function kurumKur(OP, kurum, kurumSira) {
           }
         }
       }
-      await rpc("deneme netleri", ADM, "record_exam_section_results", {
-        target_exam_id: deneme.id,
-        entries: girdiler,
-      });
-      if (sonDeneme) {
-        await rpc("optik cevap kâğıtları", ADM, "record_exam_answer_sheets", {
+      // Parça 500: bildirim ve net hesabı her bölüm satırında ayrı tetikleniyor;
+      // 1000 öğrencilik deneme (4000 satır) tek çağrıda 11,4 sn sürdü, 8 sn
+      // sınırına takıldı (T2 ölçümü 2026-12-13; düzeltme T3'te). Küçük
+      // kurumlarda tek parça, davranış aynı.
+      for (const parca of parcala(girdiler, 500))
+        await rpc("deneme netleri", ADM, "record_exam_section_results", {
           target_exam_id: deneme.id,
-          answer_keys: anahtarlar,
-          sheets: kagitlar,
+          entries: parca,
         });
+      if (sonDeneme) {
+        for (const parca of parcala(kagitlar, 500))
+          await rpc("optik cevap kâğıtları", ADM, "record_exam_answer_sheets", {
+            target_exam_id: deneme.id,
+            answer_keys: anahtarlar,
+            sheets: parca,
+          });
         sonDenemeler.push({ sinav: deneme, bolumler, anahtarlar, kagitlar });
       }
     }

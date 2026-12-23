@@ -4,6 +4,7 @@ import {
   createLatencyCollector,
   MAX_OPERATIONS,
   MIN_SEND_GAP_MS,
+  spreadDelay,
 } from "./latencyCollector";
 
 function setup() {
@@ -67,10 +68,45 @@ describe("yanıt süresi sayım çizelgesi (A3d)", () => {
     expect(collector.size()).toBe(0);
   });
 
+  it("oturum yokken göndermez, sayıları bekletir (2026-12-23)", () => {
+    let clock = 1_000_000;
+    let signedIn = false;
+    const send = vi.fn().mockResolvedValue(undefined);
+    const collector = createLatencyCollector({
+      send,
+      now: () => clock,
+      canSend: () => signedIn,
+    });
+    collector.record("rpc/a", 100);
+    collector.flush();
+    expect(send).not.toHaveBeenCalled();
+    expect(collector.size()).toBe(1);
+    // Bekleme gönderim aralığını tüketmez: oturum açılınca hemen gider.
+    signedIn = true;
+    clock += 1_000;
+    collector.flush();
+    expect(send).toHaveBeenCalledWith([
+      { operation: "rpc/a", buckets: [1, 0, 0, 0, 0, 0] },
+    ]);
+  });
+
   it("en çok 60 işlem tutar", () => {
     const { collector } = setup();
     for (let i = 0; i < MAX_OPERATIONS + 10; i++)
       collector.record(`rpc/f${i}`, 10);
     expect(collector.size()).toBe(MAX_OPERATIONS);
+  });
+
+  it("gönderim zamanını tabandan başlayıp aralık içinde yayar (T3a-6)", () => {
+    expect(spreadDelay(1000, 500, () => 0)).toBe(1000);
+    expect(spreadDelay(1000, 500, () => 0.5)).toBe(1250);
+    expect(spreadDelay(1000, 500, () => 1)).toBe(1499);
+    expect(spreadDelay(1000, 500, () => -3)).toBe(1000);
+    const gecikmeler = Array.from({ length: 200 }, () =>
+      spreadDelay(0, 90_000)
+    );
+    expect(Math.min(...gecikmeler)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...gecikmeler)).toBeLessThan(90_000);
+    expect(new Set(gecikmeler).size).toBeGreaterThan(100);
   });
 });

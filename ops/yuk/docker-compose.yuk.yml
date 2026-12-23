@@ -1,0 +1,86 @@
+# T2 yük testi eki (tarif: ops/yuk/README.md).
+#
+# Resmî Supabase kurulum paketinin docker-compose.yml dosyasının üstüne biner;
+# `kur.sh` bunu `.env` içindeki COMPOSE_FILE ile bağlar. Üç işi var:
+#
+# 1. Hiçbir kapı dışarı açılmaz. API kapısı `.env`'de 127.0.0.1:18000'e,
+#    havuz kapıları burada 127.0.0.1'e bağlanır (Coolify 8000'i kullanıyor).
+#    `yukTakimi.test.ts` bu dosyadaki her kapının 127.0.0.1 ile başladığını
+#    denetler.
+# 2. Boyut turları: veritabanı `orbit-yuk-db.slice`, öteki her parça
+#    `orbit-yuk-api.slice` altında koşar. İkisi de `orbit-yuk.slice`'ın
+#    çocuğudur; `tur.sh` çekirdek ve bellek sınırını bu gruplara koyar.
+#    Böylece "4 GB'lık sunucu" bütün parçaların toplamına uygulanır.
+# 3. Dış dünyaya giden her şey içeride kalır: e-posta sahte posta kutusuna
+#    (mailpit) düşer, yapay zekâ anahtarı boştur.
+services:
+  studio:
+    profiles: ["kapali"]
+
+  db:
+    cgroup_parent: orbit-yuk-db.slice
+
+  supavisor:
+    cgroup_parent: orbit-yuk-api.slice
+    # Paketin başlangıç betiği (limits.sh) sınırı 100000'e çekmeye çalışır;
+    # sert sınır bunun altındaysa kap açılırken çöker ve yeniden başlar.
+    ulimits:
+      nofile: { soft: 100000, hard: 100000 }
+    ports: !override
+      - "127.0.0.1:15432:5432"
+      - "127.0.0.1:16543:6543"
+
+  api-gw:
+    cgroup_parent: orbit-yuk-api.slice
+
+  auth:
+    cgroup_parent: orbit-yuk-api.slice
+    environment:
+      # 700 kişi tek makineden gelir; giriş sınırı kişi başına işlesin diye
+      # her sanal kullanıcı bu başlıkta kendi kimliğini yollar (gerçekte her
+      # kullanıcının ayrı adresi vardır). Sınırların kendisi varsayılan kalır.
+      GOTRUE_RATE_LIMIT_HEADER: X-Yuk-Istemci
+
+  rest:
+    cgroup_parent: orbit-yuk-api.slice
+    environment:
+      # PostgREST'in veritabanı bağlantı havuzu; tura göre `tur.sh` yazar.
+      PGRST_DB_POOL: ${ORBIT_YUK_REST_HAVUZ:-20}
+      # Haskell çalışma zamanı ayarı. BOŞ KALIR: paketin varsayılanı (-N -I0 -qg).
+      # -A64m ve paralel çöp toplama, PostgREST'e işlemci aldırıp bütün sorguları
+      # 1,5–2 kat yavaşlattı (sira19.sh, sonuc-2026-12-17.md §15).
+      GHCRTS: ${ORBIT_YUK_REST_RTS:-}
+    # Paketin varsayılanı 1024 açık dosya; 700 kişilik yükte PostgREST
+    # "No file descriptors available" verdi (T2 gece, L turu). M3 için de geçerli.
+    ulimits: &dosya_siniri
+      nofile: { soft: 65536, hard: 65536 }
+
+  realtime:
+    cgroup_parent: orbit-yuk-api.slice
+    ulimits: *dosya_siniri
+
+  storage:
+    cgroup_parent: orbit-yuk-api.slice
+
+  imgproxy:
+    cgroup_parent: orbit-yuk-api.slice
+
+  meta:
+    cgroup_parent: orbit-yuk-api.slice
+
+  functions:
+    cgroup_parent: orbit-yuk-api.slice
+    environment:
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_USER: yuk
+      SMTP_PASSWORD: yuk
+      SMTP_FROM: yuk@orbit.invalid
+      SMTP_FROM_NAME: ORBIT yuk testi
+      ALLOWED_ORIGINS: http://127.0.0.1:5173
+      ANTHROPIC_API_KEY: ""
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    cgroup_parent: orbit-yuk-api.slice

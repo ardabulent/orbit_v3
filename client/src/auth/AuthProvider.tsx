@@ -13,6 +13,7 @@ import { AuthContext } from "./AuthContext";
 import { clearLastActivity, resolveIdleTracking } from "./idleTimeout";
 import { useIdleTimeout } from "./useIdleTimeout";
 import { loadAuthenticatedIdentity } from "./authService";
+import { appOfflineCopy } from "@/lib/offlineCopy/offlineCopy";
 import { resolveSessionEvent } from "./sessionEvents";
 import { isDemoMode } from "./runtime";
 import { revokeParkedSession } from "./accountLinkService";
@@ -32,6 +33,7 @@ import {
   signInWithFirstLoginCode,
 } from "./firstLoginService";
 import { classifyQueryError } from "@/lib/queryRetry";
+import { forgetClassStaffNames } from "@/education/classStaffNames";
 import {
   sessionNeedsSecondFactor,
   verifySignInCode,
@@ -158,6 +160,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (requestId !== identityRequestIdRef.current) return;
           if (currentUserIdRef.current !== session.user.id) {
             queryClient.clear();
+            forgetClassStaffNames();
           }
           currentUserIdRef.current = session.user.id;
           setIdentity(null);
@@ -186,6 +189,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           currentUserIdRef.current !== nextIdentity.userId
         ) {
           queryClient.clear();
+          forgetClassStaffNames();
         }
         currentUserIdRef.current = nextIdentity.userId;
 
@@ -194,6 +198,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
         resolvedTokenRef.current = session.access_token;
         cancelIdentityRetry();
         setServiceUnavailable(false);
+        // Tarayıcı kopyası (R1b-1): bu kişinin son verisi geri yüklenir,
+        // başka kişilerinki silinir; kilitli hesap ve operatör için tutulmaz.
+        void appOfflineCopy.begin(
+          queryClient,
+          nextIdentity,
+          session.access_token
+        );
       } finally {
         // Hata halinde de temizleniyor ve bu bilinçli: başarısız bir okuma
         // jetonu "çözülmüş" saymaz, dolayısıyla sonraki olay yeniden dener.
@@ -226,6 +237,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // görmemesi için React Query önbelleği tamamen temizlenir (#132, v1.3-00).
     // useQueryClient() sağlayıcı yoksa fırlatır; sessiz bozulma önlenir (K-04).
     queryClient.clear();
+    forgetClassStaffNames();
+    // Aynı sebeple tarayıcı kopyası da silinir (R1b-1): çıkış, hareketsizlik
+    // nedeniyle kapanan oturum, kurtarma ve okunamayan kimlik bu yoldan geçer.
+    void appOfflineCopy.end();
   }, [queryClient, cancelIdentityRetry]);
 
   /**
@@ -233,6 +248,36 @@ export function AuthProvider({ children }: AuthProviderProps) {
    * `applyIdentity` bayrağı indirir; sunucu hâlâ yoksa yeniden kurulur;
    * başka bir hata (yetki reddi vb.) kimliği temizler (fail-closed).
    */
+  /**
+   * Sunucu yokken kişinin tarayıcıdaki kimlik kopyasını yerleştirir (R1b-1).
+   * Kopya yalnız aynı kişiye, 12 saat içinde, kilitsiz kurum üyesine ve
+   * iki adımlı girişte ikinci kod girilmiş oturuma açılır (`policy.ts`).
+   * Araya başka bir okuma ya da çıkış girdiyse hiçbir şey yapmaz.
+   */
+  const applyStoredIdentity = useCallback(
+    async (session: Session, requestId: number) => {
+      const stored = await appOfflineCopy.storedIdentity({
+        userId: session.user.id,
+        accessToken: session.access_token,
+      });
+      if (!stored || requestId !== identityRequestIdRef.current) return;
+      if (
+        currentUserIdRef.current &&
+        currentUserIdRef.current !== stored.userId
+      ) {
+        queryClient.clear();
+        forgetClassStaffNames();
+      }
+      currentUserIdRef.current = stored.userId;
+      setIdentity(stored);
+      setSecondFactorPending(false);
+      void appOfflineCopy.begin(queryClient, stored, session.access_token, {
+        fromCopy: true,
+      });
+    },
+    [queryClient]
+  );
+
   const scheduleIdentityRetry = useCallback(() => {
     cancelIdentityRetry();
     const attempt = () => {
@@ -359,6 +404,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
               if (isServiceUnavailable(error)) {
                 setServiceUnavailable(true);
                 scheduleIdentityRetry();
+                // Sayfa kesintide yenilendiyse kişinin 12 saatlik kimlik
+                // kopyasıyla uygulama açılır, ekranlar son veriyi gösterir
+                // (R1b-1). Bu yalnız görüntüdür: her istek yine sunucuda
+                // yetkilendirilir; sunucu dönünce gerçek kimlik yerine geçer.
+                void applyStoredIdentity(session, requestId);
                 return;
               }
               clearIdentity();
@@ -372,7 +422,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       active = false;
       subscription.subscription.unsubscribe();
     };
-  }, [applyIdentity, clearIdentity, scheduleIdentityRetry, setRecovering]);
+  }, [
+    applyIdentity,
+    applyStoredIdentity,
+    clearIdentity,
+    scheduleIdentityRetry,
+    setRecovering,
+  ]);
 
   const signIn = useCallback(
     async ({

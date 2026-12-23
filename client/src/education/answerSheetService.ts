@@ -1,4 +1,9 @@
 import { supabase } from "@/lib/supabaseClient";
+import {
+  EXAM_ROW_TOTAL_CAP,
+  PagedReadError,
+  readAllPages,
+} from "@/lib/pagedRead";
 import type { AnswerSheetPayload } from "./opticalImport";
 import { translateExamError } from "./examService";
 
@@ -76,11 +81,26 @@ export async function recordAnswerSheets(
 export async function loadSheetStudentIds(
   examId: string
 ): Promise<Set<string>> {
-  const { data, error } = await supabase
-    .from("exam_answer_sheets")
-    .select("student_id")
-    .eq("exam_id", examId);
-  if (error) throw new Error(translateExamError(error), { cause: error });
+  // Sayfalı (F1, U10): kurum sınavında bölüm başına bir kâğıt, 5.460 satır.
+  let data: unknown[];
+  try {
+    const okunan = await readAllPages<unknown>(
+      (from, to) =>
+        supabase
+          .from("exam_answer_sheets")
+          .select("student_id")
+          .eq("exam_id", examId)
+          .order("id", { ascending: true })
+          .range(from, to),
+      EXAM_ROW_TOTAL_CAP
+    );
+    if (okunan.truncated)
+      throw new Error("Cevap kâğıdı sayısı liste tavanını aştı.");
+    data = okunan.rows;
+  } catch (err) {
+    const neden = err instanceof PagedReadError ? err.cause : err;
+    throw new Error(translateExamError(neden), { cause: err });
+  }
   return new Set(
     ((data ?? []) as { student_id: string }[]).map(r => r.student_id)
   );

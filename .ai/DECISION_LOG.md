@@ -199,6 +199,7 @@
 - A3c hata özeti: veritabanı saatte bir bakar, yeni hata varsa pg_net ile sunucu fonksiyonu e-posta atar; parmak izine göre gruplama, üç seviye; pg_net açıldı
 - A3c-3 hatanın sebebi: sunucu hataları tek kapıdan kaydedilir (kullanıcı hataları hariç); kod izi saklanmaz, istendiğinde birebir yeniden derlemeyle çözülür; kod izi 1500 karaktere iner
 - A3d yanıt süresi: tarayıcı süreleri altı aralıkta sayar, sunucu saat ve işlem başına tek satır tutar (kişi ve kurum yok, 30 gün); p95 > 3 sn saatlik e-postaya, panelde Hız sekmesi
+- A3d düzeltmesi (T3a-6): yanıt süresi satırı 16 paya bölünür, paket sıralı tek deyimle yazılır, tarayıcı gönderimi rastgele yayar (eşzamanlı yazımda kilitlenme ölçüldü)
 - A3e yavaş sorgu özeti: pazartesi 09:07 e-posta, en çok süre harcayan 10 sorgu; pg_stat_statements sıfırlanmaz, haftalık fotoğrafla fark alınır; yalnız değerleri gizlenmiş sorgular
 - A4 robot doğrulaması: Cloudflare Turnstile, her istekte, görünmez kipte; sunucu doğrular, anahtar yoksa kapalı, Cloudflare'e ulaşılamazsa kilitli; iki PR (A4a kendi fonksiyonlarımız, A4b Supabase Auth)
 - C1b: Cloudflare Workers (Pages değil); önce workers.dev, alan adı sonra; önizlemeler kapalı; yan yana kur, geç, en son kapat; başlıklar tek kaynaktan
@@ -229,6 +230,29 @@
 - Bir soru bir konuya aittir: dağılım bölüm ve kitapçık başına, konu adı serbest
 - Gelişim özeti kural cümleleriyle yazılır; kurum ortalaması öğretmene en az 5 sonuçla
 - İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar
+- Yapay zekâ: Claude, kurum başına aylık tavan, dışarıya adsız veri
+- Kötü gün ve açılış: dosyalar yedeğe, tatbikat prova sunucusunda, hukuk metni hukukçuda
+- Kesintide son veri tarayıcıda gösterilir (kişiye bağlı, 12 saat); çift kayıt engeli ayrı adımda
+- Veri büyümesi ölçülür; eski bildirim, denetim kaydı ve yoklama ayrıntısı süreyle sınırlanır
+- Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki adımlı girişle açık
+- Gece yedekleri kurum sahibinin bilgisayarına iner; GitHub'da yalnız son günler kalır
+- Depo yeniden herkese açık; işler GitHub'ın makinelerinde (kendi çalıştırıcılar beklemede)
+- T2: yük testi tek makinede, boyut turlarıyla
+- T3: önce sorgu, sonra donanım; hedef kurum başına ~1.500 öğrenci
+- Öğretmen toplu hesap: önce bekleyen öğretmen kaydı, sonra 10'arlı partiler
+- Kayıt disiplini: iş, ölçüm, araştırma ve ders aynı gün repoya; git dışı not geçicidir
+- Yetki yardımcıları plpgsql yazılır (plan bağlantı boyunca saklanır)
+- Yoklama sayıları haftalık sayaçtan okunur (anında güncellenen türetilmiş tablo)
+- H1 prova ortamı kendi kurulum dosyamızla; panel işlerini bu kez ajan yapar
+- Son toplu aktarım geri alınabilir: siler, yalnız sonuncusu, 7 gün, veri girildiyse durur
+- Müşteri sunucusu boyutu: 8 çekirdek / 16 GB, giriş servisi 3 çekirdek ve havuz 30 (T6)
+- İletişim sekmesi ekranda "Duyurular" adını taşır; iç anahtar değişmez. Teslim günü olan görev takvimde görünür
+- Takip seçimi hesaba bağlanır; kişi yalnız kendi satırını görür, iz bırakmaz
+- Telefonda seçim kutusu uygulamanın kendi listesini açar; bilgisayarda tarayıcının kutusu kalır
+- Telefonda tarih ve saat uygulamanın kendi seçicisiyle seçilir; seçiciler ekranın ortasında açılır
+- Dosya alanları tek görünümde; yanlış defterinde telefonda "Fotoğraf çek" ve "Galeriden seç"
+- Yapay zekâ analizleri tek sekmede; eski yerlerde sekmeye götüren bağlantı, benzer soru Yanlış Defteri'nde kalır
+- Ölçüm ve hata kaydı oturumsuzken gönderilmez
 
 ---
 
@@ -4158,6 +4182,8 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 - **Sınırlar:** mesaj en çok 2000 karakter; dakikada en çok 30 mesaj.
 - **Saklama:** okunmuş bildirim 90 gün sonra silinir. **Mesajlar şimdilik süresiz saklanıyor** — KVKK envanterinde (ROADMAP v1.5) saklama süresi kararı bekliyor.
 
+> **Sonradan düzeltme (2026-12-13, D1):** "okunmuş bildirim 90 gün sonra silinir" kodda hiç uygulanmamıştı. Gece temizliği yalnız mesaj, soru ve cevap bildirimlerini 30 günde siliyordu; öteki bildirimler süresiz kalıyordu. D1 ölçümü bunu yakaladı: 300 öğrencili bir dershanede yılda ~119 MB. Kural göç `20270202000000` ile uygulandı: okunmuş 90 gün, okunmamış 1 yıl. Bkz. "Veri büyümesi ölçülür; eski bildirim, denetim kaydı ve yoklama ayrıntısı süreyle sınırlanır".
+
 ---
 
 ### Karar: E-posta Edge fonksiyonlarından SMTP ile gider; şimdilik kurum sahibinin Gmail'i, numarayla girenin şifresi kurtarma adresine sıfırlanır
@@ -4533,6 +4559,8 @@ O gün iki seçenek var: Sentry'nin AB bölgesi (kişisel veri gönderimi kapal�
 7. **Hedef net (4.10b):** toplam ve isteğe bağlı ders ders; yönetici ve okutan öğretmen yazar, öğrenci ve veli görür ama değiştiremez. Uygulandı (4.10b PR'ı): okuma kuralı `students`'ın okuma kuralına dayanır (öğrenciyi gören hedefi görür; ikinci yetki mantığı yok); kaldırma silme değil değeri boşaltmaktır (denetim izi kalır). "Hedefe uzaklık" = hedef − son üç deneme ortalaması (ders seçiliyse ders hedefi − ders ortalaması), varsayılan 10 / 5 net; hedefi olmayan öğrencide ölçüt uygulanmaz, "yetersiz veri" de yazılmaz. **Bilinen sınır:** sınav türü (TYT/AYT) alanı yok; toplam hedef her denemenin toplamıyla karşılaştırılır, ekranda uyarı gösterilir. Sınav türü ayrı bir iştir.
 8. **Notlar (4.10c):** personel görür (yönetici hepsini; öğretmen okuttuğu öğrencinin notunu, yazanı fark etmeksizin), öğrenci ve veli görmez; yalnız yazan ya da yönetici düzeltir/arşivler. Metin denetim kaydına yazılmaz. Notlar öğrenci kaydı durdukça kalır, ayrı saklama süresi yok; kurum boşaltmasıyla silinir (`organization_id` taşıyan her tablo boşaltmaya kendiliğinden girer, 2026-11-18). Uygulandı (4.10c PR'ı): türler gözlem / öğrenci görüşmesi / veli görüşmesi; tarih bugünden ileri olamaz; en fazla 2000 karakter; silme yok, arşiv var. Öğretmen başka üyenin profilini okuyamadığı için liste yazar adıyla tek bir `security definer` fonksiyondan (`student_followup_notes_list`) gelir; kapsamı tablonun okuma kuralıyla aynıdır ve pgTAP her rol için iki yolun aynı satırları verdiğini sınar. Denetim izinde metin değil yalnız "metin değişti" bilgisi durur (`~body`).
 
+> **Sonradan düzeltme (2026-12-23):** 5. maddedeki _"kişinin son seçimi tarayıcıda"_ artık geçerli değil: seçim hesapta (`tracking_personal_prefs`), tarayıcıdaki kopya yalnız hızlı açılış ve sunucuya ulaşılamayan an için. Bkz. "Takip seçimi hesaba bağlanır".
+
 **Ölçüldü (yerel, 1 kurum × 20 sınıf × 30 öğrenci × 12 hafta; 34.200 yoklama, 28.800 bölüm sonucu):** bütün sınıflar 12 hafta ≈ 102 ms, 4 hafta ≈ 52 ms, tek sınıf 18–35 ms, tek öğrenci ≈ 9 ms. Plan doğrusal: her kaynak bir kez geçiliyor, yoklama ve bölüm sonuçları dizinle okunuyor; dizin eklenmedi.
 
 **Reddedilen:**
@@ -4880,6 +4908,14 @@ Ortak kalıp:
 - Görünüm: personel net tablosunda öğrenci adının altındaki "Cevap kâğıdı"ndan, öğrenci ve veli kendi sınav kartından açar. Yanlış ve boş sorunun altında doğru cevap yazar.
 - Bilinen sınır: tablo optik aktarmadan sonra elle değiştirilirse kâğıt eski okumayı gösterir. Kâğıt okuyucunun kaydıdır, düzeltilmiş not değildir.
 
+**Ek (2026-12-13, T5 — optik test seti):** okuyucu biçimleri uydurma dosyalarla sınandı (`opticalTestSet.test.ts`). Üç açık bulundu ve kapatıldı; üçü de dosyanın bütününe bakarak karar verir ve kullanıcıya okuma notu olarak söylenir:
+
+- **Rakamla yazılan şık:** cevap sütunlarında hiç A–E harfi yoksa ve 1–5 rakamı varsa 1=A … 5=E okunur. Önceden rakamlar geçersiz işaret sayılıyordu: anahtar baştan sona "iptal" oluyor ve **herkes tam puan alıyordu**. Ayrıca anahtarında hiç şık okunamayan ders artık uyarılır; bu çoğu zaman kaymış bir şablondur.
+- **Baytla hizalanmış UTF-8:** okuyucu alanı baytla dolduruyorsa Türkçe harf iki bayt tutar ve karakterle saymak sonraki alanları kaydırır. Türkçe harfli satırların uzunluğu baytla tutup karakterle tutmuyorsa sütunlar baytla okunur. Eşitlikte bugünkü gibi karakterle okunur. Windows-1254 dosyada bayt ile karakter zaten aynıdır.
+- **Sondaki boşlukları silinmiş satır:** eksik sorular yine boş sayılır, ama her öğrenci için ayrı uyarı yerine tek uyarı çıkar. Numara alanına bile yetişmeyen satır kendi satırında uyarılır.
+
+Küçük düzeltmeler: yalnız CR ile biten satırlar da ayrılır; "ilk N satır anahtar" sayılırken baştaki boş satırlar sayılmaz. 500 öğrenci × 120 soruluk dosya okunup eşleştirilir ve her hücre ayrıca hesaplanan değerle karşılaştırılır; süre ~130 ms.
+
 ---
 
 ### Karar: Yanlış soru defteri öğrencinindir; optik yalnız "deftere ekle" önerir
@@ -5039,6 +5075,8 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 ---
 
 ### Karar: Hetzner + Coolify: canlı şimdi taşınmaz, verisiz prova ortamı kurulur; geçiş şartları ölçümle yazılır
+
+> **Sonradan düzeltme (2026-12-13):** prova ortamı Hetzner'de değil, kurum sahibinin aldığı **netcup** ortak sunucusunda (M1) kurulur. Kararın kendisi (canlı taşınmaz, prova verisizdir, geçiş şartları ölçümle yazılır) değişmedi. Bkz. "Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki adımlı girişle açık".
 
 **Durum:** Kabul edildi · ROADMAP H1 · ayrıntı `.ai/ALTYAPI.md` §5.1
 **Tarih:** 2026-12-04
@@ -5315,6 +5353,14 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - Sayfa açılışını Largest Contentful Paint'i desteklemeyen tarayıcılar ölçmez. Arka planda açılan sekmeler de ölçülmez.
 - Eşikler (20 çağrı, 3 sn) öneriydi, ölçülmüş değil; pilotun ilk haftalarından sonra yeniden bakılacak.
 - Taşıma rehberi: `ALTYAPI.md` §5.2.
+
+> **Sonradan düzeltme (2026-12-15, T3a-6):** "saat ve işlem başına tek satır" eşzamanlı yazımda darboğaz çıktı. Her tarayıcı aynı ~30 satırı günceller; paket sırası kişiden kişiye farklı olduğu için çağrılar birbirini bekler ve kilitlenir. En kötü an, herkesin "Derse katıl"a basıp sekmeyi gizlediği an. k6 kataloğunda bu çağrı yoktu.
+>
+> - **Ölçüm** (yerel, 64 eşzamanlı paket, 30 işlem, karışık sıra): eskisinde 90 kilitlenme, 28 işlemin 27'si hata, bekleme dakikalarca. Yenisinde 22.415 paket, hata yok, ortalama 57 ms.
+> - **Sunucu:** satır 16 paya bölünür (`shard`, kişinin kimliğinden; okuyanlar zaten işlem adına göre topluyor); paket tek deyimle, işlem adı sırasıyla yazılır (kilitlenme olmaz); eski satır temizliği `skip locked` ile.
+> - **Tarayıcı:** ilk gönderim açılıştan 0–5 dk sonra rastgele, sonrakiler 5–6 dk arayla; sekme gizlenince 0–90 sn içinde (önceden hemen). O arada kapanan sekmenin son ölçümü kaybolur; istatistik olduğu için kabul edildi.
+> - Satır üst sınırı kâğıt üstünde 16 katına çıkar; gerçekte bir saatte bir işlemi kaç ayrı payın yazdığına bağlıdır.
+> - Göç 20270210000000.
 
 ---
 
@@ -6222,3 +6268,718 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 - **Kubernetes:** 500 kullanıcı tek sunucuya sığar; tek kişilik ekibe bakım yükü getirir. Reddedildi; onlarca ayrı kurulum olursa yeniden konuşulur.
 - **Gitea:** CI dakika sorunu kendi çalıştırıcıyla çözülüyor; Gitea'yı işletmek ayrı bir bakım yükü. Reddedildi.
 - **Yalnız aydınlatma metninde yurt dışını yazmak:** KVKK md. 9'un aktarım şartının yerine geçmez. Veri Türkiye'de tutulur.
+
+---
+
+### Karar: Yapay zekâ: Claude, kurum başına aylık tavan, dışarıya adsız veri
+
+**Durum:** Kabul edildi · YZ1 öğrenci profil analizi (bu PR; anahtar bağlanana kadar yer tutucu). Sırada YZ2 kurum analizi, YZ3 benzer soru.
+**Tarih:** 2026-12-12
+**Onaylayan:** Arda Bülent (beş soruda; dördünde önerilen seçenek)
+
+**Bağlam:** 6.6 pilot öncesine alınmıştı (2026-12-11). GH4 ile üç yapay zekâ kartı yalnız demoda arayüz olarak duruyordu. Başlamadan kurum sahibinin üç kararı gerekiyordu: sağlayıcı, aylık bütçe, KVKK (öğrenci verisinin dış hizmete gitmesi).
+
+**Karar (kurum sahibi):**
+
+1. **Sağlayıcı Anthropic Claude.** Resmî kütüphane `@anthropic-ai/sdk` eklendi (yalnız sunucu fonksiyonu kullanır).
+2. **Kurum başına aylık tavan 10 $** (ayrılma öncesi). Tavan dolunca Claude çağrılmaz, ay başında yeniden açılır.
+3. **Benzer soruyu yapay zekâ yazar,** en çok 3 (YZ3).
+4. **Soru fotoğrafı uyarıyla gönderilir:** kullanıcı onaylar; uyarı fotoğrafta ad olmaması gerektiğini söyler (YZ3). Aydınlatma metnine ayrıca satır eklenir (kurum sahibinin işi).
+5. **Öğrenci profil analizini öğrenci ve veli de görür,** yalnız öğretmen değil. Öğretmen (okuma kapsamı) ve yönetici analizi öğrenci ve veliden gizleyebilir.
+6. **API anahtarı en son bağlanır.** O güne kadar fonksiyon kuralla yazılmış bir yer tutucu analiz üretir ve ekranda "yer tutucu" yazar.
+
+**Teknik karar (ajan):**
+
+- **Dışarıya yalnız sayılar gider.** Fonksiyon veriyi çağıranın kendi yetkisiyle `student_progress_facts` ve `student_topic_success` üzerinden toplar; `buildInsightPayload` (`_shared/aiInsight.ts`) izin listesiyle kopyalar: deneme adı, tarih, net, ortalama, son 4 haftanın devam ve ödev sayıları, hedef net, en az 5 sorulu konuların doğru yüzdesi. Ad, numara, telefon, e-posta ve kimlik (uuid) yükte yoktur; birim testi bunu kilitler.
+- **Cevap gösterilmeden denetlenir** (`checkInsight`): biçim ve uzunluk (özet ≤400, en çok 3 güçlü yan, 3 konu, 5 plan maddesi), yargı ve teşhis sözcükleri yok (tembel, başarısız, dikkat eksikliği…), özet ve konu metinlerindeki her sayı yükte var (planda yalnız ≤100 tam sayı serbest). Geçmeyen analiz kaydedilmez; maliyeti yine yazılır.
+- **Model Haiku 5.5, düşük çaba, JSON şeması** (`output_config.format`). Gönderilen ve gelen metin loga ve veritabanına (harcama kaydına) yazılmaz; `ai_usage` yalnız token ve maliyet tutar.
+- **Önbellek 7 gün; yenileme yalnız personel, günde bir.** Gizlenmiş analiz varken yenisi yazılmaz (öğrenci yeniden üreterek gizlemeyi aşamasın).
+- **Kapı iki yerde:** özellik anahtarı `ai_insights` (C6b; kapalıyken kimse görmez, fonksiyon çalışmaz) ve RLS (görme kapsamı + gizleme + şifre kilidi). Saatlik sınır 30 (`internal_begin_function_call`).
+- **Tavan yapısaldır:** `organization_ai_budgets` kurum içeriği sayılmaz; satır yoksa 10 $.
+
+**Alternatifler:**
+
+- Analizi yalnız öğretmene göstermek (önerilendi): kurum sahibi öğrenci ve velinin de görmesini seçti; karşılığında gizleme düğmesi ve sıkı çıktı denetimi eklendi.
+- Fotoğrafı hiç göndermemek: "dışarıya yalnız adsız veri" ilkesine daha uygundu; kurum sahibi uyarı ve onayla göndermeyi seçti (YZ3).
+- Her istekte yeni analiz: maliyet ve tutarsızlık; 7 günlük önbellek seçildi.
+- Analizi Batch API ile gece toplu üretmek (yarı fiyat): kullanıcı düğmeye basınca beklemesin diye şimdilik anlık; hacim büyürse yeniden bakılır.
+
+**Sonradan düzeltme (2026-12-13, YZ2 kurum analizi):** YZ1 #672 ile birleşti. YZ2 için kurum sahibinin üç kararı (üçünde de önerilen): (1) dışarıya **akademik ve devam** toplamları gider — sınıf bazında devam ve ödev yüzdesi, son denemelerin ortalama neti, kurum geneli en zayıf konular, dikkat listesindeki öğrenci **sayısı**; **ödeme verisi gitmez**; (2) **yalnız yönetici** hazırlar ve görür (öğretmen görmez); (3) **sınıf adları gider** (kişisel veri değil). Teknik: rapor fonksiyonları (`report_*`) çağıranın üye olduğu bütün kurumları birlikte topladığı için veri yeni `ai_institution_facts(kurum)` ile toplanır — tek kurum, yalnız yönetici, şifre kilidi; öğrenci adı, numarası ve kimliği dönmez. Analiz `ai_institution_insights`'a yazılır (RLS: yönetici + özellik açık), harcama `ai_usage`'a `institution_insight` olarak; tavan, önbellek (7 gün, günde bir yenileme), yer tutucu ve çıktı denetimi YZ1 ile aynı (`_shared/aiInstitutionInsight.ts`). Saatlik sınır 10.
+
+**Sonradan düzeltme (2026-12-13, YZ3 benzer soru):** YZ2 #673 ile birleşti. YZ3 kurum sahibinin 2026-12-12 kararlarıyla yapıldı (3. ve 4. madde): yanlış defterindeki bir kayda yapay zekâ en çok 3 yeni çoktan seçmeli soru yazar (A–E beş seçenek, tek doğru, kısa çözüm). Ajanın uygulama kararları:
+
+- **Üretmek yalnız kaydın sahibi öğrenciye;** soruları defteri gören herkes görür (öğrenci, velisi, öğretmeni, yönetici; `mistake_entries` okuma kapsamı), özellik açıkken.
+- **"Günde 5" üretim (istek) sayısıdır,** soru sayısı değil: her üretim en çok 3 soru getirir. Sayaç öğrenci başına, İstanbul günü; denetimden geçmeyen üretim sayılmaz (maliyeti yine `ai_usage`'a ve tavana yazılır).
+- **Giden bilgi:** ders, konu, öğrencinin notu, deneme ve bölüm adı, soru numarası, işaretlenen ve doğru şık (`ai_similar_question_source`; yalnız sahibi çağırır, ad ve numara dönmez). **Fotoğraf** yalnız öğrenci onay kutusunu işaretlerse gider; uyarı "fotoğrafta adın, numaran, okulunun adı ya da yüzün olmamalı" der ve notun da gideceğini söyler. Sunucu fotoğrafı gizli depodan kendisi okur.
+- **Model Claude Sonnet 5.5,** orta çaba, JSON şeması; reddederse sunucu tarafı yedek model (`fallbacks: "default"`); maliyet cevabı yazan modelin fiyatıyla yazılır. Sayılar serbesttir (matematik sorusu yeni sayı içerir); denetim biçim, beş farklı seçenek, tek doğru harf, uzunluk ve yasak sözcüklere bakar.
+- **Cevap gizli başlar:** öğrenci önce çözsün diye doğru şık ve çözüm "Cevabı göster" ile açılır.
+- Defter kaydı silinince (öğrenci ya da 7.3 hesap silme) üretilen sorular da silinir.
+
+---
+
+### Karar: Kötü gün ve açılış: dosyalar yedeğe, tatbikat prova sunucusunda, hukuk metni hukukçuda
+
+**Durum:** Kabul edildi · dosya yedeği #675; tarifler bu PR
+**Tarih:** 2026-12-13
+**Onaylayan:** Arda Bülent (dört soruda; üçünde önerilen seçenek)
+
+**Bağlam:** Sıra tablosunun 8. adımı: 7.4 yazılı kurtarma tarifi, T4 kötü gün tatbikatı, C3 açılış tarifi. Başlarken üç açık vardı: dosyalar (ödev eki, defter fotoğrafı, sınıf belgesi) gece yedeğinde yoktu (ALTYAPI §c); gerçek yedeği açan anahtar yalnız kurum sahibinde olduğu için tatbikatın yeri belirsizdi; C3'ün KVKK ve sözleşme metinleri hukukçu onayı istiyordu.
+
+**Karar (kurum sahibi):**
+
+1. **Dosyalar gece yedeğine eklenir.** Aynı şifreli arşivin `files/` klasörü; liste veritabanından, dosyalar ayrı bir `sb_secret_…` anahtarıyla (`SUPABASE_SECRET_KEY`) iner. Depoda dosya varken sır yoksa görev düşer.
+2. **Yedekten geri dönüş tatbikatı H1 prova sunucusu kurulunca** yapılır, yerelde değil. O güne kadar 7.4 ve T4 🟡 kalır; tarif "prova edilmedi" diye yazar.
+3. **C3 bugünkü sistem için** yazılır. İlk müşterinin ayrı kurulumunun tarifi o kurulumla, kendi deposunda.
+4. **Hukuk metinleri için ajan eksik listesi ve taslak hazırlar,** onayı hukukçu verir. Taslaklar `ops/hukuk/` altında, kurum adı olmadan; onaydan önce uygulamaya ya da siteye konmaz.
+
+**Ajanın uygulama kararları:**
+
+- Kurtarma tarifi belirtiden başlar (9 senaryo) ve her olay GitHub'da bir issue olarak kaydedilir; son satırı "bu tarifte eksik olan"dır, tarif olaydan sonra düzeltilir.
+- Yedekten veri kurtarma **canlının üzerine geri yükleme değildir:** yedek ayrı bir veritabanına açılır, kaybolan satırlar oradan seçilip eklenir (o geceden sonra girilen veri silinmesin).
+- Açılıştan önce kapanması gereken sekiz iş `ops/acilis.md` §1'de tek tabloda; ilk gerçek kurum bunlar kapanmadan alınmaz.
+- Kayda geçen açık: toplu içe aktarmanın "son aktarımı geri al" yolu yok; T4 tatbikatında denenecek.
+
+**Alternatifler:**
+
+- **Tatbikatı şimdi yerelde, ajanın kendi deneme anahtarıyla yapmak:** önerilen buydu; kurum sahibi gerçek makinede yapılmasını seçti.
+- **Dosyaları bilinen sınır olarak bırakmak:** canlıda 0 dosya varken ucuz görünüyor, ama ilk ödev ekiyle sessizce gerçek bir açığa dönüşürdü.
+- **Hukuk metnini ajanın son hâliyle yazması:** reddedildi; KVKK md. 9 aktarım dayanağı, çocukların verisi ve saklama süreleri hukuki görüş ister.
+
+---
+
+### Karar: Kesintide son veri tarayıcıda gösterilir (kişiye bağlı, 12 saat); çift kayıt engeli ayrı adımda
+
+**Durum:** Kabul edildi · R1b-1 bu PR; R1b-2 (çift kayıt engeli) sırada
+**Tarih:** 2026-12-13
+**Onaylayan:** Arda Bülent (iki soruda önerilen seçenek, tasarıma "uygun")
+
+**Bağlam:** R1'in ilk yarısı (#554–#556) sunucu yanıt vermediğinde kullanıcıya bunu söylüyordu, ama ekranlar boş kalıyordu: hata veren sorgu elindeki veriyi değil hata kutusunu çizer (117 yer). Kesintide sayfayı yenileyen kişi "hizmet yok" ekranına düşüyordu.
+
+**Karar (kurum sahibi):**
+
+1. **Tarayıcıda sınırlı bir kopya tutulur.** Kişiye bağlıdır (anahtarda kullanıcı kimliği), en çok 12 saat geçerlidir, çıkışta, hareketsizlik yüzünden kapanan oturumda ve hesap değiştirince silinir. Şifre kilidindeki hesaba ve platform operatörüne kopya tutulmaz.
+2. **Araç TanStack'in resmî eklentisidir** (`@tanstack/react-query-persist-client`). Depolama için kütüphane eklenmez; IndexedDB için yaklaşık 90 satırlık kendi bağdaştırıcımız yazıldı.
+
+**Ajanın uygulama kararları:**
+
+- Kopyaya yalnız **izin listesindeki** ekranlar girer (`offlineCopy/policy.ts`). Yeni bir ekran kendiliğinden girmez. Dışarıda kalanlar: süreli dosya bağlantıları (defter fotoğrafı, ödev eki, kaynaklar), yapay zekâ sonuçları, personel notları, mesajlar, ayarlar ve platform paneli.
+- **Kesintide son veri tek yerde gösterilir** (`lib/staleFallback.ts`). Sorgu sunucuya ulaşamazsa (ağ, 5xx, süre sınırı) ve elde veri varsa hata yerine o veri döner. Bant bunu "Gösterilen bilgiler HH:MM itibarıyla; şu an güncellenemiyor" diye yazar. Yetki reddi ve veritabanı süre sınırı eskisi gibi hata kalır, çünkü bunlar kesinti değil sunucunun verdiği cevaptır. 117 ekrana tek tek dokunulmadı.
+- **Kesintide sayfa yenilenirse kimlik kopyası açılır:** aynı kişi, 12 saat içinde, iki adımlı girişi açıksa ikinci kod girilmiş oturum. Bu yalnız görüntüdür; her istek yine sunucuda (RLS) yetkilendirilir. Sunucu dönünce gerçek kimlik yerine geçer. Kopyadan açılan oturum 12 saatlik süreyi uzatamaz.
+- 5 MB'ı geçen kopya yazılmaz; eskisi de silinir. Yeni sürüm yayınlanınca eski kopya atılır. Kopyanın okunması ya da yazılması başarısız olursa giriş ve ekranlar durmaz.
+- Demo derlemesinde kopya yoktur.
+
+**Tarayıcıda ölçüldü (yerel, gerçek kip):** yönetici Öğrenciler'deyken API kapatıldı, sayfa yenilendi. 9 öğrenci göründü ve bantta saat notu çıktı. API açılınca bant 6 saniyede kalktı. Çıkışta kopya silindi. Bant 390 ve 360 px genişlikte taşmadı. Denerken iki hata bulundu ve düzeltildi:
+
+- React Query seçenekleri ikinci kez birleştirince sarmalayıcı iki kat sarılıyordu ve dıştaki içtekinin işaretini siliyordu.
+- Kopyadan gelen veri, sorgu çoktan hata aldıktan sonra yerleşince işaretsiz kalıyordu.
+
+**Alternatifler:**
+
+- **Her ekranın hata durumunu tek tek "eski veriyi göster"e çevirmek:** 117 yer; reddedildi, aynı kural tek yerde.
+- **Kopyasız kalmak (yalnız açık sekmedeki bellek):** sayfa yenilenince her şey gidiyordu; kesintinin en sık görüldüğü an tam o.
+- **`localStorage`:** eşzamanlı ve 5 MB sınırlı, ana iş parçacığını bloklar; IndexedDB seçildi.
+
+> **Sonradan ek (2026-12-13, R1b-2):** çift kayıt engeli kuruldu. Yeni kaydın kimliğini istemci üretir (`lib/submissionKey.ts`). Aynı içerik yeniden gönderilirse aynı kimlik kullanılır. İlk deneme yazılmışsa ikincisi birincil anahtara çarpar (`<tablo>_pkey`, 23505) ve "zaten kaydedildi" sayılır. Başka bir benzersizlik kuralına çarpmak, örneğin öğrenci numarası, yine hatadır.
+>
+> - **Kapsam:** öğrenci (yeni öğrenci akışı), deneme, ödev, duyuru ve yanlış defteri. Göç `20270131000000`, beş tablonun `id` sütununa `authenticated` için yalnız ekleme izni verir; güncelleme izni yoktur, RLS değişmez.
+> - **K-00 kuralı:** "yüke id konmaz" kuralı bir sütun yetkisinin sonucuydu. Bu beş tablo için bilerek değişti. İstemci id göndermezse davranış eskisi gibidir.
+> - **İçerik değişirse yeni kimlik üretilir.** İlk deneme aslında yazılmışsa iki kayıt olur; aynı kimliği korumak düzeltmeyi sessizce kaybettirirdi.
+> - **Kapsam dışı (sırada ayrı iş):** RPC ile yazılanlar. Ödeme planı (`save_payment_plan`) ve soru (`ask_question`) sunucu fonksiyonunda değişiklik ister. Taksit "ödendi" işareti ve yoklama zaten tekrarlanabilir (güncelleme/upsert).
+
+> **Sonradan ek (2026-12-13, R1b-2b):** RPC ile yazılan iki kayıt da kapsandı (göç `20270201000000`). `save_payment_plan` son parametre olarak `p_new_plan_id` alır, `ask_question` da `question_id`; ikisinin de varsayılanı `null`, eski çağrılar aynen çalışır. Aynı kimlikle ikinci çağrı yeni kayıt açmaz, ilkini döndürür:
+>
+> - Plan ve taksitleri yeniden yazılmaz.
+> - Soru günlük 5 hakkından düşmez ve alıcıya ikinci bildirim gitmez.
+> - Kimlik başkasının kaydına aitse çağrı reddedilir.
+>
+> `save_payment_plan` çağıranın yetkisiyle çalıştığı için `payment_plans.id` sütununa ekleme izni verildi. Var olan planı düzenlemek zaten tekrarlanabilir: ödenmemiş taksitleri yeni listeyle değiştirir.
+
+---
+
+### Karar: Veri büyümesi ölçülür; eski bildirim, denetim kaydı ve yoklama ayrıntısı süreyle sınırlanır
+
+**Durum:** Kabul edildi · tamamlandı. D1a (bildirim, denetim, indeks, tek kural tablosu, uyarı, sağlık alarmı, dosya kullanımı) #681; D1b (yoklama aylık özeti) aşağıdaki "D1b uygulaması"nda
+**Tarih:** 2026-12-13
+**Onaylayan:** Arda Bülent. Dört soruda üçünde önerilen seçildi; denetim kaydında önerilen 2 yıl yerine **1 yıl** seçildi.
+
+**Bağlam:** Ana plan adım 9'daki D1: bir yıllık büyüme benzetimi, ücretsiz sınırda kaç kurum sığar. Benzetim `scripts/olcum/bir-yil-buyume.sql`. Betik yerel veritabanında bir işlem içinde tipik bir dershanenin bir yılını yazar, tablo tablo ölçer ve geri alır. Varsayımlar:
+
+- 300 öğrenci, 12 sınıf, 25 öğretmen, 400 veli, 36 hafta;
+- sınıf başına haftada 24 yoklamalı ders saati ve 8 ödev, ödevlerin %70'i teslim;
+- iki haftada bir 4 bölümlü deneme ve her sınıfa bir kurum içi sınav;
+- haftada 3 duyuru, öğrenci başına 9 taksit ve yılda 30 defter kaydı.
+
+Bildirim alıcıları tetikleyicilerin seçtiği kişilerle aynı hesaplandı.
+
+**Ölçüm:** yılda **~272 MB**; iki koşu 272,2 ve 272,7 MB verdi.
+
+| Kalem                                             | MB/yıl | Bugünkü saklama                  |
+| ------------------------------------------------- | ------ | -------------------------------- |
+| Bildirim (~430 bin satır, kişi başı günde ~3)     | 119    | mesaj/soru/cevap dışında süresiz |
+| Yoklama ayrıntısı (~260 bin satır)                | 62     | süresiz                          |
+| Denetim kaydı (satır başına iz)                   | 51     | süresiz                          |
+| Ödev teslimi, sınav, cevap kâğıdı, defter, taksit | ~40    | süresiz (asıl kayıt)             |
+
+- **Ücretsiz sınır:** canlı veritabanının sabit yükü ~20 MB, kullanılabilir alan ~478 MB. Bu, böyle bir dershanenin ~1,7 yılı demek. 100 öğrencili bir pilot kurum yılda ~90 MB üretir.
+- **Dosya deposu:** ücretsiz depo (1 GB) veritabanından önce dolar; defter fotoğrafı tek başına yılda yüzlerce MB tutabilir. Canlıda henüz dosya yok; bu kısım ölçüm değil, tahmin.
+- **İndeksler:** şemada önek tekrarı olan tek indeks `attendance_records_session_idx`; `(session_id, student_id)` benzersiz indeksinin önekidir. Kalan büyük indeksler yabancı anahtar kapısının istediği indekslerdir.
+
+**Karar:**
+
+1. **Bildirim:** okunmuş 90 gün, okunmamış 1 yıl sonra gece temizliğinde silinir. Bildirimin konusu olan kayıt (ödev, sınav, yoklama) etkilenmez. Tekrarı bildirime bakarak engelleyen işler daha kısa pencereye bakar: ödeme hatırlatması son 10 gün, haftalık rapor bu hafta. Bu yüzden silmek tekrar gönderime yol açmaz. Yer: ~119 → ~47 MB.
+2. **Denetim kaydı 1 yıl.** Tek istisna `membership.removed`: kurumdan çıkarılan kişinin eski üyeliğine giden tek iz odur ve hesap silme (`internal_record_memberships`) onu arar. Silinseydi, bir yıldan önce çıkarılmış birinin kimliği eksik silinirdi. Denetim Kaydı ekranı "son bir yıl" der. Hukukçu başka bir süre isterse tek satırlık göç yeter (`ops/hukuk/eksikler.md` §5-5).
+3. **Yoklama (D1b):** biten eğitim yılının ayrıntısı öğrenci × ay × ders sayılarına (geldi/gelmedi/geç) toplanır. Geçmiş devam oranı kalır, "şu gün şu saatte gelmedi" bilgisi kalmaz. Geçmiş yıl ~62 → ~3 MB.
+4. **Dosyalar (D1c):** ölç ve uyar. Kurumun kullandığı alan Ayarlar'da görünür; toplam depo %80'e gelince ORBIT ekibine uyarı gider. Kota ve silme yok.
+5. `attendance_records_session_idx` kaldırılır.
+
+Silinen satır sayıları her gece `platform.retention_purged` iz kaydına yazılır (`old_notifications`, `audit_events`).
+
+**Gerekçe:** ölçülen büyümenin üçte ikisi, yaşlandıkça değeri düşen üç kalemden geliyor. Asıl kayıtlar (sonuç, teslim, ödeme) süresiz kalır; yalnız onların gölgesi kısalır. Ücretli plana geçiş zaten ilk gerçek müşteriyle gelir. Ama sınırsız büyüyen bir tablo orada da para ve yedekleme süresi demektir.
+
+**Alternatifler:**
+
+- _Okunmuş bildirim 180 gün:_ ~70 MB; reddedildi.
+- _Denetim kaydı 2 yıl:_ önerilendi; kurum sahibi 1 yılı seçti.
+- _Yoklama 2 yıl sonra özet:_ reddedildi.
+- _Kurum başına dosya kotası:_ şimdilik yok; ölçüm geldikçe yeniden bakılır.
+
+**Ek karar (2026-12-13, aynı gün, aynı PR #681):** kurum sahibi ilk taslağa üç itiraz etti: "süreler dağınık", "silinmeden önce uyarı gelmeli", "bu sistem zamanla bozulmasın; Ayarlar'da tek yerden görülsün". Üç soruda da önerilen seçildi. PR, uyarı olmadan hiçbir silme canlıya çıkmasın diye bu ek bitene kadar bekletildi.
+
+1. **Süreler tek tabloda:** `retention_rules` (göç `20270203000000`). Gece temizliği süreyi her gece buradan okur (`internal_retention_interval`). Kural yoksa temizlik hata verip durur; sessizce atlamaz. Ayarlar da aynı tablodan gösterir. pgTAP iki yönde zorlar: süreli her kural temizlikte kullanılır, temizliğin kullandığı her süre tabloda vardır. Böylece iki yer birbirinden kopamaz.
+2. **Kurum yalnız görür.** Süreler bütün kurumlarda aynıdır, KVKK aydınlatma metni de tektir. Değiştirmek ORBIT'in göç işidir.
+3. **Uyarı:** iki tür `warns` işaretlidir: denetim kaydı ve form yanıtları. Kurumun saklamak isteyebileceği bu kayıtlar için:
+   - Ayarlar → **Veri ve Saklama** sekmesi önümüzdeki 35 günde silinecekleri sayar.
+   - Ayın 1'inde 09:00'da (`orbit-saklama-uyarisi`) kurum geneli yöneticiye bildirim gider: tür `retention`, ayda bir kez, tıklayınca sekme açılır.
+   - Denetim kaydı dışa aktarma kümesine eklendi.
+   - Bildirim, mesaj ve hız sınırı defterleri uyarısız gider; içerikleri başka yerde durur.
+4. **Bozulursa haber:** `internal_system_health()` şunlara bakar:
+   - son koşusu başarısız `orbit-*` gece işi;
+   - 26 saattir başarıyla koşmamış temizlik;
+   - 26 saattir başarılı makbuz yazmamış gece yedeği;
+   - %80'i geçen dosya deposu ya da veritabanı.
+
+   Bulduğu sorun saatlik hata özeti e-postasının en üstüne girer ve aynı sorun günde en çok bir kez yazılır. Gece yedeği artık bitince `backup_runs` makbuzu yazar (`record_backup_run`, yalnız yedeğin veritabanı rolü). Healthchecks.io alarmı ayrıca sürer.
+
+5. **Sekme:** eski "Veri Yönetimi" artık "Veri ve Saklama"dır (kimlik `veri-yonetimi`, eski bağlantılar bozulmaz). İçinde süreler, yaklaşan silmeler, son temizlik ve son yedek, kurumun dosya alanı ve dışa aktarma bulunur. Yalnız kurum geneli yönetici görür (`organization_data_overview`); şube yöneticisine panel gösterilmez.
+
+_Reddedilen:_ kurumun süreyi kendisinin uzatması. Kurum başına farklı süre KVKK metnini kurum başına ayırır, temizliği de karmaşıklaştırır.
+
+**D1b uygulaması (2026-12-13, göç `20270204000000`):** karar 3 ("yıl bitince aylık özet") şöyle uygulandı:
+
+- **Ne zaman:** eğitim yılı 1 Eylül'de başlar. Bir yoklama satırı geçen eğitim yılına aitse **ve** 26 haftadan eskiyse gece temizliğinde özete döner. İkinci şart kararın kendisinde yoktu ve uygulama sırasında eklendi. Sebebi: raporlar, dikkat listesi ve takip geriye en çok 26 hafta bakar. Özet 1 Eylül'de hemen yapılsaydı eylüldeki "son 4 hafta" raporu ağustostaki yaz kursunu göremezdi. Sonuç olarak haziran ayrıntısı aralıkta, ağustos ayrıntısı şubatta özete döner. Ekranlar en çok 30 gün geriye bakar.
+- **Özet:** `attendance_monthly_summaries`, öğrenci × sınıf × ders × ay başına dört sayı tutar: katıldı, geç, gelmedi, izinli. Arşivlenmiş oturum özete girmez ama silinir. Aynı ay daha önce yazılmışsa sayılar üstüne eklenir (geçmiş tarihli oturum sonradan açılabilir). Sayılar önce yazılır, ayrıntı aynı işlemde sonra silinir.
+- **Okuyanlar:** bütün zamanı okuyan iki yer özeti de okur:
+  - devam yüzdesi (`student_attendance_counts`); pgTAP özetlemeden önce ve sonra aynı sayıyı verdiğini zorlar;
+  - dışa aktarma (yeni küme "Yoklama aylık özeti").
+- **Uyarı:** kural tablosunda `attendance_details` (26 hafta, uyarılı). Süresi yaklaşınca Ayarlar → Veri ve Saklama gösterir, ayın 1'i bildirimine de girer.
+
+Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmıştı.
+
+---
+
+### Karar: Ortak sunucu netcup'ta; Coolify paneli alan adıyla ve iki adımlı girişle açık
+
+**Durum:** Kabul edildi · ROADMAP M1 (sunucu, panel ve bildirim bitti; kendi çalıştırıcı ve depo gizliliği sırada) · ayarlar `PLATFORM_SETTINGS.md` §3.18
+**Tarih:** 2026-12-13
+**Onaylayan:** Arda Bülent (sunucuyu kendisi seçip aldı; panel ayarları için _"tüm panel işlerini sen yap"_; ikinci kullanıcı için _"benim projelerimi görüntülemesinde problem yok, işlerimiz karışmasın yeter"_)
+
+**Bağlam:** M1 (ortak sunucu) ve H1 (verisiz prova) planda Hetzner üzerine yazılıydı. Kurum sahibi sunucuyu netcup'tan aldı. Sunucuyu kurum sahibi ve ailesinden biri kullanacak (karar "İlk müşterinin sistemi ayrı depoda ve ayrı kurulumda yaşar", 3. madde).
+
+**Karar (kurum sahibi):**
+
+1. **Sağlayıcı netcup**, VPS 2000 G12.5 (8 çekirdek, 16 GB bellek, 256 GB disk), aylık faturalı. İşletim sistemi Debian 13. Hetzner yerine; M1 ve H1 bu sunucudadır.
+2. **Coolify paneli `panel.orbitk12.com` adresinde, internete açık.** Koruması şifre ve iki adımlı giriştir. Panele IP kilidi önerildi; ikinci kullanıcı başka yerden bağlanacağı için şimdilik kurulmadı.
+3. **İkinci kullanıcı aynı Coolify ekibinde, kendi projesiyle, "Member" rolüyle çalışır.** Ayrı ekip ve ayrı makine önerildi; kurum sahibi gerekmediğini söyledi.
+
+**Teknik karar (ajan):**
+
+- **SSH yalnız anahtarla;** şifreyle giriş kapalı. Root anahtarı bugün yalnız kurum sahibindedir.
+- **Coolify'ın kendi kapıları** (8000, 6001, 6002, 8080) yalnız kurum sahibinin IP'sine açıktır. Docker'ın yayınladığı kapılar işletim sisteminin giriş kuralını atladığı için kilit `DOCKER-USER` zincirindedir; açılışta bir systemd servisi yeniden kurar. Ev IP'si değişirse betikteki tek satır değişir.
+- **Bildirimler yalnız hata durumunda** gelir (yayın, yedek, zamanlanmış iş, sunucuya ulaşılamaması, disk), e-posta Resend üzerinden `coolify@orbitk12.com` adresinden gider. Başarı bildirimleri kapalı.
+- **İşletim sisteminin güvenlik güncellemeleri** kendiliğinden kurulur; Coolify kendini günceller.
+
+**Bilinen sınır:** Coolify'da yalnız okuma rolü yoktur. Aynı ekipteki her üye bütün projeleri değiştirebilir. Uygulama kurabilen ya da panelin Terminal'ini açabilen üye, pratikte sunucuda root yetkisine sahiptir. Bu yüzden "bu sunucuda kurum verisi ve yedeği tutulmaz" kuralı burada da tek güvenlik sınırıdır. Ayrıca gizli anahtar kullanan dağıtım işleri GitHub'ın sunucularında kalır (önceki karar). Uygulamalara bellek ve işlemci sınırı konur; biri makineyi doldurup ötekini durdurmasın.
+
+**Veri yerleşimi:** netcup'ın veri merkezleri Almanya ve Avusturya'dadır, Türkiye yoktur. Bu sunucuda kişisel veri olmadığı için KVKK açısından bir şey değişmez. İlk müşterinin canlısı (M3) Türkiye'de ayrı sunucuda kalır.
+
+**Alternatifler:**
+
+- **Hetzner (plandaki):** kurum sahibi netcup'ı seçti. Coolify ve Supabase sağlayıcıdan bağımsız kurulduğu için plan değişmiyor (kısıt 6).
+- **Paneli IP'ye kilitlemek:** ikinci kullanıcı farklı yerden bağlandığı için şimdilik reddedildi. İkisinin de sabit IP'si olursa yeniden konuşulur.
+- **İkinci kullanıcıya ayrı ekip ya da ayrı makine:** tam ayrım sağlar, ama kurum sahibi görünürlüğü sorun görmedi. "İşler karışmasın" kuralı proje adı ve kaynak sınırıyla sağlanır.
+
+---
+
+### Karar: Gece yedekleri kurum sahibinin bilgisayarına iner; GitHub'da yalnız son günler kalır
+
+**Durum:** Kabul edildi · ROADMAP M1 · tarif `ops/yedek/README.md` — "Bilgisayara indirme"
+**Tarih:** 2026-12-13
+**Onaylayan:** Arda Bülent (_"yedekleri benim bilgisayarıma kaydetsek, belli bir sürede silsek, böylece github bağımlılığı tamamen silinir"_; _"tam otomatik bir sistem kuralım"_; gizli anahtarla yedeklerin aynı bilgisayarda durması için _"şimdilik problem yok"_)
+
+**Bağlam:** Depo gizliye alınınca GitHub eklerinin (artifact) payı sınırlandı ve şifreli yedekler 90 gün GitHub'da duruyordu. Kurum sahibi yedeklerin GitHub'a bağlı olmamasını istedi. Ortak sunucuya konamaz: orada kurum verisi ve yedeği tutulmaz (önceki karar).
+
+**Karar:**
+
+1. Her gece alınan şifreli yedek GitHub'da **7 gün** durur (önceden 90).
+2. Kurum sahibinin bilgisayarındaki Windows görevi her gün ve oturum açılınca yedekleri `Belgeler\ORBIT-yedek`'e indirir, doğrular ve **90 gün** tutar.
+3. GitHub kopyası, bilgisayarda doğrulandıktan **3 gün** sonra silinir. Son üç günün yedeği iki yerde birden durur; bilgisayar bir gece bozulursa en yeni yedek GitHub'dadır.
+4. Bilgisayar indirmeyi bırakırsa günlük sağlık kontrolü GitHub'da **5 günden eski** yedek görür ve kırmızı biter (GitHub e-posta atar).
+
+**Teknik karar (ajan):** onaylanan taslak "indirince sil" diyordu. Ajan 3 gün beklemeyi ekledi: yedeğin tek bir makineye bağlı kaldığı an kısalsın. Alarm eşiği buna göre 5 gün (3 + kullanıcının istediği 2 gün).
+
+**Bilinen sınır:** 3 günden eski yedekler tek bir bilgisayarda ve aynı bilgisayarda gizli anahtar da duruyor. Bilgisayar kaybolursa yedekler de anahtar da gider; çalınırsa yedekler açılabilir. Kurum sahibi pilot öncesi dönem için kabul etti. **İlk gerçek kurum verisinden önce** ikinci bir yer (harici disk ya da şifreli bulut kopyası) ve gizli anahtarın ayrı yeri yeniden değerlendirilir.
+
+**Alternatifler:**
+
+- **Yedeği ortak sunucuda tutmak:** reddedildi; ortak sunucuda kurum verisi yok kuralı.
+- **Üçüncü bir depolama (S3, R2):** yeni sağlayıcı ve yeni sır demek; ilk gerçek kurumdan önceki değerlendirmede yeniden konuşulur.
+- **GitHub'da 90 gün bırakmak:** gizli depoda ek payını yer ve kurum sahibinin istediği bağımsızlığı sağlamaz.
+
+---
+
+### Karar: Depo yeniden herkese açık; işler GitHub'ın makinelerinde (kendi çalıştırıcılar beklemede)
+
+**Durum:** Kabul edildi · uygulandı
+**Tarih:** 2026-12-13 (akşam)
+**Onaylayan:** Arda Bülent (_"repoyu şimdilik canlıya alayım, kontrollerin hepsi yine github'da koşsun, çünkü şuan çok sık pr atmam gerekiyor. İşler azaldığında tekrar sunucuya geçeriz, hatta test için gerek yoksa hiç geçmeyebiliriz de"_; panel işleri için _"panel işlerini sen hallet"_)
+
+**Bağlam:** Aynı gün sabah depo kendi çalıştırıcılar için gizliye alınmıştı (M1, "Ortak sunucu netcup'ta"). İlk yoğun akşamda (bir saatte 4 PR, 2 birleştirme) Supabase'li işler tek `orbit-supabase` çalıştırıcısında sıraya girdi. Son iş ~40 dakika bekledi. İkinci Supabase çalıştırıcısı kapı çakışması yüzünden ek iş istiyordu; karne de sunucu yükünü 7,96 / 8 çekirdek ölçtü. Yani darboğaz yalnız tek çalıştırıcı değil, işlemciydi.
+
+**Karar:**
+
+- Depo herkese açık. Açık depoda GitHub'ın makineleri sınırsız ve ücretsiz; her iş ayrı makinede koşar, sıra oluşmaz.
+- Değişken `ORBIT_CALISTIRICI=github` ile bütün işler GitHub'a döndü.
+- Kendi çalıştırıcılar depoya bağlı kalmaz: herkese açık depoda dışarıdan açılan bir PR, ortak sunucuda (Coolify ve ikinci kullanıcının projeleri de orada) kod çalıştırmayı deneyebilir. Servisler durduruldu, çalıştırıcılar depodan çıkarıldı; kurulumlar sunucuda bekliyor.
+- Karne ve nöbet değişken `github` iken kendiliğinden atlanır.
+- Ortak sunucu Coolify, H1 provası ve ikinci kullanıcı için kullanılmaya devam eder.
+
+**Reddedilen:**
+
+- _İkinci Supabase çalıştırıcısı._ İşlemci zaten doluydu, kazanç küçük kalırdı.
+- _Daha büyük sunucu paketi._ Masraf; sık PR dönemi geçici.
+
+**Açık kalan:** depo görünürlüğü ilk gerçek kurum verisinden önce yeniden değerlendirilir (issue #694). Kendi çalıştırıcıya dönüş tarifi: `ops/runner.md` başı.
+
+---
+
+### Karar: T2: yük testi tek makinede, boyut turlarıyla
+
+**Durum:** Kabul edildi · takım yazıldı (T2a), koşum ve rapor sırada (T2b, T2c)
+**Tarih:** 2026-12-13 (gece)
+**Onaylayan:** Arda Bülent (_"[ilk müşteri] için hem DB için hem uygulamayı çalıştırmak için sunucu tutacağız 1 yada 2 tane o yüzden ikisinin de en kötü senaryo testinin yapılması lazım, yükleri ağır tut aynı anda 700 kişi girmiş gibi yapalım"_; yöntem için _"B ile devam edelim … sunucumuz boş istediğimiz kadar yorabiliriz"_; tasarıma _"uygun"_)
+
+**Bağlam:** İlk müşterinin kendi sunucusu tutulacak (M3) ve "kaç çekirdek, kaç GB, tek mi iki mi" sorusunun cevabı ölçülmeden verilemez. Eylül ölçümleri yerel yığında yapılmıştı. Yerel PostgREST havuzu 10 bağlantıydı ve dirsek o havuzun dirseğiydi; o sayılar "N kişiyi kaldırır" demeye yetmez. Canlıya yük basılmaz, demo da M3'ü temsil etmez.
+
+**Karar:**
+
+- Test ortak sunucuda (netcup, 8 çekirdek) Supabase'in resmî kendi-kurulum paketiyle yapılır. M3'te de aynı paket kullanılacağı için kurulum H1 provasının ilk yarısı sayılır. İçinde yalnız sahte veri vardır, hiçbir kapı dışarı açılmaz (127.0.0.1).
+- Sunucu boyutları tek makinede taklit edilir. Supabase'in bütün parçaları bir systemd grubunda (`orbit-yuk.slice`) koşar. Tur, grubun toplam çekirdek ve belleğini sınırlar: S 2/4, M 4/8, L 6/12. İki sunucu turu (I) veritabanını 3 çekirdek / 6 GB'lık, öteki parçaları 3 / 6'lık ayrı gruba koyar. Yük üreteci kalan iki çekirdekte koşar.
+- Yük tahmin değil, uygulamanın kendi isteklerinin kaydıdır. Playwright her rolle her sekmeyi gezer, attığı istekleri yazar. k6 bu kaydı her sanal kullanıcının kimlikleriyle tekrarlar. Kaydın kimliksiz hâli depoda belgedir (`supabase/perf/yuk/katalog.json`).
+- Veri: 1000 öğrenci, ~1500 veli, 60 öğretmen ve bir ders yılı geçmiş. Bunlara ek olarak dört küçük kurum (RLS gerçekten ayırsın). Mevcut örnek veri üreticisinin `ORBIT_TOHUM_PROFIL=yuk` profiliyle, arayüzün yolundan yazılır.
+- Senaryolar: merdiven (100→1000), giriş fırtınası, sonuç fırtınası, yazma yoğunluğu, canlı bildirim (700 × 2 kanal + toplu duyuru), fotoğraf, ve hepsinin üstüne gece yedeği.
+- 700 kişide başarı ölçütü:
+  - okuma p95 < 800 ms
+  - yazma p95 < 1,5 s
+  - giriş p95 < 3 s
+  - hata < %0,5
+  - yayın ulaşma p95 < 3 s
+  - işlemci < %70
+
+**Reddedilen:**
+
+- _Ayrı kiralık makineler (S/M/L için üç sunucu)._ Sağlayıcı farkı ve ağ gecikmesi gerçekçi olurdu. Ama masraf ve kurulum yükü vardı, ortak sunucu ise zaten boştu. Ağ gecikmesi rapora hesapla eklenir.
+- _Jetonları sırla basmak (eylül yöntemi)._ Giriş fırtınası gerçek şifre doğrulamasını ölçmeli. Giriş sınırı, her sanal kullanıcının kendi başlığıyla kişi başına işletilir (`docker-compose.yuk.yml`).
+- _Elle yazılmış istek listesi._ Uygulama değiştikçe eskir. Kayıt her koşudan önce yeniden alınır.
+
+**Bilinen sınırlar:** ağ gecikmesi yok (iyimser; +20–40 ms eklenir); iki sunucu turunda parçalar arası ağ yok; disk paylaşımlı; zamanlanmış işler test boyunca kapalı. Tarif: `ops/yuk/README.md`.
+
+---
+
+### Karar: T3: önce sorgu, sonra donanım; hedef kurum başına ~1.500 öğrenci
+
+**Durum:** Kabul edildi · uygulanıyor (13 PR birleşti; kalan sıra `ops/yuk/sonuc-2026-12-16.md` §9) **Sonradan düzeltme (2026-12-17):** 19 PR birleşti (#720–#725 eklendi); güncel sıra `ops/yuk/sonuc-2026-12-17.md` §8, dersler `ops/yuk/TECRUBELER.md`.
+**Tarih:** 2026-12-14 – 2026-12-16
+**Onaylayan:** Arda Bülent (tasarıma _"uygun, devam et"_; donanım için _"önce düzelt, ölçüm ne derse onu al"_; 2026-12-16: hedef ~2.000 eşzamanlı, yük aracı _"Sunucuda hafif k6"_, kurulum günü için _"öğretmen toplu hesap açmayı sıraya ekle"_)
+
+**Bağlam:** T2 (`ops/yuk/sonuc-2026-12-14.md`) bugünkü kodla 700 eşzamanlı kişiyi hiçbir makul sunucunun karşılamadığını gösterdi. Sebep donanım değil, satır başına yetki soran birkaç sorguydu. 2026-12-16'da hedef büyüdü: [ilk müşteri] sonrası ~1.500 öğrencili kurum olasılığı; en kötü an (öğrencilerin hepsi + velilerin bir kısmı) ~2.000 eşzamanlı kişi; her kurum kendi sunucusunda.
+
+**Karar:**
+
+- Önce sorgular düzeltilir, donanım en son ölçümle seçilir. Kalıp: yetki kümeleri (`current_user_*_ids()`) istek başına bir kez hesaplanır (`materialized` CTE), satır başına yardımcı çağrılmaz.
+- Yetkiye dokunan her düzeltme, eski gövdeyi `pg_temp`'te kurup her kullanıcının gözüyle karşılaştıran bir pgTAP eşdeğerlik testiyle gelir. Testin hatayı yakaladığı, kasıtlı bozulmuş sürümlerle (mutasyon) gösterilir. Sunucuda büyük veride yüzlerce hesapla fark 0 aranır; PR'a önce/sonra ölçüm yazılır.
+- Büyük kurum (1.620 öğrenci, 3.091 üyelik) test verisinin parçasıdır. 1.000 satır tavanında kesilen ya da uzun adres üreten her ön yüz okuması sayfalı/parçalı yapılır (`pagedRead.ts`).
+- Ara katman (API) kararı ertelendi: sorgu düzeltmeleri bitince tam merdiven ölçülür, katman o ölçümle tartılır (2026-12-15 deneyinde katman doğruydu ama bakım yükü getiriyor).
+- Tek sunucu / veritabanı ayrı: aynı sunucuda taklit edilir, sonuç "yaklaşık" diye işaretlenir. Bugünkü ölçüm: işlemcinin büyük kısmı veritabanında; iki sunucuda veritabanı makinesi büyük olmalı, aynı toplam çekirdekle tek sunucu daha iyi.
+- Yük aracı sunucuda, ayrı çekirdeklerde ve hafif ayarla koşar.
+- Kurulum günü (hesap açma sınırları yüzünden 1.500 öğrencili kurum ≥2 saat): öğretmen toplu hesap açma eklenir; sınır gevşetilmez.
+
+**Reddedilen:**
+
+- _Önce büyük sunucu almak._ T2'de 12–16 çekirdek gerektiği hesaplandı; aynı donanımda sorgu düzeltmesi tek başına kapasiteyi iki katına çıkardı. Donanım sorunu örtüyordu.
+- _PostgREST havuzunu büyütmek._ Patlama anındaki havuz hatası belirtidir; işlemci doymuşken havuz büyürse daha çok iş aynı çekirdeklere girer.
+- _Yük aracını bilgisayarda koşmak (SSH tüneliyle)._ Denendi (2026-12-16); hatalar tünelin çıktı, ölçüm geçersiz.
+- _Kurulum gününde hesap açma sınırını kalıcı gevşetmek._ Sınır keyfi hesap üretimine karşı; kayda bağlı toplu yol aynı işi güvenle yapar.
+
+---
+
+### Karar: Öğretmen toplu hesap: önce bekleyen öğretmen kaydı, sonra 10'arlı partiler
+
+**Durum:** Kabul edildi · uygulanıyor (1. parça: veritabanı, `20270220000000`; 2. parça: `create-teachers-bulk` + aktarma ekranı)
+**Tarih:** 2026-12-17
+**Onaylayan:** Arda Bülent (üç seçenekten _"Bekleyen öğretmen kaydı"_; açılmamış kayıtlar için _"Ekranda kalsın"_)
+
+**Bağlam:** Excel'den öğretmen aktarma her öğretmen için ayrı `create-member` çağrısı yapıyor; yönetici başına saatte 60 sınırı yüzünden 80–100 öğretmenli kurumun kurulumu bir saati aşıyor (T3 kurulum günü bulgusu). Öğrencideki toplu yol yalnız VAR OLAN kayda, kayıttaki adla açtığı için keyfi hesap üretemez ve sınırı parti başınadır; öğretmenin ise hesaptan önce hiçbir kaydı yoktu (üyelik bir kimlik ister).
+
+**Karar:**
+
+- Excel önce öğretmenleri `pending_teachers`'a yazar (`stage_teacher_import`: ad + branş, en çok 100; bir satır hatalıysa hiçbiri). Yalnız yönetici görür ve siler; yazma yalnız fonksiyonlarla.
+- `create-teachers-bulk` çağrı başına en çok 10 bekleyen öğretmene, kayıttaki adla hesap açar; sınır saatte 100 çağrı (öğrenci yoluyla aynı ölçü).
+- Üyelik, branşlar ve bekleyen kaydın silinmesi tek işlemdedir (`internal_create_membership_for_pending_teacher`, yalnız service_role). Aynı kayda iki eşzamanlı çağrıdan ikincisi kaydı bulamaz; işlev açtığı kimliği geri siler, ikinci hesap açılmaz.
+- Hesabı açılmamış bekleyen kayıtlar aktarma ekranında kalır; yönetici devam eder ya da siler. Kendiliğinden çalışan temizlik işi yok. İz defterine ad yazılmaz.
+
+**Reddedilen:**
+
+- _Kurulum haftasında tekil sınırı gevşetmek (60 → 300)._ Hesaplar yine tek tek açılır; gevşek pencere ele geçmiş bir yönetici hesabına da açıktır.
+- _Öğretmen sınırını kalıcı yükseltmek._ En az kod, ama sınırın koruduğu şeyi (keyfi hesap üretimi) kalıcı zayıflatır.
+- _Kendiliğinden silinen bekleyen kayıt (7 gün)._ Kurum sahibi istemedi; yarım kalan aktarma ekranda görünür kalmalı.
+
+---
+
+### Karar: Kayıt disiplini: iş, ölçüm, araştırma ve ders aynı gün repoya; git dışı not geçicidir
+
+**Durum:** Kabul edildi · uygulandı (`AGENTS.md` — "Kayıt disiplini", `docsRecordKeeping.test.ts`)
+**Tarih:** 2026-12-17
+**Onaylayan:** Arda Bülent (_"Bilgi kaybı bizim için büyük sorun. Tecrübelerimiz kayıtlı kalsın. Ayrıca bu süreç dışında da belgelerde yanlış veya eksik varsa güncelle. Her işimiz detaylı tutulacak repoda."_; _"internet aramalarının özetini vs de yaz"_; _"normalde not işlerinin daha sıkı denetimli olması gerekiyordu, bunu ilerleyen zamanda pekiştirmek için gerekirse repoya not al"_)
+
+**Bağlam:** T2–T3 boyunca kayıt işi gevşek kaldı:
+
+- T2/T3 tasarımı, planlar ve derin araştırma raporu haftalarca yalnız `.ai/tasks/` (git dışı) altında durdu.
+- 30'dan fazla ölçüm betiği yalnız test sunucusundaydı.
+- Test araçlarının 31 dosyası yalnız test dalındaydı.
+- 60 internet aramasının sonuçları yalnız konuşmalardaydı.
+- 16 Aralık'ın bazı ölçümleri ancak geriye dönük "kayıp bulgu taraması" ile bulundu.
+- Yol haritasının durum bölümü üç ayrı yerde eskimişti: canlı adres hâlâ `workers.dev`, sıradaki iş görüşme haftası, T3 satırı 13 PR.
+
+**Karar:**
+
+- Bir iş, ölçüm, araştırma ya da karar bittiği gün kaydı repoya girer.
+- **Ne nereye:**
+  - ölçüm → `ops/yuk/sonuc-<tarih>.md`
+  - betik → `ops/yuk/olcum/`
+  - araştırma → `.ai/arastirma/README.md` (uzun rapor alt klasöre)
+  - ders ve tuzak → `ops/yuk/TECRUBELER.md`
+  - karar → burası
+- `.ai/tasks/` geçicidir. Kalıcı değeri olan not, en geç gün sonunda temizlenip repoya taşınır.
+- PR açıklaması yetmez: başarısız denemeler ve "neden olmadı" belgeye de yazılır.
+- Gün sonu denetimi ajanın işidir: konuşmada kalıp repoya girmeyen bir şey varsa aynı gece belge PR'ı açılır.
+- Dizinlerin eksiksizliğini ve sunucu adresinin kayda girmemesini `docsRecordKeeping.test.ts` zorlar. Testin bozmaları yakaladığı denendi: eksik araştırma klasörü, eksik sonuç satırı ve dış adres, üçü de yakalandı.
+- Bu kararla yapılan ilk tur (2026-12-17):
+  - T2–T3 planları `ops/yuk/plan/` altına, ölçüm betikleri `ops/yuk/olcum/` altına alındı.
+  - Derin araştırma ve 60 aramanın dizini `.ai/arastirma/` altına yazıldı.
+  - Test araçları ana dala alındı.
+  - `sonuc-2026-12-17.md` ve `TECRUBELER.md` yazıldı.
+  - Yol haritasındaki üç eski bilgi düzeltildi.
+
+**Reddedilen:**
+
+- _Kaydı yalnız PR açıklamasında tutmak._ PR açıklaması aranabilir ama dağınıktır. Dersler ve başarısız denemeler orada kaybolur.
+- _Ayrı bir günlük dosyası._ Daha önce denendi ve 28 commit boyunca güncellenmediği için emekliye ayrıldı ("Belge sayısı değil bakım borcu"). Bu karar yeni bir günlük açmıyor: kayıtlar konusuna göre var olan belgelere gidiyor, dizinleri test zorluyor.
+
+---
+
+### Karar: Yetki yardımcıları plpgsql yazılır (plan bağlantı boyunca saklanır)
+
+**Durum:** Kabul edildi · PR'da (göç `20270222000000_permission_helpers_keep_their_plans.sql`, test `permission_helpers_keep_plans.test.sql`)
+**Tarih:** 2026-12-17
+**Onaylayan:** Arda Bülent (sorgu turunun sırasına _"merge edildiler, devam edebilirsin … sırada sistemi daha iyi hale getirmek var"_; öğretmen adlarının tarayıcıda 5 dk saklanmasına _"uygun"_)
+
+**Bağlam:** 17 Aralık gecesi ölçümünde veritabanı zamanının birincisi `class_staff_names` idi (`ops/yuk/sonuc-2026-12-17.md` §7.4). Teşhis (§9): tek sınıflı bir öğrencide bile çağrı ~18 ms sürüyordu, bunun ~15 ms'si yetki yardımcılarıydı. Sebep, yardımcıların işi değil planlanmasıydı. Postgres 17, `security definer` ya da `set search_path` taşıyan SQL fonksiyonunu çağırana açamaz ve her çağrıda yeniden planlar. ORBIT'in bütün `current_user_*` yardımcıları böyle yazılmıştı ve bir istekte onlarca kez, iç içe çağrılıyorlar.
+
+**Karar:**
+
+- `current_user_*` yardımcıları (51), kilit zincirinin üç iç fonksiyonu ve iki gün fonksiyonu (`orbit_today`, `orbit_local_date`) plpgsql'e çevrildi: gövde aynen, oynaklık, `security definer` ve `search_path = ''` aynı. Küme döndüren `return query`, tek değer döndüren `return (select q.* from (…) as q limit 1)` (SQL'in "ilk satır" davranışı); `#variable_conflict use_column`.
+- Yeni ya da yeniden yazılan her `current_user_*` yardımcısı plpgsql yazılır. pgTAP testi düz SQL yardımcıyı ve boş `search_path`'i olmayanı kırmızıya boyar.
+- `class_staff_names` iki görev kümesini tek çağrıda sorar ve "görülen sınıflar"ın zaten içerdiği okutma kümesini ayrıca hesaplamaz.
+- Ön yüzde öğretmen adları sınıf başına 5 dk saklanır, yazmada ve oturum değişiminde silinir (#728).
+- Aynı yöntem (düz SQL → plpgsql) yetki yardımcısı olmayan pahalı RPC'lerde **ölçerek, tek tek** denenir; toplu çevrilmez.
+  **Sonradan ek (2026-12-17, öğleden sonra):** denendi, kazanç yok (`ops/yuk/sonuc-2026-12-17.md` §10.1). Bu fonksiyonlarda maliyet satır başına tekrarlanan küçük çağrılardaydı; kural T3 kararındaki kalıbın aynısı: yetki kümesi ve "bugün" istek başına bir kez, satırda yalnız karşılaştırma (göç `20270223000000`, test `counts_ask_once_equivalence.test.sql`).
+
+**Ölçüm (aynı makine, aynı veri, arka arkaya):** merdivende okuma p95 100 kişide 142 → 79 ms, 300'de 4.873 → 2.514 ms, 500'de 10.855 → 5.536 ms; hata 500 kişide %5,80 → %0,05. Eşdeğerlik: 55 gövde depodaki son tanımlarla karakteri karakterine aynı; 46 hesapta 26 yardımcının sonucu aynı; pgTAP 2.546 test; çevrilmiş hâlde güvenlik taramasında yeni bulgu yok.
+
+**Reddedilen:**
+
+- _Kilit sonucunu istek başına bir ayarda (`set_config`) saklamak._ Daha az fonksiyona dokunurdu, ama yetki kararını istemcinin de yazabileceği bir değere bağlamak güvenlik sınırını gevşetir; plpgsql aynı kazancı gövdeye dokunmadan veriyor.
+- _Yalnız kilit zincirini çevirmek._ Ölçüldü: öğretmen/öğrenci/veli çağrısı 18 → 8 ms; bütün yardımcılarla 4 ms. Kural tek ve basit kalsın diye hepsi.
+- _Yardımcıları kaldırıp yetkiyi her sorguda açık yazmak._ Yetki tek yerde yaşamalı (`AGENTS.md` — yetki SQL'de); kopyalar ayrışır.
+
+---
+
+### Karar: Yoklama sayıları haftalık sayaçtan okunur (anında güncellenen türetilmiş tablo)
+
+**Durum:** Kabul edildi · PR'da (göç `20270225000000_attendance_is_counted_once_a_week.sql`, test `attendance_weekly_counts.test.sql`)
+**Tarih:** 2026-12-18
+**Onaylayan:** Arda Bülent (iki seçenek, anında sayaç ve gece özeti, sunulduktan sonra _"kontrol et en uygunuyla devam edelim"_; seçim ajana bırakıldı)
+
+**Bağlam:** Sorgu turu 3'ten sonra (`ops/yuk/sonuc-2026-12-17.md` §11.6) en pahalı okumalar yoklama sayımıydı: haftalık rapor, öğrenci listesindeki devam sayıları, dikkat listesi. Kural süzgeçleri ucuzdu; maliyet okunan kayıt sayısındaydı (1.620 öğrencide 8 haftada 210.500 kayıt, dönemde 1,1 milyon).
+
+**Karar:**
+
+- `attendance_weekly_counts`: öğrenci × sınıf × hafta başına geldi / geç / gelmedi / izinli. **Türetilmiş veridir**, kaynak `attendance_records` olarak kalır; elle yazılmaz.
+- Aynı işlemde, deyim başına tetikleyiciyle güncellenir: kayıt ekleme, düzeltme, silme; oturum arşivleme, geri alma, tarih ya da sınıf değişimi. Artı/eksi farkla yazılır (`on conflict do update`); kayıt yazan deyim oturumu `for share` kilitler, böylece "kayıt eklenirken oturum arşivlendi" yarışı sayacı kaydırmaz.
+- Okuma kuralı, kayıtların kuralı ile oturumların kuralının birleşimidir; çağıranın yetkisiyle çalışan `report_attendance_weeks` aynı satırları görür. Kısıtlayıcı kiracı süzgeci var (13. tablo).
+- Onarım: `internal_rebuild_attendance_weekly_counts(kurum)`. Zamanlanmış iş yok; kayma şüphesinde elle çağrılır.
+- Okuyucular: `report_attendance_weeks`, `student_attendance_counts`, `report_attention_students` (onun asıl yükü olan sınıf ortalaması da öğrenci başına alt sorgudan tek birleştirmeye çevrildi). Öbür yoklama okuyucuları ölçülerek, tek tek taşınır.
+
+**Gerekçe:** Gün içinde alınan yoklama rapora hemen yansımalı (öğretmen yoklamayı alıp raporu açıyor). Yazma maliyeti küçük: sınıf yoklaması bir deyim, sayaçta en fazla sınıf mevcudu kadar satır. Okuma 18 kat az satır.
+
+**Ölçüm:** `ops/yuk/sonuc-2026-12-17.md` §12.
+
+**Reddedilen:**
+
+- _Gece yenilenen özet._ Daha basit, ama gün içindeki yoklama ertesi güne kadar raporda görünmez; "rapor yanlış" şikâyetini doğurur. Ayrıca gece işi kurulacak otomatik bir sistem olurdu.
+- _Postgres somut görünümü (materialized view)._ Yenilemesi bütünü baştan sayar; satır düzeyi okuma kuralı konamaz.
+- _Satır başına tetikleyici._ Toplu yoklama ve QR'da çarpan olur (`TECRUBELER.md` §2.3); deyim başına geçiş tablosu kullanıldı.
+- _Ayrı bir anahtar-değer önbelleği (Redis vb.)._ Yeni bağımlılık ve sağlayıcı (`AGENTS.md` kısıt 6); düz Postgres yetiyor.
+
+### Karar: H1 prova ortamı kendi kurulum dosyamızla; panel işlerini bu kez ajan yapar
+
+**Durum:** Kabul edildi · PR'da (`docker-compose.prova.yml`, `ops/prova/`, test `provaOrtami.test.ts`)
+**Tarih:** 2026-12-21
+**Onaylayan:** Arda Bülent (üç soru önerilenle cevaplandı; panel işleri için _"panel işlerini de sen yap"_, ardından açık soruya _"evet onaylıyorum"_)
+
+**Bağlam:** T3 kapandı (2026-12-19). H1, ORBIT'in tamamını canlı veri olmadan ortak sunucuda kurmaktır: T4 geri dönüş tatbikatı, Supabase bulutuyla karşılaştırma ve 6.5/M3 taşınma provası buna dayanır (`ALTYAPI.md` §5.1). Yük testi düzeni (`/opt/orbit-yuk`) H1 değildi: ön yüz, alan adı, Coolify yönetimi yoktu.
+
+**Karar:**
+
+- **Kurulum yolu:** Supabase'in resmî kendi kurulum paketi (`self-hosted/v0.8.6`, yük testiyle aynı sürümler), depoda `docker-compose.prova.yml` olarak; Coolify'da "Docker Compose" kaynağı, ORBIT projesinde. Yapılandırma dosyaları imajların içine kopyalanır, sunucu klasörü bağlanmaz. Aynı dosya M3'te ilk müşterinin sunucusunda kullanılır.
+- **Adres:** `prova.orbitk12.com` (uygulama), `prova-api.orbitk12.com` (API). Uygulama canlıyla aynı kaynaktan üretilen başlıklarla Caddy'de sunulur; CSP yalnız prova API'sine izin verir (`hostingConfig.ts` `"prova"` türü).
+- **Gizli değerler:** Coolify üretir ve saklar (`SERVICE_PASSWORD_*`); depoda ve konuşmada yok.
+  > **Sonradan düzeltme (2026-12-21, aynı gün):** Coolify `SERVICE_SUPABASE*_KEY` anahtarlarını depodan gelen compose dosyasında üretmedi (yalnız kendi Supabase şablonunda üretiyor); web derlemesi K-04 kilidinde durdu. İmza sırrı ve iki anahtar `PROVA_JWT_SECRET` / `PROVA_ANON_KEY` / `PROVA_SERVICE_KEY` adıyla `ops/prova/yerel-ortam.mjs` ile üretilip Coolify'a elle girilir. Kurum sahibi bu üç deneme anahtarını ajanın üretip girmesini onayladı; değerler depoda ve konuşmada yok.
+- **Veri:** demo sitesinin dört kurumlu sahte verisi; tohum kilidi provaya yalnız açık izinle ve iç ağ adıyla (`kapi`) yazar. E-posta içerideki sahte posta kutusuna düşer, yapay zekâ anahtarı yok.
+- **Çalışma:** gerektiğinde açılır, işi bitince durdurulur.
+- **Panel işleri (istisna):** `AGENTS.md` kısıt 2'ye göre panel ayarı insanın işidir. H1 için kurum sahibi, Cloudflare'de iki DNS kaydını ve Coolify'da ORBIT projesine kaynak ekleyip yayınlamayı ajana verdi. Şifre ve iki adımlı giriş kodunu kurum sahibi girer. Canlı Supabase, canlı site, başka projeler ve sunucu ayarları bu iznin dışındadır. Kural genel olarak değişmedi.
+
+**Gerekçe:** Coolify'ın hazır Supabase şablonu daha hızlı kurulurdu ama sürümleri geride kalabiliyor ve müşteri kurulumunda izlenecek yolu sınamazdı. Dosya depoda olunca prova, M3'ün kendisinin provası olur ve her değişiklik PR'dan geçer.
+
+**Reddedilen:**
+
+- _Coolify'ın Supabase şablonu._ Yukarıdaki sebep.
+- _Adressiz, yalnız sunucu içi kurulum._ Ön yüz, e-posta bağlantıları ve telefon testi yapılamaz.
+- _Sürekli açık._ Boşta ~2–3 GB bellek; ortak sunucudaki öbür proje ve yük testleri için kaynak bırakılır.
+
+### Karar: Son toplu aktarım geri alınabilir: siler, yalnız sonuncusu, 7 gün, veri girildiyse durur
+
+**Durum:** Kabul edildi · PR'da (göç `20270228000000_an_import_can_be_undone.sql`, `LastImportCard.tsx`)
+**Tarih:** 2026-12-21
+**Karar veren:** kurum sahibi
+
+**Bağlam:** T4 tatbikatının C senaryosu: 300 satırlık yanlış bir Excel 1 saniyede aktarıldı, ön izleme itiraz etmedi; uygulamada geri almak ≈ 600 tek tek arşivleme demekti (`ops/tatbikat/README.md` "Sonuçlar").
+
+**Karar:**
+
+- Ayarlar → Veri içe aktarma'da "Son aktarım" kartı ve **Geri al**. Yalnız kurum yöneticisi; yalnız kurumun **en son** aktarımı, **7 gün** içinde, bir kez.
+- Geri alma **tamamen siler**: aktarımın öğrencileri, sınıf kayıtları, veli bağları; aktarımın açtığı veli ve sınıflar başka bir şeye bağlanmadıysa onlar da. Kurumda önceden olan veli ve sınıflara dokunulmaz.
+- Aktarımdan sonra o öğrencilere **herhangi bir şey** girildiyse (yoklama, not, ödeme planı, başka sınıfa kayıt, hesap…) hiçbir şey silinmez; yöneticiye döküm gösterilir. Engel taraması yabancı anahtarlardan dinamik yapılır: ileride eklenen tablolar da kendiliğinden engel sayılır.
+- Aktarım, işlemin `now()` damgasıyla tanınır (aktarımın bütün satırları aynı `created_at`'ı taşır); damga `student_import_batches`'te saklanır, mevcut tablolara sütun eklenmez.
+
+**Reddedilen:**
+
+- _Arşive taşımak._ Geri açılabilir olurdu ama yüzlerce yanlış kayıt arşiv listesini doldururdu; "hiç yapılmamış gibi" daha anlaşılır.
+- _Veri girilmişse arşivle, değilse sil._ Yönetici için ne olduğunu anlamak zorlaşır.
+- _Son 7 günün bütün aktarımları._ Ekran büyür; eski aktarımlar başka verilerle karışmış olur.
+- _Beş tabloya "hangi aktarımdan" sütunu._ Daha açık ama beş tabloya dokunur; damga yetiyor.
+
+### Karar: Müşteri sunucusu boyutu: 8 çekirdek / 16 GB, giriş servisi 3 çekirdek ve havuz 30 (T6)
+
+**Durum:** Kabul edildi · PR'da (`ops/yuk/prova/docker-compose.prova-m3.yml`, `ops/musteri-kurulum.md`)
+**Tarih:** 2026-12-22
+**Onaylayan:** Arda Bülent (giriş servisi denemesi için _"uygun, şuan denemeye başlayabilirsin"_; havuz 30 ve sonuç için _"uygun, sonucu yaz"_)
+
+**Bağlam:** T6, T3'ün yük ölçümlerini kendi kurulum dosyamızın (H1) üstünde, veritabanı dahil her şey sunucudayken tekrarladı (`ops/yuk/sonuc-2026-12-22.md`). Müşteri boyutunda (M) 700 kişilik okuma, dayanıklılık ve fırtınalar geçti; yalnız giriş fırtınası düştü: giriş servisi 1,5 çekirdek tavanındaydı (şifre doğrulama işlemci yer). Karma senaryoda dakikada ~1.200 girişte giriş servisi veritabanı havuzunda (10) bekledi.
+
+**Karar:**
+
+- Önerilen müşteri sunucusu **8 çekirdek / 16 GB** (T3 önerisi T6'da doğrulandı).
+- Giriş servisinin işlemci tavanı **3 çekirdek** (ayrılmış pay değil, yalnız giriş anlarında kullanılır); veritabanı havuzu **30** (boşta 10).
+- Canlı bildirim kurum sınırı **2.000** (prova varsayılanı 200).
+- Ölçülen sınır dakikada ~700–950 giriş rahat; ~1.200'de bir kısmı 10 sn'de düşer. Dakikada 1.000'den fazla giriş bekleyen müşteri için giriş servisine 4+ çekirdek.
+- Kurulum sırası: `ops/musteri-kurulum.md` (19 adım, A–F).
+
+**Reddedilen:**
+
+- _Giriş servisini 1,5 çekirdekte bırakmak._ 700 kişilik giriş fırtınasında ölçülü olarak düştü.
+- _Havuzu 10'da bırakmak._ Havuz 30 zaman aşımını üçte bir azalttı; maliyeti yalnız boşta birkaç bağlantı.
+- _Sınırı tamamen kaldırmak için şimdi daha büyük makine._ Gerçekte oturum açık kaldığı için herkes her sabah şifre girmez; ölçülen yığılma uç durum.
+
+### Karar: İletişim sekmesi ekranda "Duyurular" adını taşır; iç anahtar değişmez. Teslim günü olan görev takvimde görünür
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (_"iletişim sekmesinin adı duyurular olsun"_; sıra için _"merge edildi devam et"_)
+
+**Bağlam:** Sekmede yalnız duyurular var; sayfa başlığı zaten "Duyurular" diyordu, menü ise "İletişim". Ayrıca Yapılacaklar'da teslim günü verilen görevler Gün Planı takviminde hiç görünmüyordu; takvim yalnız kişisel etkinlik, ders programı, sınav ve tarihli duyuruyu topluyordu.
+
+**Karar:**
+
+- Menüde, telefondaki alt çubukta ve Ayarlar → Roller ve Erişim tablosunda sekmenin adı **"Duyurular"**. Ad tek yerden gelir: `navigation.ts` → `sectionTitle`.
+- Sekmenin **iç anahtarı "İletişim" olarak kalır.** Anahtar veritabanındaki bildirim satırlarında (tıklayınca açılacak sekme, dört göç), son açılan sekme belleğinde ve erişim listelerinde saklanıyor; değiştirmek eski bildirimlerin hiçbir yere gitmemesi demekti.
+- Teslim günü olan görev takvimde o güne düşer: saati yazıldıysa o saatte, yoksa günün başında; "Görev" rozeti ve kalem düğmesi (Yapılacaklar'daki formu açar). Tamamlanan görev üstü çizili görünür, arşivlenen görünmez.
+
+**Reddedilen:**
+
+- _Anahtarı da "Duyurular" yapmak._ Göç gerektirir (eski bildirimler, saklı sekme), kullanıcıya görünen hiçbir fark yaratmaz.
+- _Görevi takvimden kaldırma/tamamlama düğmeleri._ Bu işler Yapılacaklar'da; takvim yalnız günü gösterir, iki yerden yönetim karışıklık getirir.
+
+---
+
+### Karar: Takip seçimi hesaba bağlanır; kişi yalnız kendi satırını görür, iz bırakmaz
+
+**Durum:** Kabul edildi · PR'da (`20270301000000_a_tracking_choice_follows_the_account.sql`)
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (iyileştirme listesi: öğretmenin risk sınırı ayarı; hesaba bağlama önerisi ve sıra _"merge edildi devam et"_)
+
+**Bağlam:** 2026-11-24 kararıyla kişinin Takip seçimi (ölçüt, ders, hafta, kişisel sınırlar) yalnız tarayıcıda duruyordu. Öğretmen başka bilgisayarda ya da telefonda açınca kendi sınırlarını değil kurum varsayılanını görüyordu; tarayıcı verisi silinince seçim kayboluyordu.
+
+**Karar:**
+
+- Yeni tablo `tracking_personal_prefs`: üyelik başına bir satır, değer doğrulanmış bir nesne (en çok 4.000 bayt). Kişi **yalnız kendi** satırını okur ve yazar; aynı kurumun yöneticisi bile başkasının seçimini görmez. Yalnız yönetici ve öğretmen (Takip personele açık).
+- **İz bırakmaz** (`every_write_leaves_a_trace` istisnasına dördüncü satır): `tasks` ve `calendar_events` ile aynı gerekçe. Kişinin ekran tercihi, kurum yöneticisine açık deftere düşmez. Kurumun ortak varsayılanı iz bırakmaya devam eder.
+- İstemci (`useTrackingPrefsSync`):
+  - Açılışta hesaptaki seçimi bir kez okur ve uygular.
+  - Okuma bitmeden ya da okuma başarısızsa hesaba **yazmaz**; yazsaydı tarayıcıdaki eski seçim hesaptakini ezerdi.
+  - Değişikliği bir saniye durulunca yazar.
+  - Hesapta satır yoksa tarayıcıdaki seçim ilk yazıda hesaba taşınır.
+- Tarayıcıdaki kopya kalır: hızlı açılış ve sunucuya ulaşılamayan an için.
+
+**Reddedilen:**
+
+- _Kurum varsayılanı tablosuna kişi sütunu eklemek._ O tablonun yazma yetkisi ve izi kurum kararı içindir; kişisel tercihle karışırdı.
+- _Her değişikliği anında yazmak._ Sınır kutusuna yazarken her tuş bir istek olurdu.
+
+---
+
+### Karar: Telefonda seçim kutusu uygulamanın kendi listesini açar; bilgisayarda tarayıcının kutusu kalır
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (_"seçim yapılması istenen yerlerde android ve ios kullanıcısına (mobilde) tasarımı kötü bir bar açılıyor"_; üç PR'lık plan için _"uygun"_)
+
+**Bağlam:** 56 dosyada 87 yerel `<select>` vardı. Telefonda listeyi işletim sistemi çiziyor; uygulamanın tasarımına uymuyor ve biçimlendirilemiyor.
+
+**Karar:**
+
+- Ortak bileşen `ChoiceSelect` (`client/src/components/`). Bilgisayarda düz `<select>`.
+- Telefonda (dar ekran ya da dokunmatik): kutunun yerinde aynı görünümde bir düğme, alttan açılan uygulama listesi. Başlık bağlı etiketten okunur; 10'dan fazla seçenekte arama; seçili satır işaretli; satırlar en az 48 px.
+- Gerçek `<select>` telefonda da gizli olarak durur. Seçim ona yazılır ve gerçek bir `change` olayı atılır; böylece 87 kullanımın `onChange`/`ref` kodu değişmedi, yalnız etiket adı değişti.
+- `matchMedia` olmayan ortamda düz kutu kalır.
+- Yeni bağımlılık yok (zaten kurulu Radix Dialog).
+
+**Reddedilen:**
+
+- _Radix Select'e geçmek._ Her kullanımın yeniden yazılması gerekirdi. Bilgisayardaki uçtan uca testler de `selectOption` ile yerel kutuya dayanıyor.
+- _Kutunun üstüne görünmez düğme koymak._ Kutu sarılmak zorunda kalırdı; `flex-1`, `w-full` gibi yerleşim sınıfları bozulurdu.
+
+**Sırada:** tarih/saat seçici ve fotoğraf/dosya ekleme (aynı planın 2. ve 3. PR'ları).
+
+**Sonradan düzeltme (2026-12-23):** liste artık alttan değil, ekranın ortasında açılıyor (kurum sahibi: _"alttan açılır yapmak yerine sekmeleri ortada pop up gibi göstersek olur mu diğer yerlerde yaptığımız gibi"_). Bkz. sonraki kayıt.
+
+---
+
+### Karar: Telefonda tarih ve saat uygulamanın kendi seçicisiyle seçilir; seçiciler ekranın ortasında açılır
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (üç PR'lık telefon seçici planı için _"uygun"_; ortada açılma için _"alttan açılır yapmak yerine sekmeleri ortada pop up gibi göstersek olur mu diğer yerlerde yaptığımız gibi"_)
+
+**Bağlam:** 17 dosyada 26 tarih/saat alanı vardı. Telefonda bunları da işletim sistemi çiziyor; seçim kutusundaki sorunun aynısı.
+
+**Karar:**
+
+- `DateField` ve `TimeField` (`client/src/components/`), `ChoiceSelect` ile aynı yöntem: bilgisayarda düz `<input type="date|time">`; telefonda aynı görünümde düğme ve uygulamanın kendi penceresi. Gerçek alan gizli kalır, seçilen değer ona yazılıp gerçek olay atılır; çağıranın kodu değişmez.
+- Tarih: pazartesiden başlayan ay takvimi, Türkçe ay ve gün adları, bugün işaretli, "Bugün" düğmesi, zorunlu değilse "Temizle". `min`/`max` dışındaki günler basılamaz.
+- Saat: 24 saat düğmesi ve 5'er dakika (alanın `step`'i varsa ona göre); kayıtlı dakika adıma uymuyorsa o da listede kalır, açıp kapatınca değer değişmez. "Tamam" ile yazılır.
+- Ortak `Input` bileşeni `type="date"` / `"time"` alınca kendiliğinden bu bileşenlere geçer; 13 alan böyle kapsandı, gelecekte eklenecekler de kapsanır. Diğer 13 alan doğrudan çevrildi.
+- Üç seçicinin penceresi tek dosyada (`picker/PickerDialog.tsx`) ve uygulamanın öteki pencereleri gibi **ekranın ortasında** açılır. İlk sürüm (#747) alttan açılıyordu.
+- Yeni bağımlılık yok (zaten kurulu `date-fns` ve Radix Dialog).
+
+**Reddedilen:**
+
+- _Takvim paketi eklemek (ör. react-day-picker)._ Yeni bağımlılık; ihtiyaç bir ay ızgarası kadar küçük.
+- _Saat için kaydırmalı tekerlek._ Dokunmatikte kaydırma hassas; düğme ızgarası tek dokunuşla seçiliyor.
+
+**Sırada:** fotoğraf/dosya ekleme (planın 3. PR'ı).
+
+---
+
+### Karar: Dosya alanları tek görünümde; yanlış defterinde telefonda "Fotoğraf çek" ve "Galeriden seç"
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (_"hatta içeri fotoğraf aktarmada da öyle"_; üç PR'lık plan için _"uygun"_)
+
+**Bağlam:** Dokuz dosya alanı üç ayrı görünümdeydi: kesik çizgili alan, küçük düğme ve tarayıcının çıplak "Dosya seç" kutusu (sınıf kaynakları). Yanlış defterindeki alan `capture="environment"` taşıyordu; telefonda doğrudan kamerayı açtığı için galerideki bir fotoğraf seçilemiyordu.
+
+**Karar:**
+
+- Ortak `FileDropZone` (`client/src/components/`): kesik çizgili alan, simge, başlık, kısa açıklama; seçilen dosyanın adı alanda yazar. Dokunulunca işletim sisteminin dosya penceresi açılır. Bilgisayarda sürükleyip bırakmak da çalışır; "ya da sürükleyin" yalnız orada yazar.
+- Bırakılan dosya alanın `accept` listesine vurulur (`picker/fileAccept.ts`), çünkü sürükle-bırakta tarayıcı türü denetlemez. Uymayan dosya alınmaz ve alanda söylenir. Boyut ve içerik denetimi çağıranda kalır.
+- Yanlış defteri `PhotoPicker` kullanır. Telefonda iki düğme var: "Fotoğraf çek" (kamera) ve "Galeriden seç". Bilgisayarda aynı ortak alan. Önizleme üstte, seçici altta tam genişlikte; telefonda yan yana sığmıyordu.
+- İşletim sisteminin dosya/kamera penceresi tarayıcının elindedir, biçimlendirilemez. Değişen, o pencereyi açan alanın görünümüdür.
+- Aynı PR'da: ana sayfa kısayol kartları sekme adını görünen adla yazar (`sectionTitle`). Öğrenci kartında "İletişim" kalmıştı (#745'te kaçmış).
+
+**Reddedilen:**
+
+- _Dosya alanında sürükle-bırakı hiç açmamak._ Bilgisayarda Excel/.dat dosyasını pencereye bırakmak, alışılmış ve kısa bir yol.
+
+**Sırada:** Yapay Zekâ sekmesi.
+
+---
+
+### Karar: Yapay zekâ analizleri tek sekmede; eski yerlerde sekmeye götüren bağlantı, benzer soru Yanlış Defteri'nde kalır
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (_"sol tarafta Yapay Zeka diye bir sekme"_; _"yeni sekmeye götüren bağlantı olsun yeni soru üret yerinde kalsın yanlış defterine bir uyarı gir soru görseli eklerseler daha verimli çalışır diye"_)
+
+**Bağlam:** Yapay zekâ analizleri (6.6) üç ayrı yerdeydi: kurum analizi Raporlar'da, öğrenci analizi Takip'teki öğrenci profilinde ve öğrencinin/velinin Sınavlar sayfasında. Benzer soru Yanlış Defteri'ndeydi.
+
+**Karar:**
+
+- Menüde **"Yapay Zekâ"** sekmesi (dört rol, Duyurular'ın altında). Sekme yalnız kurumda yapay zekâ açıkken (`ai_insights` özellik anahtarı) ya da demo tanıtımında görünür. Böylece 2026-12-11 kuralı korunur: gerçek kurumda "varmış gibi" görünmez. Kapalıyken sayfa açılırsa (ör. yenilemede son sekme) "kurumunuzda açık değil" der.
+- İçerik rol başına:
+  - yönetici: kurum analizi ve öğrenci seçerek öğrenci analizi;
+  - öğretmen: öğrenci seçerek öğrenci analizi;
+  - öğrenci ve veli: kendi (çocuğunun) analizi ve Yanlış Defteri'ne yönlendirme.
+
+  Seçilebilen öğrenciler kişinin zaten gördüğü listedir; kim neyi görür, sunucuda (değişmedi).
+
+- Raporlar, Takip ve Sınavlar'daki kartların yerinde **sekmeye götüren bağlantı** var. Takip'ten gelince o öğrenci seçili açılır.
+- **"Benzer soru üret" Yanlış Defteri'nde kalır.** Fotoğrafı olmayan soruda benzer soru üretirken ve soru eklerken "soru görselini eklerseniz daha isabetli olur" notu çıkar.
+- Sunucu, tablo ve göç değişmedi; yalnız arayüz.
+
+**Reddedilen:**
+
+- _Sekmeyi her zaman göstermek._ Yapay zekâ kapalı kurumda boş bir vaat olurdu.
+- _Benzer soruyu da sekmeye taşımak._ Kurum sahibi yerinde kalmasını istedi; soru defterdeki kayda bağlı.
+
+---
+
+### Karar: Ölçüm ve hata kaydı oturumsuzken gönderilmez
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (_"uygun"_ — ara sıra kırmızı yanan destek testinin kök nedeninin düzeltilmesi)
+
+**Bağlam:** #749'da uçtan uca destek testi bir kez kırmızı yandı. Yeniden koşunca yeşildi. Nöbetçinin bulgusu: `401 POST rpc/report_request_latency` ve `401 POST rpc/report_client_error`.
+
+Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele bir anda gider (T3a-6). O an oturum yoksa paket anonim gider; test senaryosunda bu, öğrenci çıkış yaptıktan sonra olur. İki fonksiyon da yalnız `authenticated` rolüne açık olduğu için PostgREST 401 döner. Ardından bu başarısızlığı bildirmeye çalışan hata kaydı da anonim gider ve o da 401 alır. Kodun yorumu _"oturum açılmadan biriken paket sunucuda düşer"_ diyordu; düşüyordu ama her seferinde boşa bir istek ve bir 401 üretiyordu. Gerçek kullanımda da aynısı olur: giriş ekranında bekleyen ya da çıkış yapan herkes.
+
+**Karar:**
+
+- Tarayıcı açık oturum olup olmadığını izler (`lib/sessionPresence.ts`, oturum olaylarından).
+- Oturum yokken yanıt süresi paketi gönderilmez. Sayılar silinmez; oturum açılınca sonraki denemede gider.
+- Oturum yokken hata kaydı gönderilmez. Sunucu zaten kabul etmiyordu.
+- Yanıt süresi paketinin kendi başarısızlığı hata kaydına yazılmaz: ölçüm en iyi çabadır.
+- Sunucu tarafı değişmedi. Anonim yazma sunucuda kapalı kalır; bu tarayıcı kontrolü güvenlik sınırı değildir.
+
+**Reddedilen:** _Nöbetçiye bu iki 401 için izin eklemek._ Testi yeşile boyar ama gerçek kullanıcıdaki boşa isteği ve gürültüyü bırakır.

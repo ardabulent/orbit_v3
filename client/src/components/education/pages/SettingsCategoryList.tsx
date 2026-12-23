@@ -3,6 +3,7 @@ import type {
   SettingsCategoryId,
   SettingsCategoryMeta,
 } from "./settingsCategories";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export function SettingsCategoryList({
   categories,
@@ -22,7 +23,7 @@ export function SettingsCategoryList({
         <span className="mb-1.5 block px-1 text-[9px] font-extrabold uppercase tracking-[.14em] text-slate-400">
           Ayar Kategorisi
         </span>
-        <select
+        <ChoiceSelect
           value={selectedId}
           onChange={event => onSelect(event.target.value as SettingsCategoryId)}
           className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-[13px] font-bold text-slate-900 shadow-[0_4px_16px_rgba(15,23,42,.025)] outline-none focus:border-blue-400"
@@ -32,7 +33,7 @@ export function SettingsCategoryList({
               {category.title} — {category.subtitle}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <div className="hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_4px_16px_rgba(15,23,42,.025)] lg:block">
         <p className="mb-2 px-2 text-[9px] font-extrabold uppercase tracking-[.14em] text-slate-400">

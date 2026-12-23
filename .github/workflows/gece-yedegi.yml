@@ -11,7 +11,9 @@ name: Gece Yedeği
 #      kullanıcı hesaplarını (şifre özetleri dahil) içerir.
 #   2. Üçü tek arşivde, repodaki AÇIK anahtarla şifrelenir. Açan GİZLİ anahtar
 #      repoda değil, yalnız kurum sahibinde (ops/yedek/README.md).
-#   3. Şifreli dosya bu koşunun eki (artifact) olarak 90 gün saklanır.
+#   3. Şifreli dosya bu koşunun eki (artifact) olarak 7 gün saklanır (M1,
+#      2026-12-13; önceden 90). Kurum sahibinin bilgisayarına iner, orada 90 gün
+#      durur (ops/yedek/README.md — "Bilgisayara indirme").
 #      ⚠️ Repo herkese açık: ek, giriş yapmış her GitHub kullanıcısı
 #      tarafından indirilebilir. Bu yüzden şifresiz hiçbir şey yüklenmez.
 #
@@ -28,6 +30,15 @@ name: Gece Yedeği
 # kurum sahibine e-posta atar. Sinyal adresi ikinci sır:
 # HEALTHCHECKS_YEDEK_URL (https://hc-ping.com/<uuid>). Yoksa yedek yine alınır,
 # yalnız uyarı yazılır. Sinyal veri taşımaz; yalnız adrese boş istek.
+#
+# Dosyalar (T4 alt işi, 2026-12-13, kurum sahibi: "gece yedeğine ekle"):
+# ödev ekleri, defter fotoğrafları ve sınıf belgeleri de aynı şifreli arşive
+# girer. Liste veritabanından (storage.objects) okunur, dosyalar Supabase'in
+# gizli anahtarıyla (sb_secret_…, yalnız bu iş için açılan) indirilir:
+# üçüncü sır SUPABASE_SECRET_KEY.
+# Proje adresi pooler kullanıcı adından çıkarılır (postgres.<ref>). Depoda
+# dosya varken sır yoksa görev DÜŞER (yarım yedek başarılı görünmesin);
+# dosya yoksa yalnız uyarı yazılır.
 
 on:
   schedule:
@@ -136,8 +147,45 @@ jobs:
               exit 1
             fi
           done
-          sha256sum roles.sql schema.sql data.sql > SHA256SUMS
           echo "Boyutlar: $(du -h roles.sql schema.sql data.sql | tr '\n' ' ')"
+
+      - name: Dosyaları al
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          DEPO_ANAHTARI: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP/yedek"
+          psql "$DB_URL" -At -F $'\t' -v ON_ERROR_STOP=1 \
+            -c "select bucket_id, name, coalesce(metadata->>'mimetype', '') from storage.objects order by bucket_id, name" \
+            > dosya-listesi.tsv
+          adet=$(grep -c . dosya-listesi.tsv || true)
+          if [ "$adet" = "0" ]; then
+            echo "Depoda dosya yok."
+            mkdir -p files && : > files/LISTE.tsv
+            rm dosya-listesi.tsv
+            exit 0
+          fi
+          if [ -z "$DEPO_ANAHTARI" ]; then
+            echo "::error::Depoda $adet dosya var ama SUPABASE_SECRET_KEY sırrı tanımlı değil; dosyalar yedeklenemiyor (ops/yedek/README.md, 2b)."
+            exit 1
+          fi
+          ref=$(python3 -c 'import os; from urllib.parse import urlsplit; print((urlsplit(os.environ["DB_URL"]).username or "").partition(".")[2])')
+          if [ -z "$ref" ]; then
+            echo "::error::Proje kodu pooler kullanıcı adından çıkarılamadı (postgres.<proje-kodu> bekleniyor)."
+            exit 1
+          fi
+          DEPO_URL="https://$ref.supabase.co" DEPO_ANAHTARI="$DEPO_ANAHTARI" \
+            python3 "$GITHUB_WORKSPACE/ops/yedek/dosyalar.py" indir dosya-listesi.tsv files
+          rm dosya-listesi.tsv
+
+      - name: Bütünlük listesi
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/yedek"
+          { sha256sum roles.sql schema.sql data.sql; find files -type f -print0 | sort -z | xargs -0 -r sha256sum; } > SHA256SUMS
+          echo "Arşivdeki dosya sayısı: $(wc -l < SHA256SUMS)"
 
       - name: Şifrele
         id: sifrele
@@ -153,12 +201,16 @@ jobs:
           echo "dosya=$dosya" >> "$GITHUB_OUTPUT"
           echo "Şifreli yedek: $(du -h "$dosya" | cut -f1)"
 
-      - name: Şifreli yedeği sakla (90 gün)
+      # M1 (2026-12-13): 90 günden 7 güne. Yedekler kurum sahibinin
+      # bilgisayarına iner ve orada 90 gün durur (`ops/yedek/indir.ps1`);
+      # oradaki görev GitHub kopyasını 3 gün sonra siler. 7 gün, bilgisayar
+      # birkaç gün kapalı kalırsa yedeğin kaybolmaması için pay.
+      - name: Şifreli yedeği sakla (7 gün)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: orbit-yedek-${{ github.run_id }}
           path: ${{ steps.sifrele.outputs.dosya }}
-          retention-days: 90
+          retention-days: 7
           if-no-files-found: error
           # Zaten sıkıştırılmış ve şifreli; yeniden sıkıştırmak boşa.
           compression-level: 0
@@ -187,4 +239,30 @@ jobs:
             echo "Yedek alarmına bildirildi: $SONUC"
           else
             echo "::warning::Healthchecks.io'ya sinyal gönderilemedi; alarm birazdan 'yedek yok' diyebilir."
+          fi
+
+      # D1 (2026-12-13): makbuz. Ayarlar → Veri ve Saklama "son yedek"i ve
+      # saatlik hata özetinin sağlık denetimi (26 saat) buradan okur. Yalnız
+      # zaman, sonuç, boyut ve koşu adresi; içerik yok. Yazılamazsa yedeğin
+      # sonucu değişmez, yalnız uyarı (Healthchecks.io alarmı ayrıca çalışır).
+      - name: Yedek makbuzunu yaz
+        if: always()
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SONUC: ${{ job.status }}
+          DOSYA: ${{ steps.sifrele.outputs.dosya }}
+          KOSU: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::warning::SUPABASE_DB_URL yok; makbuz yazılmadı."
+            exit 0
+          fi
+          basarili=false; [ "$SONUC" = "success" ] && basarili=true
+          boyut=null
+          if [ -n "$DOSYA" ] && [ -f "$DOSYA" ]; then boyut=$(stat -c %s "$DOSYA"); fi
+          if psql "$DB_URL" -v ON_ERROR_STOP=1 -qAt \
+               -c "select public.record_backup_run($basarili, $boyut, '$KOSU')"; then
+            echo "Makbuz yazıldı: $SONUC"
+          else
+            echo "::warning::Yedek makbuzu yazılamadı; Ayarlar'daki 'son yedek' bilgisi eski kalır."
           fi

@@ -73,17 +73,17 @@ select case when (now() at time zone 'Europe/Istanbul')::time < '00:10'
 insert into public.schedule_entries (id, organization_id, class_id, subject_id, membership_id, day_of_week, starts_at, ends_at)
 select 'fe900001-0000-0000-0000-000000000000'::uuid, 'fe200000-0000-0000-0000-000000000000'::uuid,
        'fe500001-0000-0000-0000-000000000000'::uuid, 'fe600001-0000-0000-0000-000000000000'::uuid,
-       'fe400001-0000-0000-0000-000000000000'::uuid, bugun, baslar, '23:59:59'::time
+       'fe400001-0000-0000-0000-000000000000'::uuid, bugun, baslar, '24:00:00'::time
 from saat
 union all
 select 'fe900002-0000-0000-0000-000000000000'::uuid, 'fe200000-0000-0000-0000-000000000000'::uuid,
        'fe500001-0000-0000-0000-000000000000'::uuid, 'fe600001-0000-0000-0000-000000000000'::uuid,
-       'fe400001-0000-0000-0000-000000000000'::uuid, bugun % 7 + 1, baslar, '23:59:59'::time
+       'fe400001-0000-0000-0000-000000000000'::uuid, bugun % 7 + 1, baslar, '24:00:00'::time
 from saat
 union all
 select 'fe900003-0000-0000-0000-000000000000'::uuid, 'fe200000-0000-0000-0000-000000000000'::uuid,
        'fe500002-0000-0000-0000-000000000000'::uuid, 'fe600001-0000-0000-0000-000000000000'::uuid,
-       'fe400006-0000-0000-0000-000000000000'::uuid, bugun, baslar, '23:59:59'::time
+       'fe400006-0000-0000-0000-000000000000'::uuid, bugun, baslar, '24:00:00'::time
 from saat;
 
 insert into public.attendance_sessions (id, organization_id, class_id, subject_id, session_date, starts_at)

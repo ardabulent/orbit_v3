@@ -24,6 +24,7 @@ import { educationKeys } from "@/education/educationQueries";
 import {
   archiveCalendarEvent,
   type CalendarEventItem,
+  type TaskItem,
 } from "@/education/dayPlanService";
 import { Badge } from "../shared";
 import type { DayPlanAppointmentMode, DayPlanEvent } from "../types";
@@ -42,6 +43,7 @@ export type DayPlanAgendaProps = {
   organizationId?: string;
   membershipId?: string;
   onEditEvent?: (event: CalendarEventItem) => void;
+  onEditTask?: (task: TaskItem) => void;
   /**
    * Gün gün gezinme (C-04). Ay takviminin okları ay değiştirir; burada
    * olmasaydı bir sonraki güne geçmenin tek yolu ay ızgarasında tıklamaktı.
@@ -56,6 +58,7 @@ export function DayPlanAgenda({
   organizationId = "",
   membershipId = "",
   onEditEvent,
+  onEditTask,
   onShiftDay,
   onToday,
 }: DayPlanAgendaProps) {
@@ -125,13 +128,14 @@ export function DayPlanAgenda({
       <div className="mt-4 space-y-2.5">
         {events.length === 0 ? (
           <p className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-[11px] text-slate-400">
-            Bu gün için planlanmış görüşme veya ders yok.
+            Bu gün için planlanmış görüşme, ders veya görev yok.
           </p>
         ) : (
           events.map(item => {
             const isDisplay = "isLesson" in item;
             const isLesson = isDisplay && item.isLesson;
             const rawEvent = isDisplay ? item.rawEvent : undefined;
+            const rawTask = isDisplay ? item.rawTask : undefined;
             const mode = !isLesson ? item.mode : undefined;
             const Icon = mode ? modeIcon[mode] : null;
 
@@ -152,8 +156,23 @@ export function DayPlanAgenda({
                   {isDisplay && item.isExam ? (
                     // Sınav takvimde salt okunur; Sınavlar sekmesinde düzenlenir.
                     <Badge tone="amber">Sınav</Badge>
+                  ) : rawTask ? (
+                    // Görev Yapılacaklar'daki formla düzenlenir; takvimde
+                    // yalnız teslim günü gösterilir (2026-12-23).
+                    <div className="flex items-center gap-1.5">
+                      <Badge tone="rose">Görev</Badge>
+                      {onEditTask ? (
+                        <button
+                          onClick={() => onEditTask(rawTask)}
+                          aria-label="Görevi düzenle"
+                          className="grid h-6 w-6 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                        </button>
+                      ) : null}
+                    </div>
                   ) : isDisplay && item.noticeKind ? (
-                    // Tarihli duyuru salt okunur; İletişim'de düzenlenir.
+                    // Tarihli duyuru salt okunur; Duyurular'da düzenlenir.
                     <Badge tone="green">
                       Duyuru · {FEED_KIND_LABELS[item.noticeKind]}
                     </Badge>
@@ -187,7 +206,13 @@ export function DayPlanAgenda({
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-2 text-[11px] font-extrabold text-slate-800">
+                <p
+                  className={`mt-2 text-[11px] font-extrabold ${
+                    rawTask?.status === "done"
+                      ? "text-slate-400 line-through"
+                      : "text-slate-800"
+                  }`}
+                >
                   {item.title}
                 </p>
                 {item.subtitle ? (

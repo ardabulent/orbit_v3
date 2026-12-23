@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Plus, Trash2, Upload } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EXAM_TEMPLATES } from "@/education/examNetService";
@@ -12,6 +12,8 @@ import {
   type OpticalTemplate,
 } from "@/education/opticalDat";
 import { OpticalLinePreview } from "./OpticalLinePreview";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { FileDropZone } from "@/components/FileDropZone";
 
 /**
  * Optik okuyucu form şablonu düzenleyicisi (4.20, 2026-12-02).
@@ -194,7 +196,7 @@ export function OpticalTemplateEditor({
           <Label className="text-[10px] font-extrabold uppercase tracking-[.06em] text-slate-400">
             Hazır başlangıç
           </Label>
-          <select
+          <ChoiceSelect
             className="mt-1.5 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-[13px]"
             defaultValue=""
             onChange={event => {
@@ -211,7 +213,7 @@ export function OpticalTemplateEditor({
                 {exam.label}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
           <p className="mt-0.5 text-[10px] text-slate-400">
             Dersleri ve soru sayılarını doldurur; sütunlar yaygın düzene
             göredir, önizlemeye bakıp düzeltin.
@@ -430,16 +432,16 @@ export function OpticalTemplateEditor({
           Okuyucunun ürettiği bir .dat ya da .txt seçin. Dosya yalnız bu
           tarayıcıda okunur, kaydedilmez.
         </p>
-        <label className="mt-2 inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-[12px] font-semibold text-slate-700 hover:bg-slate-50">
-          <Upload className="h-4 w-4" aria-hidden />
-          {sample ? sample.fileName : "Dosya seç"}
-          <input
-            type="file"
+        <div className="mt-2">
+          <FileDropZone
+            size="sm"
             accept=".dat,.txt,text/plain"
-            className="sr-only"
-            onChange={event => void readSample(event.target.files?.[0])}
+            title="Örnek dosya seçin"
+            hint=".dat ya da .txt"
+            chosenName={sample ? sample.fileName : null}
+            onFiles={files => void readSample(files[0])}
           />
-        </label>
+        </div>
         {sampleProblem ? (
           <p className="mt-2 text-[12px] text-rose-600">{sampleProblem}</p>
         ) : null}
@@ -458,6 +460,11 @@ export function OpticalTemplateEditor({
                           .map(k => (k ? `${k} kitapçığı` : "kitapçıksız"))
                           .join(", ")}.`}
                 </p>
+                {parsed.notes.map(note => (
+                  <p key={note} className="mt-1 text-slate-600">
+                    {note}
+                  </p>
+                ))}
                 {parsed.problems.length > 0 ? (
                   <ul className="mt-1 list-disc pl-5 text-amber-800">
                     {parsed.problems.slice(0, 5).map(p => (

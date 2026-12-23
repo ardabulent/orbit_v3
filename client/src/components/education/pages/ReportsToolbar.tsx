@@ -2,6 +2,7 @@ import {
   REPORT_WEEK_OPTIONS,
   type ReportRange,
 } from "@/education/reportService";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Raporların süzgeci (karar 2026-09-29): sınıf ve 4/8/12 hafta. Öğretmenin
@@ -23,7 +24,7 @@ export function ReportsToolbar({
     <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
       <label className="grid gap-1 text-[11px] font-bold text-slate-500">
         Sınıf
-        <select
+        <ChoiceSelect
           value={range.classId ?? ""}
           onChange={e =>
             onRangeChange({ ...range, classId: e.target.value || null })
@@ -36,7 +37,7 @@ export function ReportsToolbar({
               {c.name}
             </option>
           ))}
-        </select>
+        </ChoiceSelect>
       </label>
       <div
         role="group"

@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabaseClient";
+import { forgetClassStaffNames } from "./classStaffNames";
 import type { IsoWeekDay } from "./weekDays";
 
 /**
@@ -151,6 +152,8 @@ export async function applyScheduleTemplate(input: {
     p_dry_run: input.dryRun,
   });
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateTemplateError(error), { cause: error });
   }
@@ -201,6 +204,8 @@ export async function clearClassSchedule(classId: string): Promise<number> {
     p_class_id: classId,
   });
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateTemplateError(error), { cause: error });
   }

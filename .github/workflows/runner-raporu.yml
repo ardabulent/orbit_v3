@@ -1,0 +1,74 @@
+# Kendi çalıştırıcılarımızın haftalık karnesi (M1, 2026-12-13).
+#
+# Her pazartesi 09:00 (Türkiye saati) son haftanın iş koşularını ölçer, sunucunun
+# disk/bellek/yükünü okur, `ops/runner.md`'deki kurallara göre öneri yazar ve
+# sonucu `runner-raporu` etiketli bir issue olarak açar (bir öncekini kapatır).
+# Issue depo sahibine GitHub e-postasıyla gelir. Rapor hiçbir şeyi değiştirmez.
+#
+# Ölçüm işi kendi çalıştırıcımızda, rapor işi GitHub'ın makinesinde koşar:
+# sunucu kapalıysa rapor yine yazılır ve "ölçüm alınamadı" der.
+
+name: Çalıştırıcı karnesi
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner-raporu
+  cancel-in-progress: false
+
+jobs:
+  olc:
+    # Yedek yolda (ORBIT_CALISTIRICI=github) ölçülecek sunucu yok.
+    if: vars.ORBIT_CALISTIRICI != 'github'
+    runs-on: orbit-genel
+    timeout-minutes: 5
+    outputs:
+      olcum: ${{ steps.olc.outputs.olcum }}
+    steps:
+      - name: Sunucuyu ölç
+        id: olc
+        run: |
+          read -r yuzde kul top < <(df -Ph / | awk 'NR==2{print $5+0, $3, $2}')
+          read -r bkul btop < <(free -h | awk '/^Mem:/{print $3, $2}')
+          yuk=$(cut -d' ' -f3 /proc/loadavg)
+          docker_ozet=$(docker system df --format '{{.Type}} {{.Size}}' | paste -sd ',' - | sed 's/,/, /g')
+          # Debian, yeniden başlatma gerektiren güncellemeden sonra bu dosyayı bırakır.
+          yb=false; ybp=""
+          if [ -f /var/run/reboot-required ]; then
+            yb=true
+            ybp=$(sort -u /var/run/reboot-required.pkgs 2>/dev/null | paste -sd ',' - | sed 's/,/, /g' || true)
+          fi
+          olcum=$(jq -cn --argjson y "$yuzde" --arg k "$kul" --arg t "$top" \
+            --arg bk "$bkul" --arg bt "$btop" --arg l "$yuk" --argjson c "$(nproc)" --arg d "$docker_ozet" \
+            --argjson yb "$yb" --arg ybp "$ybp" \
+            '{diskYuzde:$y, diskKullanilan:$k, diskToplam:$t, bellekKullanilan:$bk, bellekToplam:$bt, yuk15:$l, cekirdek:$c, docker:$d, yenidenBaslatma:$yb, yenidenBaslatmaPaketleri:$ybp}')
+          echo "$olcum"
+          echo "olcum=$olcum" >> "$GITHUB_OUTPUT"
+
+  rapor:
+    needs: olc
+    # Kendi çalıştırıcılar kapalıyken karne yazılmaz (ölçecek sunucu işi yok,
+    # açık depoda GitHub dakikası sınırsız). Değişken silinince kendiliğinden döner.
+    if: always() && vars.ORBIT_CALISTIRICI != 'github'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # İş düzeyindeki izin listesi üsttekini tamamen değiştirir: gizli depoda
+    # kodu indirebilmek için `contents: read` burada da yazılı olmalı.
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Karneyi yaz
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OLCUM: ${{ needs.olc.outputs.olcum }}
+        run: node scripts/runner/rapor.mjs

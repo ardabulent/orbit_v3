@@ -30,6 +30,8 @@ import {
   type NewStudentResult,
 } from "@/education/newStudentFlow";
 import { settingsKeys, useSettingsBranches } from "@/settings/settingsQueries";
+import { useSubmissionKey } from "@/lib/submissionKey";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * "Yeni öğrenci" — tek akış (karar 2026-09-28).
@@ -56,6 +58,8 @@ export function NewStudentDialog({
   organizationId: string;
 }) {
   const queryClient = useQueryClient();
+  // Çift kayıt engeli (R1b-2): aynı içerik yeniden gönderilirse aynı kimlik.
+  const submission = useSubmissionKey();
 
   const [fullName, setFullName] = useState("");
   const [studentNumber, setStudentNumber] = useState("");
@@ -171,7 +175,7 @@ export function NewStudentDialog({
           : { mode: "none" };
 
     try {
-      const outcome = await runNewStudentFlow({
+      const content = {
         organizationId,
         branchId: effectiveBranchId,
         fullName,
@@ -180,7 +184,12 @@ export function NewStudentDialog({
         guardian,
         createStudentAccount: studentAccount,
         createGuardianAccount: hasGuardian && guardianAccount,
+      };
+      const outcome = await runNewStudentFlow({
+        ...content,
+        studentId: submission.idFor(content),
       });
+      submission.settle();
       setResult(outcome);
       setAccountIndex(0);
       await refreshLists();
@@ -334,7 +343,7 @@ export function NewStudentDialog({
                     />
                   </FormField>
                   <FormField label="Şube">
-                    <select
+                    <ChoiceSelect
                       id="ns-branch"
                       value={effectiveBranchId}
                       onChange={e => setBranchId(e.target.value)}
@@ -346,11 +355,11 @@ export function NewStudentDialog({
                           {b.name}
                         </option>
                       ))}
-                    </select>
+                    </ChoiceSelect>
                   </FormField>
                 </div>
                 <FormField label="Sınıf" hint="Sonra da eklenebilir.">
-                  <select
+                  <ChoiceSelect
                     id="ns-class"
                     value={classId}
                     onChange={e => setClassId(e.target.value)}
@@ -362,7 +371,7 @@ export function NewStudentDialog({
                         {c.name}
                       </option>
                     ))}
-                  </select>
+                  </ChoiceSelect>
                 </FormField>
               </FormStep>
 
@@ -425,7 +434,7 @@ export function NewStudentDialog({
                     label="Veli"
                     hint="Kardeş kaydında aynı veliyi seçin; ikinci bir veli kaydı açılmaz."
                   >
-                    <select
+                    <ChoiceSelect
                       id="ns-guardian"
                       value={existingGuardianId}
                       onChange={e => setExistingGuardianId(e.target.value)}
@@ -440,7 +449,7 @@ export function NewStudentDialog({
                             : ""}
                         </option>
                       ))}
-                    </select>
+                    </ChoiceSelect>
                   </FormField>
                 ) : null}
               </FormStep>

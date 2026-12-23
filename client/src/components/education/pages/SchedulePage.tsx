@@ -39,6 +39,7 @@ import {
 import { GeneratorSetupTab } from "../generator/GeneratorSetupTab";
 import { AvailabilityTab } from "../availability/AvailabilityTab";
 import { useTeacherUnavailability } from "../availability/useTeacherUnavailability";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Ders programı (karar 2026-09-28): geniş ekranda haftalık tablo, telefonda
@@ -582,7 +583,7 @@ function FilterSelect({
   return (
     <label className="flex items-center gap-2 text-[11px] font-bold text-slate-500">
       {label}
-      <select
+      <ChoiceSelect
         value={value}
         onChange={e => onChange(e.target.value)}
         className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[12px] font-semibold text-slate-800"
@@ -593,7 +594,7 @@ function FilterSelect({
             {option.label}
           </option>
         ))}
-      </select>
+      </ChoiceSelect>
     </label>
   );
 }

@@ -34,6 +34,9 @@ import {
 } from "../FormLayout";
 import { CardSkeleton } from "../shared";
 import { InstallmentScheduleTable } from "./InstallmentScheduleTable";
+import { useSubmissionKey } from "@/lib/submissionKey";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { DateField } from "@/components/DateField";
 
 export type EditablePlan = {
   id: string;
@@ -133,6 +136,8 @@ function PlanEditorForm({
   onCancel: () => void;
 }) {
   const queryClient = useQueryClient();
+  // Çift kayıt engeli (R1b-2b): aynı içerik yeniden gönderilirse aynı kimlik.
+  const submission = useSubmissionKey();
   const today = getOrbitToday();
   const paid = existing
     .filter(i => i.paidAt)
@@ -192,7 +197,7 @@ function PlanEditorForm({
     setSaving(true);
     setError(null);
     try {
-      await savePaymentPlan({
+      const content = {
         organizationId,
         planId: plan?.id ?? null,
         studentId: plan ? null : studentId,
@@ -202,7 +207,12 @@ function PlanEditorForm({
           dueDate: r.dueDate,
           amount: r.amount,
         })),
+      };
+      await savePaymentPlan({
+        ...content,
+        newPlanId: plan ? undefined : submission.idFor(content),
       });
+      submission.settle();
       toast.success(
         plan ? "Ödeme planı güncellendi" : "Ödeme planı kaydedildi",
         {
@@ -256,7 +266,7 @@ function PlanEditorForm({
               plan ? "Var olan planın öğrencisi değiştirilemez." : undefined
             }
           >
-            <select
+            <ChoiceSelect
               value={studentId}
               onChange={e => setStudentId(e.target.value)}
               disabled={Boolean(plan) || saving}
@@ -268,7 +278,7 @@ function PlanEditorForm({
                   {s.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </FormField>
           <FormField label="Paket adı">
             <input
@@ -321,8 +331,7 @@ function PlanEditorForm({
             />
           </FormField>
           <FormField label="Peşinat günü">
-            <input
-              type="date"
+            <DateField
               value={downPaymentDate}
               onChange={e => setDownPaymentDate(e.target.value)}
               disabled={saving || !(Number(downPayment) > 0)}
@@ -342,8 +351,7 @@ function PlanEditorForm({
             />
           </FormField>
           <FormField label="İlk taksit günü">
-            <input
-              type="date"
+            <DateField
               value={firstDueDate}
               onChange={e => setFirstDueDate(e.target.value)}
               disabled={saving}

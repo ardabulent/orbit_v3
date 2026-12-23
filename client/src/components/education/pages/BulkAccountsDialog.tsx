@@ -13,6 +13,7 @@ import {
 } from "@/education/bulkAccounts";
 import { useOpenAccountForRecord } from "@/education/useOpenAccountForRecord";
 import type { Student } from "../types";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * "Hesapları hazırla" (G1a-2, 2026-12-06; önce ana plan 1.8'in toplu hesap
@@ -177,7 +178,7 @@ export function BulkAccountsDialog({
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="text-[12px] font-semibold text-slate-600">
                     Sınıf{" "}
-                    <select
+                    <ChoiceSelect
                       value={group}
                       onChange={e => setGroup(e.target.value)}
                       className="ml-1 h-8 rounded-md border border-input bg-background px-2 text-[12px]"
@@ -192,7 +193,7 @@ export function BulkAccountsDialog({
                           )
                         </option>
                       ))}
-                    </select>
+                    </ChoiceSelect>
                   </label>
                   <label className="flex items-center gap-2 text-[12px] font-semibold text-slate-700">
                     <input

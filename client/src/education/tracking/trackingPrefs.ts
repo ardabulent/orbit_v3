@@ -8,11 +8,13 @@ import {
 
 /**
  * Kişinin Takip ekranındaki son seçimi (karar 2026-11-24: kurum varsayılanı
- * + kişisel ayar tarayıcıda).
+ * + kişisel ayar tarayıcıda; 2026-12-23'ten beri asıl yeri hesap —
+ * `tracking_personal_prefs` — ve tarayıcıdaki kopya hızlı açılış ile
+ * sunucuya ulaşılamayan an içindir).
  *
  * Bu yalnız bir kolaylıktır: okunamazsa, bozuksa ya da tarayıcı izin
- * vermezse ekran kurum varsayılanıyla açılır. Güvenlik ya da kalıcılık
- * gerektiren hiçbir şey burada tutulmaz.
+ * vermezse ekran kurum varsayılanıyla açılır. Güvenlik gerektiren hiçbir
+ * şey burada tutulmaz.
  */
 export type TrackingPrefs = {
   criterion: Criterion;
@@ -75,6 +77,14 @@ export function readTrackingPrefs(
     );
     return null;
   }
+  return parseTrackingPrefs(parsed);
+}
+
+/**
+ * Tarayıcıdan ya da hesaptan gelen ham değeri doğrular; tanınmayan alanlar
+ * atılır, ölçüt geçersizse hiç seçim yokmuş gibi `null` döner.
+ */
+export function parseTrackingPrefs(parsed: unknown): TrackingPrefs | null {
   if (typeof parsed !== "object" || parsed === null) return null;
 
   const record = parsed as Record<string, unknown>;
@@ -117,4 +127,23 @@ export function writeTrackingPrefs(
     );
     return false;
   }
+}
+
+/**
+ * Seçimin karşılaştırılabilir yazımı: alan ve ölçüt sırası sabit. Hesaba
+ * yazmadan önce "değişti mi?" sorusu bununla sorulur; aynı seçimi her
+ * açılışta yeniden yazmamak için.
+ */
+export function trackingPrefsKey(prefs: TrackingPrefs): string {
+  const limits: Partial<Record<MetricKey, Limits>> = {};
+  for (const key of Object.keys(prefs.limits).sort() as MetricKey[]) {
+    const value = prefs.limits[key];
+    if (value) limits[key] = { risk: value.risk, safe: value.safe };
+  }
+  return JSON.stringify({
+    criterion: prefs.criterion,
+    limits,
+    ...(prefs.subjectId ? { subjectId: prefs.subjectId } : {}),
+    ...(prefs.weeks ? { weeks: prefs.weeks } : {}),
+  });
 }

@@ -1,4 +1,9 @@
 import { supabase } from "@/lib/supabaseClient";
+import {
+  PagedReadError,
+  RPC_ROW_TOTAL_CAP,
+  readAllPages,
+} from "@/lib/pagedRead";
 import { userFacingErrorText } from "@/lib/userFacingError";
 import type { ReportWeeks } from "./reportService";
 import {
@@ -6,6 +11,10 @@ import {
   type Limits,
   type MetricKey,
 } from "./tracking/trackingMetrics";
+import {
+  parseTrackingPrefs,
+  type TrackingPrefs,
+} from "./tracking/trackingPrefs";
 import type {
   TrackingStudentRow,
   TrackingSubjectNet,
@@ -120,13 +129,27 @@ export function mapTrackingRow(row: MetricsRow): TrackingStudentRow | null {
 export async function loadTrackingMetrics(
   scope: TrackingScope
 ): Promise<TrackingStudentRow[]> {
-  const { data, error } = await supabase.rpc("tracking_student_metrics", {
-    p_weeks: scope.weeks,
-    p_class_id: scope.classId ?? null,
-    p_student_id: scope.studentId ?? null,
-  });
-  if (error) {
-    throw new Error(translateTrackingError(error), { cause: error });
+  // Sayfalı (F1, U10): 1.500 öğrencili kurumda tek çağrı 1.000 satırda kesiliyordu.
+  let data: unknown[];
+  try {
+    const okunan = await readAllPages<unknown>(
+      (from, to) =>
+        supabase
+          .rpc("tracking_student_metrics", {
+            p_weeks: scope.weeks,
+            p_class_id: scope.classId ?? null,
+            p_student_id: scope.studentId ?? null,
+          })
+          .order("student_id", { ascending: true })
+          .range(from, to),
+      RPC_ROW_TOTAL_CAP
+    );
+    if (okunan.truncated)
+      throw new Error("Öğrenci sayısı liste tavanını aştı.");
+    data = okunan.rows;
+  } catch (err) {
+    const error = err instanceof PagedReadError ? err.cause : err;
+    throw new Error(translateTrackingError(error), { cause: err });
   }
   const rows: TrackingStudentRow[] = [];
   for (const raw of (data ?? []) as MetricsRow[]) {
@@ -179,6 +202,43 @@ export async function saveTrackingDefaults(
   const { error } = await supabase
     .from("tracking_threshold_defaults")
     .upsert(rows, { onConflict: "organization_id,metric" });
+  if (error) {
+    throw new Error(translateTrackingError(error), { cause: error });
+  }
+}
+
+/**
+ * Kişinin kendi Takip seçimi (2026-12-23). Satır yoksa `null`: ekran
+ * tarayıcıdaki seçimle ya da kurum varsayılanıyla açılır. Kişi yalnız kendi
+ * satırını görür (RLS); başkasının kimliği verilse de boş döner.
+ */
+export async function loadPersonalTrackingPrefs(
+  membershipId: string
+): Promise<TrackingPrefs | null> {
+  const { data, error } = await supabase
+    .from("tracking_personal_prefs")
+    .select("prefs")
+    .eq("membership_id", membershipId)
+    .maybeSingle();
+  if (error) {
+    throw new Error(translateTrackingError(error), { cause: error });
+  }
+  return data ? parseTrackingPrefs((data as { prefs: unknown }).prefs) : null;
+}
+
+export async function savePersonalTrackingPrefs(
+  organizationId: string,
+  membershipId: string,
+  prefs: TrackingPrefs
+): Promise<void> {
+  const { error } = await supabase.from("tracking_personal_prefs").upsert(
+    {
+      membership_id: membershipId,
+      organization_id: organizationId,
+      prefs,
+    },
+    { onConflict: "membership_id" }
+  );
   if (error) {
     throw new Error(translateTrackingError(error), { cause: error });
   }

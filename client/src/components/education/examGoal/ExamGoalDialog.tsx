@@ -16,6 +16,7 @@ import {
   type ExamGoal,
   type ExamType,
 } from "@/education/examGoalService";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /** "Sınavım" düzenleme (GH8): yalnız öğrencinin kendisi açar. */
 export function ExamGoalDialog({
@@ -88,7 +89,7 @@ export function ExamGoalDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className={label}>Sınav</span>
-              <select
+              <ChoiceSelect
                 value={examType}
                 onChange={event => setExamType(event.target.value as ExamType)}
                 className="h-10 w-full rounded-md border border-input bg-background px-2 text-[14px]"
@@ -98,7 +99,7 @@ export function ExamGoalDialog({
                     {text}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="block">
               <span className={label}>Sınav tarihi</span>

@@ -1,0 +1,37 @@
+# Çalıştırıcı nöbeti (M1, 2026-12-13).
+#
+# Üç saatte bir: kendi çalıştırıcımızı bekleyen bir iş 30 dakikadan uzun süredir
+# sıradaysa kırmızı biter; GitHub kırmızı zamanlanmış iş için e-posta atar.
+# Sunucu ya da çalıştırıcı kapalıysa böyle haber gelir. Bilerek GitHub'ın
+# makinesinde koşar: gözcü, gözlediği makinenin üstünde durmaz.
+# Ne yapılacağı: `ops/runner.md` — "Sunucu cevap vermiyorsa".
+
+name: Çalıştırıcı nöbeti
+
+on:
+  schedule:
+    - cron: "15 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: runner-nobeti
+  cancel-in-progress: true
+
+jobs:
+  bak:
+    # Kendi çalıştırıcılar kapalıyken (ORBIT_CALISTIRICI=github, 2026-12-13
+    # akşamından beri) bekleyecek iş yok; nöbet kendiliğinden atlanır.
+    if: vars.ORBIT_CALISTIRICI != 'github'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Takılı iş var mı
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/runner/nobet.mjs

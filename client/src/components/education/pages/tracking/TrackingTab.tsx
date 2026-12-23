@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { isDemoMode } from "@/auth/runtime";
 import { useAuth } from "@/auth/useAuth";
@@ -23,6 +23,7 @@ import {
   browserStorage,
   readTrackingPrefs,
   writeTrackingPrefs,
+  type TrackingPrefs,
 } from "@/education/tracking/trackingPrefs";
 import { saveTrackingDefaults } from "@/education/trackingService";
 import { demoTrackingRows } from "../../demoData";
@@ -33,6 +34,8 @@ import { TrackingCriteriaPanel } from "./TrackingCriteriaPanel";
 import { TrackingList } from "./TrackingList";
 import { TrackingStudentProfile } from "./TrackingStudentProfile";
 import { useSubviewHistory } from "../../subviewHistory";
+import { useTrackingPrefsSync } from "./useTrackingPrefsSync";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /** Derleme anında belli olan demo bayrağı (bkz. `ReportsPage`). */
 const DEMO_BUILD =
@@ -97,15 +100,40 @@ export function TrackingTab({
   const [sort, setSort] = useState<SortState>(DEFAULT_SORT);
   const [profileId, setProfileId] = useState<string | undefined>(undefined);
 
-  // Kişinin son seçimi tarayıcıda; yazılamazsa sessizce kurum varsayılanı.
-  useEffect(() => {
-    writeTrackingPrefs(browserStorage(), prefsKey, {
+  const currentPrefs = useMemo<TrackingPrefs>(
+    () => ({
       criterion,
       limits: personal,
       weeks,
       ...(subjectId ? { subjectId } : {}),
-    });
-  }, [prefsKey, criterion, personal, weeks, subjectId]);
+    }),
+    [criterion, personal, weeks, subjectId]
+  );
+
+  // Tarayıcıdaki kopya: hızlı açılış ve sunucuya ulaşılamayan an için.
+  // Yazılamazsa sessizce kurum varsayılanı.
+  useEffect(() => {
+    writeTrackingPrefs(browserStorage(), prefsKey, currentPrefs);
+  }, [prefsKey, currentPrefs]);
+
+  // Asıl yer hesap (2026-12-23): başka cihazda da aynı seçim. Başka bir
+  // ekrandan belirli bir ölçütle gelindiyse (`initialCriterion`) o ölçüt
+  // korunur, yalnız sınırlar ve hafta hesaptan gelir.
+  const applyAccountPrefs = useCallback(
+    (prefs: TrackingPrefs) => {
+      if (!initialCriterion) setCriterion(prefs.criterion);
+      setSubjectId(prefs.subjectId);
+      setPersonal(prefs.limits);
+      if (prefs.weeks) setWeeks(prefs.weeks);
+      setResetCount(count => count + 1);
+    },
+    [initialCriterion]
+  );
+  useTrackingPrefsSync({
+    enabled: !activeDemo,
+    current: currentPrefs,
+    onLoaded: applyAccountPrefs,
+  });
 
   const scope = {
     weeks,
@@ -215,7 +243,7 @@ export function TrackingTab({
           {mode === "class" ? (
             <label className="grid gap-1 text-[11px] font-bold text-slate-500">
               Sınıf
-              <select
+              <ChoiceSelect
                 value={classId ?? ""}
                 onChange={e => {
                   setClassId(e.target.value || undefined);
@@ -229,7 +257,7 @@ export function TrackingTab({
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
           ) : (
             <div className="relative grid gap-1 text-[11px] font-bold text-slate-500">

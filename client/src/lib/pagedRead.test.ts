@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { PagedReadError, READ_PAGE_SIZE, readAllPages } from "./pagedRead";
+import {
+  ID_CHUNK_SIZE,
+  IN_URL_CHUNK_SIZE,
+  PagedReadError,
+  READ_PAGE_SIZE,
+  readAllPages,
+  readInIdChunks,
+} from "./pagedRead";
 
 const source = (n: number) => Array.from({ length: n }, (_, i) => i);
 
@@ -46,5 +53,46 @@ describe("sayfalı okuma (2026-10-05)", () => {
     await expect(
       readAllPages(() => Promise.resolve({ data: null, error: boom }), 100)
     ).rejects.toBeInstanceOf(PagedReadError);
+  });
+});
+
+describe("kimlik parçalı okuma (F1, 2026-12-16)", () => {
+  const ids = (n: number) => Array.from({ length: n }, (_, i) => `k${i}`);
+
+  it("parça boyları sunucu tavanının ve adres sınırının altında", () => {
+    expect(ID_CHUNK_SIZE).toBeLessThan(1000);
+    // 150 kimlik × 37 karakter ≈ 5,5 KB: 8 KB adres sınırının altında.
+    expect(IN_URL_CHUNK_SIZE * 37).toBeLessThan(8000);
+  });
+
+  it("1.620 kimliği 500'lük parçalarla sorar, satırları birleştirir", async () => {
+    const fetchChunk = vi.fn((chunk: string[]) =>
+      Promise.resolve({ data: chunk.map(id => ({ id })), error: null })
+    );
+    const rows = await readInIdChunks<{ id: string }>(ids(1620), fetchChunk);
+    expect(rows).toHaveLength(1620);
+    expect(fetchChunk.mock.calls.map(([c]) => c.length)).toEqual([
+      500, 500, 500, 120,
+    ]);
+  });
+
+  it("boş listede hiç sormaz", async () => {
+    const fetchChunk = vi.fn();
+    expect(await readInIdChunks([], fetchChunk)).toEqual([]);
+    expect(fetchChunk).not.toHaveBeenCalled();
+  });
+
+  it("bir parça hata verirse yarım liste döndürmez", async () => {
+    let n = 0;
+    const fetchChunk = vi.fn(() =>
+      Promise.resolve(
+        n++ === 1
+          ? { data: null, error: new Error("x") }
+          : { data: [{}], error: null }
+      )
+    );
+    await expect(readInIdChunks(ids(1200), fetchChunk)).rejects.toBeInstanceOf(
+      PagedReadError
+    );
   });
 });

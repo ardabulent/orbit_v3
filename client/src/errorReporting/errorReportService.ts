@@ -1,3 +1,4 @@
+import { hasSession } from "@/lib/sessionPresence";
 import { supabase } from "@/lib/supabaseClient";
 
 /** "server": sunucudan dönen başarısız yanıt (A3c-3, `serverFailure.ts`). */
@@ -14,13 +15,15 @@ export type ErrorReportInput = {
 };
 
 /**
- * Hatayı sunucuya yazar. Oturum yoksa sunucu kaydı sessizce düşürür.
+ * Hatayı sunucuya yazar. Oturum yoksa hiç göndermez: sunucu oturumsuz
+ * kaydı kabul etmez, istek yalnız 401 üretirdi (2026-12-23).
  *
  * Kendi hatasını fırlatmaz, yalnız konsola yazar: raporlama yolu bozulursa
  * uygulamayı bozmamalı ve kendi hatasını raporlamaya çalışıp döngüye
  * girmemeli.
  */
 export async function sendErrorReport(input: ErrorReportInput): Promise<void> {
+  if (!hasSession()) return;
   const { error } = await supabase.rpc("report_client_error", {
     report_kind: input.kind,
     report_message: input.message,

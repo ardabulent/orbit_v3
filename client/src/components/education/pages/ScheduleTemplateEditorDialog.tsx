@@ -24,6 +24,8 @@ import {
   WEEKDAYS_SHOWN,
   type TemplateEditorState,
 } from "./scheduleTemplateGrid";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { TimeField } from "@/components/TimeField";
 
 const TIME =
   "h-7 w-[92px] rounded-md border border-slate-200 bg-white px-1 text-[11px] outline-none focus:border-blue-500";
@@ -167,8 +169,7 @@ export function ScheduleTemplateEditorDialog({
                 <tr key={hour.key}>
                   <td className="whitespace-nowrap px-2 py-1.5">
                     <div className="flex items-center gap-1">
-                      <input
-                        type="time"
+                      <TimeField
                         aria-label="Başlangıç"
                         value={hour.startsAt}
                         onChange={e =>
@@ -177,8 +178,7 @@ export function ScheduleTemplateEditorDialog({
                         className={TIME}
                       />
                       <span className="text-slate-400">–</span>
-                      <input
-                        type="time"
+                      <TimeField
                         aria-label="Bitiş"
                         value={hour.endsAt}
                         onChange={e =>
@@ -192,7 +192,7 @@ export function ScheduleTemplateEditorDialog({
                     const value = state.cells[cellKey(day, hour.key)] ?? "";
                     return (
                       <td key={day} className="px-1 py-1.5">
-                        <select
+                        <ChoiceSelect
                           aria-label={`${DAY_SHORT[day]} ${hour.startsAt}`}
                           value={value}
                           onChange={e => setCell(day, hour.key, e.target.value)}
@@ -208,7 +208,7 @@ export function ScheduleTemplateEditorDialog({
                               {subject.name}
                             </option>
                           ))}
-                        </select>
+                        </ChoiceSelect>
                       </td>
                     );
                   })}

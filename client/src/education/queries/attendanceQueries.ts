@@ -8,6 +8,10 @@ import {
   type AttendanceHistoryResult,
   type StudentAttendanceRecord,
 } from "../attendanceService";
+import {
+  loadStudentAttendanceWeeks,
+  type StudentAttendanceWeek,
+} from "../studentAttendanceWeeks";
 import { educationKeys } from "./educationKeys";
 
 /** Bir öğrencinin `since`'ten bu yana yoklama kayıtları (Genel Bakış). */
@@ -36,6 +40,38 @@ export function useStudentAttendanceRecords(options: {
         organizationId as string,
         options.studentId,
         options.since
+      ),
+    enabled: isEnabled,
+  });
+}
+
+/** Bir öğrencinin verilen haftalardaki yoklama sayıları (Haftalık Rapor). */
+export function useStudentAttendanceWeeks(options: {
+  studentId: string;
+  weekStarts: string[];
+  organizationId?: string;
+  enabled?: boolean;
+}) {
+  const { identity } = useAuth();
+  const organizationId =
+    options.organizationId ?? identity?.membership?.organizationId;
+  const isEnabled =
+    (options.enabled ?? true) &&
+    Boolean(organizationId) &&
+    Boolean(options.studentId) &&
+    options.weekStarts.length > 0;
+
+  return useQuery<StudentAttendanceWeek[], Error>({
+    queryKey: educationKeys.studentAttendanceWeeks(
+      organizationId ?? "",
+      options.studentId,
+      options.weekStarts
+    ),
+    queryFn: () =>
+      loadStudentAttendanceWeeks(
+        organizationId as string,
+        options.studentId,
+        options.weekStarts
       ),
     enabled: isEnabled,
   });

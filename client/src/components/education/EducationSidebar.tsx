@@ -7,7 +7,7 @@ import {
   X,
 } from "lucide-react";
 import { OrbitMark } from "@/components/OrbitMark";
-import type { allNav } from "./navigation";
+import { sectionTitle, type allNav } from "./navigation";
 import { roleMeta } from "./roleMeta";
 import type { Role, Section } from "./types";
 
@@ -171,7 +171,9 @@ export function EducationSidebar({
                       onClick={() => onNavigate(item.label)}
                       // Şerit hâlindeyken etiket gizlendiği için erişilebilir
                       // ad ve fare üzerinde ipucu `title` ile korunuyor.
-                      title={navCollapsed ? item.label : undefined}
+                      title={
+                        navCollapsed ? sectionTitle(item.label) : undefined
+                      }
                       className={`flex h-9 w-full items-center gap-3 rounded-lg text-left text-[12px] font-semibold transition ${navCollapsed ? "px-3 lg:justify-center lg:px-0" : "px-3"} ${selected ? "bg-slate-900 text-white shadow-[0_7px_14px_rgba(15,23,42,.10)]" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
                     >
                       <Icon
@@ -180,7 +182,7 @@ export function EducationSidebar({
                       <span
                         className={`flex-1 ${navCollapsed ? "lg:hidden" : ""}`}
                       >
-                        {item.label}
+                        {sectionTitle(item.label)}
                       </span>
                     </button>
                   );

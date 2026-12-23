@@ -204,7 +204,7 @@ anonymous_users = 30
 # Number of sessions that can be refreshed in a 5 minute interval per IP address.
 token_refresh = 150
 # Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
-sign_in_sign_ups = 30
+sign_in_sign_ups = 300
 # Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
 token_verifications = 30
 # Number of Web3 logins that can be made in a 5 minute interval per IP address.
@@ -436,6 +436,10 @@ verify_jwt = false
 [functions.create-members-bulk]
 verify_jwt = false
 
+# Öğretmen toplu hesap (2026-12-17): bekleyen öğretmen kayıtlarına, 10'arlı.
+[functions.create-teachers-bulk]
+verify_jwt = false
+
 # Veli hesabı oluştur (G1b-1, 2026-12-06): öğrenci ya da yönetici oturumuyla.
 [functions.create-guardian-account]
 verify_jwt = false
@@ -456,6 +460,18 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.erase-person]
+verify_jwt = false
+
+# 6.6 (2026-12-12): YZ öğrenci analizi; kimliği içeride doğrular (C2c kalıbı).
+[functions.ai-student-insight]
+verify_jwt = false
+
+# 6.6 / YZ2 (2026-12-13): YZ kurum analizi; kimliği içeride doğrular (C2c kalıbı).
+[functions.ai-institution-insight]
+verify_jwt = false
+
+# 6.6 / YZ3 (2026-12-13): YZ benzer soru; kimliği içeride doğrular (C2c kalıbı).
+[functions.ai-similar-questions]
 verify_jwt = false
 
 [functions.remove-member]

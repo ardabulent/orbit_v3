@@ -261,6 +261,11 @@ try {
   );
   if (teacherCreated.length !== 0)
     fail(`öğretmen ${teacherCreated.length} hesap açtı`);
+  // T3b-9 (2026-12-17): yetkisiz çağıran 200 + "not_found" değil 403 alır.
+  if (asTeacher.status !== 403 || asTeacher.body?.error !== "forbidden")
+    fail(
+      `öğretmen 403 forbidden beklenirdi, HTTP ${asTeacher.status} ${JSON.stringify(asTeacher.body).slice(0, 120)}`
+    );
   console.log(
     `2/6 ⛔ öğretmen hiçbir hesap açamadı (HTTP ${asTeacher.status})`
   );

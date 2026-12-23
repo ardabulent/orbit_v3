@@ -19,17 +19,18 @@ Kaynak: Supabase belgeleri "Migrating to publishable and secret API keys" ve
 
 ## 1. Envanter — hangi gizli değer nerede
 
-| Değer                                                  | Nerede tutuluyor                                                                                        | Kim kullanıyor                                 |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Veritabanı parolası (canlı)                            | GitHub sırrı `SUPABASE_DB_URL` (adresin içinde)                                                         | Gece yedeği (`gece-yedegi.yml`)                |
-| Veritabanı parolası (demo)                             | GitHub sırrı `DEMO_SUPABASE_DB_URL`                                                                     | Demo gece sıfırlaması                          |
-| Demo gizli anahtarı (`sb_secret_…`)                    | GitHub sırrı `DEMO_SUPABASE_SECRET_KEY`                                                                 | Demo gece sıfırlaması                          |
-| E-posta (Resend) API anahtarı                          | Supabase → Edge Functions → Secrets `SMTP_PASSWORD`                                                     | Kurtarma e-postası, hata özeti, haftalık özet  |
-| Robot doğrulaması gizli anahtarı                       | Supabase → Edge Functions → Secrets `TURNSTILE_SECRET_KEY`                                              | Şifremi unuttum, kurtarma e-postası, giriş     |
-| Hata özeti parolası                                    | Edge Secrets `HATA_OZETI_PAROLASI` **ve** Vault `hata_ozeti_parolasi` (ikisi aynı)                      | Saatlik hata özeti                             |
-| Yedek alarm adresi                                     | GitHub sırrı `HEALTHCHECKS_YEDEK_URL`                                                                   | Gece yedeği                                    |
-| Eski tip `service_role` anahtarı ve JWT gizli anahtarı | Supabase'in kendi içinde; Edge fonksiyonlarına `SUPABASE_SERVICE_ROLE_KEY` olarak kendiliğinden verilir | **17 Edge fonksiyonunun hepsi**                |
-| Herkese açık anahtar (`sb_publishable_…`)              | Cloudflare `orbit-v3` ortam değişkeni                                                                   | Tarayıcı — **gizli değil**, yenilemek gerekmez |
+| Değer                                                     | Nerede tutuluyor                                                                                        | Kim kullanıyor                                 |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Veritabanı parolası (canlı)                               | GitHub sırrı `SUPABASE_DB_URL` (adresin içinde)                                                         | Gece yedeği (`gece-yedegi.yml`)                |
+| Veritabanı parolası (demo)                                | GitHub sırrı `DEMO_SUPABASE_DB_URL`                                                                     | Demo gece sıfırlaması                          |
+| Demo gizli anahtarı (`sb_secret_…`)                       | GitHub sırrı `DEMO_SUPABASE_SECRET_KEY`                                                                 | Demo gece sıfırlaması                          |
+| Canlı yedek gizli anahtarı (`sb_secret_…`, `gece-yedegi`) | GitHub sırrı `SUPABASE_SECRET_KEY` (2026-12-13)                                                         | Gece yedeği — dosyalar                         |
+| E-posta (Resend) API anahtarı                             | Supabase → Edge Functions → Secrets `SMTP_PASSWORD`                                                     | Kurtarma e-postası, hata özeti, haftalık özet  |
+| Robot doğrulaması gizli anahtarı                          | Supabase → Edge Functions → Secrets `TURNSTILE_SECRET_KEY`                                              | Şifremi unuttum, kurtarma e-postası, giriş     |
+| Hata özeti parolası                                       | Edge Secrets `HATA_OZETI_PAROLASI` **ve** Vault `hata_ozeti_parolasi` (ikisi aynı)                      | Saatlik hata özeti                             |
+| Yedek alarm adresi                                        | GitHub sırrı `HEALTHCHECKS_YEDEK_URL`                                                                   | Gece yedeği                                    |
+| Eski tip `service_role` anahtarı ve JWT gizli anahtarı    | Supabase'in kendi içinde; Edge fonksiyonlarına `SUPABASE_SERVICE_ROLE_KEY` olarak kendiliğinden verilir | **17 Edge fonksiyonunun hepsi**                |
+| Herkese açık anahtar (`sb_publishable_…`)                 | Cloudflare `orbit-v3` ortam değişkeni                                                                   | Tarayıcı — **gizli değil**, yenilemek gerekmez |
 
 Yedek gizli anahtarı (`ORBIT-yedek-GIZLI-anahtar.asc`) bu tarifin dışındadır:
 `ops/yedek/README.md`.
@@ -46,6 +47,7 @@ Her biri tek başına yenilenir; sıra önemli değil. Her adımdan sonra
 | Veritabanı parolası (canlı) | Supabase → Project Settings → Database → **Reset database password**; yeni adresi `gh secret set SUPABASE_DB_URL`                           | Actions → "Gece yedeği" → Run workflow; yeşil bitmeli, Healthchecks "success"    |
 | Veritabanı parolası (demo)  | Aynısı demo projesinde; `gh secret set DEMO_SUPABASE_DB_URL`                                                                                | Actions → "Demo veritabanını sıfırla" → Run workflow                             |
 | Demo gizli anahtarı         | Demo projesi → Settings → API Keys → yeni secret key oluştur → `gh secret set DEMO_SUPABASE_SECRET_KEY` → **sonra** eskisini sil            | Demo sıfırlaması yeniden yeşil                                                   |
+| Canlı yedek gizli anahtarı  | Canlı proje → Settings → API Keys → yeni secret key `gece-yedegi` → `gh secret set SUPABASE_SECRET_KEY` → **sonra** eskisini sil            | Gece yedeğini elle koştur; "Dosyalar: N dosya" satırı                            |
 | Resend API anahtarı         | Resend → API Keys → yeni anahtar → Supabase Edge Secrets `SMTP_PASSWORD` → **sonra** Resend'de eskisini sil                                 | Ayarlar → Profil'den kurtarma e-postası kodu isteyin; posta gelmeli              |
 | Turnstile gizli anahtarı    | Cloudflare → Turnstile → `ORBIT` → Rotate secret → Supabase Edge Secrets `TURNSTILE_SECRET_KEY`                                             | Giriş ekranında "Şifremi unuttum" çalışmalı (403 `human_check_failed` gelmemeli) |
 | Hata özeti parolası         | Yeni 32+ karakter parola; **aynı anda** Edge Secrets `HATA_OZETI_PAROLASI` ve SQL Editor'de `vault.update_secret` ile `hata_ozeti_parolasi` | Bir sonraki saat başı hata özeti işi hatasız koşmalı (PLATFORM_SETTINGS §3.8)    |

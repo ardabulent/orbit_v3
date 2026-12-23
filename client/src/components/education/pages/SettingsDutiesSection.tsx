@@ -23,6 +23,7 @@ import {
   type StaffMemberDuties,
 } from "@/organization/staffDutyService";
 import { formatTrDate } from "@/education/trDate";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * Ayarlar → Görevlendirme (GH5 = Y'nin görünen yüzü, 2026-12-07). Yönetici
@@ -239,7 +240,7 @@ function AssignDutyDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className={label}>Kapsam</span>
-              <select
+              <ChoiceSelect
                 value={duty === "org_announcements" ? "" : branchId}
                 onChange={event => setBranchId(event.target.value)}
                 disabled={duty === "org_announcements"}
@@ -251,7 +252,7 @@ function AssignDutyDialog({
                     {branch.name} şubesi
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="block">
               <span className={label}>Bitiş (isteğe bağlı)</span>

@@ -95,6 +95,8 @@ function createQueryChain(
     if (spy) spy.limitArg = limit;
     return Promise.resolve(result);
   });
+  // F1: sayfalı okumalar `.range()` ile biter.
+  chain.range = vi.fn(() => Promise.resolve(result));
   chain.insert = vi.fn((payload: unknown) => {
     if (spy) spy.insertArg = payload;
     return chain;
@@ -464,6 +466,53 @@ describe("examService", () => {
   });
 
   describe("createExam (v1.4-04 & #270 Sınav Oluşturma)", () => {
+    it("R1b-2: istemcinin kimliği yüke girer; ilki yazılmışsa aynı kimlik döner", async () => {
+      const spy: { insertArg?: unknown } = {};
+      fromMock.mockReturnValue(
+        createQueryChain(
+          {
+            data: null,
+            error: {
+              code: "23505",
+              message:
+                'duplicate key value violates unique constraint "exams_pkey"',
+            },
+          },
+          spy
+        )
+      );
+      const res = await createExam({
+        id: "istemci-kimligi",
+        organizationId: "org-1",
+        classId: "cls-1",
+        name: "Deneme",
+        examDate: "2026-12-20",
+      });
+      expect(spy.insertArg).toMatchObject({ id: "istemci-kimligi" });
+      expect(res).toEqual({ id: "istemci-kimligi" });
+    });
+
+    it("R1b-2: kimliksiz eklemede birincil anahtar çakışması yine hatadır", async () => {
+      fromMock.mockReturnValue(
+        createQueryChain({
+          data: null,
+          error: {
+            code: "23505",
+            message:
+              'duplicate key value violates unique constraint "exams_pkey"',
+          },
+        })
+      );
+      await expect(
+        createExam({
+          organizationId: "org-1",
+          classId: "cls-1",
+          name: "Deneme",
+          examDate: "2026-12-20",
+        })
+      ).rejects.toThrow();
+    });
+
     it("⛔ Sınav oluştururken `id` GÖNDERİLMEZ (K-03 / Güvenlik Tuzağı) ve dönen id geri okunur", async () => {
       const spy: {
         insertArg?: Record<string, unknown>;

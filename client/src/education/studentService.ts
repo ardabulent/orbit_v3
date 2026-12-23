@@ -11,6 +11,7 @@ import { loadStudentHomeworkRatios } from "./homeworkService";
 import { searchPattern } from "./turkishSearch";
 import { readAllPages, PagedReadError } from "@/lib/pagedRead";
 import { isNetExam } from "./examScoring";
+import { isOwnIdConflict } from "@/lib/submissionKey";
 
 /**
  * Öğrenci listesi ve CRUD servis katmanı (v1.3-01 & v1.4-01 · #264).
@@ -365,6 +366,11 @@ export type CreateStudentInput = {
   branchId: string;
   fullName: string;
   studentNumber?: string;
+  /**
+   * İstemcinin ürettiği kimlik (R1b-2, `lib/submissionKey.ts`). Aynı form
+   * yeniden gönderilince aynısı gelir; ilk deneme yazılmışsa başarı sayılır.
+   */
+  id?: string;
 };
 
 export async function createStudent(
@@ -375,7 +381,9 @@ export async function createStudent(
     branch_id: string;
     full_name: string;
     student_number?: string | null;
+    id?: string;
   } = {
+    ...(input.id ? { id: input.id } : {}),
     organization_id: input.organizationId,
     branch_id: input.branchId,
     full_name: input.fullName,
@@ -391,6 +399,10 @@ export async function createStudent(
     .select("id")
     .single();
 
+  // Aynı form yeniden gönderildi ve ilki yazılmıştı (R1b-2).
+  if (error && input.id && isOwnIdConflict(error, "students")) {
+    return { id: input.id };
+  }
   if (error) {
     throw new Error(translateStudentError(error), { cause: error });
   }

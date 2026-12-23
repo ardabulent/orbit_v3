@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { ScanLine, UploadCloud } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { ScanLine } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -9,8 +11,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/auth/useAuth";
+import { isDemoMode } from "@/auth/runtime";
 import type { ExamSection } from "@/education/examNetService";
-import { useOpticalTemplates, useStudents } from "@/education/educationQueries";
+import {
+  educationKeys,
+  useOpticalTemplates,
+  useStudents,
+} from "@/education/educationQueries";
+import { saveOpticalTemplate } from "@/education/opticalTemplateService";
+import type { OpticalTemplate } from "@/education/opticalDat";
 import { decodeCsv } from "@/education/importFile";
 import type { NetCell, NetImportStudent } from "@/education/netImport";
 import {
@@ -30,6 +39,9 @@ import {
   type SectionMap,
 } from "@/education/opticalImport";
 import { NetImportSkipped } from "./NetImportSkipped";
+import { OpticalTemplateWizard } from "./OpticalTemplateWizard";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { FileDropZone } from "@/components/FileDropZone";
 
 const SELECT =
   "h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[12px] outline-none focus:border-blue-500";
@@ -67,6 +79,32 @@ export function OpticalImportDialog({
 }) {
   const { identity } = useAuth();
   const isAdmin = identity?.membership?.role === "admin";
+  const organizationId = identity?.membership?.organizationId;
+  const queryClient = useQueryClient();
+  // Şablon yoksa yönetici okuyucuyu burada, sınavın dersleriyle tanıtır
+  // (optik sihirbaz, 2026-12-23); Ayarlar'a gidip dönmek gerekmez.
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [savingTemplate, setSavingTemplate] = useState(false);
+  const saveFromWizard = async (name: string, template: OpticalTemplate) => {
+    if (!organizationId) return;
+    setSavingTemplate(true);
+    try {
+      await saveOpticalTemplate({ organizationId, id: null, name, template });
+      await queryClient.invalidateQueries({
+        queryKey: educationKeys.opticalTemplates(organizationId),
+      });
+      toast.success("Okuyucu tanıtıldı. Şimdi sonuç dosyasını seçin.");
+      setWizardOpen(false);
+    } catch (error) {
+      toast.error(
+        error instanceof Error && error.message
+          ? error.message
+          : "Şablon kaydedilemedi."
+      );
+    } finally {
+      setSavingTemplate(false);
+    }
+  };
   const templatesQuery = useOpticalTemplates({ enabled: open });
   const visibleStudents = useStudents({ enabled: open });
   const templates = useMemo(
@@ -157,6 +195,7 @@ export function OpticalImportDialog({
     if (!next) {
       reset();
       setTemplateId(null);
+      setWizardOpen(false);
     }
     onOpenChange(next);
   };
@@ -213,21 +252,51 @@ export function OpticalImportDialog({
           <p role="alert" className="text-[12px] font-bold text-red-700">
             {templatesQuery.error.message || "Şablonlar yüklenemedi."}
           </p>
+        ) : templates.length === 0 && wizardOpen ? (
+          <OpticalTemplateWizard
+            presetSections={
+              sections.length > 0
+                ? sections.map(s => ({
+                    name: s.name,
+                    questionCount: s.questionCount,
+                  }))
+                : undefined
+            }
+            saving={savingTemplate}
+            canSave={!isDemoMode}
+            onSave={(name, template) => void saveFromWizard(name, template)}
+            onCancel={() => setWizardOpen(false)}
+          />
         ) : templates.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-slate-200 p-6 text-center text-[12px] text-slate-600">
             <ScanLine className="h-6 w-6 text-slate-400" aria-hidden />
-            Kurumda kayıtlı optik form şablonu yok.
-            <span className="text-slate-500">
-              {isAdmin
-                ? "Ayarlar → Optik Okuyucu'dan okuyucunuzu bir kez tanıtın."
-                : "Kurum yöneticinizden Ayarlar → Optik Okuyucu'da şablon tanımlamasını isteyin."}
-            </span>
+            Okuyucunuz henüz tanıtılmamış.
+            {isAdmin ? (
+              <>
+                <span className="text-slate-500">
+                  Bir kez yapılır: okuyucunun bir dosyasını seçersiniz, numarayı
+                  ve cevapları biz buluruz.
+                </span>
+                <button
+                  type="button"
+                  className="mt-1 inline-flex h-10 items-center rounded-lg bg-blue-600 px-4 text-[13px] font-bold text-white hover:bg-blue-700"
+                  onClick={() => setWizardOpen(true)}
+                >
+                  Okuyucuyu şimdi tanıt
+                </button>
+              </>
+            ) : (
+              <span className="text-slate-500">
+                Kurum yöneticinizden Ayarlar → Optik Okuyucu'da okuyucuyu
+                tanıtmasını isteyin.
+              </span>
+            )}
           </div>
         ) : (
           <div className="space-y-4">
             <label className="block text-[11px] font-bold text-slate-600">
               Form şablonu
-              <select
+              <ChoiceSelect
                 className={`${SELECT} mt-1`}
                 value={selected?.id ?? ""}
                 onChange={e => {
@@ -242,22 +311,16 @@ export function OpticalImportDialog({
                     {t.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
 
             {!loaded ? (
-              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-6 py-8 text-center hover:border-slate-300">
-                <UploadCloud className="h-7 w-7 text-slate-400" aria-hidden />
-                <span className="text-[13px] font-bold text-slate-700">
-                  .dat ya da .txt dosyasını seçin
-                </span>
-                <input
-                  type="file"
-                  accept=".dat,.txt,text/plain"
-                  className="sr-only"
-                  onChange={e => void handleFile(e.target.files?.[0])}
-                />
-              </label>
+              <FileDropZone
+                accept=".dat,.txt,text/plain"
+                title=".dat ya da .txt dosyasını seçin"
+                hint="Optik okuyucunun ürettiği sonuç dosyası"
+                onFiles={files => void handleFile(files[0])}
+              />
             ) : (
               <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2 text-[12px] text-slate-700">
                 <ScanLine
@@ -300,7 +363,7 @@ export function OpticalImportDialog({
                           {section.questionCount} soru
                         </span>
                       </span>
-                      <select
+                      <ChoiceSelect
                         aria-label={`${section.name} hangi derse yazılsın`}
                         className={SELECT}
                         value={map[index] ?? ""}
@@ -316,7 +379,7 @@ export function OpticalImportDialog({
                             {exam.name} ({exam.questionCount} soru)
                           </option>
                         ))}
-                      </select>
+                      </ChoiceSelect>
                     </div>
                   ))}
                 </div>
@@ -410,6 +473,12 @@ export function OpticalImportDialog({
                     ))}
                   </div>
                 ) : null}
+
+                {parsed.notes.map(note => (
+                  <p key={note} className="text-[11px] text-slate-600">
+                    {note}
+                  </p>
+                ))}
 
                 {parsed.problems.length > 0 ? (
                   <details>

@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabaseClient";
+import { forgetClassStaffNames } from "./classStaffNames";
 import { userFacingErrorText } from "@/lib/userFacingError";
 import type { Placement, ScenarioKind } from "./scheduleGenerator";
 
@@ -53,6 +54,8 @@ export async function applyGeneratedSchedule(input: {
     target_entries: placementsToEntries(input.placements),
     target_reduce_hours: input.reduceHours,
   });
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) fail(error, "Program uygulanamadı.");
   return data as string;
 }
@@ -99,5 +102,7 @@ export async function undoGeneratedSchedule(runId: string): Promise<void> {
   const { error } = await supabase.rpc("undo_generated_schedule", {
     target_run_id: runId,
   });
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) fail(error, "Uygulama geri alınamadı.");
 }

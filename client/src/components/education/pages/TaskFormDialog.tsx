@@ -34,6 +34,7 @@ import {
   TASK_PRIORITY_META,
   TASK_STATUS_META,
 } from "./taskBoardMeta";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const SELECT_CLASS = FORM_INPUT;
 
@@ -222,7 +223,7 @@ export function TaskFormDialog({
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Durum">
-                <select
+                <ChoiceSelect
                   id="task-status"
                   value={status}
                   onChange={e => setStatus(e.target.value as TaskStatus)}
@@ -234,10 +235,10 @@ export function TaskFormDialog({
                       {TASK_STATUS_META[option].label}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField label="Öncelik">
-                <select
+                <ChoiceSelect
                   id="task-priority"
                   value={priority}
                   onChange={e => setPriority(e.target.value as TaskPriority)}
@@ -249,10 +250,10 @@ export function TaskFormDialog({
                       {TASK_PRIORITY_META[option].label}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField label="Etiket">
-                <select
+                <ChoiceSelect
                   id="task-label"
                   value={label}
                   onChange={e => setLabel(e.target.value as TaskLabel | "")}
@@ -265,7 +266,7 @@ export function TaskFormDialog({
                       {TASK_LABEL_META[option].label}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField label="Tahmini süre (dk)">
                 <Input

@@ -1,8 +1,9 @@
 import { supabase } from "@/lib/supabaseClient";
 import type { Homework, HomeworkStatus } from "@/components/education/types";
 import { formatTrDate, getOrbitToday } from "./trDate";
-import { readAllPages, PagedReadError } from "@/lib/pagedRead";
+import { readAllPages, PagedReadError, readInIdChunks } from "@/lib/pagedRead";
 import { loadClassStaffNames } from "./classStaffNames";
+import { isOwnIdConflict } from "@/lib/submissionKey";
 
 /**
  * Ödev servis katmanı (v1.4-05 · #273).
@@ -70,6 +71,11 @@ export type CreateHomeworkInput = {
   description?: string | null;
   dueDate: string;
   assignedOn?: string;
+  /**
+   * İstemcinin ürettiği kimlik (R1b-2, `lib/submissionKey.ts`). Aynı form
+   * yeniden gönderilince aynısı gelir; ilk deneme yazılmışsa başarı sayılır.
+   */
+  id?: string;
 };
 
 export type UpdateHomeworkInput = {
@@ -438,7 +444,9 @@ export async function createHomework(
     description?: string | null;
     due_date: string;
     assigned_on?: string;
+    id?: string;
   } = {
+    ...(input.id ? { id: input.id } : {}),
     organization_id: input.organizationId,
     class_id: input.classId,
     title: input.title.trim(),
@@ -461,6 +469,10 @@ export async function createHomework(
     .select("id")
     .single();
 
+  // Aynı form yeniden gönderildi ve ilki yazılmıştı (R1b-2).
+  if (error && input.id && isOwnIdConflict(error, "homework_assignments")) {
+    return { id: input.id };
+  }
   if (error) {
     throw new Error(translateHomeworkError(error), { cause: error });
   }
@@ -758,13 +770,16 @@ export async function loadStudentHomeworkRatios(
     return new Map();
   }
 
-  const { data, error } = await supabase.rpc("student_homework_ratios", {
-    target_student_ids: uniqueStudentIds,
-  });
-
-  if (error || !data) {
+  // Parçalı (F1, U10): 1.500 öğrencide tek çağrı 1.000 satırda kesiliyordu.
+  let data: unknown[];
+  try {
+    data = await readInIdChunks(uniqueStudentIds, chunk =>
+      supabase.rpc("student_homework_ratios", { target_student_ids: chunk })
+    );
+  } catch (err) {
     // Fail-closed (K-04): Veritabanı hatasında uydurma oran üretilmez
-    return new Map();
+    if (err instanceof PagedReadError) return new Map();
+    throw err;
   }
 
   const resultMap = new Map<string, string>();

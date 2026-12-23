@@ -61,12 +61,12 @@ select case when (now() at time zone 'Europe/Istanbul')::time < '00:10'
 insert into public.schedule_entries (id, organization_id, class_id, subject_id, membership_id, day_of_week, starts_at, ends_at)
 select 'ff900001-0000-0000-0000-000000000000'::uuid, 'ff200000-0000-0000-0000-000000000000'::uuid,
        'ff500001-0000-0000-0000-000000000000'::uuid, 'ff600001-0000-0000-0000-000000000000'::uuid,
-       'ff400001-0000-0000-0000-000000000000'::uuid, bugun, baslar, '23:59:59'::time
+       'ff400001-0000-0000-0000-000000000000'::uuid, bugun, baslar, '24:00:00'::time
 from saat
 union all
 select 'ff900003-0000-0000-0000-000000000000'::uuid, 'ff200000-0000-0000-0000-000000000000'::uuid,
        'ff500002-0000-0000-0000-000000000000'::uuid, 'ff600001-0000-0000-0000-000000000000'::uuid,
-       'ff400006-0000-0000-0000-000000000000'::uuid, bugun, baslar, '23:59:59'::time
+       'ff400006-0000-0000-0000-000000000000'::uuid, bugun, baslar, '24:00:00'::time
 from saat;
 
 create function pg_temp.olarak(kisi uuid) returns void language plpgsql as $$

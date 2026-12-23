@@ -13,7 +13,7 @@ import {
 /**
  * Kurum verisini dışa aktarma paneli (2026-10-24, ana plan 2.4).
  *
- * Yalnız yöneticinin Ayarlar → Veri Yönetimi'nde görünür. Bu bir güvenlik
+ * Yalnız yöneticinin Ayarlar → Veri ve Saklama'nde görünür. Bu bir güvenlik
  * sınırı DEĞİLDİR: okuma RLS'ten geçer (yönetici yalnız kendi kurumunu
  * görür) ve denetim kaydını yazan `record_data_export` yönetici değilse
  * reddeder; o reddedilirse dosya da verilmez.

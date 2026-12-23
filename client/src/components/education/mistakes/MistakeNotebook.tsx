@@ -27,6 +27,8 @@ import { compressPhoto } from "@/education/mistakePhoto";
 import { MistakeSuggestions } from "./MistakeSuggestions";
 import { suggestionLabel } from "./mistakeLabels";
 import { MistakeNotebookPrint } from "./MistakeNotebookPrint";
+import { useSubmissionKey } from "@/lib/submissionKey";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 type Editing =
   | { kind: "new"; draft: MistakeDraft; sourceLabel?: string }
@@ -55,6 +57,8 @@ export function MistakeNotebook({
   const { identity } = useAuth();
   const organizationId = identity?.membership?.organizationId ?? "";
   const queryClient = useQueryClient();
+  // Çift kayıt engeli (R1b-2): aynı içerik yeniden gönderilirse aynı kimlik.
+  const submission = useSubmissionKey();
   const entriesQuery = useQuery({
     queryKey: educationKeys.mistakeEntries(studentId),
     queryFn: () => loadMistakeEntries(studentId),
@@ -123,9 +127,14 @@ export function MistakeNotebook({
     setSaving(true);
     let entryId: string;
     try {
-      if (editing.kind === "new")
-        entryId = await addMistakeEntry({ organizationId, studentId, draft });
-      else {
+      if (editing.kind === "new") {
+        const content = { organizationId, studentId, draft };
+        entryId = await addMistakeEntry({
+          ...content,
+          id: submission.idFor(content),
+        });
+        submission.settle();
+      } else {
         entryId = editing.entry.id;
         await updateMistakeEntry(entryId, draft);
       }
@@ -236,7 +245,7 @@ export function MistakeNotebook({
               </button>
             ))}
           </div>
-          <select
+          <ChoiceSelect
             aria-label="Derse göre süz"
             className={SELECT}
             value={subjectFilter}
@@ -250,9 +259,9 @@ export function MistakeNotebook({
                   {s.name}
                 </option>
               ))}
-          </select>
+          </ChoiceSelect>
           {topics.length > 0 ? (
-            <select
+            <ChoiceSelect
               aria-label="Konuya göre süz"
               className={SELECT}
               value={topicFilter}
@@ -264,7 +273,7 @@ export function MistakeNotebook({
                   {topic}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           ) : null}
         </div>
         <div className="flex gap-2">

@@ -1,13 +1,21 @@
 import { isDemoMode } from "@/auth/runtime";
 import { setRequestTimingListener } from "@/lib/observedFetch";
+import { hasSession, watchSessionPresence } from "@/lib/sessionPresence";
 import { supabaseConfigured } from "@/lib/supabaseClient";
-import { createLatencyCollector, FLUSH_INTERVAL_MS } from "./latencyCollector";
+import {
+  createLatencyCollector,
+  FLUSH_INTERVAL_MS,
+  FLUSH_JITTER_MS,
+  HIDDEN_FLUSH_SPREAD_MS,
+  spreadDelay,
+} from "./latencyCollector";
 import { sendLatencySamples } from "./latencyService";
 
 /**
  * Yanıt süresi ölçümünü başlatır (A3d, 2026-12-05). Uygulama açılışında bir
  * kez çağrılır; demo modunda ve Supabase yapılandırılmamışken hiçbir şey
- * yapmaz. Oturum açılmadan biriken paket sunucuda düşer.
+ * yapmaz. Oturum yokken paket gönderilmez; sayılar oturum açılınca gider
+ * (2026-12-23; önceden gönderilip sunucuda 401 alıyordu).
  *
  * Ölçülenler:
  *   - her sunucu isteği (sunucu kapısındaki gözcüden, `observedFetch.ts`)
@@ -19,17 +27,40 @@ import { sendLatencySamples } from "./latencyService";
 export function installLatencyMeasurement(): void {
   if (isDemoMode || !supabaseConfigured) return;
 
+  watchSessionPresence();
   const collector = createLatencyCollector({
     send: sendLatencySamples,
     now: () => Date.now(),
+    canSend: hasSession,
   });
   setRequestTimingListener(collector.record);
 
-  window.setInterval(collector.flush, FLUSH_INTERVAL_MS);
+  // Gönderim yayılır (T3a-6): aynı dakikada giren herkes aynı anda yazmasın.
+  const periodicFlush = () => {
+    collector.flush();
+    window.setTimeout(
+      periodicFlush,
+      spreadDelay(FLUSH_INTERVAL_MS, FLUSH_JITTER_MS)
+    );
+  };
+  window.setTimeout(periodicFlush, spreadDelay(0, FLUSH_INTERVAL_MS));
+
+  // Sekme gizlenince (ör. "Derse katıl" → Zoom) hemen değil, 0–90 sn içinde.
+  // Sekme o arada kapanırsa son birkaç dakikanın ölçümü kaybolur; ölçüm
+  // kullanıcının işinden önemli değil.
+  let hiddenFlushPending = false;
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       finishPageOpen();
-      collector.flush();
+      if (hiddenFlushPending) return;
+      hiddenFlushPending = true;
+      window.setTimeout(
+        () => {
+          hiddenFlushPending = false;
+          collector.flush();
+        },
+        spreadDelay(0, HIDDEN_FLUSH_SPREAD_MS)
+      );
     }
   });
 

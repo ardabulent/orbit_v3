@@ -63,6 +63,8 @@ const ozetSemasi = z.object({
   groups: z.array(grupSemasi),
   // A3d: eksikse boş sayılır.
   slow: z.array(yavasSemasi).default([]),
+  // D1: sistem sağlığı; eksikse boş sayılır.
+  health: z.array(z.string()).default([]),
 });
 
 function istemciKur(url: string, anahtar: string) {
@@ -193,7 +195,11 @@ Deno.serve(async request => {
     console.error(`${LOG} özet beklenen biçimde değil`);
     return yanit(500);
   }
-  if (ozet.data.groups.length === 0 && ozet.data.slow.length === 0) {
+  if (
+    ozet.data.groups.length === 0 &&
+    ozet.data.slow.length === 0 &&
+    ozet.data.health.length === 0
+  ) {
     return yanit(204);
   }
 
@@ -209,7 +215,7 @@ Deno.serve(async request => {
 
   const { error: isaretHatasi } = await istemci.rpc(
     "internal_error_digest_mark_sent",
-    { sent_until: ozet.data.until }
+    { sent_until: ozet.data.until, health_sent: ozet.data.health.length > 0 }
   );
   if (isaretHatasi) {
     // E-posta gitti ama saat ilerlemedi: bir sonraki özet aynı grupları
@@ -221,7 +227,7 @@ Deno.serve(async request => {
   }
 
   console.log(
-    `${LOG} gönderildi: ${ozet.data.groups.length} grup, ${ozet.data.slow.length} yavaşlayan`
+    `${LOG} gönderildi: ${ozet.data.groups.length} grup, ${ozet.data.slow.length} yavaşlayan, ${ozet.data.health.length} sağlık`
   );
   return yanit(200);
 });

@@ -27,8 +27,9 @@ concurrency:
 jobs:
   e2e:
     name: Uçtan uca testler
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    runs-on: ${{ vars.ORBIT_CALISTIRICI == 'github' && 'ubuntu-latest' || 'orbit-supabase' }}
+    # 25 dk + gece yarısı beklemesi (en çok 12 dk).
+    timeout-minutes: 37
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,6 +45,14 @@ jobs:
       - name: Bağımlılıkları yükle
         run: pnpm install --frozen-lockfile
 
+      # Kendi çalıştırıcı (M1) temiz makinede başlamaz: önceki koşudan
+      # kalan yerel Supabase kapıları tutar ("address already in use").
+      - name: Önceki koşudan kalan test ortamını temizle
+        if: runner.environment == 'self-hosted'
+        run: |
+          docker ps -aq --filter "name=_orbit_v3" | xargs -r docker rm -f
+          docker volume ls -q --filter "name=_orbit_v3" | xargs -r docker volume rm || true
+
       - name: Supabase CLI kurulumu
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
@@ -51,6 +60,20 @@ jobs:
 
       - name: Yerel Supabase'i başlat
         run: supabase start
+
+      # Tohum "bugünün" dersini ve yoklamasını kurar (İstanbul günü). Tohumdan
+      # testlerin sonuna ~6 dk geçer; bu arada gece yarısı geçerse gün değişir,
+      # bugünkü ders listesi boşalır ve senaryo 7 düğmeyi bulamaz (2026-12-15
+      # 23:59'daki koşu, T3 U8). Gece yarısına 12 dakikadan az kaldıysa tohum
+      # gece yarısından sonraya bekletilir; ürün davranışı değil, testin
+      # varsayımı (koşu tek günün içinde kalır).
+      - name: Gece yarısı sınırını bekle
+        run: |
+          kalan=$(( $(TZ=Europe/Istanbul date -d 'tomorrow 00:00:30' +%s) - $(date +%s) ))
+          if [ "$kalan" -lt 720 ]; then
+            echo "İstanbul'da gece yarısına ${kalan} sn var; tohum gün değişince atılacak."
+            sleep "$kalan"
+          fi
 
       - name: Örnek dershaneyi tohumla
         env:
@@ -75,7 +98,7 @@ jobs:
           path: |
             playwright-report/
             test-results/
-          retention-days: 7
+          retention-days: 3
 
       - name: Test ortamını kapat
         if: always()

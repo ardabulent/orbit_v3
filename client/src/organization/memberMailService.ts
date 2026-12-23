@@ -1,4 +1,9 @@
 import { supabase } from "@/lib/supabaseClient";
+import {
+  PagedReadError,
+  RPC_ROW_TOTAL_CAP,
+  readAllPages,
+} from "@/lib/pagedRead";
 import { userFacingErrorText } from "@/lib/userFacingError";
 
 /**
@@ -33,11 +38,24 @@ type Row = {
 export async function loadMemberMailStatus(): Promise<
   Map<string, MemberMailStatus>
 > {
-  const { data, error } = await supabase.rpc("member_email_status");
-  if (error) {
+  // Sayfalı (F1, U10): 1.500 öğrencili kurumda tek çağrı 1.000 satırda kesiliyordu.
+  let data: unknown[];
+  try {
+    const okunan = await readAllPages<unknown>(
+      (from, to) =>
+        supabase
+          .rpc("member_email_status")
+          .order("membership_id", { ascending: true })
+          .range(from, to),
+      RPC_ROW_TOTAL_CAP
+    );
+    if (okunan.truncated) throw new Error("Üye sayısı liste tavanını aştı.");
+    data = okunan.rows;
+  } catch (err) {
+    const error = err instanceof PagedReadError ? err.cause : err;
     throw new Error(
       userFacingErrorText(error) ?? "Üyelerin e-posta durumu alınamadı.",
-      { cause: error }
+      { cause: err }
     );
   }
   return new Map(

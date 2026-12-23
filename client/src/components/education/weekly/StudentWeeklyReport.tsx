@@ -1,16 +1,15 @@
 import {
   useCalendarNotices,
   useHomework,
-  useStudentAttendanceRecords,
+  useStudentAttendanceWeeks,
   useStudentExams,
   useStudentHomeworkContext,
 } from "@/education/educationQueries";
+import type { StudentAttendanceWeek } from "@/education/studentAttendanceWeeks";
 import { formatTrDate } from "@/education/trDate";
 import { CardSkeleton } from "../shared";
 import { MetricCard, PlanList, QueryNote, ReportSection } from "./WeeklyParts";
 import {
-  REPORT_SERIES_WEEKS,
-  attendanceInWeek,
   examResultsInWeek,
   homeworkInWeek,
   weekPlan,
@@ -18,6 +17,19 @@ import {
   type AttendanceCounts,
   type WeekRange,
 } from "./weeklyReport";
+
+const countsOf = (
+  weeks: StudentAttendanceWeek[] | undefined,
+  weekStart: string
+): AttendanceCounts => {
+  const row = weeks?.find(w => w.weekStart === weekStart);
+  return {
+    present: row?.present ?? 0,
+    late: row?.late ?? 0,
+    absent: row?.absent ?? 0,
+    excused: row?.excused ?? 0,
+  };
+};
 
 const rateOf = (counts: AttendanceCounts) => {
   const counted = counts.present + counts.late + counts.absent;
@@ -48,15 +60,17 @@ export function StudentWeeklyReport({
   isLatest: boolean;
 }) {
   const previousWeek = weekRange(week.start, -1);
-  const since = weekRange(today, -REPORT_SERIES_WEEKS).start;
-  const attendance = useStudentAttendanceRecords({ studentId, since });
+  // Yalnız gösterilen iki hafta, haftalık sayaçtan (T3 sorgu turu 5).
+  const attendance = useStudentAttendanceWeeks({
+    studentId,
+    weekStarts: [previousWeek.start, week.start],
+  });
   const homework = useHomework();
   const context = useStudentHomeworkContext({ studentId });
   const exams = useStudentExams({ studentId, today });
 
-  const records = attendance.data ?? [];
-  const counts = attendanceInWeek(records, week);
-  const previousCounts = attendanceInWeek(records, previousWeek);
+  const counts = countsOf(attendance.data, week.start);
+  const previousCounts = countsOf(attendance.data, previousWeek.start);
   const hw = context.data
     ? homeworkInWeek(homework.data?.rows ?? [], context.data, week)
     : null;

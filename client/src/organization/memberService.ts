@@ -3,6 +3,13 @@ import { userFacingErrorText } from "@/lib/userFacingError";
 import type { EducationRole } from "@/components/educationAccess";
 import { supabase } from "@/lib/supabaseClient";
 
+/**
+ * Üye listesinin toplam tavanı (F1, 2026-12-16): 1.500 öğrencili kurumda
+ * ~3.100 üyelik var; tek sorgu 1.000'de kesiliyordu. Tavan aşılırsa liste
+ * kesik gösterilmez, hata verilir.
+ */
+export const MEMBER_TOTAL_CAP = 20000;
+
 export type MemberStatus = "invited" | "active" | "suspended";
 export type CreatableMemberRole = Exclude<EducationRole, "admin">;
 export type MemberRole = EducationRole;
@@ -107,7 +114,7 @@ export function sortMembers(
   });
 }
 
-type MembershipQueryRow = {
+type DirectoryRow = {
   id: string;
   user_id: string;
   branch_id: string | null;
@@ -115,128 +122,58 @@ type MembershipQueryRow = {
   role: string;
   status: string;
   erased_at?: string | null;
+  display_name: string | null;
+  branch_name: string | null;
+  linked_id: string | null;
+  linked_name: string | null;
 };
+
+/** `organization_member_directory` sayfa boyu = PostgREST satır sınırı. */
+export const MEMBER_DIRECTORY_PAGE = 1000;
 
 /**
  * Kurumun tüm üyelerini yükler ve sıralı olarak döndürür.
  *
- * Okuma kullanıcının kendi oturumuyla yapılır; RLS politikaları (#100)
- * kurum yöneticisinin yalnızca kendi kurum üyelerini görmesini garanti eder.
+ * Okuma kullanıcının kendi oturumuyla yapılır; `organization_member_directory`
+ * `security invoker`'dır, RLS politikaları (#100) kurum yöneticisinin yalnızca
+ * kendi kurum üyelerini görmesini garanti eder. Üyelik, profil adı, şube ve
+ * bağlı öğrenci/veli tek okumada, kimliğe göre 1.000'erli sayfalarla gelir
+ * (T3 son test, 2026-12-19: 1.500 öğrencili kurumda 53 istek → 4; göç
+ * 20270227000000).
  *
  * Hata durumlarında boş liste döndürülmez veya hata yutulmaz; kullanıcıya
- * ve çağıran bileşene hata fırlatılır.
+ * ve çağıran bileşene hata fırlatılır. Liste tavanı aşılırsa kesik liste
+ * gösterilmez.
  */
 export async function loadOrganizationMembers(
   organizationId: string,
   organizationCode: number | null
 ): Promise<OrganizationMember[]> {
-  const { data: memberships, error: membershipsError } = await supabase
-    .from("organization_memberships")
-    .select("id, user_id, branch_id, person_code, role, status, erased_at")
-    .eq("organization_id", organizationId);
-
-  if (membershipsError) {
+  const rows: DirectoryRow[] = [];
+  try {
+    let after: string | null = null;
+    for (;;) {
+      const { data, error } = await supabase.rpc(
+        "organization_member_directory",
+        {
+          target_organization_id: organizationId,
+          after_membership_id: after,
+          page_size: MEMBER_DIRECTORY_PAGE,
+        }
+      );
+      if (error) throw error;
+      const page = (data ?? []) as DirectoryRow[];
+      rows.push(...page);
+      if (rows.length > MEMBER_TOTAL_CAP) {
+        throw new Error("Kurum üye sayısı liste tavanını aştı.");
+      }
+      if (page.length < MEMBER_DIRECTORY_PAGE) break;
+      after = page[page.length - 1].id;
+    }
+  } catch (err) {
     throw new Error("Kurum üyeleri yüklenemedi. Lütfen tekrar deneyin.", {
-      cause: membershipsError,
+      cause: err,
     });
-  }
-
-  const rows: MembershipQueryRow[] = memberships ?? [];
-  if (rows.length === 0) {
-    return [];
-  }
-
-  // user_id ve branch_id listelerini tekilleştir
-  const userIds = rows
-    .map(r => r.user_id)
-    .filter((id, index, arr) => arr.indexOf(id) === index);
-  const branchIds = rows
-    .map(r => r.branch_id)
-    .filter((id): id is string => Boolean(id))
-    .filter((id, index, arr) => arr.indexOf(id) === index);
-
-  const studentUserIds = rows
-    .filter(r => r.role === "student")
-    .map(r => r.user_id)
-    .filter((id, index, arr) => arr.indexOf(id) === index);
-
-  const parentUserIds = rows
-    .filter(r => r.role === "parent")
-    .map(r => r.user_id)
-    .filter((id, index, arr) => arr.indexOf(id) === index);
-
-  const [profilesResult, branchesResult, studentsResult, guardiansResult] =
-    await Promise.all([
-      userIds.length > 0
-        ? supabase.from("profiles").select("id, display_name").in("id", userIds)
-        : Promise.resolve({ data: [], error: null }),
-      branchIds.length > 0
-        ? supabase.from("branches").select("id, name").in("id", branchIds)
-        : Promise.resolve({ data: [], error: null }),
-      studentUserIds.length > 0
-        ? supabase
-            .from("students")
-            .select("id, full_name, auth_user_id")
-            .eq("organization_id", organizationId)
-            .is("archived_at", null)
-            .in("auth_user_id", studentUserIds)
-        : Promise.resolve({ data: [], error: null }),
-      parentUserIds.length > 0
-        ? supabase
-            .from("guardians")
-            .select("id, full_name, auth_user_id")
-            .eq("organization_id", organizationId)
-            .is("archived_at", null)
-            .in("auth_user_id", parentUserIds)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
-
-  if (profilesResult.error) {
-    throw new Error("Üye profilleri yüklenemedi. Lütfen tekrar deneyin.");
-  }
-
-  if (branchesResult.error) {
-    throw new Error("Şube bilgileri yüklenemedi. Lütfen tekrar deneyin.");
-  }
-
-  if (studentsResult.error) {
-    throw new Error(
-      "Öğrenci bağlantı bilgileri yüklenemedi. Lütfen tekrar deneyin."
-    );
-  }
-
-  if (guardiansResult.error) {
-    throw new Error(
-      "Veli bağlantı bilgileri yüklenemedi. Lütfen tekrar deneyin."
-    );
-  }
-
-  const profileMap = new Map<string, string>(
-    (profilesResult.data ?? []).map(p => [p.id, p.display_name])
-  );
-  const branchMap = new Map<string, string>(
-    (branchesResult.data ?? []).map(b => [b.id, b.name])
-  );
-  const studentMap = new Map<string, { id: string; name: string }>();
-  for (const s of (studentsResult.data ?? []) as {
-    id: string;
-    full_name: string;
-    auth_user_id: string | null;
-  }[]) {
-    if (s.auth_user_id) {
-      studentMap.set(s.auth_user_id, { id: s.id, name: s.full_name });
-    }
-  }
-
-  const guardianMap = new Map<string, { id: string; name: string }>();
-  for (const g of (guardiansResult.data ?? []) as {
-    id: string;
-    full_name: string;
-    auth_user_id: string | null;
-  }[]) {
-    if (g.auth_user_id) {
-      guardianMap.set(g.auth_user_id, { id: g.id, name: g.full_name });
-    }
   }
 
   const members: OrganizationMember[] = rows.map(row => {
@@ -248,22 +185,20 @@ export async function loadOrganizationMembers(
       throw new Error("Kurum üyeliğinde tanınmayan bir durum bulundu.");
     }
 
-    // Profil satırı yoksa null atanır; "İsimsiz Üye" gibi uydurulmuş bir değer
-    // kullanılmaz (K-03 / K-09).
-    const profileName = profileMap.get(row.user_id);
-    const displayName = profileName !== undefined ? profileName : null;
-
-    const branchName = row.branch_id
-      ? (branchMap.get(row.branch_id) ?? null)
-      : null;
+    // Profil satırı görülemiyorsa null kalır; "İsimsiz Üye" gibi uydurulmuş
+    // bir değer kullanılmaz (K-03 / K-09).
+    const displayName = row.display_name ?? null;
+    const branchName = row.branch_id ? (row.branch_name ?? null) : null;
 
     let linkedPerson: LinkedPersonInfo | null | undefined = undefined;
     if (row.role === "student") {
-      const s = studentMap.get(row.user_id);
-      linkedPerson = s ? { type: "student", id: s.id, name: s.name } : null;
+      linkedPerson = row.linked_id
+        ? { type: "student", id: row.linked_id, name: row.linked_name ?? "" }
+        : null;
     } else if (row.role === "parent") {
-      const g = guardianMap.get(row.user_id);
-      linkedPerson = g ? { type: "guardian", id: g.id, name: g.name } : null;
+      linkedPerson = row.linked_id
+        ? { type: "guardian", id: row.linked_id, name: row.linked_name ?? "" }
+        : null;
     }
 
     return {

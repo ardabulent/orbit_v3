@@ -46,6 +46,17 @@ export const educationKeys = {
       "studentAttendance",
       { organizationId, studentId, since },
     ] as const,
+  /** `studentAttendance` altında: yoklama kaydedilince aynı yenilemeyle düşer. */
+  studentAttendanceWeeks: (
+    organizationId: string,
+    studentId: string,
+    weekStarts: readonly string[]
+  ) =>
+    [
+      "education",
+      "studentAttendance",
+      { organizationId, studentId, weekStarts },
+    ] as const,
   attendanceHistory: (
     organizationId: string,
     options?: { since?: string; classId?: string | null }
@@ -82,6 +93,14 @@ export const educationKeys = {
     ["education", "studentProgressFacts", { studentId }] as const,
   studentTopicSuccess: (studentId: string) =>
     ["education", "studentTopicSuccess", { studentId }] as const,
+  studentAiInsight: (studentId: string) =>
+    ["education", "studentAiInsight", { studentId }] as const,
+  aiInsightsEnabled: (organizationId: string) =>
+    ["education", "aiInsightsEnabled", { organizationId }] as const,
+  institutionAiInsight: (organizationId: string) =>
+    ["education", "institutionAiInsight", { organizationId }] as const,
+  similarQuestions: (entryId: string) =>
+    ["education", "similarQuestions", { entryId }] as const,
   /** Konu tablosu (KB3): denemede konu konu toplam; süzgeç öğrenci listesi. */
   examTopicSuccess: (examId: string, studentIds: readonly string[] | null) =>
     ["education", "examTopicSuccess", { examId, studentIds }] as const,
@@ -168,6 +187,9 @@ export const educationKeys = {
     ["education", "homeworkAttachments", { organizationId }] as const,
   opticalTemplates: (organizationId: string) =>
     ["education", "opticalTemplates", { organizationId }] as const,
+  /** Öğrencinin aktif sınıfları ve şubesi; sınav ve ödev görünümü paylaşır. */
+  studentClassScope: (organizationId: string, studentId: string) =>
+    ["education", "studentClassScope", { organizationId, studentId }] as const,
   studentHomework: (organizationId: string, studentId: string) =>
     ["education", "studentHomework", { organizationId, studentId }] as const,
   studentExams: (organizationId: string, studentId: string, today: string) =>
@@ -324,6 +346,12 @@ export const educationKeys = {
     ] as const,
   trackingDefaults: (organizationId: string) =>
     ["education", "trackingDefaults", { organizationId }] as const,
+  trackingPersonalPrefs: (organizationId: string, membershipId: string) =>
+    [
+      "education",
+      "trackingPersonalPrefs",
+      { organizationId, membershipId },
+    ] as const,
   studentTargets: (organizationId: string, studentId: string) =>
     ["education", "studentTargets", { organizationId, studentId }] as const,
   followupNotes: (organizationId: string, studentId: string) =>

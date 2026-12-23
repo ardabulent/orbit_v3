@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Camera, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +17,9 @@ import {
 import { photoProblem } from "@/education/mistakePhoto";
 import { MistakePhotoThumb } from "./MistakePhotoThumb";
 import { PhotoPreview } from "./PhotoPreview";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { PhotoPicker } from "@/components/PhotoPicker";
+import { useAiTab } from "../ai/aiTab";
 
 /** Kayıtla birlikte fotoğraf işi: yeni dosya, kaldırma ya da dokunma. */
 export type PhotoChange =
@@ -55,6 +58,7 @@ export function MistakeEntryDialog({
   onSave: (draft: MistakeDraft, photo: PhotoChange) => void;
   onClose: () => void;
 }) {
+  const ai = useAiTab();
   const [draft, setDraft] = useState<MistakeDraft>(initial);
   const [photo, setPhoto] = useState<PhotoChange>({ kind: "keep" });
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -85,7 +89,7 @@ export function MistakeEntryDialog({
         <div className="grid gap-3">
           <label className="text-[11px] font-bold text-slate-600">
             Ders
-            <select
+            <ChoiceSelect
               className={FIELD}
               value={draft.subjectId ?? ""}
               onChange={e => set({ subjectId: e.target.value || null })}
@@ -96,7 +100,7 @@ export function MistakeEntryDialog({
                   {subject.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           <label className="text-[11px] font-bold text-slate-600">
             Konu
@@ -126,7 +130,15 @@ export function MistakeEntryDialog({
           </label>
           <div className="text-[11px] font-bold text-slate-600">
             Sorunun fotoğrafı
-            <div className="mt-1 flex items-start gap-3">
+            {ai.visible && !preview && !showsExisting ? (
+              <span className="mt-0.5 block text-[11px] font-normal text-violet-700">
+                Soru görselini eklerseniz yapay zekâ benzer soruları daha
+                isabetli hazırlar.
+              </span>
+            ) : null}
+            {/* Önizleme üstte, seçici altta tam genişlikte: telefonda iki
+                düğme önizlemenin yanına sığmıyordu (2026-12-23). */}
+            <div className="mt-1 grid gap-2">
               {preview ? (
                 <PhotoPreview file={preview} />
               ) : showsExisting ? (
@@ -137,25 +149,16 @@ export function MistakeEntryDialog({
                   />
                 </div>
               ) : null}
-              <div className="flex flex-col gap-1.5">
-                <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[12px] font-semibold text-slate-700 hover:bg-slate-50">
-                  <Camera className="h-4 w-4" aria-hidden />
-                  {preview || showsExisting ? "Değiştir" : "Fotoğraf ekle"}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    className="sr-only"
-                    onChange={e => {
-                      const file = e.target.files?.[0];
-                      e.target.value = "";
-                      if (!file) return;
-                      const problem = photoProblem(file);
-                      setPhotoError(problem);
-                      if (!problem) setPhoto({ kind: "set", file });
-                    }}
-                  />
-                </label>
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <PhotoPicker
+                  hasPhoto={Boolean(preview || showsExisting)}
+                  hint="Kaydederken küçültülür (en çok ~300 KB)."
+                  onFile={file => {
+                    const problem = photoProblem(file);
+                    setPhotoError(problem);
+                    if (!problem) setPhoto({ kind: "set", file });
+                  }}
+                />
                 {preview || showsExisting ? (
                   <button
                     type="button"
@@ -171,9 +174,6 @@ export function MistakeEntryDialog({
                     <X className="h-3.5 w-3.5" aria-hidden /> Fotoğrafı kaldır
                   </button>
                 ) : null}
-                <span className="text-[10px] font-normal text-slate-400">
-                  Kaydederken küçültülür (en çok ~300 KB).
-                </span>
               </div>
             </div>
             {photoError ? (

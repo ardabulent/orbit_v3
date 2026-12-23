@@ -42,7 +42,30 @@ describe("ödeme planı tek ekran (2026-09-30)", () => {
         { due_date: "2026-10-15", amount: 15000 },
         { due_date: "2026-11-15", amount: 15000 },
       ],
+      p_new_plan_id: null,
     });
+  });
+
+  it("R1b-2b: yeni planın kimliği gider; var olan planı düzenlerken gitmez", async () => {
+    rpc.mockResolvedValue({ data: "plan-1", error: null });
+    const base = {
+      organizationId: "o",
+      studentId: "s",
+      name: "YKS",
+      totalAmount: 1000,
+      installments: [{ dueDate: "2026-10-15", amount: 1000 }],
+      newPlanId: "istemci-kimligi",
+    };
+    await savePaymentPlan({ ...base, planId: null });
+    expect(rpc).toHaveBeenLastCalledWith(
+      "save_payment_plan",
+      expect.objectContaining({ p_new_plan_id: "istemci-kimligi" })
+    );
+    await savePaymentPlan({ ...base, planId: "var-olan" });
+    expect(rpc).toHaveBeenLastCalledWith(
+      "save_payment_plan",
+      expect.objectContaining({ p_plan_id: "var-olan", p_new_plan_id: null })
+    );
   });
 
   it("sunucunun 'toplam eşit değil' iletisi Türkçe olduğu gibi gösterilir", async () => {

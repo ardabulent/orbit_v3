@@ -13,6 +13,8 @@ import {
   type QuestionTarget,
 } from "@/communication/questionService";
 import { ErrorBox, LoadingText } from "./QuestionStates";
+import { useSubmissionKey } from "@/lib/submissionKey";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 /**
  * "Soru sor" (U6): sohbet değil, tek cevaplı soru. Kime: Kurum ya da
@@ -27,6 +29,8 @@ export function QuestionForm({
   onSent: () => void;
 }) {
   const queryClient = useQueryClient();
+  // Çift kayıt engeli (R1b-2b): aynı içerik yeniden gönderilirse aynı kimlik.
+  const submission = useSubmissionKey();
   const options = useQuestionOptions();
   const [target, setTarget] = useState<QuestionTarget | null>(null);
   const [teacherId, setTeacherId] = useState<string>("");
@@ -67,7 +71,18 @@ export function QuestionForm({
     setSending(true);
     setError(null);
     try {
-      await askQuestion(chosenTarget, chosenTeacher || null, body);
+      const content = {
+        target: chosenTarget,
+        teacher: chosenTeacher || null,
+        body: body.trim(),
+      };
+      await askQuestion(
+        chosenTarget,
+        chosenTeacher || null,
+        body,
+        submission.idFor(content)
+      );
+      submission.settle();
       toast.success("Sorunuz gönderildi", {
         description: "Cevap geldiğinde bildirim alacaksınız.",
       });
@@ -127,7 +142,7 @@ export function QuestionForm({
           <span className="mb-1.5 block text-[12px] font-bold text-slate-700">
             Öğretmen
           </span>
-          <select
+          <ChoiceSelect
             value={chosenTeacher}
             onChange={event => setTeacherId(event.target.value)}
             className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-[13px]"
@@ -138,7 +153,7 @@ export function QuestionForm({
                 {teacher.name}
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       ) : null}
 

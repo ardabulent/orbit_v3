@@ -1,18 +1,19 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Download, UploadCloud } from "lucide-react";
+import { CheckCircle2, Download } from "lucide-react";
 import { useAuth } from "@/auth/useAuth";
 import { isDemoMode, isDemoSite } from "@/auth/runtime";
 import { readImportTable } from "@/education/importFile";
 import { createSubject, loadSubjects } from "@/education/subjectService";
 import {
-  importOneTeacher,
+  openTeacherAccounts,
   parseTeacherSheets,
   previewTeacherImport,
   suggestSubject,
   TEACHER_IMPORT_MAX_ROWS,
   TEACHER_TEMPLATE_HEADER,
   TEACHER_TEMPLATE_ROWS,
+  stageTeachers,
   type TeacherFileRow,
   type TeacherImportOutcome,
   type TeacherPreview,
@@ -20,12 +21,17 @@ import {
 import { turkishNameKey } from "@/education/turkishSearch";
 import { downloadCsv } from "@/organization/accountListService";
 import { toTurkishCsv } from "@/lib/turkishCsv";
+import { PendingTeachersPanel } from "./PendingTeachersPanel";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { FileDropZone } from "@/components/FileDropZone";
 
 /**
  * Öğretmenleri toplu ekle (K1b, 2026-12-07). Ayarlar → Veri içe aktarma'da
  * öğrenci aktarmanın altında. Dosya → ön izleme (bilinmeyen branşlar için
- * Oluştur / Atla / var olan derse eşle, aynı ad uyarısı) → hesaplar
- * şifresiz hazırlanır (kurumun ilk giriş koduyla) ve branşlar verilir.
+ * Oluştur / Atla / var olan derse eşle, aynı ad uyarısı) → öğretmenler
+ * bekleyen kayıt olarak yazılır → hesaplar 10'arlı partilerle şifresiz
+ * hazırlanır (kurumun ilk giriş koduyla), branşlar aynı işlemde verilir
+ * (2026-12-17). Yarım kalan aktarma `PendingTeachersPanel`'de sürer.
  *
  * Yetki ve kurallar sunucuda; buradaki her denetim kullanıcı deneyimidir.
  */
@@ -49,6 +55,7 @@ type Step =
       kind: "saved";
       outcomes: TeacherImportOutcome[];
       createdSubjects: number;
+      stopped: string | null;
     };
 
 const subjectKey = (value: string) =>
@@ -71,8 +78,6 @@ export function TeacherImportSection() {
     [subjectsQuery.data]
   );
   const [step, setStep] = useState<Step>({ kind: "idle" });
-  const fileInput = useRef<HTMLInputElement>(null);
-  const keys = useRef<Map<number, string>>(new Map());
 
   const downloadTemplate = () =>
     downloadCsv(
@@ -106,7 +111,6 @@ export function TeacherImportSection() {
           .filter(row => row.same_name || row.duplicate_in_file)
           .map(row => row.row)
       );
-      keys.current = new Map();
       setStep({
         kind: "preview",
         rows: parsed.rows,
@@ -152,10 +156,9 @@ export function TeacherImportSection() {
       });
       return;
     }
-    // 2 · Öğretmenler sırayla: hesap (şifresiz) + branşlar.
-    const outcomes: TeacherImportOutcome[] = [];
-    for (const [position, row] of chosen.entries()) {
-      setStep({ kind: "saving", done: position, total: chosen.length });
+    // 2 · Öğretmenler bekleyen kayıt olarak (tek çağrı; hatalı satır varsa
+    //     hiçbiri yazılmaz), 3 · hesaplar 10'arlı partilerle.
+    const rows = chosen.map(row => {
       const subjectIds = new Set(row.subject_ids);
       for (const name of row.unknown_subjects) {
         const k = subjectKey(name);
@@ -167,21 +170,31 @@ export function TeacherImportSection() {
           subjectIds.add(decision);
         }
       }
-      let key = keys.current.get(row.row);
-      if (!key) {
-        key = crypto.randomUUID();
-        keys.current.set(row.row, key);
-      }
-      const outcome = await importOneTeacher(
-        { fullName: row.full_name, subjectIds: [...subjectIds] },
-        key
-      );
-      outcomes.push(outcome);
-      // Sınır ya da yetki hatasında kalanları denemek boşa iş.
-      if (outcome.stopsTheRest) break;
+      return { fullName: row.full_name, subjectIds: [...subjectIds] };
+    });
+    setStep({ kind: "busy", text: "Öğretmenler kaydediliyor…" });
+    let staged;
+    try {
+      staged = await stageTeachers(organizationId, rows);
+    } catch (error) {
+      setStep({
+        ...step,
+        problem:
+          error instanceof Error ? error.message : "Öğretmenler kaydedilemedi.",
+      });
+      return;
     }
+    const { outcomes, stopped } = await openTeacherAccounts(
+      staged.map(item => ({ id: item.id, fullName: item.fullName })),
+      (done, total) => setStep({ kind: "saving", done, total })
+    );
     void queryClient.invalidateQueries();
-    setStep({ kind: "saved", outcomes, createdSubjects: createdIds.size });
+    setStep({
+      kind: "saved",
+      outcomes,
+      createdSubjects: createdIds.size,
+      stopped,
+    });
   };
 
   const fileRowOf = (rows: TeacherFileRow[], row: number) =>
@@ -216,29 +229,17 @@ export function TeacherImportSection() {
         </p>
       ) : step.kind === "idle" ? (
         <div className="mt-5">
-          <input
-            ref={fileInput}
-            type="file"
+          {organizationId ? (
+            <PendingTeachersPanel organizationId={organizationId} />
+          ) : null}
+          <FileDropZone
             accept=".xlsx,.csv,text/csv"
-            className="hidden"
-            onChange={event => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file) void readFile(file);
-            }}
-          />
-          <button
-            type="button"
             disabled={isDemoSite || !organizationId}
-            title={isDemoSite ? "Demo sitesinde hesap açılmaz" : undefined}
-            onClick={() => fileInput.current?.click()}
-            className="flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 px-4 py-6 text-slate-600 transition hover:border-blue-300 hover:bg-blue-50/40 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <UploadCloud className="h-6 w-6 text-blue-600" aria-hidden />
-            <span className="text-[13px] font-bold">
-              Öğretmen listesini seçin
-            </span>
-          </button>
+            tooltip={isDemoSite ? "Demo sitesinde hesap açılmaz" : undefined}
+            title="Öğretmen listesini seçin"
+            hint=".xlsx ya da .csv · şablondaki sütunlarla"
+            onFiles={files => void readFile(files[0])}
+          />
           {step.problem ? (
             <p
               role="alert"
@@ -270,6 +271,7 @@ export function TeacherImportSection() {
         <SavedSummary
           outcomes={step.outcomes}
           createdSubjects={step.createdSubjects}
+          stopped={step.stopped}
           onAgain={() => setStep({ kind: "idle" })}
         />
       ) : (
@@ -350,7 +352,7 @@ function PreviewStep({
                   <span className="min-w-0 font-semibold text-slate-800">
                     {name}
                   </span>
-                  <select
+                  <ChoiceSelect
                     aria-label={`${name} için karar`}
                     value={decisions[k] ?? "create"}
                     onChange={event =>
@@ -375,7 +377,7 @@ function PreviewStep({
                           {s.name} dersine eşle
                         </option>
                       ))}
-                  </select>
+                  </ChoiceSelect>
                 </li>
               );
             })}
@@ -459,15 +461,16 @@ function PreviewStep({
 function SavedSummary({
   outcomes,
   createdSubjects,
+  stopped,
   onAgain,
 }: {
   outcomes: TeacherImportOutcome[];
   createdSubjects: number;
+  stopped: string | null;
   onAgain: () => void;
 }) {
   const created = outcomes.filter(o => o.loginNumber);
   const failed = outcomes.filter(o => !o.loginNumber);
-  const subjectProblems = created.filter(o => o.subjectsFailed);
   return (
     <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-[13px] text-emerald-950">
       <p className="flex items-center gap-2 font-bold">
@@ -488,10 +491,10 @@ function SavedSummary({
           ))}
         </ul>
       ) : null}
-      {subjectProblems.length ? (
-        <p className="mt-3 text-[12px] text-amber-900">
-          {subjectProblems.length} öğretmenin hesabı açıldı ama branşları
-          verilemedi; Üyeler'deki “Branşları düzenle”den ekleyin.
+      {stopped ? (
+        <p role="alert" className="mt-3 text-[12px] text-amber-900">
+          {stopped} Hesabı açılmayan öğretmenler kaydedildi; bu bölümdeki “Devam
+          et” ile sürdürebilirsiniz.
         </p>
       ) : null}
       <button

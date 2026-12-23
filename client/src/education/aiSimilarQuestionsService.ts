@@ -1,0 +1,96 @@
+import { supabase } from "@/lib/supabaseClient";
+import { AI_INSIGHT_ERROR_TEXT, invokeAiFunction } from "./aiInsightService";
+
+/**
+ * Yapay zekâ benzer soru (6.6 / YZ3, 2026-12-13).
+ *
+ * Kurallar sunucuda: soruları `ai-similar-questions` yazar (yalnız kaydın
+ * sahibi öğrenci, günde 5 kez, kurum tavanı, fotoğraf yalnız onayla); okumayı
+ * RLS süzer (defteri görenler, özellik açıkken). Burada yalnız çağrılır.
+ */
+
+export type SimilarQuestion = {
+  soru: string;
+  secenekler: string[];
+  dogru: string;
+  cozum: string;
+};
+
+export type SimilarQuestionSet = {
+  id: string;
+  createdAt: string;
+  /** Anahtar tanımlı değilken kuralla yazılmış örnek mi? */
+  placeholder: boolean;
+  usedPhoto: boolean;
+  sorular: SimilarQuestion[];
+};
+
+export const SIMILAR_DAILY_LIMIT = 5;
+export const OPTION_LETTERS = ["A", "B", "C", "D", "E"] as const;
+
+/** Sunucudan gelen satırı savunmacı okur; biçimi bozuksa `null`. */
+export function readSimilarQuestions(row: unknown): SimilarQuestionSet | null {
+  if (!row || typeof row !== "object") return null;
+  const r = row as Record<string, unknown>;
+  const content = (r.content ?? {}) as Record<string, unknown>;
+  if (typeof r.id !== "string" || !Array.isArray(content.sorular)) return null;
+  const sorular = content.sorular.flatMap(item => {
+    const q = (item ?? {}) as Record<string, unknown>;
+    const secenekler = Array.isArray(q.secenekler)
+      ? q.secenekler.filter((o): o is string => typeof o === "string")
+      : [];
+    return typeof q.soru === "string" &&
+      typeof q.dogru === "string" &&
+      typeof q.cozum === "string" &&
+      secenekler.length === OPTION_LETTERS.length
+      ? [{ soru: q.soru, secenekler, dogru: q.dogru, cozum: q.cozum }]
+      : [];
+  });
+  if (sorular.length === 0) return null;
+  return {
+    id: r.id,
+    createdAt: String(r.created_at ?? ""),
+    placeholder: r.model === "yer-tutucu",
+    usedPhoto: r.used_photo === true,
+    sorular,
+  };
+}
+
+export async function loadSimilarQuestions(
+  entryId: string
+): Promise<SimilarQuestionSet | null> {
+  const { data, error } = await supabase
+    .from("ai_similar_questions")
+    .select("id, created_at, model, used_photo, content")
+    .eq("mistake_entry_id", entryId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    throw new Error("Benzer sorular okunamadı.", { cause: error });
+  }
+  return readSimilarQuestions(data);
+}
+
+export const AI_SIMILAR_ERROR_TEXT: Record<string, string> = {
+  ...AI_INSIGHT_ERROR_TEXT,
+  not_owner: "Benzer soruyu yalnız defterin sahibi öğrenci üretebilir.",
+  not_found: "Bu kayıt bulunamadı.",
+  daily_limit: `Bugün için benzer soru hakkın doldu (günde en çok ${SIMILAR_DAILY_LIMIT}). Yarın yeniden deneyebilirsin.`,
+  not_enough_data:
+    "Benzer soru için konu, not ya da fotoğraf gerekiyor. Kaydı düzenleyip konuyu yaz.",
+  photo_too_large: "Fotoğraf çok büyük; kaydı düzenleyip yeniden ekle.",
+  questions_rejected:
+    "Hazırlanan sorular kalite denetiminden geçmedi ve gösterilmedi. Yeniden deneyin.",
+};
+
+export function requestSimilarQuestions(
+  entryId: string,
+  includePhoto: boolean
+): Promise<"created" | "cached"> {
+  return invokeAiFunction(
+    "ai-similar-questions",
+    { entryId, includePhoto },
+    AI_SIMILAR_ERROR_TEXT
+  );
+}

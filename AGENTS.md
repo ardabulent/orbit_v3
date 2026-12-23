@@ -15,22 +15,26 @@ ORBIT, dershane ve eğitim kurumları için çok kiracılı (multi-tenant) bir y
 
 Her dosyanın tek bir sorusu var. Hepsini birden okuma; sorunun hangisi olduğunu bul.
 
-| Sorun                                             | Dosya                                                  |
-| ------------------------------------------------- | ------------------------------------------------------ |
-| **Şu an neredeyiz?**                              | `.ai/ROADMAP.md` **§0** — tek durum kaynağı            |
-| **Projeye yeni mi katıldın?**                     | `.ai/ILK_GUN.md` — mimari, ilk gün, ısıran kurallar    |
-| **Sırada ne var?**                                | `.ai/ROADMAP.md` **§4.27** — ana plan                  |
-| **O iş neye dayanıyor, geçmişte ne ölçüldü?**     | `.ai/arsiv/ROADMAP-gecmis.md` — §4.6 dilimler, turlar  |
-| **Sistem bugün ne yapıyor, ne eksik?**            | `.ai/PROJECT_STATE.md` **§6.1** — 2026-08-29 denetimi  |
-| **Bu daha önce kararlaştırıldı mı, neden böyle?** | `.ai/DECISION_LOG.md` — başındaki indeksten gir        |
-| **Ürün ne, roller neler, dosyalar nerede?**       | `.ai/PROJECT_STATE.md`                                 |
-| **Supabase/Vercel/GitHub panelinde ne ayarlı?**   | `.ai/PLATFORM_SETTINGS.md`                             |
-| **Hangi parça düşerse ne olur, açık nerede?**     | `.ai/ALTYAPI.md` — bileşen grafiği, tek hata noktaları |
-| **Bu bir hata mı, yoksa bilinçli bir açık mı?**   | `.ai/PLATFORM_SETTINGS.md` **§5**                      |
-| **Rakipte (K12Net) ne var, bizde ne yok?**        | `.ai/RAKIP_KARSILASTIRMA.md`                           |
-| **İki ajanlı çalışma düzeni nasıl işliyor?**      | `.ai/AGENT_WORKFLOW.md`                                |
-| **Branch, commit, PR kuralları?**                 | `CONTRIBUTING.md`                                      |
-| **Projeyi nasıl çalıştırırım?**                   | `README.md`                                            |
+| Sorun                                                   | Dosya                                                  |
+| ------------------------------------------------------- | ------------------------------------------------------ |
+| **Şu an neredeyiz?**                                    | `.ai/ROADMAP.md` **§0** — tek durum kaynağı            |
+| **Projeye yeni mi katıldın?**                           | `.ai/ILK_GUN.md` — mimari, ilk gün, ısıran kurallar    |
+| **Sırada ne var?**                                      | `.ai/ROADMAP.md` **§4.27** — ana plan                  |
+| **O iş neye dayanıyor, geçmişte ne ölçüldü?**           | `.ai/arsiv/ROADMAP-gecmis.md` — §4.6 dilimler, turlar  |
+| **Sistem bugün ne yapıyor, ne eksik?**                  | `.ai/PROJECT_STATE.md` **§6.1** — 2026-08-29 denetimi  |
+| **Bu daha önce kararlaştırıldı mı, neden böyle?**       | `.ai/DECISION_LOG.md` — başındaki indeksten gir        |
+| **Ürün ne, roller neler, dosyalar nerede?**             | `.ai/PROJECT_STATE.md`                                 |
+| **Supabase/Vercel/GitHub panelinde ne ayarlı?**         | `.ai/PLATFORM_SETTINGS.md`                             |
+| **Ne kendiliğinden koşar, e-posta gelirse ne yapılır?** | `ops/README.md` — otomatik sistemin haritası           |
+| **Hangi parça düşerse ne olur, açık nerede?**           | `.ai/ALTYAPI.md` — bileşen grafiği, tek hata noktaları |
+| **Bu bir hata mı, yoksa bilinçli bir açık mı?**         | `.ai/PLATFORM_SETTINGS.md` **§5**                      |
+| **Rakipte (K12Net) ne var, bizde ne yok?**              | `.ai/RAKIP_KARSILASTIRMA.md`                           |
+| **Bu daha önce internette araştırıldı mı?**             | `.ai/arastirma/README.md` — tarih, sonuç, karar        |
+| **Yük testi ne gösterdi, nasıl ölçülür?**               | `ops/yuk/` — `sonuc-*.md`, `README.md`, `olcum/`       |
+| **Bu hatayı daha önce yaptık mı?**                      | `ops/yuk/TECRUBELER.md` — dersler ve tuzaklar          |
+| **İki ajanlı çalışma düzeni nasıl işliyor?**            | `.ai/AGENT_WORKFLOW.md`                                |
+| **Branch, commit, PR kuralları?**                       | `CONTRIBUTING.md`                                      |
+| **Projeyi nasıl çalıştırırım?**                         | `README.md`                                            |
 
 `.ai/tasks/` altındaki dosyalar **tek seferlik görev brifingleridir** ve git'e girmez (`.gitignore`). Sana verilmediyse seni ilgilendirmez; işi biten silinir. Kalıcı kayıt PR açıklamasındadır.
 
@@ -63,6 +67,7 @@ Bunlar tercih değil, sınır.
 
 1. **Repo public, kod değil.** `ardabulent/orbit_v3` herkese açıktır ama açık kaynak değildir: tüm hakları saklıdır (`LICENSE`). Sır, anahtar, gerçek kişi verisi veya müşteri bilgisi commit edilemez.
    > **Sonradan düzeltme (2026-12-02):** depo kurum sahibi tarafından **gizliye alındı**. Kural değişmedi: sır, anahtar, gerçek kişi verisi veya müşteri bilgisi yine commit edilmez — gizli depo da kopyalanır, paylaşılır, yeniden açılabilir. Gizli depoda GitHub'ın gizli anahtar taraması ve kod taraması yüklemesi ücretlidir; CodeQL artık sonuç yüklemeden koşuyor. Ayrıntı: `PLATFORM_SETTINGS.md` §3.6, `DECISION_LOG.md` — "Depo gizliye alındı".
+   > **Sonradan düzeltme (2026-12-13, sabah):** depo kendi çalıştırıcılar için yeniden **gizliye** alındı (M1). **Aynı gün akşam:** kurum sahibi yeniden **herkese açık** yaptı; işler yine GitHub'ın makinelerinde (`ops/runner.md` başı). Kural değişmedi.
    > **Sonradan düzeltme (2026-12-07):** depo kurum sahibi tarafından **yeniden herkese açık** yapıldı (Actions payı bitmişti). Kural yine aynı: sır, anahtar, gerçek kişi verisi, müşteri bilgisi commit edilmez. İlk gerçek kurum verisinden önce görünürlük yeniden değerlendirilir. Ayrıntı: `DECISION_LOG.md` — "Depo gizliye alındı" kaydının 2026-12-07 düzeltmesi.
 2. **YZ ajanı PR açar, birleştirmez.** Ajan dal açar, kod ve göç yazar, yerelde test eder, commit atar, push eder ve PR açar. **Birleştirme, panel ayarı (Supabase/Vercel/GitHub), şifre ve gizli anahtar insanın işidir.** Canlıya erişim yalnız salt okunurdur; canlı veriye yazılmaz. PR birleşince göçler canlıya kendiliğinden uygulandığı için birleştirme düğmesi canlıyı değiştiren düğmedir ve bir insanın elindedir.
    > **Sonradan düzeltme (2026-12-12, C6a):** kademeli yayınla canlıyı değiştiren düğme `main`'deki birleştirme değil, **`canli` dalına açılan "Yayın" PR'ının** birleştirilmesidir; `main`'e birleştirme demoyu günceller (panel ayarları yapıldıktan sonra; `ops/yayin.md`). Ajan Yayın PR'ını da açar, birleştirmez.
@@ -108,5 +113,16 @@ Bir PR bir kararı, bir durumu veya bir panel ayarını değiştiriyorsa ilgili 
 - Panelden bir ayar değiştirildi → `PLATFORM_SETTINGS.md`
 - Klasör yapısı veya servis katmanı değişti → `PROJECT_STATE.md` §5
 - Bağımlılık, Postgres eklentisi ya da zamanlanmış iş (`pg_cron`) eklendi → `PROJECT_STATE.md` §4 (eklenti ve iş için `PLATFORM_SETTINGS.md` §3.4 da); karar gerektirdiyse `DECISION_LOG.md`. Eklenti ve iş adını `extensionsAreDocumented.test.ts` zorlar (2026-10-23)
+
+### Kayıt disiplini (2026-12-17)
+
+Kurum sahibi: _"Bilgi kaybı bizim için büyük sorun. Tecrübelerimiz kayıtlı kalsın. Her işimiz detaylı tutulacak repoda."_ T2–T3 boyunca planlar, derin araştırma raporu ve 30'dan fazla ölçüm betiği haftalarca yalnız git dışı klasörde ya da sunucuda durdu; bazı ölçümler ancak geriye dönük taramayla bulundu. Bu yüzden:
+
+- **Aynı gün repoya.** Bir iş, ölçüm, araştırma ya da karar bittiği gün kaydı PR'a girer; "sonra yazarız" yoktur.
+- **Ne nereye:** ölçüm ve test sonucu → `ops/yuk/sonuc-<tarih>.md` (ham veri yerinde kalır, yolu yazılır); bir ölçümde kullanılan betik → `ops/yuk/olcum/` (sırsız); internet araştırması → `.ai/arastirma/README.md` satırı (uzun rapor alt klasöre); yaşanan hata, tuzak, ders → `ops/yuk/TECRUBELER.md` (ya da işin kendi belgesi); karar → `DECISION_LOG.md`.
+- **Git dışı not geçicidir.** `.ai/tasks/` altında kalıcı değeri olan (plan, tasarım, araştırma) bir not, iş bitince ya da en geç gün sonunda temizlenip repoya taşınır (`ops/yuk/plan/`, `.ai/arsiv/gorev-notlari/`).
+- **PR açıklaması yetmez.** PR açıklaması o işin özetidir; dersler, başarısız denemeler ve "neden olmadı" aynı zamanda repodaki belgeye yazılır.
+- **Gün sonu denetimi.** Gün biterken ajan kendine sorar: bugün konuşmada kalıp repoya girmeyen bir ölçüm, karar, araştırma ya da ders var mı? Varsa aynı gece belge PR'ı açılır. Dizinlerin (araştırma klasörleri, ölçüm betikleri, sonuç belgeleri, plan notları) eksiksiz olduğunu `docsRecordKeeping.test.ts` zorlar.
+- Müşteri adı, sunucu adresi, sır ve kişi verisi kayda girmez; kopyalanan not commit'ten önce taranır.
 
 Geçmiş kayıtlar **silinmez.** Bir kayıt sonradan yanlış çıkarsa üzerine `**Sonradan düzeltme (tarih):**` satırı eklenir. Gerekçe: `DECISION_LOG.md` — "Hafıza kayıtları ileriye doğru düzeltilir".

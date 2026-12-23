@@ -41,6 +41,9 @@ import { formatTrDate, getOrbitToday } from "@/education/trDate";
 import { classes as demoClasses } from "../educationData";
 import type { Homework, ClassGroup } from "../types";
 import { useWritableClasses } from "../teachingScopeContext";
+import { useSubmissionKey } from "@/lib/submissionKey";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { FileDropZone } from "@/components/FileDropZone";
 
 export type HomeworkCreateDialogProps = {
   open: boolean;
@@ -94,6 +97,8 @@ export function HomeworkCreateDialog({
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // Çift kayıt engeli (R1b-2): aynı içerik yeniden gönderilirse aynı kimlik.
+  const submission = useSubmissionKey();
   const [error, setError] = useState<string | null>(null);
   /** Kayıttan sonra yüklenecek ekler (4.19). */
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
@@ -248,14 +253,19 @@ export function HomeworkCreateDialog({
           description: `"${trimmedTitle}" ödevi güncellendi.`,
         });
       } else {
-        const created = await createHomework({
+        const content = {
           organizationId,
           classId: selectedClass?.id || classId,
           subjectId: subjectId && subjectId !== "__none__" ? subjectId : null,
           title: trimmedTitle,
           description: description.trim() || null,
           dueDate,
+        };
+        const created = await createHomework({
+          ...content,
+          id: submission.idFor(content),
         });
+        submission.settle();
 
         savedId = created.id;
         toast.success("Ödev oluşturuldu", {
@@ -342,7 +352,7 @@ export function HomeworkCreateDialog({
                       : undefined
                 }
               >
-                <select
+                <ChoiceSelect
                   id="hw-class"
                   value={classId}
                   onChange={event => setClassId(event.target.value)}
@@ -375,10 +385,10 @@ export function HomeworkCreateDialog({
                       </option>
                     ))
                   )}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField label="Ders">
-                <select
+                <ChoiceSelect
                   id="hw-subject"
                   value={subjectId}
                   onChange={event => setSubjectId(event.target.value)}
@@ -391,7 +401,7 @@ export function HomeworkCreateDialog({
                       {item.name}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
             </div>
           </FormStep>
@@ -485,49 +495,37 @@ export function HomeworkCreateDialog({
                   ))}
                 </ul>
               ) : null}
-              <label
-                className={
-                  "inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-[13px] font-bold text-slate-700 transition " +
-                  (attachmentRoom === 0
-                    ? "cursor-not-allowed opacity-50"
-                    : "cursor-pointer hover:bg-slate-50")
-                }
-                title={
+              <FileDropZone
+                size="sm"
+                multiple
+                accept={ATTACHMENT_ACCEPT}
+                disabled={submitting || attachmentRoom === 0}
+                title="Dosya ekleyin"
+                hint={`PDF, JPG, PNG, DOCX · en çok 10 MB · ${attachmentRoom} dosya daha eklenebilir`}
+                tooltip={
                   attachmentRoom === 0
                     ? `Bir ödeve en çok ${MAX_ATTACHMENTS_PER_HOMEWORK} dosya eklenebilir`
                     : undefined
                 }
-              >
-                <Paperclip className="h-4 w-4" aria-hidden />
-                Dosya ekle
-                <input
-                  type="file"
-                  multiple
-                  accept={ATTACHMENT_ACCEPT}
-                  disabled={submitting || attachmentRoom === 0}
-                  className="sr-only"
-                  onChange={event => {
-                    const chosen = Array.from(event.target.files ?? []);
-                    event.target.value = "";
-                    const problems = chosen
-                      .map(file => validateAttachment(file))
-                      .filter((problem): problem is string => Boolean(problem));
-                    const valid = chosen.filter(
-                      file => !validateAttachment(file)
+                onFiles={chosen => {
+                  const problems = chosen
+                    .map(file => validateAttachment(file))
+                    .filter((problem): problem is string => Boolean(problem));
+                  const valid = chosen.filter(
+                    file => !validateAttachment(file)
+                  );
+                  const accepted = valid.slice(0, attachmentRoom);
+                  if (valid.length > accepted.length)
+                    problems.push(
+                      `Bir ödeve en çok ${MAX_ATTACHMENTS_PER_HOMEWORK} dosya eklenebilir; ${valid.length - accepted.length} dosya alınmadı.`
                     );
-                    const accepted = valid.slice(0, attachmentRoom);
-                    if (valid.length > accepted.length)
-                      problems.push(
-                        `Bir ödeve en çok ${MAX_ATTACHMENTS_PER_HOMEWORK} dosya eklenebilir; ${valid.length - accepted.length} dosya alınmadı.`
-                      );
-                    if (problems.length > 0)
-                      toast.error("Bazı dosyalar eklenemedi", {
-                        description: problems.join(" "),
-                      });
-                    setPendingFiles(files => [...files, ...accepted]);
-                  }}
-                />
-              </label>
+                  if (problems.length > 0)
+                    toast.error("Bazı dosyalar eklenemedi", {
+                      description: problems.join(" "),
+                    });
+                  setPendingFiles(files => [...files, ...accepted]);
+                }}
+              />
             </FormStep>
           ) : null}
 

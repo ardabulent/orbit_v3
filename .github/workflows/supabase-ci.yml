@@ -35,7 +35,7 @@ jobs:
   # edildiği anda kalıcı olarak kırmızıya dönerdi.
   destructive-migration-guard:
     name: Yıkıcı Migration Kontrolü
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.ORBIT_CALISTIRICI == 'github' && 'ubuntu-latest' || 'orbit-genel' }}
     timeout-minutes: 5
     if: github.event_name == 'pull_request'
 
@@ -129,7 +129,7 @@ jobs:
 
   tenant-rls:
     name: Tenant RLS
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.ORBIT_CALISTIRICI == 'github' && 'ubuntu-latest' || 'orbit-supabase' }}
     timeout-minutes: 15
 
     steps:
@@ -179,6 +179,14 @@ jobs:
           echo "gerekli=false" >> "$GITHUB_OUTPUT"
           echo "supabase/ altında değişiklik yok; veritabanı testleri atlanıyor."
 
+      # Kendi çalıştırıcı (M1) temiz makinede başlamaz: önceki koşudan
+      # kalan yerel Supabase kapıları tutar ("address already in use").
+      - name: Önceki koşudan kalan test ortamını temizle
+        if: runner.environment == 'self-hosted'
+        run: |
+          docker ps -aq --filter "name=_orbit_v3" | xargs -r docker rm -f
+          docker volume ls -q --filter "name=_orbit_v3" | xargs -r docker volume rm || true
+
       - name: Supabase CLI kurulumu
         if: steps.degisiklik.outputs.gerekli == 'true'
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
@@ -219,6 +227,12 @@ jobs:
       - name: Toplu hesap açma zinciri
         if: steps.degisiklik.outputs.gerekli == 'true'
         run: node supabase/tests/functions/bulk_accounts_chain.mjs
+
+      # Öğretmen toplu hesap (2026-12-17): bekleyen kayda, 10'arlı; öğretmen
+      # 403, başka kurum göremez, aynı kayda ikinci hesap yok, tekrar yinelemez.
+      - name: Öğretmen toplu hesap zinciri
+        if: steps.degisiklik.outputs.gerekli == 'true'
+        run: node supabase/tests/functions/teacher_bulk_chain.mjs
 
       - name: Test ortamını kapat
         if: always() && steps.degisiklik.outputs.gerekli == 'true'

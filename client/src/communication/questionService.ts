@@ -119,12 +119,18 @@ export async function loadQuestionOptions(): Promise<QuestionOptions> {
 export async function askQuestion(
   target: QuestionTarget,
   teacherMembershipId: string | null,
-  body: string
+  body: string,
+  /**
+   * Sorunun istemcide üretilen kimliği (R1b-2b, `lib/submissionKey.ts`).
+   * Aynı kimlikle tekrar yeni soru açmaz ve günlük hakkı yemez.
+   */
+  questionId?: string
 ): Promise<void> {
   const { error } = await supabase.rpc("ask_question", {
     question_target: target,
     teacher_membership_id: target === "teacher" ? teacherMembershipId : null,
     question_body: body.trim(),
+    question_id: questionId ?? null,
   });
   if (error) fail(error, "Soru gönderilemedi.");
 }

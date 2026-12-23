@@ -1,0 +1,3096 @@
+{
+  "aciklama": "Uygulamanın rol ve sekme başına attığı API istekleri (T2). Üreten: scripts/yuk/istek-katalogu.mjs. Kimlik ve değer içermez.",
+  "roller": [
+    {
+      "rol": "student",
+      "canliKanallar": ["realtime:org::id", "realtime:user::id"],
+      "sekmeler": [
+        {
+          "ad": "giriş ve panel",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/auth/v1/token",
+              "sorgu": ["grant_type=password"],
+              "alanlar": ["email", "gotrue_meta_security", "password"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=1",
+                "order=created_at.asc",
+                "organization.varsayilan_sube.archived_at=is.null",
+                "organization.varsayilan_sube.is_default=eq.true",
+                "select=id,organization_id,branch_id,role,uye_sube:branches!organization_memberships_branch_organization_fkey(id,name),organization:organizations!organization_memberships_organization_id_fkey(name,code,archived_at,varsayilan_sube:branches(id,name))",
+                "status=eq.active",
+                "user_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/platform_operators",
+              "sorgu": ["select=role", "status=eq.active", "user_id=eq.:id"],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=eq.:id",
+                "select=display_name,must_change_password,password_expires_at,recovery_email"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/notifications",
+              "sorgu": [
+                "limit=30",
+                "order=created_at.desc,id.desc",
+                "select=id,kind,title,body,section,entity_id,created_at,read_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "HEAD",
+              "yol": "/rest/v1/notifications",
+              "sorgu": ["read_at=is.null", "select=id"],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/my_linked_accounts",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/notifications",
+              "sorgu": [
+                "limit=100",
+                "order=created_at.desc,id.desc",
+                "read_at=is.null",
+                "select=id,kind,title,body,section,entity_id,created_at,read_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": ["id=eq.:id", "select=show_updates_on_login"],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,full_name,student_number,auth_user_id,branch_id,branches(name),class_enrollments(archived_at,classes(name,archived_at)),student_guardians(archived_at,guardians(full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_attendance_counts",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_latest_exam_scores",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_homework_ratios",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/daily_feed_posts",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=50",
+                "order=created_at.desc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,class_id,title,body,author_membership_id,created_at,updated_at,archived_at,audience,pinned,kind,event_date,classes(id,name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/exam_goal_of",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/class_enrollments",
+              "sorgu": [
+                "archived_at=is.null",
+                "organization_id=eq.:id",
+                "select=class_id",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/attendance_records",
+              "sorgu": [
+                "attendance_sessions.archived_at=is.null",
+                "attendance_sessions.session_date=gte.2026-11-18",
+                "limit=500",
+                "organization_id=eq.:id",
+                "select=id,status,attendance_sessions!inner(session_date,starts_at,archived_at,subjects(name),classes(name))",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_overview_counts",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_lessons_today",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_upcoming_homework",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "id=eq.:id",
+                "organization_id=eq.:id",
+                "select=branch_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exams",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "or=(and(class_id.is.null,branch_id.is.null),and(class_id.is.null,branch_id.eq.:id),class_id.in.(:id))",
+                "order=exam_date.desc",
+                "organization_id=eq.:id",
+                "select=id,name,exam_date,max_score,net_penalty,class_id,branch_id,classes(name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_results",
+              "sorgu": [
+                "organization_id=eq.:id",
+                "select=exam_id,score",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_section_results",
+              "sorgu": [
+                "organization_id=eq.:id",
+                "select=exam_id,section_id,correct,wrong",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_absences",
+              "sorgu": [
+                "archived_at=is.null",
+                "organization_id=eq.:id",
+                "select=exam_id,reason",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/feed_post_authors",
+              "sorgu": [],
+              "alanlar": ["target_post_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/online_lessons",
+              "sorgu": [],
+              "alanlar": ["target_entry_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/exam_averages",
+              "sorgu": [],
+              "alanlar": ["target_exam_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_sections",
+              "sorgu": [
+                "archived_at=is.null",
+                "exam_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "order=position.asc",
+                "select=id,exam_id,name,question_count,position"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Genel Bakış",
+          "istekler": []
+        },
+        {
+          "ad": "Haftalık Rapor",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/homework_assignments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=due_date.asc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,class_id,subject_id,title,description,assigned_by_membership_id,assigned_on,due_date,submissions_recorded_at,archived_at,classes(id,name,archived_at),subjects(id,name,archived_at)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/class_enrollments",
+              "sorgu": [
+                "archived_at=is.null",
+                "organization_id=eq.:id",
+                "select=class_id",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/homework_submissions",
+              "sorgu": [
+                "archived_at=is.null",
+                "organization_id=eq.:id",
+                "select=homework_id",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/daily_feed_posts",
+              "sorgu": [
+                "archived_at=is.null",
+                "event_date=gte.2026-10-19",
+                "event_date=lte.2027-06-16",
+                "event_date=not.is.null",
+                "limit=200",
+                "order=event_date.asc",
+                "organization_id=eq.:id",
+                "select=id,title,kind,event_date,classes(id,name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/attendance_weekly_counts",
+              "sorgu": [
+                "organization_id=eq.:id",
+                "select=week_start,present_count,late_count,absent_count,excused_count",
+                "student_id=eq.:id",
+                "week_start=in.(2026-11-30,2026-12-07)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/class_staff_names",
+              "sorgu": [],
+              "alanlar": ["target_class_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/homework_completion_counts",
+              "sorgu": [],
+              "alanlar": ["target_homework_ids"]
+            }
+          ]
+        },
+        {
+          "ad": "Ders Programı",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/classes",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "order=name.asc",
+                "organization_id=eq.:id",
+                "select=id,name,program,mentor_membership_id,branch_id,capacity,branches(name),class_enrollments(id,archived_at)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/schedule_entries",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=day_of_week.asc,starts_at.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,day_of_week,starts_at,ends_at,title,room_id,class_id,subject_id,membership_id,classes(id,name,archived_at),subjects(id,name,archived_at),rooms(name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/online_lessons",
+              "sorgu": [],
+              "alanlar": ["target_entry_ids"]
+            }
+          ]
+        },
+        {
+          "ad": "Sınavlar",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exams",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=1",
+                "order=exam_date.desc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,name,exam_date,max_score,class_id,classes(id,name,archived_at),archived_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/exam_participant_count",
+              "sorgu": [],
+              "alanlar": ["target_exam_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_progress_facts",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_topic_success",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/organization_feature_enabled",
+              "sorgu": [],
+              "alanlar": ["target_feature_key", "target_organization_id"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/student_targets",
+              "sorgu": [
+                "select=subject_id,target_net,subjects(name)",
+                "student_id=eq.:id",
+                "target_net=not.is.null"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_answer_sheets",
+              "sorgu": ["select=exam_id", "student_id=eq.:id"],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Ödevler",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/homework_attachments",
+              "sorgu": [
+                "limit=2000",
+                "order=created_at.asc",
+                "organization_id=eq.:id",
+                "select=id,homework_id,object_path,file_name,mime_type,size_bytes,created_at"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Yanlış Defteri",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/mistake_entries",
+              "sorgu": [
+                "archived_at=is.null",
+                "order=created_at.desc",
+                "select=id,subject_id,topic,note,status,exam_id,section_id,question_number,given_answer,correct_answer,created_at,photo_path,exams(name),exam_sections(name)",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_answer_sheets",
+              "sorgu": [
+                "select=exam_id,section_id,booklet,answers",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/subjects",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "order=name.asc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,name,archived_at,created_at,updated_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_answer_keys",
+              "sorgu": [
+                "exam_id=in.(:id)",
+                "select=exam_id,section_id,booklet,answers"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_sections",
+              "sorgu": [
+                "archived_at=is.null",
+                "exam_id=in.(:id)",
+                "select=id,name,subject_id,position"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exams",
+              "sorgu": [
+                "archived_at=is.null",
+                "id=in.(:id)",
+                "select=id,name,exam_date"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Kaynaklar",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/my_class_resources",
+              "sorgu": [],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "İletişim",
+          "istekler": []
+        },
+        {
+          "ad": "Ayarlar",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/auth/v1/user",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_guardian_account",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": ["id=eq.:id", "select=phone,recovery_email"],
+              "alanlar": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rol": "parent",
+      "canliKanallar": ["realtime:org::id", "realtime:user::id"],
+      "sekmeler": [
+        {
+          "ad": "giriş ve panel",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/auth/v1/token",
+              "sorgu": ["grant_type=password"],
+              "alanlar": ["email", "gotrue_meta_security", "password"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=1",
+                "order=created_at.asc",
+                "organization.varsayilan_sube.archived_at=is.null",
+                "organization.varsayilan_sube.is_default=eq.true",
+                "select=id,organization_id,branch_id,role,uye_sube:branches!organization_memberships_branch_organization_fkey(id,name),organization:organizations!organization_memberships_organization_id_fkey(name,code,archived_at,varsayilan_sube:branches(id,name))",
+                "status=eq.active",
+                "user_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/platform_operators",
+              "sorgu": ["select=role", "status=eq.active", "user_id=eq.:id"],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=eq.:id",
+                "select=display_name,must_change_password,password_expires_at,recovery_email"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/notifications",
+              "sorgu": [
+                "limit=30",
+                "order=created_at.desc,id.desc",
+                "select=id,kind,title,body,section,entity_id,created_at,read_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "HEAD",
+              "yol": "/rest/v1/notifications",
+              "sorgu": ["read_at=is.null", "select=id"],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/my_linked_accounts",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/notifications",
+              "sorgu": [
+                "limit=100",
+                "order=created_at.desc,id.desc",
+                "read_at=is.null",
+                "select=id,kind,title,body,section,entity_id,created_at,read_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": ["id=eq.:id", "select=show_updates_on_login"],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,full_name,student_number,auth_user_id,branch_id,branches(name),class_enrollments(archived_at,classes(name,archived_at)),student_guardians(archived_at,guardians(full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_attendance_counts",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_latest_exam_scores",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_payment_summaries",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_homework_ratios",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/daily_feed_posts",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=50",
+                "order=created_at.desc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,class_id,title,body,author_membership_id,created_at,updated_at,archived_at,audience,pinned,kind,event_date,classes(id,name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/exam_goal_of",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/class_enrollments",
+              "sorgu": [
+                "archived_at=is.null",
+                "organization_id=eq.:id",
+                "select=class_id",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/attendance_records",
+              "sorgu": [
+                "attendance_sessions.archived_at=is.null",
+                "attendance_sessions.session_date=gte.2026-11-18",
+                "limit=500",
+                "organization_id=eq.:id",
+                "select=id,status,attendance_sessions!inner(session_date,starts_at,archived_at,subjects(name),classes(name))",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_overview_counts",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_lessons_today",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_upcoming_homework",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_payment_summaries",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/class_enrollments",
+              "sorgu": [
+                "archived_at=is.null",
+                "organization_id=eq.:id",
+                "select=class_id",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/homework_submissions",
+              "sorgu": [
+                "archived_at=is.null",
+                "organization_id=eq.:id",
+                "select=homework_id",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "id=eq.:id",
+                "organization_id=eq.:id",
+                "select=branch_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/feed_post_authors",
+              "sorgu": [],
+              "alanlar": ["target_post_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exams",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "or=(and(class_id.is.null,branch_id.is.null),and(class_id.is.null,branch_id.eq.:id),class_id.in.(:id))",
+                "order=exam_date.desc",
+                "organization_id=eq.:id",
+                "select=id,name,exam_date,max_score,net_penalty,class_id,branch_id,classes(name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_results",
+              "sorgu": [
+                "organization_id=eq.:id",
+                "select=exam_id,score",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_section_results",
+              "sorgu": [
+                "organization_id=eq.:id",
+                "select=exam_id,section_id,correct,wrong",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_absences",
+              "sorgu": [
+                "archived_at=is.null",
+                "organization_id=eq.:id",
+                "select=exam_id,reason",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/online_lessons",
+              "sorgu": [],
+              "alanlar": ["target_entry_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/exam_averages",
+              "sorgu": [],
+              "alanlar": ["target_exam_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_sections",
+              "sorgu": [
+                "archived_at=is.null",
+                "exam_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "order=position.asc",
+                "select=id,exam_id,name,question_count,position"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Genel Bakış",
+          "istekler": []
+        },
+        {
+          "ad": "Haftalık Rapor",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/homework_assignments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=due_date.asc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,class_id,subject_id,title,description,assigned_by_membership_id,assigned_on,due_date,submissions_recorded_at,archived_at,classes(id,name,archived_at),subjects(id,name,archived_at)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/daily_feed_posts",
+              "sorgu": [
+                "archived_at=is.null",
+                "event_date=gte.2026-10-19",
+                "event_date=lte.2027-06-16",
+                "event_date=not.is.null",
+                "limit=200",
+                "order=event_date.asc",
+                "organization_id=eq.:id",
+                "select=id,title,kind,event_date,classes(id,name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/attendance_weekly_counts",
+              "sorgu": [
+                "organization_id=eq.:id",
+                "select=week_start,present_count,late_count,absent_count,excused_count",
+                "student_id=eq.:id",
+                "week_start=in.(2026-11-30,2026-12-07)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/class_staff_names",
+              "sorgu": [],
+              "alanlar": ["target_class_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/homework_completion_counts",
+              "sorgu": [],
+              "alanlar": ["target_homework_ids"]
+            }
+          ]
+        },
+        {
+          "ad": "Ders Programı",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/classes",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "order=name.asc",
+                "organization_id=eq.:id",
+                "select=id,name,program,mentor_membership_id,branch_id,capacity,branches(name),class_enrollments(id,archived_at)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/schedule_entries",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=day_of_week.asc,starts_at.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,day_of_week,starts_at,ends_at,title,room_id,class_id,subject_id,membership_id,classes(id,name,archived_at),subjects(id,name,archived_at),rooms(name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/online_lessons",
+              "sorgu": [],
+              "alanlar": ["target_entry_ids"]
+            }
+          ]
+        },
+        {
+          "ad": "Sınavlar",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exams",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=1",
+                "order=exam_date.desc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,name,exam_date,max_score,class_id,classes(id,name,archived_at),archived_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/exam_participant_count",
+              "sorgu": [],
+              "alanlar": ["target_exam_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_progress_facts",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_topic_success",
+              "sorgu": [],
+              "alanlar": ["target_student_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/organization_feature_enabled",
+              "sorgu": [],
+              "alanlar": ["target_feature_key", "target_organization_id"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/student_targets",
+              "sorgu": [
+                "select=subject_id,target_net,subjects(name)",
+                "student_id=eq.:id",
+                "target_net=not.is.null"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exam_answer_sheets",
+              "sorgu": ["select=exam_id", "student_id=eq.:id"],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Ödevler",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/homework_attachments",
+              "sorgu": [
+                "limit=2000",
+                "order=created_at.asc",
+                "organization_id=eq.:id",
+                "select=id,homework_id,object_path,file_name,mime_type,size_bytes,created_at"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Yanlış Defteri",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/mistake_entries",
+              "sorgu": [
+                "archived_at=is.null",
+                "order=created_at.desc",
+                "select=id,subject_id,topic,note,status,exam_id,section_id,question_number,given_answer,correct_answer,created_at,photo_path,exams(name),exam_sections(name)",
+                "student_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/subjects",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "order=name.asc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,name,archived_at,created_at,updated_at"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "İletişim",
+          "istekler": []
+        },
+        {
+          "ad": "Kayıt ve Ödemeler",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/payment_plans",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=created_at.desc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,name,student_id,total_amount,students(full_name),archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/payment_overview_counts",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/payment_plan_summaries",
+              "sorgu": [],
+              "alanlar": ["target_plan_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Ayarlar",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/auth/v1/user",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": ["id=eq.:id", "select=phone,recovery_email"],
+              "alanlar": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rol": "teacher",
+      "canliKanallar": ["realtime:org::id", "realtime:user::id"],
+      "sekmeler": [
+        {
+          "ad": "giriş ve panel",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/auth/v1/token",
+              "sorgu": ["grant_type=password"],
+              "alanlar": ["email", "gotrue_meta_security", "password"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=1",
+                "order=created_at.asc",
+                "organization.varsayilan_sube.archived_at=is.null",
+                "organization.varsayilan_sube.is_default=eq.true",
+                "select=id,organization_id,branch_id,role,uye_sube:branches!organization_memberships_branch_organization_fkey(id,name),organization:organizations!organization_memberships_organization_id_fkey(name,code,archived_at,varsayilan_sube:branches(id,name))",
+                "status=eq.active",
+                "user_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/platform_operators",
+              "sorgu": ["select=role", "status=eq.active", "user_id=eq.:id"],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=eq.:id",
+                "select=display_name,must_change_password,password_expires_at,recovery_email"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/notifications",
+              "sorgu": [
+                "limit=30",
+                "order=created_at.desc,id.desc",
+                "select=id,kind,title,body,section,entity_id,created_at,read_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "HEAD",
+              "yol": "/rest/v1/notifications",
+              "sorgu": ["read_at=is.null", "select=id"],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/my_linked_accounts",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/notifications",
+              "sorgu": [
+                "limit=100",
+                "order=created_at.desc,id.desc",
+                "read_at=is.null",
+                "select=id,kind,title,body,section,entity_id,created_at,read_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": ["id=eq.:id", "select=show_updates_on_login"],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/teacher_overview_counts",
+              "sorgu": [],
+              "alanlar": ["target_organization_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/my_lessons_today",
+              "sorgu": [],
+              "alanlar": ["target_organization_id"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exams",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=200",
+                "order=exam_date.desc",
+                "organization_id=eq.:id",
+                "select=id,name,exam_date,max_score,net_penalty,class_id,branch_id,classes(name),branches(name),subjects(name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/incoming_questions",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/my_staff_duties",
+              "sorgu": [],
+              "alanlar": ["target_organization_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/exam_averages",
+              "sorgu": [],
+              "alanlar": ["target_exam_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/online_lessons",
+              "sorgu": [],
+              "alanlar": ["target_entry_ids"]
+            }
+          ]
+        },
+        {
+          "ad": "Genel Bakış",
+          "istekler": []
+        },
+        {
+          "ad": "Haftalık Rapor",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/homework_assignments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=due_date.asc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,class_id,subject_id,title,description,assigned_by_membership_id,assigned_on,due_date,submissions_recorded_at,archived_at,classes(id,name,archived_at),subjects(id,name,archived_at)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/daily_feed_posts",
+              "sorgu": [
+                "archived_at=is.null",
+                "event_date=gte.2026-10-19",
+                "event_date=lte.2027-06-16",
+                "event_date=not.is.null",
+                "limit=200",
+                "order=event_date.asc",
+                "organization_id=eq.:id",
+                "select=id,title,kind,event_date,classes(id,name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_attendance_weeks",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_weeks"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_homework_weeks",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_weeks"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_exam_averages",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_limit"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_attention_students",
+              "sorgu": [],
+              "alanlar": ["p_weeks"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,full_name,student_number,auth_user_id,branch_id,branches(name),class_enrollments(archived_at,classes(name,archived_at)),student_guardians(archived_at,guardians(full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/class_staff_names",
+              "sorgu": [],
+              "alanlar": ["target_class_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/homework_completion_counts",
+              "sorgu": [],
+              "alanlar": ["target_homework_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_attendance_counts",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_latest_exam_scores",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_homework_ratios",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            }
+          ]
+        },
+        {
+          "ad": "Gün Planı",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/classes",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "order=name.asc",
+                "organization_id=eq.:id",
+                "select=id,name,program,mentor_membership_id,branch_id,capacity,branches(name),class_enrollments(id,archived_at)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/schedule_entries",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=day_of_week.asc,starts_at.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,day_of_week,starts_at,ends_at,title,room_id,class_id,subject_id,membership_id,classes(id,name,archived_at),subjects(id,name,archived_at),rooms(name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/tasks",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "order=created_at.desc",
+                "organization_id=eq.:id",
+                "owner_membership_id=eq.:id",
+                "select=id,organization_id,owner_membership_id,title,detail,due_on,due_time,status,priority,label,estimated_minutes,completed_at,archived_at,created_at,updated_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/calendar_events",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "order=starts_at.asc",
+                "organization_id=eq.:id",
+                "owner_membership_id=eq.:id",
+                "select=id,organization_id,owner_membership_id,title,subtitle,starts_at,ends_at,archived_at,created_at,updated_at"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Öğrenciler",
+          "istekler": []
+        },
+        {
+          "ad": "Sınıflar",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/today_lessons",
+              "sorgu": [],
+              "alanlar": ["target_organization_id"]
+            }
+          ]
+        },
+        {
+          "ad": "Ders Programı",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/online_lessons",
+              "sorgu": [],
+              "alanlar": ["target_entry_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/teacher_unavailability",
+              "sorgu": [],
+              "alanlar": ["target_membership_id"]
+            }
+          ]
+        },
+        {
+          "ad": "Yoklama",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/my_lessons_today",
+              "sorgu": [],
+              "alanlar": ["target_organization_id"]
+            }
+          ]
+        },
+        {
+          "ad": "Sınavlar",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exams",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=1",
+                "order=exam_date.desc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,name,exam_date,max_score,class_id,classes(id,name,archived_at),archived_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/exam_participant_count",
+              "sorgu": [],
+              "alanlar": ["target_exam_id"]
+            }
+          ]
+        },
+        {
+          "ad": "Ödevler",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/homework_attachments",
+              "sorgu": [
+                "limit=2000",
+                "order=created_at.asc",
+                "organization_id=eq.:id",
+                "select=id,homework_id,object_path,file_name,mime_type,size_bytes,created_at"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "İletişim",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/daily_feed_posts",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=50",
+                "order=created_at.desc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,class_id,title,body,author_membership_id,created_at,updated_at,archived_at,audience,pinned,kind,event_date,classes(id,name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/feed_post_authors",
+              "sorgu": [],
+              "alanlar": ["target_post_ids"]
+            }
+          ]
+        },
+        {
+          "ad": "Raporlar",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_attendance_weeks",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_weeks"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_exam_averages",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_limit"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_class_comparison",
+              "sorgu": [],
+              "alanlar": ["p_weeks"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_homework_weeks",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_weeks"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_institution_exam_averages",
+              "sorgu": [],
+              "alanlar": ["p_exam_ids"]
+            }
+          ]
+        },
+        {
+          "ad": "Ayarlar",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/auth/v1/user",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": ["id=eq.:id", "select=phone,recovery_email"],
+              "alanlar": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rol": "admin",
+      "canliKanallar": ["realtime:org::id", "realtime:user::id"],
+      "sekmeler": [
+        {
+          "ad": "giriş ve panel",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/auth/v1/token",
+              "sorgu": ["grant_type=password"],
+              "alanlar": ["email", "gotrue_meta_security", "password"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=1",
+                "order=created_at.asc",
+                "organization.varsayilan_sube.archived_at=is.null",
+                "organization.varsayilan_sube.is_default=eq.true",
+                "select=id,organization_id,branch_id,role,uye_sube:branches!organization_memberships_branch_organization_fkey(id,name),organization:organizations!organization_memberships_organization_id_fkey(name,code,archived_at,varsayilan_sube:branches(id,name))",
+                "status=eq.active",
+                "user_id=eq.:id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/platform_operators",
+              "sorgu": ["select=role", "status=eq.active", "user_id=eq.:id"],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=eq.:id",
+                "select=display_name,must_change_password,password_expires_at,recovery_email"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/notifications",
+              "sorgu": [
+                "limit=30",
+                "order=created_at.desc,id.desc",
+                "select=id,kind,title,body,section,entity_id,created_at,read_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "HEAD",
+              "yol": "/rest/v1/notifications",
+              "sorgu": ["read_at=is.null", "select=id"],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/my_linked_accounts",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/notifications",
+              "sorgu": [
+                "limit=100",
+                "order=created_at.desc,id.desc",
+                "read_at=is.null",
+                "select=id,kind,title,body,section,entity_id,created_at,read_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": ["id=eq.:id", "select=show_updates_on_login"],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/organization_setup_access",
+              "sorgu": [],
+              "alanlar": ["target_organization_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/organization_setup_status",
+              "sorgu": [],
+              "alanlar": ["p_organization_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/admin_overview_trends",
+              "sorgu": [],
+              "alanlar": ["target_organization_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/admin_overview_counts",
+              "sorgu": [],
+              "alanlar": ["target_organization_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/today_lessons",
+              "sorgu": [],
+              "alanlar": ["target_organization_id"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/payment_overview_counts",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exams",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=200",
+                "order=exam_date.desc",
+                "organization_id=eq.:id",
+                "select=id,name,exam_date,max_score,net_penalty,class_id,branch_id,classes(name),branches(name),subjects(name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/incoming_questions",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/exam_averages",
+              "sorgu": [],
+              "alanlar": ["target_exam_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/online_lessons",
+              "sorgu": [],
+              "alanlar": ["target_entry_ids"]
+            }
+          ]
+        },
+        {
+          "ad": "Genel Bakış",
+          "istekler": []
+        },
+        {
+          "ad": "Haftalık Rapor",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/payment_plans",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=created_at.desc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,name,student_id,total_amount,students(full_name),archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/daily_feed_posts",
+              "sorgu": [
+                "archived_at=is.null",
+                "event_date=gte.2026-10-19",
+                "event_date=lte.2027-06-16",
+                "event_date=not.is.null",
+                "limit=200",
+                "order=event_date.asc",
+                "organization_id=eq.:id",
+                "select=id,title,kind,event_date,classes(id,name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_attendance_weeks",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_weeks"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_homework_weeks",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_weeks"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_exam_averages",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_limit"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_attention_students",
+              "sorgu": [],
+              "alanlar": ["p_weeks"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_class_comparison",
+              "sorgu": [],
+              "alanlar": ["p_weeks"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,full_name,student_number,auth_user_id,branch_id,branches(name),class_enrollments(archived_at,classes(name,archived_at)),student_guardians(archived_at,guardians(full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/payment_plans",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=created_at.desc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,name,student_id,total_amount,students(full_name),archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/payment_plans",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=1000",
+                "order=created_at.desc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,name,student_id,total_amount,students(full_name),archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,full_name,student_number,auth_user_id,branch_id,branches(name),class_enrollments(archived_at,classes(name,archived_at)),student_guardians(archived_at,guardians(full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/payment_plans",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=1500",
+                "order=created_at.desc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,name,student_id,total_amount,students(full_name),archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/payment_plan_summaries",
+              "sorgu": [],
+              "alanlar": ["target_plan_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=1000",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,full_name,student_number,auth_user_id,branch_id,branches(name),class_enrollments(archived_at,classes(name,archived_at)),student_guardians(archived_at,guardians(full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=1500",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,full_name,student_number,auth_user_id,branch_id,branches(name),class_enrollments(archived_at,classes(name,archived_at)),student_guardians(archived_at,guardians(full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_attendance_counts",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_latest_exam_scores",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_payment_summaries",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_homework_ratios",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_attendance_counts",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_payment_summaries",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_homework_ratios",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_latest_exam_scores",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_attendance_counts",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_payment_summaries",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_homework_ratios",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/student_latest_exam_scores",
+              "sorgu": [],
+              "alanlar": ["target_student_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/installments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "plan_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,organization_id,plan_id,sequence_no,due_date,amount,paid_at,archived_at,created_at"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Gün Planı",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/classes",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "order=name.asc",
+                "organization_id=eq.:id",
+                "select=id,name,program,mentor_membership_id,branch_id,capacity,branches(name),class_enrollments(id,archived_at)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/schedule_entries",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=day_of_week.asc,starts_at.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,day_of_week,starts_at,ends_at,title,room_id,class_id,subject_id,membership_id,classes(id,name,archived_at),subjects(id,name,archived_at),rooms(name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/class_staff_names",
+              "sorgu": [],
+              "alanlar": ["target_class_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/tasks",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "order=created_at.desc",
+                "organization_id=eq.:id",
+                "owner_membership_id=eq.:id",
+                "select=id,organization_id,owner_membership_id,title,detail,due_on,due_time,status,priority,label,estimated_minutes,completed_at,archived_at,created_at,updated_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/calendar_events",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=100",
+                "order=starts_at.asc",
+                "organization_id=eq.:id",
+                "owner_membership_id=eq.:id",
+                "select=id,organization_id,owner_membership_id,title,subtitle,starts_at,ends_at,archived_at,created_at,updated_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/schedule_entries",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=day_of_week.asc,starts_at.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,day_of_week,starts_at,ends_at,title,room_id,class_id,subject_id,membership_id,classes(id,name,archived_at),subjects(id,name,archived_at),rooms(name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/schedule_entries",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=1000",
+                "order=day_of_week.asc,starts_at.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,day_of_week,starts_at,ends_at,title,room_id,class_id,subject_id,membership_id,classes(id,name,archived_at),subjects(id,name,archived_at),rooms(name)"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Öğrenciler",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=500",
+                "offset=0",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,full_name,phone,auth_user_id,archived_at,student_guardians(id,archived_at,students(id,full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=500",
+                "offset=500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=500",
+                "offset=1000",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=500",
+                "offset=1500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,full_name,phone,auth_user_id,archived_at,student_guardians(id,archived_at,students(id,full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=500",
+                "offset=2000",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=500",
+                "offset=2500",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=1000",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,full_name,phone,auth_user_id,archived_at,student_guardians(id,archived_at,students(id,full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/organization_memberships",
+              "sorgu": [
+                "limit=500",
+                "offset=3000",
+                "order=id.asc",
+                "organization_id=eq.:id",
+                "select=id,user_id,branch_id,person_code,role,status,erased_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/branches",
+              "sorgu": ["id=in.(:id)", "select=id,name"],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=1500",
+                "order=full_name.asc,id.asc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,full_name,phone,auth_user_id,archived_at,student_guardians(id,archived_at,students(id,full_name,archived_at))"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/students",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/guardians",
+              "sorgu": [
+                "archived_at=is.null",
+                "auth_user_id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "organization_id=eq.:id",
+                "select=id,full_name,auth_user_id"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": [
+                "id=in.(:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id,:id)",
+                "select=id,display_name"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Sınıflar",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/today_lessons",
+              "sorgu": [],
+              "alanlar": ["target_organization_id"]
+            }
+          ]
+        },
+        {
+          "ad": "Ders Programı",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/substitute_assignments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=200",
+                "order=starts_on.desc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,absent_membership_id,substitute_membership_id,starts_on,ends_on,note,archived_at,created_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/online_lessons",
+              "sorgu": [],
+              "alanlar": ["target_entry_ids"]
+            }
+          ]
+        },
+        {
+          "ad": "Yoklama",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/today_lessons",
+              "sorgu": [],
+              "alanlar": ["target_organization_id"]
+            }
+          ]
+        },
+        {
+          "ad": "Sınavlar",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/exams",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=1",
+                "order=exam_date.desc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,name,exam_date,max_score,class_id,classes(id,name,archived_at),archived_at"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/exam_participant_count",
+              "sorgu": [],
+              "alanlar": ["target_exam_id"]
+            }
+          ]
+        },
+        {
+          "ad": "Ödevler",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/homework_assignments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=0",
+                "order=due_date.asc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,class_id,subject_id,title,description,assigned_by_membership_id,assigned_on,due_date,submissions_recorded_at,archived_at,classes(id,name,archived_at),subjects(id,name,archived_at)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/homework_assignments",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=500",
+                "offset=500",
+                "order=due_date.asc,id.desc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,class_id,subject_id,title,description,assigned_by_membership_id,assigned_on,due_date,submissions_recorded_at,archived_at,classes(id,name,archived_at),subjects(id,name,archived_at)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/homework_completion_counts",
+              "sorgu": [],
+              "alanlar": ["target_homework_ids"]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/homework_attachments",
+              "sorgu": [
+                "limit=2000",
+                "order=created_at.asc",
+                "organization_id=eq.:id",
+                "select=id,homework_id,object_path,file_name,mime_type,size_bytes,created_at"
+              ],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "İletişim",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/daily_feed_posts",
+              "sorgu": [
+                "archived_at=is.null",
+                "limit=50",
+                "order=created_at.desc",
+                "organization_id=eq.:id",
+                "select=id,organization_id,class_id,title,body,author_membership_id,created_at,updated_at,archived_at,audience,pinned,kind,event_date,classes(id,name)"
+              ],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/feed_post_authors",
+              "sorgu": [],
+              "alanlar": ["target_post_ids"]
+            }
+          ]
+        },
+        {
+          "ad": "Kayıt ve Ödemeler",
+          "istekler": []
+        },
+        {
+          "ad": "Raporlar",
+          "istekler": [
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_attendance_weeks",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_weeks"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_exam_averages",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_limit"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/report_homework_weeks",
+              "sorgu": [],
+              "alanlar": ["p_class_id", "p_weeks"]
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/organization_feature_enabled",
+              "sorgu": [],
+              "alanlar": ["target_feature_key", "target_organization_id"]
+            }
+          ]
+        },
+        {
+          "ad": "Denetim Kaydı",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": ["order=display_name.asc", "select=id,display_name"],
+              "alanlar": []
+            },
+            {
+              "yontem": "POST",
+              "yol": "/rest/v1/rpc/organization_audit_feed",
+              "sorgu": [],
+              "alanlar": [
+                "p_action_kind",
+                "p_actor_user_id",
+                "p_before_id",
+                "p_entity_type",
+                "p_from",
+                "p_limit",
+                "p_organization_id",
+                "p_to"
+              ]
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": ["id=in.(:id,:id,:id,:id)", "select=id,display_name"],
+              "alanlar": []
+            }
+          ]
+        },
+        {
+          "ad": "Ayarlar",
+          "istekler": [
+            {
+              "yontem": "GET",
+              "yol": "/auth/v1/user",
+              "sorgu": [],
+              "alanlar": []
+            },
+            {
+              "yontem": "GET",
+              "yol": "/rest/v1/profiles",
+              "sorgu": ["id=eq.:id", "select=phone,recovery_email"],
+              "alanlar": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

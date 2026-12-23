@@ -10,6 +10,8 @@ import {
 } from "@/education/timetable";
 import type { IsoWeekDay } from "@/education/weekDays";
 import { FORM_INPUT, FormField, PRIMARY_BUTTON } from "../FormLayout";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { TimeField } from "@/components/TimeField";
 
 const DAY_SHORT: [IsoWeekDay, string][] = [
   [1, "Pzt"],
@@ -107,8 +109,7 @@ export function TimetableForm({
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <FormField label="İlk ders">
-          <input
-            type="time"
+          <TimeField
             value={draft.firstStartsAt}
             onChange={e => patch({ firstStartsAt: e.target.value })}
             className={FORM_INPUT}
@@ -159,7 +160,7 @@ export function TimetableForm({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField label="Öğle arası">
-          <select
+          <ChoiceSelect
             value={draft.lunchAfter ?? ""}
             onChange={e =>
               patch({
@@ -181,7 +182,7 @@ export function TimetableForm({
                 {n}. dersten sonra
               </option>
             ))}
-          </select>
+          </ChoiceSelect>
         </FormField>
         {draft.lunchAfter !== null ? (
           <FormField label="Öğle arası süresi (dk)">

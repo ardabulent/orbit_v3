@@ -78,6 +78,13 @@ export type AuthIdentity = {
   recoveryChannel: RecoveryChannelState;
   /** Kurtarma e-postası adresi. Tanımlı değilse veya okunamadıysa `null`. */
   recoveryEmail: string | null;
+  /**
+   * Girişte "Gelişmeler" penceresi açılsın mı (4.16); girişteki profil
+   * okumasından. Yalnız ilk değerdir: tercih ekranı React Query önbelleğini
+   * günceller. Profil okunamadıysa ya da kimlik başka yerden kurulduysa
+   * `undefined`: tercih o zaman kendi isteğiyle okunur.
+   */
+  showUpdatesOnLogin?: boolean;
   /** Aktif kurum üyeliği yoksa `null`. */
   membership: MembershipIdentity | null;
   /** Aktif platform operatörlüğü yoksa `null`. */

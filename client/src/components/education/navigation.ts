@@ -12,6 +12,7 @@ import {
   PlayCircle,
   NotebookPen,
   School,
+  Sparkles,
   Settings,
   Users,
   WalletCards,
@@ -84,6 +85,12 @@ export const allNav: {
     group: "Ana çalışma alanı",
   },
   {
+    // 2026-12-23: menüde yalnız yapay zekâ açıkken görünür (`useAiInsightsEnabled`).
+    label: "Yapay Zekâ",
+    icon: Sparkles,
+    group: "Ana çalışma alanı",
+  },
+  {
     label: "Kayıt ve Ödemeler",
     icon: WalletCards,
     group: "Kurum yönetimi",
@@ -104,3 +111,17 @@ export const allNav: {
     group: "Kurum yönetimi",
   },
 ];
+
+/**
+ * Sekmenin ekranda görünen adı. İç anahtar değişmez: "İletişim" veritabanındaki
+ * bildirimlerde (açılacak sekme), son açılan sekme belleğinde ve erişim
+ * tablolarında saklanıyor; anahtarı değiştirmek eski bildirimleri kırardı.
+ * Kurum sahibi 2026-12-23'te sekmenin adını "Duyurular" istedi.
+ */
+const SECTION_TITLES: Readonly<Record<string, string>> = {
+  İletişim: "Duyurular",
+};
+
+export function sectionTitle(section: string): string {
+  return SECTION_TITLES[section] ?? section;
+}

@@ -45,6 +45,7 @@ import { organizationMembers as demoMembers } from "../educationData";
 import { Badge, ErrorState, TableSkeleton } from "../shared";
 import { AssignRecordPopover } from "./AssignRecordPopover";
 import { TeacherSubjectsCell } from "./TeacherSubjectsCell";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 const ASSIGNABLE_ROLES: { value: MemberRole; label: string }[] = [
   { value: "admin", label: "Yönetici" },
@@ -772,7 +773,7 @@ export function ChangeRoleDialog({
             >
               Yeni Rol
             </label>
-            <select
+            <ChoiceSelect
               id="member-role-select"
               value={selectedRole}
               onChange={e => setSelectedRole(e.target.value as MemberRole)}
@@ -784,7 +785,7 @@ export function ChangeRoleDialog({
                   {r.label}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </div>
 
           {error ? (

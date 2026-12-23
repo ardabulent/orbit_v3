@@ -29,6 +29,9 @@ import {
 } from "@/education/feedService";
 import type { Role } from "../types";
 import { useWritableClasses } from "../teachingScopeContext";
+import { useSubmissionKey } from "@/lib/submissionKey";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { DateField } from "@/components/DateField";
 
 export type FeedPostFormDialogProps = {
   open: boolean;
@@ -55,6 +58,8 @@ export function FeedPostFormDialog({
   // Y2: görevle görünen ama okutulmayan sınıfta yazma düğmesi yok (yalnız deneyim; karar kurallarda).
   const classes = useWritableClasses(allClasses);
   const queryClient = useQueryClient();
+  // Çift kayıt engeli (R1b-2): aynı içerik yeniden gönderilirse aynı kimlik.
+  const submission = useSubmissionKey();
   const isEditing = Boolean(post?.id);
 
   const [classId, setClassId] = useState<string>(() =>
@@ -125,7 +130,7 @@ export function FeedPostFormDialog({
           description: `"${trimmedTitle}" başlıklı duyuru başarıyla güncellendi.`,
         });
       } else {
-        await createFeedPost({
+        const content = {
           organizationId,
           classId: classId ? classId : null,
           title: trimmedTitle,
@@ -134,7 +139,9 @@ export function FeedPostFormDialog({
           pinned,
           kind,
           eventDate: dayOrNull,
-        });
+        };
+        await createFeedPost({ ...content, id: submission.idFor(content) });
+        submission.settle();
         toast.success("Duyuru paylaşıldı", {
           description: `"${trimmedTitle}" başlıklı duyuru başarıyla yayınlandı.`,
         });
@@ -200,7 +207,7 @@ export function FeedPostFormDialog({
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Duyuru hedefi">
-                <select
+                <ChoiceSelect
                   id="feed-target"
                   value={classId}
                   onChange={e => setClassId(e.target.value)}
@@ -215,10 +222,10 @@ export function FeedPostFormDialog({
                       {cls.name} Sınıfı
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField label="Kimler görsün">
-                <select
+                <ChoiceSelect
                   id="feed-audience"
                   value={audience}
                   onChange={e => setAudience(e.target.value as FeedAudience)}
@@ -232,10 +239,10 @@ export function FeedPostFormDialog({
                       </option>
                     )
                   )}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField label="Duyuru türü">
-                <select
+                <ChoiceSelect
                   id="feed-kind"
                   value={kind}
                   onChange={e => setKind(e.target.value as FeedKind)}
@@ -247,7 +254,7 @@ export function FeedPostFormDialog({
                       {FEED_KIND_LABELS[value]}
                     </option>
                   ))}
-                </select>
+                </ChoiceSelect>
               </FormField>
               <FormField
                 label={
@@ -261,9 +268,8 @@ export function FeedPostFormDialog({
                     : "Bu gün Gün Planı takviminde görünür."
                 }
               >
-                <input
+                <DateField
                   id="feed-event-date"
-                  type="date"
                   value={eventDate}
                   onChange={e => setEventDate(e.target.value)}
                   disabled={loading || isTeacherWithoutClasses}

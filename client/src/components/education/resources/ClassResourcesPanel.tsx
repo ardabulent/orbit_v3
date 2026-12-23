@@ -17,6 +17,8 @@ import {
 import { formatTrDate, orbitLocalDate } from "@/education/trDate";
 import { ResourcePlayerDialog } from "./ResourcePlayerDialog";
 import { openClassFileInNewTab } from "./openClassFile";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { FileDropZone } from "@/components/FileDropZone";
 
 /**
  * Sınıfın "Kaynaklar" bölümü (U4a, 2026-12-07) — sınıf detayında, öğretmen
@@ -239,30 +241,32 @@ export function ClassResourcesPanel({ classId }: { classId: string }) {
               />
             </label>
           ) : (
-            <label className="block">
-              <span className="mb-1 block text-[11px] font-bold text-slate-600">
-                Belge (PDF, JPG, PNG, WEBP · en çok 10 MB)
+            <div className="grid gap-1">
+              <span className="block text-[11px] font-bold text-slate-600">
+                Belge
               </span>
-              <input
-                type="file"
+              <FileDropZone
+                size="sm"
                 accept={CLASS_FILE_ACCEPT}
-                onChange={event => {
-                  const chosen = event.target.files?.[0] ?? null;
+                title="Belge seçin"
+                hint="PDF, JPG, PNG, WEBP · en çok 10 MB"
+                chosenName={file?.name ?? null}
+                onFiles={files => {
+                  const chosen = files[0] ?? null;
                   setFile(chosen);
                   setProblem(chosen ? validateClassFile(chosen) : null);
                   if (chosen && !title.trim()) {
                     setTitle(chosen.name.replace(/\.[^.]+$/, "").slice(0, 120));
                   }
                 }}
-                className="block w-full min-w-0 text-[12px] text-slate-700 file:mr-2 file:rounded-md file:border-0 file:bg-slate-200 file:px-3 file:py-1.5 file:text-[11px] file:font-bold"
               />
-            </label>
+            </div>
           )}
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold text-slate-600">
               Ders (isteğe bağlı)
             </span>
-            <select
+            <ChoiceSelect
               value={subjectId}
               onChange={event => setSubjectId(event.target.value)}
               className="h-9 w-full rounded-md border border-input bg-background px-2 text-[12px]"
@@ -273,7 +277,7 @@ export function ClassResourcesPanel({ classId }: { classId: string }) {
                   {subject.name}
                 </option>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
           {mode === "link" ? (
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-900">

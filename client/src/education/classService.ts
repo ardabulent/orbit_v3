@@ -5,7 +5,7 @@ import type {
   ClassEnrollmentItem,
 } from "@/components/education/types";
 import { extractBranchName } from "./studentService";
-import { loadClassStaffNames } from "./classStaffNames";
+import { forgetClassStaffNames, loadClassStaffNames } from "./classStaffNames";
 
 /**
  * Sınıf listesi ve sınıf yönetimi servis katmanı (v1.3-01 · A parçası, v1.4-02 · #266).
@@ -279,6 +279,8 @@ export async function updateClass(
     .eq("id", classId)
     .select("id");
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateClassError(error, "class"), { cause: error });
   }
@@ -298,6 +300,8 @@ export async function archiveClass(classId: string): Promise<void> {
     .eq("id", classId)
     .select("id");
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateClassError(error, "class"), { cause: error });
   }
@@ -317,6 +321,8 @@ export async function restoreClass(classId: string): Promise<void> {
     .eq("id", classId)
     .select("id");
 
+  // Ad önbelleği (1b): yazma bitti, adlar yeniden sorulsun.
+  forgetClassStaffNames();
   if (error) {
     throw new Error(translateClassError(error, "class"), { cause: error });
   }

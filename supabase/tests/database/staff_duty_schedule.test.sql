@@ -174,7 +174,7 @@ select is((select count(*) from public.schedule_templates), 0::bigint, 'template
 select is((select count(*) from public.schedule_teacher_options('cf920001-0000-0000-0000-000000000000')), 0::bigint,
   'and so does the teacher list');
 select throws_ok($$select public.apply_schedule_template((select id from sablon), array['cf950001-0000-0000-0000-000000000000'::uuid], 'fill', true)$$,
-  'P0002', null, 'and applying a template (the template is not even found)');
+  'PGRST', null, 'and applying a template (the template is not even found)'); -- Sonradan düzeltme (2026-12-17, göç 20270219000000, T3b-9): P0002 artık PostgREST özel hatasıyla (SQLSTATE PGRST, yanıtta code P0002, HTTP 404/409) fırlatılır.
 reset role;
 
 select * from finish();

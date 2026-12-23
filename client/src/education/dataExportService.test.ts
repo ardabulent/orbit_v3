@@ -4,6 +4,8 @@ import {
   buildExportFiles,
   exportPhone,
   mapAttendance,
+  mapAttendanceMonthly,
+  mapAuditEvents,
   mapExamResults,
   mapGuardians,
   mapPayments,
@@ -375,5 +377,85 @@ describe("dataExportService", () => {
       method: "is",
       args: ["payment_plans.archived_at", null],
     });
+  });
+
+  it("D1: denetim kaydı Türkiye saatiyle, adlarla ve değer olmadan çıkar", () => {
+    const table = mapAuditEvents([
+      {
+        id: 7,
+        actor: { kind: "member", name: "Ayşe Yönetici" },
+        action: "student.updated",
+        entityType: "student",
+        entityId: null,
+        createdAt: "2026-12-12T21:30:00Z",
+        label: "Ali Veli",
+        changed: ["phone"],
+      },
+      {
+        id: 6,
+        actor: { kind: "system" },
+        action: "bilinmeyen.islem",
+        entityType: "student",
+        entityId: null,
+        createdAt: "2026-12-01T09:00:00Z",
+        label: null,
+        changed: [],
+      },
+    ]);
+    expect(table.header).toEqual([
+      "Zaman",
+      "Kim",
+      "İşlem",
+      "Kayıt türü",
+      "Kayıt",
+      "Değişen alanlar",
+    ]);
+    expect(table.rows[0][0]).toBe("2026-12-13 00:30");
+    expect(table.rows[0][1]).toBe("Ayşe Yönetici");
+    expect(table.rows[0][4]).toBe("Ali Veli");
+    expect(table.rows[1][1]).toBe("Sistem");
+    expect(table.rows[1][5]).toBeNull();
+  });
+
+  it("D1b: yoklama aylık özeti ay, sınıf, ders ve dört sayıyla çıkar", () => {
+    const table = mapAttendanceMonthly([
+      {
+        id: "o2",
+        month: "2025-11-01",
+        present_count: 10,
+        late_count: 1,
+        absent_count: 2,
+        excused_count: 0,
+        classes: { name: "11-A" },
+        subjects: { name: "Matematik" },
+        students: { full_name: "Ece Ak", student_number: "12" },
+      },
+      {
+        id: "o1",
+        month: "2025-10-01",
+        present_count: 8,
+        late_count: 0,
+        absent_count: 1,
+        excused_count: 3,
+        classes: [{ name: "11-A" }],
+        subjects: null,
+        students: [{ full_name: "Ece Ak", student_number: "12" }],
+      },
+    ]);
+    expect(table.header).toEqual([
+      "Ay",
+      "Sınıf",
+      "Ders",
+      "Öğrenci no",
+      "Öğrenci",
+      "Katıldı",
+      "Geç kaldı",
+      "Gelmedi",
+      "İzinli",
+    ]);
+    expect(table.rows).toEqual([
+      ["2025-10", "11-A", null, "12", "Ece Ak", 8, 0, 1, 3],
+      ["2025-11", "11-A", "Matematik", "12", "Ece Ak", 10, 1, 2, 0],
+    ]);
   });
 });

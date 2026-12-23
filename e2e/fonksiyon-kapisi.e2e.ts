@@ -16,6 +16,7 @@ const OTURUMLU = [
   "reset-member-password",
   "create-member",
   "create-members-bulk",
+  "create-teachers-bulk",
   "create-guardian-account",
   "setup-access",
   "delete-organization",

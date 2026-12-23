@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { readTrackingPrefs, writeTrackingPrefs } from "./trackingPrefs";
+import {
+  parseTrackingPrefs,
+  readTrackingPrefs,
+  trackingPrefsKey,
+  writeTrackingPrefs,
+} from "./trackingPrefs";
 
 const memory = () => {
   const map = new Map<string, string>();
@@ -71,5 +76,50 @@ describe("trackingPrefs", () => {
       writeTrackingPrefs(broken, "org-1", { criterion: "overall", limits: {} })
     ).toBe(false);
     warn.mockRestore();
+  });
+});
+
+describe("hesaptaki seçim (2026-12-23)", () => {
+  it("hesaptan gelen ham değer aynı kurallarla ayrıştırılır", () => {
+    expect(
+      parseTrackingPrefs({
+        criterion: "net_avg",
+        limits: {
+          net_avg: { risk: 20, safe: 40 },
+          bilinmeyen: { risk: 1, safe: 2 },
+        },
+        weeks: 8,
+        fazlalik: true,
+      })
+    ).toEqual({
+      criterion: "net_avg",
+      limits: { net_avg: { risk: 20, safe: 40 } },
+      weeks: 8,
+    });
+    expect(parseTrackingPrefs({ criterion: "uydurma", limits: {} })).toBeNull();
+    expect(parseTrackingPrefs([1, 2])).toBeNull();
+  });
+
+  it("aynı seçim alan ve ölçüt sırasından bağımsız aynı anahtarı verir", () => {
+    const a = trackingPrefsKey({
+      criterion: "overall",
+      limits: {
+        late_count: { risk: 3, safe: 1 },
+        attendance_pct: { risk: 70, safe: 85 },
+      },
+      weeks: 4,
+    });
+    const b = trackingPrefsKey({
+      weeks: 4,
+      limits: {
+        attendance_pct: { safe: 85, risk: 70 },
+        late_count: { safe: 1, risk: 3 },
+      },
+      criterion: "overall",
+    });
+    expect(a).toBe(b);
+    expect(
+      trackingPrefsKey({ criterion: "overall", limits: {}, weeks: 8 })
+    ).not.toBe(a);
   });
 });

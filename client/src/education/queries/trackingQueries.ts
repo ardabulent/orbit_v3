@@ -7,7 +7,9 @@ import {
   type StudentTarget,
 } from "../studentTargetService";
 import type { TrackingStudentRow } from "../tracking/trackingTypes";
+import type { TrackingPrefs } from "../tracking/trackingPrefs";
 import {
+  loadPersonalTrackingPrefs,
   loadTrackingDefaults,
   loadTrackingMetrics,
   type TrackingDefaults,
@@ -50,6 +52,28 @@ export function useTrackingDefaults(options?: { enabled?: boolean }) {
     queryFn: () => loadTrackingDefaults(organizationId),
     enabled: isEnabled,
     staleTime: 10 * 60 * 1000,
+  });
+}
+
+/**
+ * Kişinin hesabındaki Takip seçimi (2026-12-23). Açılışta bir kez okunur;
+ * sonrasında ekran kendi durumunu yazar, yeniden okumaya gerek yok.
+ */
+export function usePersonalTrackingPrefs(options?: { enabled?: boolean }) {
+  const { identity } = useAuth();
+  const organizationId = identity?.membership?.organizationId ?? "";
+  const membershipId = identity?.membership?.membershipId ?? "";
+  const isEnabled =
+    (options?.enabled ?? true) &&
+    Boolean(organizationId) &&
+    Boolean(membershipId);
+
+  return useQuery<TrackingPrefs | null, Error>({
+    queryKey: educationKeys.trackingPersonalPrefs(organizationId, membershipId),
+    queryFn: () => loadPersonalTrackingPrefs(membershipId),
+    enabled: isEnabled,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
   });
 }
 

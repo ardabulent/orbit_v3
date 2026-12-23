@@ -192,7 +192,8 @@ select is(
 -- 8 · İşaret yokken geri alma
 select throws_ok(
   $$select public.restore_exam_result('b7200000-0000-0000-0000-0000000b7200', 'bf200000-0000-0000-0000-0000000bf200')$$,
-  'P0002', null,
+  'PGRST', null,
+ -- Sonradan düzeltme (2026-12-17, göç 20270219000000, T3b-9): P0002 artık PostgREST özel hatasıyla (SQLSTATE PGRST, yanıtta code P0002, HTTP 404/409) fırlatılır.
   'there is nothing to restore without an absence'
 );
 

@@ -16,6 +16,7 @@ import {
 } from "./examSections";
 import { StudentExamsView } from "./StudentExamsView";
 import { useSubviewHistory } from "../subviewHistory";
+import { ChoiceSelect } from "@/components/ChoiceSelect";
 
 export type AssessmentsPageProps = ExamDetailViewProps & {
   /**
@@ -164,7 +165,7 @@ export function AssessmentsPage(props: AssessmentsPageProps) {
           {classes.length > 1 ? (
             <label className="mb-4 flex items-center gap-2 text-[11px] font-bold text-slate-500">
               Sınıf
-              <select
+              <ChoiceSelect
                 value={classFilter}
                 onChange={e => setClassFilter(e.target.value)}
                 className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[12px] font-semibold text-slate-800"
@@ -175,7 +176,7 @@ export function AssessmentsPage(props: AssessmentsPageProps) {
                     {cls.name}
                   </option>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
           ) : null}
           {examsTruncated ? (

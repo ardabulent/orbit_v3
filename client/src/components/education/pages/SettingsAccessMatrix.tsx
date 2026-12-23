@@ -4,6 +4,7 @@ import {
   canAccessEducationSection,
   type EducationRole,
 } from "@/components/educationAccess";
+import { sectionTitle } from "../navigation";
 import { roleMeta } from "../roleMeta";
 
 const ROLE_ORDER: EducationRole[] = ["admin", "teacher", "student", "parent"];
@@ -42,7 +43,7 @@ export function SettingsAccessMatrix() {
                   className="border-b border-slate-100 text-[12px] last:border-0"
                 >
                   <td className="px-5 py-3 font-semibold text-slate-700">
-                    {section}
+                    {sectionTitle(section)}
                   </td>
                   {ROLE_ORDER.map(role => (
                     <td key={role} className="px-5 py-3 text-center">
