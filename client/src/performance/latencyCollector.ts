@@ -52,6 +52,11 @@ export function bucketOf(ms: number): number {
 export function createLatencyCollector(deps: {
   send: (samples: LatencySample[]) => Promise<void>;
   now: () => number;
+  /**
+   * Şu an gönderilebilir mi (oturum açık mı). Hayırsa sayılar bekler ve
+   * sonraki denemede gider; oturumsuz paket sunucuda 401 döner (2026-12-23).
+   */
+  canSend?: () => boolean;
 }) {
   let counts = new Map<string, number[]>();
   let lastSent = -Infinity;
@@ -76,6 +81,7 @@ export function createLatencyCollector(deps: {
    */
   function flush(): void {
     if (counts.size === 0) return;
+    if (deps.canSend && !deps.canSend()) return;
     const at = deps.now();
     if (at - lastSent < MIN_SEND_GAP_MS) return;
     const samples = [...counts].map(([operation, buckets]) => ({

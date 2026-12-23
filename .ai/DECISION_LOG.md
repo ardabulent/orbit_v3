@@ -252,6 +252,7 @@
 - Telefonda tarih ve saat uygulamanın kendi seçicisiyle seçilir; seçiciler ekranın ortasında açılır
 - Dosya alanları tek görünümde; yanlış defterinde telefonda "Fotoğraf çek" ve "Galeriden seç"
 - Yapay zekâ analizleri tek sekmede; eski yerlerde sekmeye götüren bağlantı, benzer soru Yanlış Defteri'nde kalır
+- Ölçüm ve hata kaydı oturumsuzken gönderilmez
 
 ---
 
@@ -6960,3 +6961,25 @@ Bununla D1'in üç parçası tamam; D1c (dosya kullanımı) #681'e katılmışt�
 
 - _Sekmeyi her zaman göstermek._ Yapay zekâ kapalı kurumda boş bir vaat olurdu.
 - _Benzer soruyu da sekmeye taşımak._ Kurum sahibi yerinde kalmasını istedi; soru defterdeki kayda bağlı.
+
+---
+
+### Karar: Ölçüm ve hata kaydı oturumsuzken gönderilmez
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-23
+**Onaylayan:** Arda Bülent (_"uygun"_ — ara sıra kırmızı yanan destek testinin kök nedeninin düzeltilmesi)
+
+**Bağlam:** #749'da uçtan uca destek testi bir kez kırmızı yandı. Yeniden koşunca yeşildi. Nöbetçinin bulgusu: `401 POST rpc/report_request_latency` ve `401 POST rpc/report_client_error`.
+
+Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele bir anda gider (T3a-6). O an oturum yoksa paket anonim gider; test senaryosunda bu, öğrenci çıkış yaptıktan sonra olur. İki fonksiyon da yalnız `authenticated` rolüne açık olduğu için PostgREST 401 döner. Ardından bu başarısızlığı bildirmeye çalışan hata kaydı da anonim gider ve o da 401 alır. Kodun yorumu _"oturum açılmadan biriken paket sunucuda düşer"_ diyordu; düşüyordu ama her seferinde boşa bir istek ve bir 401 üretiyordu. Gerçek kullanımda da aynısı olur: giriş ekranında bekleyen ya da çıkış yapan herkes.
+
+**Karar:**
+
+- Tarayıcı açık oturum olup olmadığını izler (`lib/sessionPresence.ts`, oturum olaylarından).
+- Oturum yokken yanıt süresi paketi gönderilmez. Sayılar silinmez; oturum açılınca sonraki denemede gider.
+- Oturum yokken hata kaydı gönderilmez. Sunucu zaten kabul etmiyordu.
+- Yanıt süresi paketinin kendi başarısızlığı hata kaydına yazılmaz: ölçüm en iyi çabadır.
+- Sunucu tarafı değişmedi. Anonim yazma sunucuda kapalı kalır; bu tarayıcı kontrolü güvenlik sınırı değildir.
+
+**Reddedilen:** _Nöbetçiye bu iki 401 için izin eklemek._ Testi yeşile boyar ama gerçek kullanıcıdaki boşa isteği ve gürültüyü bırakır.

@@ -68,6 +68,28 @@ describe("yanıt süresi sayım çizelgesi (A3d)", () => {
     expect(collector.size()).toBe(0);
   });
 
+  it("oturum yokken göndermez, sayıları bekletir (2026-12-23)", () => {
+    let clock = 1_000_000;
+    let signedIn = false;
+    const send = vi.fn().mockResolvedValue(undefined);
+    const collector = createLatencyCollector({
+      send,
+      now: () => clock,
+      canSend: () => signedIn,
+    });
+    collector.record("rpc/a", 100);
+    collector.flush();
+    expect(send).not.toHaveBeenCalled();
+    expect(collector.size()).toBe(1);
+    // Bekleme gönderim aralığını tüketmez: oturum açılınca hemen gider.
+    signedIn = true;
+    clock += 1_000;
+    collector.flush();
+    expect(send).toHaveBeenCalledWith([
+      { operation: "rpc/a", buckets: [1, 0, 0, 0, 0, 0] },
+    ]);
+  });
+
   it("en çok 60 işlem tutar", () => {
     const { collector } = setup();
     for (let i = 0; i < MAX_OPERATIONS + 10; i++)

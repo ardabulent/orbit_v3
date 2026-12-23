@@ -1,5 +1,6 @@
 import { isDemoMode } from "@/auth/runtime";
 import { setRequestTimingListener } from "@/lib/observedFetch";
+import { hasSession, watchSessionPresence } from "@/lib/sessionPresence";
 import { supabaseConfigured } from "@/lib/supabaseClient";
 import {
   createLatencyCollector,
@@ -13,7 +14,8 @@ import { sendLatencySamples } from "./latencyService";
 /**
  * Yanıt süresi ölçümünü başlatır (A3d, 2026-12-05). Uygulama açılışında bir
  * kez çağrılır; demo modunda ve Supabase yapılandırılmamışken hiçbir şey
- * yapmaz. Oturum açılmadan biriken paket sunucuda düşer.
+ * yapmaz. Oturum yokken paket gönderilmez; sayılar oturum açılınca gider
+ * (2026-12-23; önceden gönderilip sunucuda 401 alıyordu).
  *
  * Ölçülenler:
  *   - her sunucu isteği (sunucu kapısındaki gözcüden, `observedFetch.ts`)
@@ -25,9 +27,11 @@ import { sendLatencySamples } from "./latencyService";
 export function installLatencyMeasurement(): void {
   if (isDemoMode || !supabaseConfigured) return;
 
+  watchSessionPresence();
   const collector = createLatencyCollector({
     send: sendLatencySamples,
     now: () => Date.now(),
+    canSend: hasSession,
   });
   setRequestTimingListener(collector.record);
 

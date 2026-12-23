@@ -314,6 +314,7 @@ client/src/
 │   ├── clockSkewRetryFetch.ts # Girişte "JWT issued at future" (401 PGRST303) alan isteği 1 sn sonra yeniden gönderir (2026-10-16)
 │   ├── requestTimeout.ts   # İstek süre sınırı: veri 15 sn, oturum 20, fonksiyon 60, dosya 120; `RequestTimeoutError` (R1, 2026-12-04)
 │   ├── observedFetch.ts    # Sunucu kapısındaki gözcü: başarısız yanıtı hata kaydına bildirir, sonucu değiştirmez (A3c-3, 2026-12-05); her isteğin süresini de ölçer (A3d)
+│   ├── sessionPresence.ts  # Açık oturum var mı: ölçüm paketi ve hata kaydı oturumsuzken gönderilmez (sunucu 401 dönerdi; 2026-12-23)
 │   ├── queryRetry.ts       # Sorgu tekrarının tek kuralı: ağ/5xx 2 kez, zaman aşımı 1, yetki/süre sınırı hiç, bilinmeyen 1 (R1)
 │   ├── jitter.ts           # Rastgele aralıklar: tekrar 1–2/3–6 sn, kesinti sonrası tazeleme 0–10 sn (R1)
 │   ├── serviceHealth.ts    # "Sistem yanıt vermiyor" durumu: geçici hatada açılır, ilk başarıda kalkar; arada hatalı ekranları dener (R1)
