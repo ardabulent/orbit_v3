@@ -36,6 +36,7 @@ import { CardSkeleton } from "../shared";
 import { InstallmentScheduleTable } from "./InstallmentScheduleTable";
 import { useSubmissionKey } from "@/lib/submissionKey";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { DateField } from "@/components/DateField";
 
 export type EditablePlan = {
   id: string;
@@ -330,8 +331,7 @@ function PlanEditorForm({
             />
           </FormField>
           <FormField label="Peşinat günü">
-            <input
-              type="date"
+            <DateField
               value={downPaymentDate}
               onChange={e => setDownPaymentDate(e.target.value)}
               disabled={saving || !(Number(downPayment) > 0)}
@@ -351,8 +351,7 @@ function PlanEditorForm({
             />
           </FormField>
           <FormField label="İlk taksit günü">
-            <input
-              type="date"
+            <DateField
               value={firstDueDate}
               onChange={e => setFirstDueDate(e.target.value)}
               disabled={saving}

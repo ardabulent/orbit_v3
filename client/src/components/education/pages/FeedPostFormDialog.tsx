@@ -31,6 +31,7 @@ import type { Role } from "../types";
 import { useWritableClasses } from "../teachingScopeContext";
 import { useSubmissionKey } from "@/lib/submissionKey";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
+import { DateField } from "@/components/DateField";
 
 export type FeedPostFormDialogProps = {
   open: boolean;
@@ -267,9 +268,8 @@ export function FeedPostFormDialog({
                     : "Bu gün Gün Planı takviminde görünür."
                 }
               >
-                <input
+                <DateField
                   id="feed-event-date"
-                  type="date"
                   value={eventDate}
                   onChange={e => setEventDate(e.target.value)}
                   disabled={loading || isTeacherWithoutClasses}

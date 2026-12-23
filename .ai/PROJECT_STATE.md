@@ -120,7 +120,10 @@ client/src/
 │   ├── educationAccess.ts  # Rol bazlı yetki matrisi (RBAC)
 │   ├── educationAccess.test.ts # Vitest yetki testleri
 │   ├── OrbitMark.tsx       # Logo / Marka bileşeni
-│   ├── ChoiceSelect.tsx    # Seçim kutusu: telefonda alttan açılan liste, bilgisayarda <select> (2026-12-23)
+│   ├── ChoiceSelect.tsx    # Seçim kutusu: telefonda ortada açılan liste, bilgisayarda <select> (2026-12-23)
+│   ├── DateField.tsx       # Tarih alanı: telefonda kendi ay takvimi, bilgisayarda <input type="date">
+│   ├── TimeField.tsx       # Saat alanı: telefonda saat/dakika düğmeleri, bilgisayarda <input type="time">
+│   ├── picker/             # Üç seçicinin ortak parçaları: pencere, telefon kontrolü, gerçek alana yazma, tarih/saat hesapları
 │   ├── choiceOptions.ts    # Seçim kutusunun seçeneklerini <option> çocuklarından okur
 │   └── ErrorBoundary.tsx   # React Hata Yakalayıcı
 ├── auth/                   # Kimlik katmanı — servis modülleri, bileşen değil
