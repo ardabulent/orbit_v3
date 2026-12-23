@@ -10,7 +10,7 @@ import {
 } from "date-fns";
 import { tr } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { CalendarEventItem } from "@/education/dayPlanService";
+import type { CalendarEventItem, TaskItem } from "@/education/dayPlanService";
 import type { DayPlanEvent, ScheduleItem } from "../types";
 import { DayPlanAgenda } from "./DayPlanAgenda";
 import { DayPlanMonthGrid } from "./DayPlanMonthGrid";
@@ -30,11 +30,14 @@ export type DayPlanCalendarProps = {
   exams?: CalendarExam[];
   /** Tarihli duyurular (2026-09-30). */
   notices?: CalendarNotice[];
+  /** Teslim günü olan görevler (2026-12-23). */
+  tasks?: TaskItem[];
   role?: string;
   organizationId?: string;
   membershipId?: string;
   isDemo?: boolean;
   onEditEvent?: (event: CalendarEventItem) => void;
+  onEditTask?: (task: TaskItem) => void;
 };
 
 export function DayPlanCalendar({
@@ -43,11 +46,13 @@ export function DayPlanCalendar({
   schedule,
   exams,
   notices,
+  tasks,
   role = "",
   organizationId = "",
   membershipId = "",
   isDemo = false,
   onEditEvent,
+  onEditTask,
 }: DayPlanCalendarProps) {
   const [currentMonth, setCurrentMonth] = useState(() =>
     startOfMonth(new Date())
@@ -85,7 +90,8 @@ export function DayPlanCalendar({
       personalEvents ?? [],
       filteredSchedule,
       exams ?? [],
-      notices ?? []
+      notices ?? [],
+      tasks ?? []
     );
   }, [
     isDemo,
@@ -94,6 +100,7 @@ export function DayPlanCalendar({
     schedule,
     exams,
     notices,
+    tasks,
     role,
     membershipId,
     currentMonth,
@@ -160,6 +167,7 @@ export function DayPlanCalendar({
           organizationId={organizationId}
           membershipId={membershipId}
           onEditEvent={onEditEvent}
+          onEditTask={onEditTask}
           onShiftDay={shiftDay}
           onToday={goToday}
         />

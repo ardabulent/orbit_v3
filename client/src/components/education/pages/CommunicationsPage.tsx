@@ -3,7 +3,7 @@ import type { Role } from "../types";
 import { DailyFeedSection } from "./DailyFeedSection";
 
 /**
- * İletişim sekmesi: kurum ve sınıf duyuruları.
+ * Duyurular sekmesi (iç anahtarı "İletişim"): kurum ve sınıf duyuruları.
  *
  * Birebir mesajlaşma 2026-12-05'te kaldırıldı (U6, DECISION_LOG "U6 maskot");
  * sorular sağ alttaki maskottan, tek cevaplı soru formuyla sorulur.
@@ -30,7 +30,7 @@ export function CommunicationsPage({
   return (
     <>
       <PageHeader
-        eyebrow="İletişim merkezi"
+        eyebrow="Kurum ve sınıf duyuruları"
         title="Duyurular"
         description={pageDescription}
       />

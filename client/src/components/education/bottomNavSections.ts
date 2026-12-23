@@ -25,7 +25,7 @@ export function bottomNavSections(
       { section: "Genel Bakış", label: "Özet" },
       { section: "Ders Programı", label: "Program" },
       { section: "Sınavlar", label: "Sınavlar" },
-      { section: "İletişim", label: "İletişim" },
+      { section: "İletişim", label: "Duyurular" },
     ];
   }
   if (role === "teacher") {
@@ -33,13 +33,13 @@ export function bottomNavSections(
       { section: "Gün Planı", label: "Bugün" },
       { section: "Yoklama", label: "Yoklama" },
       { section: "Sınavlar", label: "Sınavlar" },
-      { section: "İletişim", label: "İletişim" },
+      { section: "İletişim", label: "Duyurular" },
     ];
   }
   return [
     { section: "Genel Bakış", label: "Özet" },
     { section: "Öğrenciler", label: "Öğrenciler" },
     { section: "Kayıt ve Ödemeler", label: "Ödemeler" },
-    { section: "İletişim", label: "İletişim" },
+    { section: "İletişim", label: "Duyurular" },
   ];
 }

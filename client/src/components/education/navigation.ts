@@ -104,3 +104,17 @@ export const allNav: {
     group: "Kurum yönetimi",
   },
 ];
+
+/**
+ * Sekmenin ekranda görünen adı. İç anahtar değişmez: "İletişim" veritabanındaki
+ * bildirimlerde (açılacak sekme), son açılan sekme belleğinde ve erişim
+ * tablolarında saklanıyor; anahtarı değiştirmek eski bildirimleri kırardı.
+ * Kurum sahibi 2026-12-23'te sekmenin adını "Duyurular" istedi.
+ */
+const SECTION_TITLES: Readonly<Record<string, string>> = {
+  İletişim: "Duyurular",
+};
+
+export function sectionTitle(section: string): string {
+  return SECTION_TITLES[section] ?? section;
+}
