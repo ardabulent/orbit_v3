@@ -8,6 +8,7 @@ const { AI_INSIGHT_ERROR_TEXT } = await import("./aiInsightService");
 const { AI_INSTITUTION_ERROR_TEXT } =
   await import("./aiInstitutionInsightService");
 const { AI_SIMILAR_ERROR_TEXT } = await import("./aiSimilarQuestionsService");
+const { AI_EXPLAIN_ERROR_TEXT } = await import("./questionExplainService");
 
 /**
  * Mesaj kataloğu (2026-12-24, plan A): yapay zekâ sunucu fonksiyonlarının
@@ -30,6 +31,7 @@ const tables: [string, Record<string, string>][] = [
   ["ai-student-insight", AI_INSIGHT_ERROR_TEXT],
   ["ai-institution-insight", AI_INSTITUTION_ERROR_TEXT],
   ["ai-similar-questions", AI_SIMILAR_ERROR_TEXT],
+  ["ai-explain-question", AI_EXPLAIN_ERROR_TEXT],
 ];
 
 describe("yapay zekâ mesaj kataloğu", () => {

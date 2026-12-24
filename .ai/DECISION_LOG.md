@@ -260,6 +260,7 @@
 - Kurum içi soru havuzu: konuya göre saklanır, önce havuz sonra yapay zekâ, öğrenciye yalnız doğrulanmış soru
 - Havuz sorusu geri bildirimi: favori, zorluk, iki öğrenci bildirince gizlenir, öğretmen/yönetici inceler
 - Yöneticinin Soru Havuzu sekmesi: Excel şablonuyla toplu ekleme, yönetici onayı yeter, soru silinmez
+- "Anlamadım": yapay zekâ basit, adım adım anlatır, açıklama soruya kaydedilir; öğretmen anlaşılmayan soruları liste görür
 
 ---
 
@@ -7100,6 +7101,26 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - _Çapraz çözümü yalnız şüpheli sorularda yapmak._ Hangi sorunun şüpheli olduğunu önceden bilmenin yolu yok; denemede biçimce kusursuz görünen soru yanlış çıktı.
 - _Tutmayan soruyu "ikinci kontrolde farklı cevap bulundu" uyarısıyla göstermek_ (ilk sürüm, aynı gün geri alındı). Kurum sahibi: öğrenci hatalı olabilecek soru görmemeli, hatayı yapay zekâ düzeltmeli.
 - _Bir soru takılınca üç sorunun hepsini çöpe atmak_ (önceki davranış). Yalnız takılan basamak yeniden üretilir.
+
+---
+
+### Karar: "Anlamadım": yapay zekâ basit, adım adım anlatır, açıklama soruya kaydedilir; öğretmen anlaşılmayan soruları liste görür
+
+**Durum:** Kabul edildi · PR'da (C3)
+**Tarih:** 2026-12-24
+**Onaylayan:** Arda Bülent (yapay zekâ anlatsın **ve** öğretmen liste görsün; yeni açıklama benzer soru hakkından ayrı, günde 10)
+**Bağlam:** Havuz soruları kısa bir çözümle geliyor. Çözümü anlamayan öğrencinin yapabileceği bir şey yoktu; öğretmen de hangi soruların anlaşılmadığını bilmiyordu.
+**Karar:**
+
+- **Düğme:** soruyu çözen öğrenci her havuz sorusunun altında "Anlamadım, daha basit anlat" görür. Basınca işaret yazılır (`question_pool_feedback.confused_at`, ilk an korunur).
+- **Anlatım:** yapay zekâ (`ai-explain-question`, Claude Sonnet 5.5) aynı çözümü 2–6 kısa adımda ve bir ipucuyla anlatır. Cevap değişmez; son adım doğru seçeneğe varmazsa, kişisel bilgi ya da talimat sızıntısı izi taşırsa gösterilmez. Yanında "Yapay zekâ hata yapabilir" notu durur. Modele öğrenci bilgisi gitmez.
+- **Soruya kaydedilir** (`question_pool_explanations`, soru başına bir). Sonra basan öğrenci aynı anlatımı yapay zekâ çağrılmadan görür. Öğrenci anlatımı "anlamadım" dedikten sonra görür; öğretmen ve yönetici defterde hep görür.
+- **Sınır:** öğrenci günde en çok 10 **yeni** anlatım üretir; benzer soru hakkından (5) ayrı. Kayıtlı anlatımı görmek sayılmaz. Kurumun aylık tavanı geçerli.
+- **Öğretmen listesi:** Yapay Zekâ sayfasında "Anlaşılmayan sorular". En çok "anlamadım" denen 20 soru, kaç öğrencinin dediğiyle ve öğrencilere gösterilen anlatımla. Öğrenci adı yok, bildirim gitmez. Arşivlenen soru listeden çıkar.
+  **Reddedilen:**
+- _Her basışta yeni anlatım üretmek._ Aynı soruya her öğrenci için ayrı çağrı maliyet olurdu; anlatım soruya bağlı, öğrenciye değil.
+- _Öğretmene bildirim göndermek._ Kurum sahibi liste dedi; her basış bildirim olsaydı gürültü olurdu.
+- _Anlatımı benzer soru hakkından düşmek._ Anlatım küçük bir çağrı; öğrenciyi soru üretmekten caydırmasın diye ayrı sınır.
 
 ---
 

@@ -474,6 +474,9 @@ verify_jwt = false
 [functions.ai-similar-questions]
 verify_jwt = false
 
+[functions.ai-explain-question]
+verify_jwt = false
+
 [functions.remove-member]
 verify_jwt = false
 

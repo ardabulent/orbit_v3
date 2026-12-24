@@ -8,6 +8,7 @@ import type { Role } from "../types";
 import { AiInstitutionInsightCard } from "./AiInstitutionInsightCard";
 import { AiStudentInsightCard } from "./AiStudentInsightCard";
 import { CurriculumSettings } from "./CurriculumSettings";
+import { ConfusingQuestions } from "./ConfusingQuestions";
 import { FavoriteQuestions } from "./FavoriteQuestions";
 import { ReportedQuestions } from "./ReportedQuestions";
 import { useAiTab } from "./aiTab";
@@ -144,6 +145,18 @@ export function AiPage({
                 Bildirilen sorular
               </h2>
               <ReportedQuestions />
+            </section>
+          ) : null}
+
+          {isStaff && !isDemoMode ? (
+            <section aria-labelledby="yz-anlasilmayan" className="grid gap-2">
+              <h2
+                id="yz-anlasilmayan"
+                className="text-[13px] font-extrabold text-slate-900"
+              >
+                Anlaşılmayan sorular
+              </h2>
+              <ConfusingQuestions />
             </section>
           ) : null}
 
