@@ -1,3 +1,4 @@
+-- ALLOW-DESTRUCTIVE: göç uygulanırken hiçbir satır silinmez. internal_begin_function_call aynen yeniden tanımlanıyor (yalnız ai-explain-question satırı eklendi); gövdesindeki "delete from" 7 günden eski kapı defteri satırlarını ayıklayan mevcut satırdır. drop/delete geçen diğer satırlar GERİ ALMA yorumudur.
 -- "Anlamadım" düğmesi (C3, 2026-12-24).
 --
 -- Kurum sahibi kararları: öğrenci havuz sorusunda "Anlamadım" deyince yapay
