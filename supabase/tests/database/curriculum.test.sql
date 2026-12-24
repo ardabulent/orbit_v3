@@ -11,7 +11,7 @@
 -- 8    Öğretmen ayar kaydedemez.
 -- 9    Başka kurumun yöneticisi K1'e kaydedemez.
 -- 10   Listede olmayan kod reddedilir.
--- 11   Varsayılana dönen konu satırı silinir.
+-- 11   Varsayılana dönen konu satırı silinmez, üzerine yazılır.
 -- 12   Yönetici kuruma özel konu ekler; birleşik listede "K:" anahtarıyla.
 -- 13   Aynı ad ikinci kez eklenemez.
 -- 14   Öğrenci kuruma özel konu ekleyemez.
@@ -136,11 +136,11 @@ select throws_ok(
 select public.save_curriculum_settings('cc200000-0000-0000-0000-0000000cc201',
   '[{"code":"TYT.MAT.08.01","in_scope":true,"term":null}]'::jsonb);
 select pg_temp.kok();
-select is(
-  (select count(*)::integer from public.organization_curriculum_settings
-    where organization_id = 'cc200000-0000-0000-0000-0000000cc201'),
-  1,
-  'varsayılana dönen satır silinir, diğeri kalır'
+select results_eq(
+  $$ select topic_code, in_scope, term from public.organization_curriculum_settings
+     where organization_id = 'cc200000-0000-0000-0000-0000000cc201' order by topic_code $$,
+  $$ values ('TYT.MAT.08.01', true, null::smallint), ('TYT.MAT.08.02', true, 2::smallint) $$,
+  'varsayılana dönen satır üzerine yazılır, diğeri kalır'
 );
 
 -- 12

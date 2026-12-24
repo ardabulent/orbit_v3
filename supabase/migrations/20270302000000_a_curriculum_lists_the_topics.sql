@@ -181,7 +181,8 @@ grant execute on function public.organization_curriculum(uuid) to authenticated;
 -- ---------------------------------------------------------------------------
 
 -- changes: [{"code": "TYT.MAT.08.02", "in_scope": false, "term": 1}, ...]
--- term null = dönemsiz. Varsayılana dönen satır (kapsamda, dönemsiz) silinir.
+-- term null = dönemsiz. Satır silinmez, üzerine yazılır (varsayılana dönen
+-- konu "kapsamda, dönemsiz" satırı olarak kalır).
 create function public.save_curriculum_settings(
   target_organization_id uuid,
   changes jsonb
@@ -231,19 +232,10 @@ begin
     raise exception 'Aynı konu bir kayıtta iki kez geçemez.' using errcode = '22023';
   end if;
 
-  delete from public.organization_curriculum_settings as ayar
-  using jsonb_array_elements(changes) as girdi
-  where ayar.organization_id = target_organization_id
-    and ayar.topic_code = girdi ->> 'code'
-    and (girdi ->> 'in_scope')::boolean
-    and jsonb_typeof(girdi -> 'term') is distinct from 'number';
-
   insert into public.organization_curriculum_settings (organization_id, topic_code, in_scope, term)
   select target_organization_id, girdi ->> 'code', (girdi ->> 'in_scope')::boolean,
          case when jsonb_typeof(girdi -> 'term') = 'number' then (girdi ->> 'term')::smallint end
   from jsonb_array_elements(changes) as girdi
-  where not (girdi ->> 'in_scope')::boolean
-     or jsonb_typeof(girdi -> 'term') = 'number'
   on conflict (organization_id, topic_code) do update
     set in_scope = excluded.in_scope,
         term = excluded.term;
