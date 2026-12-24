@@ -254,6 +254,7 @@
 - Yapay zekâ analizleri tek sekmede; eski yerlerde sekmeye götüren bağlantı, benzer soru Yanlış Defteri'nde kalır
 - Ölçüm ve hata kaydı oturumsuzken gönderilmez
 - Yapay zekâ iki sağlayıcılı: Claude canlıya, Gemini ücretsiz katmanı yalnız yerel ve demoda
+- Müfredat ve kapsam: ulusal konu listesi bir kez göçle, kurum uyarlar, yıllık güncelleme öneri + onayla
 
 ---
 
@@ -7010,3 +7011,28 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - _Claude'u tamamen Gemini'yle değiştirmek._ Ücretsiz katman gerçek veriye kapalı; canlıya ücretli bir sağlayıcı zaten gerekecek.
 - _Gemini'yi canlıda da açmak._ Ücretsiz katman koşulları kişisel veriyi yasaklıyor; KVKK yurt dışı aktarım açısından da riskli.
 - _Gemini'nin resmî kütüphanesini eklemek._ Tek bir REST çağrısı için yeni bağımlılık gereksiz.
+
+---
+
+### Karar: Müfredat ve kapsam: ulusal konu listesi bir kez göçle, kurum uyarlar, yıllık güncelleme öneri + onayla
+
+**Durum:** Kabul edildi · PR'da (yapı); yıllık güncelleme akışı ve soru havuzu ayrı PR'larda
+**Tarih:** 2026-12-24
+**Onaylayan:** Arda Bülent (_"yönetici rolüne yapay zeka kısmında bir müfredat belirle kısmı oluştururuz"_; _"öneri sistemi olsun, hepsi uygun"_)
+
+**Bağlam:** Kurum içi soru havuzu soruları alt konuya göre saklayacak. Konu adları bugün serbest metin (deneme konu dağılımı, yanlış defteri); aynı konu kurum kurum farklı yazılıyor. Kurum sahibi müfredatın her yıl güncel kalmasını ve yapay zekânın her seferinde internette aramamasını istedi.
+
+**Karar:**
+
+- **Ulusal liste veritabanında:** `curriculum_topics`, YKS (TYT + AYT) ve LGS, alt konu düzeyinde (ilk sürüm 567 konu). Kod biçimi `SINAV.DERS.ÜNİTE.KONU` (ör. `TYT.MAT.08.02`); kod bir kez verilir, anlamı değişmez. Yalnız göçle değişir. Yapay zekâ bu listeye bakar, internette aramaz.
+- **Liste taslaktır:** ÖSYM YKS konu kapsamı ve MEB 8. sınıf programlarının genel çerçevesinden derlendi (ajan, 2026-12-24). Kurum sahibi ve kurumlar gözden geçirir; düzeltmeler yıllık güncelleme göçüyle girer.
+- **Kurum uyarlar** (Yapay Zekâ sekmesi → Müfredat ve kapsam, yalnız yönetici): konu kapsam dışı yapılır, dönem (1/2) verilir, kuruma özel konu eklenir (sınav: TYT/AYT/LGS/Diğer). Kurum konusu silinmez, arşivlenir. Ayarı kurumun bütün üyeleri okur (öğretmen konu seçer, öğrenci konu adını görür); yalnız yönetici yazar, yalnız fonksiyonla; kayıt başına tek iz (yalnız sayılar).
+- **Kod silinmez:** kalkan konu `retired_year` alır, yerine gelen `replaced_by` ile bağlanır; havuz soruları ve geçmiş raporlar bozulmaz.
+- **Yıllık güncelleme (PR D):** yönetici yeni programı (metin/PDF) yükler → yapay zekâ farkı **önerir** → yönetici onaylar. Havuzdaki sorular için de öneri sistemi: yapay zekâ silmez ve değiştirmez; kalkan konunun soruları arşive gider, taşınan konunun soruları yeni koda bağlanır, şüpheli sorular onay listesine düşer (kalsın / arşivle / yeniden yaz).
+
+**Reddedilen:**
+
+- _Yöneticinin listeyi sıfırdan yazması._ Aynı konu farklı yazımlarla çoğalır ("Üslü Sayılar", "Üsler"), soru havuzu eşleşemez.
+- _Yapay zekânın havuzdaki uyumsuz soruları kendiliğinden silmesi ya da değiştirmesi._ Model yanılabilir (2026-12-24 denemesinde yanlış şık işaretledi); silinen soru geri gelmez, öğrencinin favorisi kaybolur.
+- _Yapay zekânın her istekte internette konu araması._ Yavaş, pahalı ve her seferinde farklı sonuç verir.
+- _MEB/ÖSYM örnek sorularını depoya koymak._ Telif; kurum sahibi "şimdilik gerek yok" dedi.
