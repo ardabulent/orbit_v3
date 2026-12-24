@@ -15,7 +15,10 @@ describe("education role access", () => {
     // 2026-09-29: "Otomasyonlar" kaldırıldı (v1.5-10, karar 2026-09-16): 14 -> 13.
     // 2026-12-02: "Haftalık Rapor" eklendi (ana plan 4.18), bütün roller: 13 -> 14.
     // 2026-12-23: "Yapay Zekâ" eklendi, bütün roller (menüde yalnız açıkken): 14 -> 15.
-    expect(availableEducationSections("admin")).toHaveLength(15);
+    // 2026-12-24: "Soru Havuzu" eklendi, yalnız yönetici: 15 -> 16.
+    expect(availableEducationSections("admin")).toHaveLength(16);
+    expect(availableEducationSections("admin")).toContain("Soru Havuzu");
+    expect(availableEducationSections("teacher")).not.toContain("Soru Havuzu");
     expect(availableEducationSections("admin")).toContain("Yapay Zekâ");
     expect(availableEducationSections("admin")).toContain("Haftalık Rapor");
   });
@@ -107,6 +110,6 @@ describe("görevle açılan sekmeler (Y1)", () => {
         { duty: "all_classes" },
       ])
     ).toBe(false);
-    expect(availableEducationSections("admin", view)).toHaveLength(15);
+    expect(availableEducationSections("admin", view)).toHaveLength(16);
   });
 });

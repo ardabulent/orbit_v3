@@ -99,6 +99,7 @@ import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { useRecordActions } from "./useRecordActions";
 import { useEducationLists } from "./useEducationLists";
 import { AiPage } from "./ai/AiPage";
+import { QuestionPoolPage } from "./pool/QuestionPoolPage";
 import { AiTabContext, useAiInsightsEnabled } from "./ai/aiTab";
 import type {
   AttendanceState,
@@ -206,7 +207,8 @@ export function EducationPlatform({
   const navItems = allNav.filter(
     item =>
       availableEducationSections(role, myDuties).includes(item.label) &&
-      (item.label !== "Yapay Zekâ" || aiVisible)
+      ((item.label !== "Yapay Zekâ" && item.label !== "Soru Havuzu") ||
+        aiVisible)
   );
   // Y2 (2026-12-11): "tüm sınıflar" görevli öğretmen okutmadığı sınıfları da
   // görür; yazma düğmeleri yalnız okuttuğu kapsamda (`teachingScopeContext`).
@@ -945,6 +947,7 @@ export function EducationPlatform({
         />
       );
     if (active === "Denetim Kaydı") return <AuditLogPage />;
+    if (active === "Soru Havuzu") return <QuestionPoolPage />;
     return (
       <SettingsPage
         key={settingsStart.n}
