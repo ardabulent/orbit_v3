@@ -6,13 +6,14 @@ import { PageHeader } from "../shared";
 import type { Role } from "../types";
 import { AiInstitutionInsightCard } from "./AiInstitutionInsightCard";
 import { AiStudentInsightCard } from "./AiStudentInsightCard";
+import { CurriculumSettings } from "./CurriculumSettings";
 import { useAiTab } from "./aiTab";
 
 type StudentOption = { id: string; name: string };
 
 /**
  * Yapay Zekâ sekmesi (2026-12-23). Analizlerin tek yeri:
- * - yönetici: kurum analizi + öğrenci seçerek öğrenci analizi,
+ * - yönetici: kurum analizi + müfredat ve kapsam + öğrenci seçerek öğrenci analizi,
  * - öğretmen: öğrenci seçerek öğrenci analizi,
  * - öğrenci / veli: kendi (çocuğunun) analizi; benzer soru Yanlış Defteri'nde.
  * Kartlar kendi kapılarını taşır (kurumda kapalıyken, yetki); sayfa yalnız
@@ -74,6 +75,18 @@ export function AiPage({
                 Kurum analizi
               </h2>
               <AiInstitutionInsightCard />
+            </section>
+          ) : null}
+
+          {role === "admin" ? (
+            <section aria-labelledby="yz-mufredat" className="grid gap-2">
+              <h2
+                id="yz-mufredat"
+                className="text-[13px] font-extrabold text-slate-900"
+              >
+                Müfredat ve kapsam
+              </h2>
+              <CurriculumSettings />
             </section>
           ) : null}
 

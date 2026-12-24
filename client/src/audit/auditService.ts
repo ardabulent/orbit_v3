@@ -127,6 +127,7 @@ const ENTITY_LABELS: Record<string, string> = {
   attendance_record: "Yoklama Kaydı",
   exam: "Sınav",
   exam_section: "Sınav Bölümü",
+  custom_topic: "Kuruma Özel Konu",
   exam_result: "Sınav Sonucu",
   exam_section_result: "Bölüm Sonucu",
   exam_absence: "Sınava Girmedi İşareti",
@@ -221,6 +222,11 @@ const ACTION_LABELS: Record<string, string> = {
   // Göç 20261206000000 `record_exam_answer_sheets` yazar (yalnız sayılar).
   "exam.answer_sheets_recorded": "Optik cevap kâğıtları kaydedildi",
   "exam.topics_saved": "Sınavın konu dağılımı kaydedildi",
+  // Göç 20270302000000 (müfredat ve kapsam, yalnız sayılar).
+  "curriculum.settings_saved": "Müfredat kapsamı güncellendi",
+  "curriculum.topic_added": "Kuruma özel konu eklendi",
+  "curriculum.topic_updated": "Kuruma özel konu düzenlendi",
+  "curriculum.topic_archived": "Kuruma özel konu arşivlendi",
   "organization.data_exported": "Kurum verisi dışa aktarıldı",
   "membership.created": "Üye eklendi",
   // K2b (2026-12-07): ORBIT kurulum erişimi.
