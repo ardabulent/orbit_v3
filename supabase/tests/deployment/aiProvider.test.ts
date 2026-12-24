@@ -208,19 +208,63 @@ describe("callGemini", () => {
     );
   });
 
-  it("429 → yoğun; diğer hatalar → ulaşılamıyor; ağ hatası → ulaşılamıyor", async () => {
-    const answer = (status: number) => async () =>
-      new Response("hata metni", { status });
+  const noWait = async () => {};
+  const okBody = () =>
+    new Response(
+      JSON.stringify({
+        candidates: [
+          { content: { parts: [{ text: '{"a":1}' }] }, finishReason: "STOP" },
+        ],
+      }),
+      { status: 200 }
+    );
+
+  it("503'te bir kez yeniden dener; ikincisi başarılıysa sonuç döner", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("", { status: 503 }))
+      .mockResolvedValueOnce(okBody());
+    const result = await callGemini(
+      { apiKey: "g", model: "m" },
+      request,
+      fetchImpl as unknown as typeof fetch,
+      noWait
+    );
+    expect(result.json).toEqual({ a: 1 });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it("503 iki kez → yoğun; 429 yeniden denenmez → yoğun", async () => {
+    const twice = vi.fn(async () => new Response("", { status: 503 }));
     await expect(
-      callGemini({ apiKey: "g", model: "m" }, request, answer(429))
+      callGemini({ apiKey: "g", model: "m" }, request, twice, noWait)
+    ).rejects.toMatchObject({ busy: true, status: 503 });
+    expect(twice).toHaveBeenCalledTimes(2);
+    const quota = vi.fn(async () => new Response("", { status: 429 }));
+    await expect(
+      callGemini({ apiKey: "g", model: "m" }, request, quota, noWait)
     ).rejects.toMatchObject({ busy: true, status: 429 });
+    expect(quota).toHaveBeenCalledTimes(1);
+  });
+
+  it("diğer hatalar ve ağ hatası → ulaşılamıyor", async () => {
     await expect(
-      callGemini({ apiKey: "g", model: "m" }, request, answer(500))
+      callGemini(
+        { apiKey: "g", model: "m" },
+        request,
+        async () => new Response("hata metni", { status: 500 }),
+        noWait
+      )
     ).rejects.toMatchObject({ busy: false, status: 500 });
     await expect(
-      callGemini({ apiKey: "g", model: "m" }, request, async () => {
-        throw new TypeError("ağ");
-      })
+      callGemini(
+        { apiKey: "g", model: "m" },
+        request,
+        async () => {
+          throw new TypeError("ağ");
+        },
+        noWait
+      )
     ).rejects.toBeInstanceOf(AiUnavailableError);
   });
 });
