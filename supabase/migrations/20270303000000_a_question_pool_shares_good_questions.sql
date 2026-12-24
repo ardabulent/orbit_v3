@@ -112,7 +112,10 @@ using (
 
 create policy question_pool_views_select on public.question_pool_views
 for select to authenticated
-using (user_id = (select auth.uid()));
+using (
+  not (select public.current_user_must_change_password())
+  and user_id = (select auth.uid())
+);
 
 comment on table public.question_pool_items is
   'Kurum içi soru havuzu: yapay zekânın yazdığı benzer sorular, alt konuya göre. Yalnız ai-similar-questions yazar; çapraz çözümden geçmeyen (failed) dağıtılmaz.';
