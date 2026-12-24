@@ -101,7 +101,12 @@ function FavoriteItem({
       footer={
         <PoolQuestionActions
           itemId={row.itemId}
-          feedback={{ favorite: true, difficulty: null, reported: false }}
+          feedback={{
+            favorite: true,
+            difficulty: null,
+            reported: false,
+            confused: false,
+          }}
           canRate={false}
           hidden={row.status !== "active"}
         />

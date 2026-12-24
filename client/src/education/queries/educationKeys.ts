@@ -109,6 +109,11 @@ export const educationKeys = {
     ["education", "questionPool", "favorites", { userId }] as const,
   reportedQuestions: (organizationId: string) =>
     ["education", "questionPool", "reported", { organizationId }] as const,
+  // C3 (2026-12-24): "anlamadım" açıklamaları ve öğretmen listesi.
+  poolExplanations: (itemIds: readonly string[]) =>
+    ["education", "questionPool", "explanations", { itemIds }] as const,
+  confusingQuestions: (organizationId: string) =>
+    ["education", "questionPool", "confusing", { organizationId }] as const,
   /** Konu tablosu (KB3): denemede konu konu toplam; süzgeç öğrenci listesi. */
   examTopicSuccess: (examId: string, studentIds: readonly string[] | null) =>
     ["education", "examTopicSuccess", { examId, studentIds }] as const,

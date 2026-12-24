@@ -31,6 +31,8 @@ export type PoolFeedback = {
   difficulty: Difficulty | null;
   /** Kişinin açık (incelenmemiş) bildirimi var mı? */
   reported: boolean;
+  /** Kişi "anlamadım" dedi mi (C3)? */
+  confused: boolean;
 };
 
 export type PoolFeedbackState = {
@@ -81,7 +83,9 @@ export async function loadPoolFeedback(
   const [own, items] = await Promise.all([
     supabase
       .from("question_pool_feedback")
-      .select("item_id, favorite, difficulty, reported_at, report_resolved_at")
+      .select(
+        "item_id, favorite, difficulty, reported_at, report_resolved_at, confused_at"
+      )
       // Öğretmen kurumun bütün satırlarını görür; burada yalnız kendisininki.
       .eq("user_id", userId)
       .in("item_id", [...itemIds]),
@@ -101,6 +105,7 @@ export async function loadPoolFeedback(
       favorite: row.favorite === true,
       difficulty: isDifficulty(row.difficulty) ? row.difficulty : null,
       reported: row.reported_at != null && row.report_resolved_at == null,
+      confused: row.confused_at != null,
     };
   }
   const status: Record<string, PoolItemStatus> = {};
