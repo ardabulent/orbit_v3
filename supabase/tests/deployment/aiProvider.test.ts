@@ -12,7 +12,7 @@ import {
 
 /**
  * Yapay zekâ sağlayıcı katmanı (2026-12-24). Gemini ücretsiz katmanı yalnız
- * sahte veriyle kullanılır: `ORBIT_ORTAM` yerel ya da demo değilse — ayar
+ * sahte veriyle kullanılır: `ORBIT_ORTAM` yerel, demo ya da prova değilse — ayar
  * hiç yoksa da — Gemini reddedilir (canlı kilidi).
  */
 
@@ -42,8 +42,8 @@ describe("chooseProvider", () => {
     ).toEqual({ kind: "placeholder" });
   });
 
-  it("Gemini yalnız yerel ve demoda çalışır", () => {
-    for (const ortam of ["yerel", "demo", " DEMO "]) {
+  it("Gemini yalnız yerel, demo ve provada çalışır", () => {
+    for (const ortam of ["yerel", "demo", " DEMO ", "prova"]) {
       expect(
         chooseProvider(
           env({
@@ -57,7 +57,7 @@ describe("chooseProvider", () => {
   });
 
   it("canlı kilidi: ortam yoksa ya da başka bir değerse Gemini reddedilir", () => {
-    for (const ortam of [undefined, "", "canli", "prova", "production"]) {
+    for (const ortam of [undefined, "", "canli", "production", "prova-canli"]) {
       const values: Record<string, string> = {
         AI_PROVIDER: "gemini",
         GEMINI_API_KEY: "g",

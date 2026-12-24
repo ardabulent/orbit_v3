@@ -86,6 +86,11 @@ export type SimilarQuestion = {
 
 export type SimilarQuestions = { sorular: SimilarQuestion[] };
 
+/** Modelin yazdığı biçim: `sonuc` yalnız denetim içindir, saklanmaz. */
+export type SimilarModelOutput = {
+  sorular: (SimilarQuestion & { sonuc: string })[];
+};
+
 export const SIMILAR_LIMITS = {
   questions: 3,
   options: 5,
@@ -291,9 +296,14 @@ export function similarUserMessage(payload: SimilarPayload): string {
 // Yer tutucu (API anahtarı yokken)
 // ---------------------------------------------------------------------------
 
+/**
+ * Yer tutucu, modelin yazdığı biçimde döner (`sonuc` dahil) ve gerçek çıktı
+ * gibi `checkSimilarQuestions`'tan geçer. 2026-12-24: `sonuc` eksikti, yer
+ * tutucu "shape" ile reddediliyordu; test de bunu gizliyordu.
+ */
 export function placeholderSimilarQuestions(
   payload: SimilarPayload
-): SimilarQuestions {
+): SimilarModelOutput {
   const konu = payload.konu || payload.ders || "bu konu";
   const labels: Record<SimilarStep, string> = {
     ikiz: "aynı kalıp, farklı sayılar",
@@ -312,6 +322,7 @@ export function placeholderSimilarQuestions(
         "Yeniden deneyin",
       ],
       dogru: "B" as const,
+      sonuc: "Bu metin kuralla yazıldı",
       cozum:
         "Bu bir yer tutucudur: yapay zekâ bağlanana kadar kuralla yazılır ve bir sorunun çözümü değildir.",
     })),

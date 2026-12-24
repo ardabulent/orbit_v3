@@ -45,7 +45,7 @@ import {
  *   4. Kurumun bu ayki bütçesi bitmişse Claude çağrılmaz.
  *   5. Anahtar yoksa yer tutucu; varsa Claude Haiku 5.5 ya da Gemini, JSON.
  *      Sağlayıcı `aiProvider.ts` ile seçilir (2026-12-24): `AI_PROVIDER`
- *      claude ya da gemini (Gemini yalnız `ORBIT_ORTAM` yerel/demo iken).
+ *      claude ya da gemini (Gemini yalnız `ORBIT_ORTAM` yerel/demo/prova iken).
  *   6. Cevap `checkInstitutionInsight`'tan geçmezse kaydedilmez.
  * Gönderilen ve gelen metin loga YAZILMAZ; yalnız kod ve sebep.
  */

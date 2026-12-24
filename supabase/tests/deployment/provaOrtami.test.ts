@@ -102,9 +102,14 @@ describe("prova ortamı ortak sunucu kurallarına uyuyor (H1)", () => {
     );
     for (const ad of degiskenler) {
       expect(ad, ad).toMatch(
-        /^(SERVICE_[A-Z0-9_]+|PROVA_(API_URL|SITE_URL|JWT_SECRET|ANON_KEY|SERVICE_KEY|KURTARMA))$/
+        /^(SERVICE_[A-Z0-9_]+|PROVA_(API_URL|SITE_URL|JWT_SECRET|ANON_KEY|SERVICE_KEY|KURTARMA|AI_PROVIDER|GEMINI_API_KEY|GEMINI_MODEL))$/
       );
     }
+  });
+
+  it("yapay zekâ provada yalnız Gemini ile, Claude anahtarı boş (2026-12-24)", () => {
+    expect(compose).toMatch(/^ {6}ORBIT_ORTAM: prova$/m);
+    expect(compose).toMatch(/^ {6}ANTHROPIC_API_KEY: ""$/m);
   });
 
   it("imaj sürümleri sabit (latest yok), Dockerfile'lar dahil", () => {

@@ -45,7 +45,7 @@ import {
  *   6. Anahtar yoksa yer tutucu; varsa Claude Sonnet 5.5 (reddederse sunucu
  *      tarafı yedek model, `fallbacks: "default"`) ya da Gemini, JSON.
  *      Sağlayıcı `aiProvider.ts` ile seçilir (2026-12-24): `AI_PROVIDER`
- *      claude ya da gemini (Gemini yalnız `ORBIT_ORTAM` yerel/demo iken).
+ *      claude ya da gemini (Gemini yalnız `ORBIT_ORTAM` yerel/demo/prova iken).
  *   7. Cevap `checkSimilarQuestions`'tan geçmezse kaydedilmez. Maliyet her
  *      gerçek çağrıda `ai_usage`'a yazılır.
  * Gönderilen ve gelen metin, fotoğraf loga YAZILMAZ; yalnız kod ve sebep.
