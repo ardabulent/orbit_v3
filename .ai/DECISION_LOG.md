@@ -7001,7 +7001,8 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - Seçim sunucu ayarıyla: `AI_PROVIDER` (`claude` varsayılan, `gemini`), `GEMINI_API_KEY`, isteğe bağlı `GEMINI_MODEL` (varsayılan `gemini-3.5-flash-lite`).
 - **Canlı kilidi:** Gemini yalnız `ORBIT_ORTAM` `yerel` ya da `demo` iken çalışır. Ayar yoksa ya da başka bir değerse fonksiyon `503 ai_misconfigured` döner ve dışarıya hiçbir şey göndermez (kilitli taraf). Birim testi ve yerel uçtan uca denemeyle doğrulandı.
 - Gemini çağrıları da `ai_usage`'a model adıyla yazılır, maliyet 0: sayım ve tavan mantığı değişmez.
-- Sağlayıcının kota/yoğunluk cevabı (429; Claude'da 529 da) kullanıcıya `ai_busy` — "Yapay zekâ şu an yoğun" — olarak döner; tekrar zorlanmaz.
+- Sağlayıcının kota/yoğunluk cevabı (429; Gemini'de 503, Claude'da 529 da) kullanıcıya `ai_busy` — "Yapay zekâ şu an yoğun" — olarak döner. Gemini'nin 503'ünde bir kez, 1,5 sn bekleyip yeniden denenir; daha fazla zorlanmaz, 429 hiç yeniden denenmez.
+- **İlk gerçek deneme (2026-12-24, yerel, sahte veri, `gemini-3.5-flash-lite`):** üç fonksiyon da uçtan uca çalıştı: öğrenci analizi ~5 sn, 579 girdi + 210 çıktı token; benzer soru 434 + 469 token; kurum analizi denetimden geçti. Maliyet 0 yazıldı. Google ilk dakikalarda üç kez 503 ("high demand") döndü; yeniden deneme bu yüzden eklendi.
 - Canlı değişmez: Claude ayarı kalır, kurumlarda özellik kapalı (#691).
 
 **Reddedilen:**

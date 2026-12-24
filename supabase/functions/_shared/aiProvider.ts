@@ -61,14 +61,15 @@ export type ProviderChoice =
   | { kind: "gemini"; apiKey: string; model: string }
   | { kind: "blocked"; reason: "gemini_not_allowed" | "unknown_provider" };
 
-/** Sağlayıcıya ulaşılamadı. `busy`: kota/yoğunluk (429), kullanıcıya "yoğun". */
+/** Sağlayıcıya ulaşılamadı. `busy`: kota/yoğunluk (429/503), kullanıcıya "yoğun". */
 export class AiUnavailableError extends Error {
-  constructor(
-    readonly status: number | null,
-    readonly busy: boolean
-  ) {
+  readonly status: number | null;
+  readonly busy: boolean;
+  constructor(status: number | null, busy: boolean) {
     super(busy ? "ai_busy" : "ai_unavailable");
     this.name = "AiUnavailableError";
+    this.status = status;
+    this.busy = busy;
   }
 }
 
@@ -187,39 +188,63 @@ export function parseGeminiResponse(model: string, body: unknown): AiResult {
   return result;
 }
 
-/** Gemini'yi çağırır. Anahtar URL'ye değil başlığa yazılır (loglara düşmesin). */
+/** 503'te tek yeniden deneme öncesi bekleme (ms). */
+export const GEMINI_RETRY_DELAY_MS = 1500;
+
+/**
+ * Gemini'yi çağırır. Anahtar URL'ye değil başlığa yazılır (loglara düşmesin).
+ * Google'ın "şu an yoğun" (503) cevabında bir kez, kısa bekleyip yeniden
+ * dener (2026-12-24 denemesinde sık görüldü); daha fazla zorlamaz. 429
+ * (kota) yeniden denenmez.
+ */
 export async function callGemini(
   choice: { apiKey: string; model: string },
   request: AiRequest,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  wait: (ms: number) => Promise<void> = ms =>
+    new Promise(resolve => setTimeout(resolve, ms))
 ): Promise<AiResult> {
-  let response: Response;
-  try {
-    response = await fetchImpl(
-      `${GEMINI_ENDPOINT}/${encodeURIComponent(choice.model)}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-goog-api-key": choice.apiKey,
-        },
-        body: JSON.stringify(geminiRequestBody(request)),
-        signal: AbortSignal.timeout(request.timeoutMs),
+  const deadline = Date.now() + request.timeoutMs;
+  const body = JSON.stringify(geminiRequestBody(request));
+  for (let attempt = 0; ; attempt++) {
+    let response: Response;
+    try {
+      response = await fetchImpl(
+        `${GEMINI_ENDPOINT}/${encodeURIComponent(choice.model)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-goog-api-key": choice.apiKey,
+          },
+          body,
+          signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
+        }
+      );
+    } catch {
+      throw new AiUnavailableError(null, false);
+    }
+    if (!response.ok) {
+      // Gövde okunmaz: hata metni istemi yansıtabilir, loga gitmesin.
+      await response.body?.cancel();
+      const retry =
+        response.status === 503 &&
+        attempt === 0 &&
+        deadline - Date.now() > GEMINI_RETRY_DELAY_MS * 2;
+      if (retry) {
+        await wait(GEMINI_RETRY_DELAY_MS);
+        continue;
       }
-    );
-  } catch {
-    throw new AiUnavailableError(null, false);
+      // 429: kota; 503: Google'ın "şu an yoğun" cevabı.
+      const busy = response.status === 429 || response.status === 503;
+      throw new AiUnavailableError(response.status, busy);
+    }
+    let parsed: unknown;
+    try {
+      parsed = await response.json();
+    } catch {
+      throw new AiUnavailableError(response.status, false);
+    }
+    return parseGeminiResponse(choice.model, parsed);
   }
-  if (!response.ok) {
-    // Gövde okunmaz: hata metni istemi yansıtabilir, loga gitmesin.
-    await response.body?.cancel();
-    throw new AiUnavailableError(response.status, response.status === 429);
-  }
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    throw new AiUnavailableError(response.status, false);
-  }
-  return parseGeminiResponse(choice.model, body);
 }
