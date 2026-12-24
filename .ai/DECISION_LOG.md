@@ -253,6 +253,7 @@
 - Dosya alanları tek görünümde; yanlış defterinde telefonda "Fotoğraf çek" ve "Galeriden seç"
 - Yapay zekâ analizleri tek sekmede; eski yerlerde sekmeye götüren bağlantı, benzer soru Yanlış Defteri'nde kalır
 - Ölçüm ve hata kaydı oturumsuzken gönderilmez
+- Yapay zekâ iki sağlayıcılı: Claude canlıya, Gemini ücretsiz katmanı yalnız yerel ve demoda
 
 ---
 
@@ -6983,3 +6984,28 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - Sunucu tarafı değişmedi. Anonim yazma sunucuda kapalı kalır; bu tarayıcı kontrolü güvenlik sınırı değildir.
 
 **Reddedilen:** _Nöbetçiye bu iki 401 için izin eklemek._ Testi yeşile boyar ama gerçek kullanıcıdaki boşa isteği ve gürültüyü bırakır.
+
+---
+
+### Karar: Yapay zekâ iki sağlayıcılı: Claude canlıya, Gemini ücretsiz katmanı yalnız yerel ve demoda
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-24
+**Onaylayan:** Arda Bülent (_"başla"_ — yapay zekâyı gerçekten kullanılabilir hâle getirme planı; servis Gemini, yalnız yerel + demo, iki sağlayıcı ayarla seçilir, yeni sınır yok)
+
+**Bağlam:** 6.6'nın kodu (YZ1–YZ3) Claude'a göre yazıldı; anahtar olmadığı için üç özellik yer tutucuyla çalışıyordu. Kurum sahibi denemeye ücretsiz bir servisle başlamak istedi. Google'ın Gemini API ücretsiz katmanının koşulları (2026-03-23 tarihli, 2026-12-24'te okundu) iki şey söylüyor: ücretsiz katmana gönderilen içerik Google'ın ürünlerini ve modellerini geliştirmede kullanılabilir ve insanlar tarafından okunabilir (_"Do not submit sensitive, confidential, or personal information to the Unpaid Services"_); Avrupa Ekonomik Alanı, İsviçre ve Birleşik Krallık'taki kullanıcılara açılan uygulamalarda yalnız ücretli katman kullanılabilir. Adsız da olsa gerçek öğrenci verisi bu katmana gidemez.
+
+**Karar:**
+
+- Üç `ai-*` fonksiyonu modeli `_shared/aiProvider.ts` üzerinden çağırır: aynı istek (talimat, veri, JSON şeması, isteğe bağlı fotoğraf) Claude'a ya da Gemini'ye gider. Claude çağrısı resmî kütüphaneyle `_shared/aiModel.ts`'te; Gemini düz `fetch` ile REST'ten (yeni paket yok, taşınabilirlik kuralı).
+- Seçim sunucu ayarıyla: `AI_PROVIDER` (`claude` varsayılan, `gemini`), `GEMINI_API_KEY`, isteğe bağlı `GEMINI_MODEL` (varsayılan `gemini-3.5-flash-lite`).
+- **Canlı kilidi:** Gemini yalnız `ORBIT_ORTAM` `yerel` ya da `demo` iken çalışır. Ayar yoksa ya da başka bir değerse fonksiyon `503 ai_misconfigured` döner ve dışarıya hiçbir şey göndermez (kilitli taraf). Birim testi ve yerel uçtan uca denemeyle doğrulandı.
+- Gemini çağrıları da `ai_usage`'a model adıyla yazılır, maliyet 0: sayım ve tavan mantığı değişmez.
+- Sağlayıcının kota/yoğunluk cevabı (429; Claude'da 529 da) kullanıcıya `ai_busy` — "Yapay zekâ şu an yoğun" — olarak döner; tekrar zorlanmaz.
+- Canlı değişmez: Claude ayarı kalır, kurumlarda özellik kapalı (#691).
+
+**Reddedilen:**
+
+- _Claude'u tamamen Gemini'yle değiştirmek._ Ücretsiz katman gerçek veriye kapalı; canlıya ücretli bir sağlayıcı zaten gerekecek.
+- _Gemini'yi canlıda da açmak._ Ücretsiz katman koşulları kişisel veriyi yasaklıyor; KVKK yurt dışı aktarım açısından da riskli.
+- _Gemini'nin resmî kütüphanesini eklemek._ Tek bir REST çağrısı için yeni bağımlılık gereksiz.

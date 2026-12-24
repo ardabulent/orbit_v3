@@ -1,4 +1,10 @@
-import { Anthropic, createClient, z } from "../_shared/deps.ts";
+import { createClient, z } from "../_shared/deps.ts";
+import {
+  AiUnavailableError,
+  chooseProvider,
+  type ProviderChoice,
+} from "../_shared/aiProvider.ts";
+import { callModel } from "../_shared/aiModel.ts";
 import {
   isAllowedOrigin,
   jsonResponse,
@@ -37,7 +43,9 @@ import {
  *   3. Önbellek: son analiz 7 günden yeniyse yenisi yazılmaz; "yenile" ancak
  *      24 saat sonra.
  *   4. Kurumun bu ayki bütçesi bitmişse Claude çağrılmaz.
- *   5. `ANTHROPIC_API_KEY` yoksa yer tutucu; varsa Claude Haiku 5.5, JSON.
+ *   5. Anahtar yoksa yer tutucu; varsa Claude Haiku 5.5 ya da Gemini, JSON.
+ *      Sağlayıcı `aiProvider.ts` ile seçilir (2026-12-24): `AI_PROVIDER`
+ *      claude ya da gemini (Gemini yalnız `ORBIT_ORTAM` yerel/demo iken).
  *   6. Cevap `checkInstitutionInsight`'tan geçmezse kaydedilmez.
  * Gönderilen ve gelen metin loga YAZILMAZ; yalnız kod ve sebep.
  */
@@ -58,50 +66,38 @@ type Generated = {
   insight: unknown;
   inputTokens: number;
   outputTokens: number;
+  free: boolean;
 };
 
 async function generate(
-  apiKey: string | undefined,
+  choice: Exclude<ProviderChoice, { kind: "blocked" }>,
   payload: InstitutionPayload
 ): Promise<Generated> {
-  if (!apiKey) {
+  if (choice.kind === "placeholder") {
     return {
       model: PLACEHOLDER_MODEL,
       insight: placeholderInstitutionInsight(payload),
       inputTokens: 0,
       outputTokens: 0,
+      free: true,
     };
   }
-  const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 45_000 });
-  const response = await client.messages.create({
-    model: MODEL,
-    max_tokens: 4000,
+  const result = await callModel(choice, {
     system: INSTITUTION_SYSTEM_PROMPT,
-    messages: [{ role: "user", content: institutionUserMessage(payload) }],
-    output_config: {
-      effort: "low",
-      format: { type: "json_schema", schema: INSTITUTION_JSON_SCHEMA },
-    },
+    user: institutionUserMessage(payload),
+    schema: INSTITUTION_JSON_SCHEMA,
+    maxOutputTokens: 4000,
+    effort: "low",
+    timeoutMs: 45_000,
+    claudeModel: MODEL,
   });
-  const usage = {
-    inputTokens: response.usage.input_tokens,
-    outputTokens: response.usage.output_tokens,
+  return {
+    model: result.model,
+    insight: result.json,
+    inputTokens: result.inputTokens,
+    outputTokens: result.outputTokens,
+    free: result.free,
   };
-  if (response.stop_reason !== "end_turn") {
-    // `refusal` ya da `max_tokens`: metin yok sayılır, maliyet yazılır.
-    return { model: MODEL, insight: null, ...usage };
-  }
-  let insight: unknown = null;
-  for (const block of response.content) {
-    if (block.type === "text") {
-      try {
-        insight = JSON.parse(block.text);
-      } catch {
-        insight = null;
-      }
-    }
-  }
-  return { model: MODEL, insight, ...usage };
 }
 
 Deno.serve(async request => {
@@ -260,13 +256,20 @@ Deno.serve(async request => {
   }
 
   // 5. Üretim
+  const choice = chooseProvider(name => Deno.env.get(name));
+  if (choice.kind === "blocked") {
+    console.error(`${TAG} provider blocked`, choice.reason);
+    return finish(503, { error: "ai_misconfigured" });
+  }
   let generated: Generated;
   try {
-    generated = await generate(Deno.env.get("ANTHROPIC_API_KEY"), payload);
+    generated = await generate(choice, payload);
   } catch (error) {
-    const status = error instanceof Anthropic.APIError ? error.status : null;
-    console.error(`${TAG} model call failed`, status ?? "network");
-    return finish(502, { error: "ai_unavailable" });
+    const known = error instanceof AiUnavailableError ? error : null;
+    console.error(`${TAG} model call failed`, known?.status ?? "network");
+    return known?.busy
+      ? finish(429, { error: "ai_busy" })
+      : finish(502, { error: "ai_unavailable" });
   }
 
   if (generated.model !== PLACEHOLDER_MODEL) {
@@ -276,11 +279,13 @@ Deno.serve(async request => {
       model: generated.model,
       input_tokens: generated.inputTokens,
       output_tokens: generated.outputTokens,
-      cost_micro_usd: costMicroUsd(
-        generated.model,
-        generated.inputTokens,
-        generated.outputTokens
-      ),
+      cost_micro_usd: generated.free
+        ? 0
+        : costMicroUsd(
+            generated.model,
+            generated.inputTokens,
+            generated.outputTokens
+          ),
     });
     if (usageError) {
       // Harcama yazılamadıysa analiz de kaydedilmez: tavan sayılamayan

@@ -1,4 +1,10 @@
-import { Anthropic, createClient, z } from "../_shared/deps.ts";
+import { createClient, z } from "../_shared/deps.ts";
+import {
+  AiUnavailableError,
+  chooseProvider,
+  type ProviderChoice,
+} from "../_shared/aiProvider.ts";
+import { callModel } from "../_shared/aiModel.ts";
 import {
   isAllowedOrigin,
   jsonResponse,
@@ -36,8 +42,10 @@ import {
  *   3. Günlük sınır (İstanbul günü, öğrenci başına 5 üretim).
  *   4. Fotoğraf yalnız `includePhoto` ise, gizli depodan sunucu okur.
  *   5. Kurumun bu ayki bütçesi bitmişse Claude çağrılmaz.
- *   6. `ANTHROPIC_API_KEY` yoksa yer tutucu; varsa Claude Sonnet 5.5, JSON;
- *      reddederse sunucu tarafı yedek model (`fallbacks: "default"`).
+ *   6. Anahtar yoksa yer tutucu; varsa Claude Sonnet 5.5 (reddederse sunucu
+ *      tarafı yedek model, `fallbacks: "default"`) ya da Gemini, JSON.
+ *      Sağlayıcı `aiProvider.ts` ile seçilir (2026-12-24): `AI_PROVIDER`
+ *      claude ya da gemini (Gemini yalnız `ORBIT_ORTAM` yerel/demo iken).
  *   7. Cevap `checkSimilarQuestions`'tan geçmezse kaydedilmez. Maliyet her
  *      gerçek çağrıda `ai_usage`'a yazılır.
  * Gönderilen ve gelen metin, fotoğraf loga YAZILMAZ; yalnız kod ve sebep.
@@ -64,7 +72,42 @@ type Generated = {
   questions: unknown;
   inputTokens: number;
   outputTokens: number;
+  free: boolean;
 };
+
+async function generate(
+  choice: Exclude<ProviderChoice, { kind: "blocked" }>,
+  payload: SimilarPayload,
+  photo: Photo | null
+): Promise<Generated> {
+  if (choice.kind === "placeholder") {
+    return {
+      model: PLACEHOLDER_MODEL,
+      questions: placeholderSimilarQuestions(payload),
+      inputTokens: 0,
+      outputTokens: 0,
+      free: true,
+    };
+  }
+  const result = await callModel(choice, {
+    system: SIMILAR_SYSTEM_PROMPT,
+    user: similarUserMessage(payload),
+    schema: SIMILAR_JSON_SCHEMA,
+    photo,
+    maxOutputTokens: 8000,
+    effort: "medium",
+    timeoutMs: 90_000,
+    claudeModel: MODEL,
+    claudeFallback: true,
+  });
+  return {
+    model: result.model,
+    questions: result.json,
+    inputTokens: result.inputTokens,
+    outputTokens: result.outputTokens,
+    free: result.free,
+  };
+}
 
 function base64(bytes: Uint8Array): string {
   let text = "";
@@ -78,76 +121,6 @@ function base64(bytes: Uint8Array): string {
 function photoType(type: string): Photo["mediaType"] {
   if (type === "image/png" || type === "image/webp") return type;
   return "image/jpeg";
-}
-
-async function generate(
-  apiKey: string | undefined,
-  payload: SimilarPayload,
-  photo: Photo | null
-): Promise<Generated> {
-  if (!apiKey) {
-    return {
-      model: PLACEHOLDER_MODEL,
-      questions: placeholderSimilarQuestions(payload),
-      inputTokens: 0,
-      outputTokens: 0,
-    };
-  }
-  const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 90_000 });
-  const response = await client.beta.messages.create({
-    model: MODEL,
-    max_tokens: 8000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    system: SIMILAR_SYSTEM_PROMPT,
-    messages: [
-      {
-        role: "user",
-        content: [
-          ...(photo
-            ? [
-                {
-                  type: "image" as const,
-                  source: {
-                    type: "base64" as const,
-                    media_type: photo.mediaType,
-                    data: photo.data,
-                  },
-                },
-              ]
-            : []),
-          { type: "text" as const, text: similarUserMessage(payload) },
-        ],
-      },
-    ],
-    output_config: {
-      effort: "medium",
-      format: { type: "json_schema", schema: SIMILAR_JSON_SCHEMA },
-    },
-  });
-  // Yedek model devreye girdiyse cevabı o yazmıştır; fiyat ona göre.
-  const served = response.model || MODEL;
-  const usage = {
-    inputTokens: response.usage.input_tokens,
-    outputTokens: response.usage.output_tokens,
-  };
-  if (response.stop_reason !== "end_turn") {
-    // `refusal` ya da `max_tokens`: metin yok sayılır, maliyet yazılır.
-    return { model: served, questions: null, ...usage };
-  }
-  // Son `fallback` bloğundan sonraki metin geçerli cevaptır.
-  let text = "";
-  for (const block of response.content) {
-    if (block.type === "fallback") text = "";
-    else if (block.type === "text") text += block.text;
-  }
-  let questions: unknown = null;
-  try {
-    questions = JSON.parse(text);
-  } catch {
-    questions = null;
-  }
-  return { model: served, questions, ...usage };
 }
 
 Deno.serve(async request => {
@@ -314,17 +287,20 @@ Deno.serve(async request => {
   }
 
   // 6. Üretim
+  const choice = chooseProvider(name => Deno.env.get(name));
+  if (choice.kind === "blocked") {
+    console.error(`${TAG} provider blocked`, choice.reason);
+    return finish(503, { error: "ai_misconfigured" });
+  }
   let generated: Generated;
   try {
-    generated = await generate(
-      Deno.env.get("ANTHROPIC_API_KEY"),
-      payload,
-      photo
-    );
+    generated = await generate(choice, payload, photo);
   } catch (error) {
-    const status = error instanceof Anthropic.APIError ? error.status : null;
-    console.error(`${TAG} model call failed`, status ?? "network");
-    return finish(502, { error: "ai_unavailable" });
+    const known = error instanceof AiUnavailableError ? error : null;
+    console.error(`${TAG} model call failed`, known?.status ?? "network");
+    return known?.busy
+      ? finish(429, { error: "ai_busy" })
+      : finish(502, { error: "ai_unavailable" });
   }
 
   if (generated.model !== PLACEHOLDER_MODEL) {
@@ -334,11 +310,13 @@ Deno.serve(async request => {
       model: generated.model.slice(0, 80),
       input_tokens: generated.inputTokens,
       output_tokens: generated.outputTokens,
-      cost_micro_usd: costMicroUsd(
-        generated.model,
-        generated.inputTokens,
-        generated.outputTokens
-      ),
+      cost_micro_usd: generated.free
+        ? 0
+        : costMicroUsd(
+            generated.model,
+            generated.inputTokens,
+            generated.outputTokens
+          ),
     });
     if (usageError) {
       // Harcama yazılamadıysa sorular da kaydedilmez: tavan sayılamayan
