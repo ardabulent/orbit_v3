@@ -11,6 +11,7 @@ import {
   requestSimilarQuestions,
   SIMILAR_DAILY_LIMIT,
   type SimilarQuestion,
+  SIMILAR_STEP_LABEL,
 } from "@/education/aiSimilarQuestionsService";
 import { educationKeys } from "@/education/queries/educationKeys";
 import { AI_UNAVAILABLE_TEXT, aiPreviewVisible } from "./aiUnavailable";
@@ -58,7 +59,7 @@ function SimilarPreview() {
         className="inline-flex h-8 items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 text-[11px] font-bold text-violet-700 hover:bg-violet-100"
       >
         <Sparkles className="h-3.5 w-3.5" aria-hidden />
-        Benzer soru üret (en çok 3)
+        Benzer soru üret (3 basamak)
       </button>
       {asked ? (
         <p
@@ -182,7 +183,7 @@ function SimilarPanel({
       ) : (
         <p className="text-[12px] text-slate-600">
           {canGenerate
-            ? "Bu soruya benzer en çok 3 yeni soru hazırlanabilir."
+            ? "Bu soruya benzer 3 yeni soru hazırlanabilir: aynı kalıp, farklı bağlam, bir adım zor."
             : "Bu kayıt için henüz benzer soru hazırlanmadı."}
         </p>
       )}
@@ -273,6 +274,11 @@ function SimilarQuestionItem({
   return (
     <li className="rounded-lg border border-slate-200 bg-white p-3">
       <p className="whitespace-pre-line text-[12px] font-semibold leading-5 text-slate-800">
+        {question.basamak ? (
+          <span className="mr-1.5 inline-block rounded bg-violet-50 px-1.5 py-0.5 align-middle text-[10px] font-bold text-violet-700">
+            {SIMILAR_STEP_LABEL[question.basamak]}
+          </span>
+        ) : null}
         {index + 1}. {question.soru}
       </p>
       <ul className="mt-2 space-y-1 text-[12px] text-slate-700">
