@@ -18,12 +18,18 @@
 -- 12     Başka kurumun yöneticisi havuzu görmez.
 -- 13     Havuza istemci yazamaz.
 -- 14     Görüldü kaydına istemci yazamaz.
--- 15     Harcama kaydı çapraz çözümü tanır.
+-- 15     Harcama kaydı konu bulma, çapraz çözüm ve düzeltmeyi tanır.
+-- 16     Optikten gelen, konusu boş kayıtta konu sınavın soru–konu
+--        eşlemesinden bulunur.
+-- 17     Konu adaylarında yalın konu adı da var (deftere yazılan).
+-- 18     Bulunan konu, kayıtta konu boşsa yazılır; doluysa dokunulmaz.
+-- 19     Konu yazma fonksiyonunu girişli kullanıcı çağıramaz.
+-- 20     Aynı metinli soru kurumun havuzuna ikinci kez girmez.
 
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(20);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at, updated_at)
 select ('0f310000-0000-0000-0000-0000000f31' || lpad(n::text, 2, '0'))::uuid,
@@ -73,7 +79,7 @@ create function pg_temp.soru(kurum uuid, basamak text, dogrulama text, durum tex
 returns uuid language sql as $$
   insert into public.question_pool_items (organization_id, topic_code, step, content, model, verify_status, status)
   values (kurum, 'TYT.MAT.08.02', basamak,
-          jsonb_build_object('basamak', basamak, 'soru', 'S ' || basamak, 'secenekler', '["1","2","3","4","5"]'::jsonb,
+          jsonb_build_object('basamak', basamak, 'soru', 'S ' || basamak || ' ' || dogrulama || ' ' || durum, 'secenekler', '["1","2","3","4","5"]'::jsonb,
                              'dogru', 'A', 'cozum', '= 1'),
           'test', dogrulama, durum)
   returning id;
@@ -225,8 +231,70 @@ select throws_ok(
 select pg_temp.kok();
 select lives_ok(
   $$ insert into public.ai_usage (organization_id, feature, model, input_tokens, output_tokens, cost_micro_usd)
-     values ('0f320000-0000-0000-0000-0000000f3201', 'question_verify', 'test', 1, 1, 0) $$,
-  'harcama kaydı çapraz çözümü tanır'
+     values ('0f320000-0000-0000-0000-0000000f3201', 'question_topic', 'test', 1, 1, 0),
+            ('0f320000-0000-0000-0000-0000000f3201', 'question_verify', 'test', 1, 1, 0),
+            ('0f320000-0000-0000-0000-0000000f3201', 'question_repair', 'test', 1, 1, 0) $$,
+  'harcama kaydı konu bulma, çapraz çözüm ve düzeltmeyi tanır'
+);
+
+-- 16–17: optik kayıt (deneme 3. soru, konusu boş) ve sınavın konu eşlemesi
+insert into public.classes (id, organization_id, branch_id, name)
+values ('0f360000-0000-0000-0000-0000000f3601', '0f320000-0000-0000-0000-0000000f3201', '0f330000-0000-0000-0000-0000000f3301', '12-H');
+insert into public.exams (id, organization_id, class_id, name, exam_date, net_penalty)
+values ('0f3a0000-0000-0000-0000-0000000f3a01', '0f320000-0000-0000-0000-0000000f3201',
+        '0f360000-0000-0000-0000-0000000f3601', 'Havuz Deneme', public.orbit_today(), 0);
+insert into public.exam_sections (id, organization_id, exam_id, name, question_count, subject_id)
+values ('0f3b0000-0000-0000-0000-0000000f3b01', '0f320000-0000-0000-0000-0000000f3201',
+        '0f3a0000-0000-0000-0000-0000000f3a01', 'Matematik', 10, '0f350000-0000-0000-0000-0000000f3501');
+insert into public.exam_topic_maps (organization_id, exam_id, section_id, ranges)
+values ('0f320000-0000-0000-0000-0000000f3201', '0f3a0000-0000-0000-0000-0000000f3a01', '0f3b0000-0000-0000-0000-0000000f3b01',
+        '[{"first": 1, "last": 2, "topic": "Sayılar"}, {"first": 3, "last": 5, "topic": "Üslü denklemler"}]');
+insert into public.mistake_entries (id, organization_id, student_id, subject_id, topic, note, exam_id, section_id, question_number)
+values ('0f390000-0000-0000-0000-0000000f3903', '0f320000-0000-0000-0000-0000000f3201', '0f370000-0000-0000-0000-0000000f3701',
+        '0f350000-0000-0000-0000-0000000f3501', '', '', '0f3a0000-0000-0000-0000-0000000f3a01', '0f3b0000-0000-0000-0000-0000000f3b01', 3);
+-- Konusu boş, optikten gelmeyen kayıt: adaylar listesi döner.
+insert into public.mistake_entries (id, organization_id, student_id, subject_id, topic, note)
+values ('0f390000-0000-0000-0000-0000000f3904', '0f320000-0000-0000-0000-0000000f3201', '0f370000-0000-0000-0000-0000000f3701',
+        '0f350000-0000-0000-0000-0000000f3501', '', 'Fotoğraftaki soru');
+
+select pg_temp.olarak('0f310000-0000-0000-0000-0000000f3101');
+select is(
+  (select array[kaynak ->> 'konu', kaynak ->> 'konu_anahtari']
+   from (select public.ai_similar_question_source('0f390000-0000-0000-0000-0000000f3903') as kaynak) as k),
+  array['Üslü denklemler', 'TYT.MAT.08.02'],
+  'optik kayıtta konu sınavın soru–konu eşlemesinden bulunur'
+);
+select ok(
+  (public.ai_similar_question_source('0f390000-0000-0000-0000-0000000f3904') -> 'adaylar')
+    @> '[{"a": "TYT.MAT.08.02", "t": "Üslü denklemler"}]',
+  'konu adaylarında yalın konu adı da var'
+);
+
+-- 18–19
+select pg_temp.kok();
+create temp table doldurma as
+select public.internal_fill_mistake_topic('0f390000-0000-0000-0000-0000000f3904', 'Üslü denklemler') as bos,
+       public.internal_fill_mistake_topic('0f390000-0000-0000-0000-0000000f3901', 'Başka konu') as dolu;
+select is(
+  (select array[bos, dolu] from doldurma)
+  || array[(select topic = 'Üslü denklemler' from public.mistake_entries where id = '0f390000-0000-0000-0000-0000000f3904')]
+  || array[(select topic = '  üslü DENKLEMLER ' from public.mistake_entries where id = '0f390000-0000-0000-0000-0000000f3901')],
+  array[true, false, true, true],
+  'bulunan konu boş kayda yazılır, öğrencinin yazdığına dokunulmaz'
+);
+select pg_temp.olarak('0f310000-0000-0000-0000-0000000f3101');
+select throws_ok(
+  $$ select public.internal_fill_mistake_topic('0f390000-0000-0000-0000-0000000f3902', 'x') $$,
+  '42501', null,
+  'konu yazma fonksiyonunu girişli kullanıcı çağıramaz'
+);
+
+-- 20
+select pg_temp.kok();
+select throws_ok(
+  $$ select pg_temp.soru('0f320000-0000-0000-0000-0000000f3201', 'ikiz', 'passed') $$,
+  '23505', null,
+  'aynı metinli soru havuza ikinci kez girmez'
 );
 
 select * from finish();

@@ -26,11 +26,6 @@ export type SimilarQuestion = {
   cozum: string;
   /** Kurum içi havuzdaki satır (2026-12-24); favori ve hata bildirimi buna bağlanır. */
   havuzId?: string;
-  /**
-   * Çapraz çözüm: yapay zekâ soruyu cevabı görmeden ayrıca çözdü mü ve aynı
-   * harfi buldu mu? false ise ekranda uyarı gösterilir; eski kayıtlarda yok.
-   */
-  dogrulandi?: boolean | null;
 };
 
 export type SimilarQuestionSet = {
@@ -72,9 +67,6 @@ export function readSimilarQuestions(row: unknown): SimilarQuestionSet | null {
             dogru: q.dogru,
             cozum: q.cozum,
             ...(typeof q.havuz_id === "string" ? { havuzId: q.havuz_id } : {}),
-            ...(typeof q.dogrulandi === "boolean" || q.dogrulandi === null
-              ? { dogrulandi: q.dogrulandi as boolean | null }
-              : {}),
           },
         ]
       : [];

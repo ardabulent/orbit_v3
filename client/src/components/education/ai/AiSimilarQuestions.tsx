@@ -148,6 +148,10 @@ function SimilarPanel({
     onSuccess: () => {
       setConfirming(false);
       setSendPhoto(false);
+      // Yapay zekâ konuyu sorudan bulduysa kaydın "Konu" alanı da dolar.
+      void queryClient.invalidateQueries({
+        queryKey: ["education", "mistakeEntries"],
+      });
       return queryClient.invalidateQueries({
         queryKey: educationKeys.similarQuestions(entryId),
       });
@@ -180,8 +184,8 @@ function SimilarPanel({
           {data.fromPool ? (
             <p className="text-[10px] leading-4 text-slate-500">
               Bu sorular kurumundaki soru havuzundan geldi: aynı konuda başka
-              bir öğrenci için yazılmış ve ikinci kontrolden geçmiş sorular.
-              Günlük üretim hakkından düşmedi.
+              bir öğrenci için yazılmış ve doğrulanmış sorular. Günlük üretim
+              hakkından düşmedi.
             </p>
           ) : null}
           {data.placeholder ? (
@@ -229,8 +233,9 @@ function SimilarPanel({
                 onChange={event => setSendPhoto(event.target.checked)}
               />
               <span>
-                Fotoğrafı da gönder. Fotoğrafta adın, numaran, okulunun adı ya
-                da yüzün olmadığını kontrol ettim.
+                Fotoğrafı da gönder (sorunun konusu da fotoğraftan bulunur).
+                Fotoğrafta adın, numaran, okulunun adı ya da yüzün olmadığını
+                kontrol ettim.
               </span>
             </label>
           ) : (
@@ -293,15 +298,6 @@ function SimilarQuestionItem({
         ) : null}
         {index + 1}. {question.soru}
       </p>
-      {question.dogrulandi === false ? (
-        <p
-          role="note"
-          className="mt-1.5 rounded bg-amber-50 px-2 py-1 text-[10px] font-semibold leading-4 text-amber-800"
-        >
-          İkinci kontrolde yapay zekâ bu soruya farklı bir cevap buldu; soru ya
-          da cevap hatalı olabilir. Öğretmenine sor.
-        </p>
-      ) : null}
       <ul className="mt-2 space-y-1 text-[12px] text-slate-700">
         {question.secenekler.map((option, i) => {
           const letter = OPTION_LETTERS[i];

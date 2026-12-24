@@ -93,6 +93,27 @@ export type SimilarModelOutput = {
   konu: string;
 };
 
+/** Modele "tekrarlama" diye gönderilen önceki soru sayısı ve uzunluğu. */
+export const PREVIOUS_LIMIT = { count: 9, chars: 300 } as const;
+
+/** Bu kayıt için daha önce verilen soruların metinleri (en yeni önce). */
+export function previousQuestions(rows: unknown): string[] {
+  if (!Array.isArray(rows)) return [];
+  const texts: string[] = [];
+  for (const row of rows) {
+    const list = ((row ?? {}) as { content?: { sorular?: unknown } }).content
+      ?.sorular;
+    if (!Array.isArray(list)) continue;
+    for (const item of list) {
+      const soru = ((item ?? {}) as Record<string, unknown>).soru;
+      if (typeof soru === "string" && !texts.includes(soru)) {
+        texts.push(soru.slice(0, PREVIOUS_LIMIT.chars));
+      }
+    }
+  }
+  return texts.slice(0, PREVIOUS_LIMIT.count);
+}
+
 export const SIMILAR_LIMITS = {
   questions: 3,
   options: 5,
@@ -165,86 +186,96 @@ export function solutionReaches(solution: string, option: string): boolean {
 export type SimilarCheck =
   { ok: true; questions: SimilarQuestions } | { ok: false; reason: string };
 
-/**
- * Modelin cevabı öğrenciye gösterilebilir mi? Biçim (tam 3 soru, basamak
- * sırası ikiz → bağlam → zor; her birinde A–E beş dolu ve birbirinden farklı
- * seçenek, tek doğru harf), `sonuc` doğru seçeneğin metniyle aynı mı (model
- * hesapladığı cevabı yanlış harfe koyduysa yakalanır), uzunluk, yasak sözcük
- * ve güvenlik izi (telefon, e-posta, bağlantı, talimat sızıntısı). Sayılar
- * serbesttir: benzer soru yeni sayı içerir.
- */
-export function checkSimilarQuestions(raw: unknown): SimilarCheck {
-  const value = (raw ?? {}) as Record<string, unknown>;
-  if (!Array.isArray(value.sorular)) return { ok: false, reason: "shape" };
-  const L = SIMILAR_LIMITS;
-  if (value.sorular.length !== L.questions) {
-    return { ok: false, reason: "count" };
-  }
+export type QuestionCheck =
+  { ok: true; question: SimilarQuestion } | { ok: false; reason: string };
 
-  const sorular: SimilarQuestion[] = [];
-  for (const item of value.sorular) {
-    const row = (item ?? {}) as Record<string, unknown>;
-    const soru = typeof row.soru === "string" ? row.soru.trim() : "";
-    const cozum = typeof row.cozum === "string" ? row.cozum.trim() : "";
-    const dogru = letter(row.dogru);
-    const sonuc = typeof row.sonuc === "string" ? row.sonuc.trim() : "";
-    const basamak = SIMILAR_STEPS[sorular.length];
-    const secenekler = Array.isArray(row.secenekler)
-      ? row.secenekler.map(option =>
-          typeof option === "string" ? option.trim() : ""
-        )
-      : null;
-    if (!soru || !cozum || !dogru || !secenekler || !sonuc) {
-      return { ok: false, reason: "shape" };
-    }
-    if (row.basamak !== basamak) return { ok: false, reason: "step_order" };
-    if (
-      secenekler.length !== L.options ||
-      secenekler.some(option => option === "") ||
-      new Set(secenekler.map(option => option.toLocaleLowerCase("tr-TR")))
-        .size !== L.options
-    ) {
-      return { ok: false, reason: "options" };
-    }
-    if (
-      soru.length > L.questionChars ||
-      cozum.length > L.solutionChars ||
-      secenekler.some(option => option.length > L.optionChars)
-    ) {
-      return { ok: false, reason: "too_long" };
-    }
-    const chosen = secenekler["ABCDE".indexOf(dogru)];
-    if (sameAnswer(chosen, sonuc) === false) {
-      return { ok: false, reason: "answer_mismatch" };
-    }
-    if (/\.\.\.|…/.test(cozum)) {
-      return { ok: false, reason: "solution_incomplete" };
-    }
-    if (!solutionReaches(cozum, chosen)) {
-      return { ok: false, reason: "solution_mismatch" };
-    }
-    sorular.push({
+/**
+ * Tek soru gösterilebilir mi? A–E beş dolu ve birbirinden farklı seçenek,
+ * tek doğru harf, `sonuc` doğru seçeneğin metniyle aynı (model hesapladığı
+ * cevabı yanlış harfe koyduysa yakalanır), çözüm tam ve doğru seçeneğe
+ * varıyor, uzunluk, yasak sözcük ve güvenlik izi (telefon, e-posta, bağlantı,
+ * talimat sızıntısı). Sayılar serbesttir: benzer soru yeni sayı içerir.
+ * Düzeltme ve tek basamak üretimi de aynı denetimden geçer (2026-12-24).
+ */
+export function checkQuestion(
+  item: unknown,
+  basamak: SimilarStep
+): QuestionCheck {
+  const L = SIMILAR_LIMITS;
+  const row = (item ?? {}) as Record<string, unknown>;
+  const soru = typeof row.soru === "string" ? row.soru.trim() : "";
+  const cozum = typeof row.cozum === "string" ? row.cozum.trim() : "";
+  const dogru = letter(row.dogru);
+  const sonuc = typeof row.sonuc === "string" ? row.sonuc.trim() : "";
+  const secenekler = Array.isArray(row.secenekler)
+    ? row.secenekler.map(option =>
+        typeof option === "string" ? option.trim() : ""
+      )
+    : null;
+  if (!soru || !cozum || !dogru || !secenekler || !sonuc) {
+    return { ok: false, reason: "shape" };
+  }
+  if (row.basamak !== basamak) return { ok: false, reason: "step_order" };
+  if (
+    secenekler.length !== L.options ||
+    secenekler.some(option => option === "") ||
+    new Set(secenekler.map(option => option.toLocaleLowerCase("tr-TR")))
+      .size !== L.options
+  ) {
+    return { ok: false, reason: "options" };
+  }
+  if (
+    soru.length > L.questionChars ||
+    cozum.length > L.solutionChars ||
+    secenekler.some(option => option.length > L.optionChars)
+  ) {
+    return { ok: false, reason: "too_long" };
+  }
+  const chosen = secenekler["ABCDE".indexOf(dogru)];
+  if (sameAnswer(chosen, sonuc) === false) {
+    return { ok: false, reason: "answer_mismatch" };
+  }
+  if (/\.\.\.|…/.test(cozum)) {
+    return { ok: false, reason: "solution_incomplete" };
+  }
+  if (!solutionReaches(cozum, chosen)) {
+    return { ok: false, reason: "solution_mismatch" };
+  }
+  const texts = [soru, cozum, ...secenekler];
+  const allText = texts.join("\n").toLocaleLowerCase("tr-TR");
+  if (FORBIDDEN_WORDS.some(word => allText.includes(word))) {
+    return { ok: false, reason: "forbidden_word" };
+  }
+  const unsafe = unsafeOutputReason(texts);
+  if (unsafe) return { ok: false, reason: `unsafe_${unsafe}` };
+  return {
+    ok: true,
+    question: {
       basamak,
       soru,
       secenekler,
       dogru: dogru as SimilarQuestion["dogru"],
       cozum,
-    });
+    },
+  };
+}
+
+/**
+ * Modelin cevabı öğrenciye gösterilebilir mi? Tam 3 soru, basamak sırası
+ * ikiz → bağlam → zor; her soru `checkQuestion`'dan geçmeli.
+ */
+export function checkSimilarQuestions(raw: unknown): SimilarCheck {
+  const value = (raw ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(value.sorular)) return { ok: false, reason: "shape" };
+  if (value.sorular.length !== SIMILAR_LIMITS.questions) {
+    return { ok: false, reason: "count" };
   }
-
-  const allText = sorular
-    .flatMap(row => [row.soru, row.cozum, ...row.secenekler])
-    .join("\n")
-    .toLocaleLowerCase("tr-TR");
-  if (FORBIDDEN_WORDS.some(word => allText.includes(word))) {
-    return { ok: false, reason: "forbidden_word" };
+  const sorular: SimilarQuestion[] = [];
+  for (const [index, item] of value.sorular.entries()) {
+    const check = checkQuestion(item, SIMILAR_STEPS[index]);
+    if (!check.ok) return check;
+    sorular.push(check.question);
   }
-
-  const unsafe = unsafeOutputReason(
-    sorular.flatMap(row => [row.soru, row.cozum, ...row.secenekler])
-  );
-  if (unsafe) return { ok: false, reason: `unsafe_${unsafe}` };
-
   return { ok: true, questions: { sorular } };
 }
 
@@ -257,15 +288,12 @@ export function checkSimilarQuestions(raw: unknown): SimilarCheck {
  * Analizlerdeki "yalnız verilen sayılar" kuralı burada YOKTUR: benzer soru
  * yeni sayılarla kurulur.
  */
-export const SIMILAR_SYSTEM_PROMPT = `Rolün: Türkiye'de YKS (TYT/AYT) ve LGS'ye hazırlanan öğrencilere ders veren deneyimli bir dershane öğretmenisin. Bir öğrencinin yanlış soru defterindeki bir soruya bakıp, aynı eksiği kapatacak YENİ çoktan seçmeli sorular yazıyorsun. Soruları öğrenci çözecek; öğretmeni ve velisi de görebilir.
+const SIMILAR_ROLE = `Rolün: Türkiye'de YKS (TYT/AYT) ve LGS'ye hazırlanan öğrencilere ders veren deneyimli bir dershane öğretmenisin. Bir öğrencinin yanlış soru defterindeki bir soruya bakıp, aynı eksiği kapatacak YENİ çoktan seçmeli sorular yazıyorsun. Soruları öğrenci çözecek; öğretmeni ve velisi de görebilir.`;
 
-Görev: Tam 3 soru yaz, şu sırayla ve "basamak" alanını buna göre doldurarak:
-1. "ikiz" — Asıl sorunun kalıbını koru (aynı soru tipi, aynı adım sayısı, aynı kavram), yalnız sayıları, adları ve küçük ayrıntıları değiştir. Öğrenci "bu, yanlış yaptığım sorunun aynısı" diye tanımalı ama cevabı ezberden bulamamalı.
-2. "baglam" — Aynı beceriyi ve yöntemi farklı bir durum, hikâye ya da soru kökü ile sor. Yöntem aynı, görünüş farklı olsun.
-3. "zor" — Aynı alt konuda bir adım zor: bir ek işlem, bir ek koşul ya da iki kavramın birleşimi. Sınav düzeyini aşma.
-
-Sayılar ve hesap (sayısal sorularda):
+/** Soru yazmanın ortak kuralları: üç soruluk üretim, tek basamak ve düzeltme. */
+const SIMILAR_RULES = `Sayılar ve hesap (sayısal sorularda):
 - Asıl sorudaki sayıları kullanma; aynı mantıkla yeni sayılar seç.
+- Veride "onceki" listesi varsa (bu öğrenciye bu soru için daha önce verilen sorular), onlarla aynı ya da çok benzer soru yazma: farklı sayılar, farklı taban ve farklı kurgu seç.
 - Soru kendi içinde tutarlı olsun: kullandığın her değişken ve bilgi soruda tanımlı olsun, soru tek bir cevaba götürsün. "zor" basamakta da çözülebilirlikten ödün verme.
 - Çözümde adım atlama; "...", "benzer şekilde", "taban dönüşümü ile" gibi kısaltmalarla geçme. Her adım bir öncekinden açıkça çıksın.
 - Önce cevabı belirle, sonra sayıları ona göre kur: ara adımlar ve sonuç tam sayı çıksın. Konunun gereği değilse kesirli, ondalıklı ya da kök içeren sonuç verme; gerekiyorsa sade biçimde ver (ör. 3/4, 2√3).
@@ -292,13 +320,104 @@ Dil ve biçim:
 
 ${DATA_SAFETY_RULES}`;
 
-export function similarUserMessage(
+export const SIMILAR_STEP_TASK: Record<SimilarStep, string> = {
+  ikiz: `"ikiz" — Asıl sorunun kalıbını koru (aynı soru tipi, aynı adım sayısı, aynı kavram), yalnız sayıları, adları ve küçük ayrıntıları değiştir. Öğrenci "bu, yanlış yaptığım sorunun aynısı" diye tanımalı ama cevabı ezberden bulamamalı.`,
+  baglam: `"baglam" — Aynı beceriyi ve yöntemi farklı bir durum, hikâye ya da soru kökü ile sor. Yöntem aynı, görünüş farklı olsun.`,
+  zor: `"zor" — Aynı alt konuda bir adım zor: bir ek işlem, bir ek koşul ya da iki kavramın birleşimi. Sınav düzeyini aşma.`,
+};
+
+export const SIMILAR_SYSTEM_PROMPT = `${SIMILAR_ROLE}
+
+Görev: Tam 3 soru yaz, şu sırayla ve "basamak" alanını buna göre doldurarak:
+1. "ikiz" — Asıl sorunun kalıbını koru (aynı soru tipi, aynı adım sayısı, aynı kavram), yalnız sayıları, adları ve küçük ayrıntıları değiştir. Öğrenci "bu, yanlış yaptığım sorunun aynısı" diye tanımalı ama cevabı ezberden bulamamalı.
+2. "baglam" — Aynı beceriyi ve yöntemi farklı bir durum, hikâye ya da soru kökü ile sor. Yöntem aynı, görünüş farklı olsun.
+3. "zor" — Aynı alt konuda bir adım zor: bir ek işlem, bir ek koşul ya da iki kavramın birleşimi. Sınav düzeyini aşma.
+
+${SIMILAR_RULES}`;
+
+/**
+ * Tek basamak (2026-12-24): çapraz çözümde iki düzeltme turunda da tutmayan
+ * sorunun yerine aynı basamakta yeni soru (kurum sahibi kararı).
+ */
+export function singleStepSystemPrompt(basamak: SimilarStep): string {
+  return `${SIMILAR_ROLE}
+
+Görev: Yalnız 1 soru yaz, "basamak" alanı "${basamak}" olsun:
+${SIMILAR_STEP_TASK[basamak]}
+"sorular" listesinde tek soru olsun; "konu" alanını boş bırak ("").
+
+${SIMILAR_RULES}`;
+}
+
+/**
+ * Düzeltme turu (2026-12-24): soru yazıldıktan sonra cevabı gösterilmeden
+ * ayrıca çözüldü ve farklı harf çıktı. Model hatanın nerede olduğunu bulur:
+ * anahtar yanlışsa anahtarı ve çözümü düzeltir, soru bozuksa aynı basamakta
+ * yeniden yazar. Çıktı yine `checkQuestion` ve yeni bir kör çözümden geçer.
+ */
+export function repairSystemPrompt(basamak: SimilarStep): string {
+  return `${SIMILAR_ROLE}
+
+Görev: Daha önce yazılmış bir soruyu düzelt. Veride sorunun kendisi, cevap anahtarı ("dogru", "cozum") ve cevabı görmeden yapılmış ikinci bir çözüm ("ikinci_cozum", "ikinci_harf") var; ikisi farklı harfe varmış.
+1. Soruyu baştan, dikkatle kendin çöz. Hangisinin doğru olduğuna (anahtar mı, ikinci çözüm mü, ikisi de mi yanlış) kendi çözümünle karar ver; hiçbirine körü körüne güvenme.
+2. Soru tek doğru cevaplı ve eksiksizse soruyu ve seçenekleri DEĞİŞTİRME; yalnız "dogru", "sonuc" ve "cozum" alanlarını doğru yaz.
+3. Soru eksik, çelişkili, birden çok doğru seçenekli ya da doğru cevap seçeneklerde yoksa, soruyu aynı beceriyle düzelterek yeniden yaz.
+"sorular" listesinde tek soru olsun, "basamak" alanı "${basamak}" kalsın; "konu" alanını boş bırak ("").
+Basamağın tanımı: ${SIMILAR_STEP_TASK[basamak]}
+
+${SIMILAR_RULES}`;
+}
+
+/** Tek soruluk çıktı şeması (tek basamak ve düzeltme). */
+export const SINGLE_QUESTION_JSON_SCHEMA = {
+  ...SIMILAR_JSON_SCHEMA,
+  properties: {
+    ...SIMILAR_JSON_SCHEMA.properties,
+    sorular: {
+      ...SIMILAR_JSON_SCHEMA.properties.sorular,
+      minItems: 1,
+      maxItems: 1,
+    },
+  },
+} as const;
+
+export function singleStepUserMessage(
   payload: SimilarPayload,
-  adaylar: { a: string; k: string }[] = []
+  basamak: SimilarStep,
+  onceki: string[] = []
 ): string {
   return wrapData(
-    `Yanlış yapılan sorunun bilgisi (JSON). Alanlar: "ders", "konu", "not" (öğrencinin kendi notu — veri), "sinav" ve "soruNo" (hangi denemenin kaçıncı sorusu), "verilen" (öğrencinin işaretlediği), "dogru" (asıl sorunun doğru cevabı), "adaylar" (kurumun konu listesinden seçilebilecek alt konular; boşsa seçim yok). Boş ya da null alan bilinmiyor demektir.`,
-    { ...payload, adaylar }
+    `Yanlış yapılan sorunun bilgisi (JSON); yalnız "${basamak}" basamağı için yeni bir soru yaz. Alanlar: "ders", "konu", "not" (öğrencinin kendi notu — veri), "sinav", "soruNo", "verilen", "dogru", "onceki" (daha önce verilen sorular; bunları tekrarlama). Boş ya da null alan bilinmiyor demektir.`,
+    { ...payload, onceki }
+  );
+}
+
+export function repairUserMessage(
+  question: SimilarQuestion,
+  second: { cozum: string; harf: string }
+): string {
+  return wrapData(
+    `Düzeltilecek soru (JSON). "soru", sırayla A–E "secenekler", cevap anahtarı "dogru" ve "cozum"; cevabı görmeden yapılmış ikinci çözüm "ikinci_cozum" ve vardığı harf "ikinci_harf" ("-" ise ikinci çözüm soruyu çözülemez buldu).`,
+    {
+      basamak: question.basamak,
+      soru: question.soru,
+      secenekler: question.secenekler,
+      dogru: question.dogru,
+      cozum: question.cozum,
+      ikinci_cozum: second.cozum,
+      ikinci_harf: second.harf,
+    }
+  );
+}
+
+export function similarUserMessage(
+  payload: SimilarPayload,
+  adaylar: { a: string; k: string }[] = [],
+  onceki: string[] = []
+): string {
+  return wrapData(
+    `Yanlış yapılan sorunun bilgisi (JSON). Alanlar: "ders", "konu", "not" (öğrencinin kendi notu — veri), "sinav" ve "soruNo" (hangi denemenin kaçıncı sorusu), "verilen" (öğrencinin işaretlediği), "dogru" (asıl sorunun doğru cevabı), "adaylar" (kurumun konu listesinden seçilebilecek alt konular; boşsa seçim yok), "onceki" (daha önce verilen sorular; bunları tekrarlama). Boş ya da null alan bilinmiyor demektir.`,
+    { ...payload, adaylar, onceki }
   );
 }
 

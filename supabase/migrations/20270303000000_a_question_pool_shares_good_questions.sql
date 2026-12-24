@@ -29,18 +29,18 @@
 --   alter table public.ai_usage drop constraint ai_usage_feature_check;
 --   alter table public.ai_usage add constraint ai_usage_feature_check
 --     check (feature in ('student_insight', 'institution_insight', 'similar_questions'));
---   (ai_usage'daki question_verify satırları önce silinmeli)
+--   (ai_usage'daki question_topic/question_verify/question_repair satırları önce silinmeli)
 -- ve ai_similar_question_source 20270130000000'daki tanımına döner.
 
 -- ---------------------------------------------------------------------------
--- 1. Harcama kaydı: çapraz çözüm
+-- 1. Harcama kaydı: konu bulma, çapraz çözüm, düzeltme
 -- ---------------------------------------------------------------------------
 
 alter table public.ai_usage drop constraint ai_usage_feature_check;
 alter table public.ai_usage add constraint ai_usage_feature_check
   check (feature in (
     'student_insight', 'institution_insight', 'similar_questions',
-    'question_verify'
+    'question_topic', 'question_verify', 'question_repair'
   ));
 
 -- ---------------------------------------------------------------------------
@@ -60,9 +60,14 @@ create table public.question_pool_items (
     check (verify_status in ('pending', 'passed', 'failed')),
   status text not null default 'active'
     check (status in ('active', 'hidden', 'archived')),
+  -- Aynı metinli soru havuza ikinci kez girmez (2026-12-24 denemesinde model
+  -- iki ayrı üretimde aynı soruyu yazdı). Parmak izi metnin kendisinden.
+  question_hash text not null
+    generated always as (encode(extensions.digest(content ->> 'soru', 'sha256'), 'hex')) stored,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  check (topic_code is null or custom_topic_id is null)
+  check (topic_code is null or custom_topic_id is null),
+  unique (organization_id, question_hash)
 );
 
 create index question_pool_items_organization_idx on public.question_pool_items (organization_id);
@@ -147,6 +152,7 @@ declare
   kayit public.mistake_entries;
   gun_basi timestamptz;
   ders_adi text;
+  konu_metni text;
   konu_anahtari text;
   sonuc jsonb;
 begin
@@ -177,11 +183,32 @@ begin
   order by uretim.created_at desc
   limit 1;
 
-  if konu_anahtari is null and btrim(kayit.topic) <> '' then
+  -- Konu metni: öğrenci yazdıysa o; yoksa optikten gelen kayıtta sınavın
+  -- soru–konu eşlemesi (öğrencinin kitapçığı, yoksa tek kitapçıklı eşleme).
+  konu_metni := nullif(btrim(kayit.topic), '');
+  if konu_metni is null and kayit.section_id is not null then
+    select nullif(btrim(aralik ->> 'topic'), '') into konu_metni
+    from public.exam_topic_maps as harita
+    cross join lateral jsonb_array_elements(harita.ranges) as aralik
+    where harita.section_id = kayit.section_id
+      and harita.booklet in (
+        coalesce((select kagit.booklet from public.exam_answer_sheets as kagit
+                  where kagit.section_id = kayit.section_id
+                    and kagit.student_id = kayit.student_id
+                  limit 1), ''),
+        ''
+      )
+      and kayit.question_number between (aralik ->> 'first')::integer
+                                    and (aralik ->> 'last')::integer
+    order by harita.booklet desc
+    limit 1;
+  end if;
+
+  if konu_anahtari is null and konu_metni is not null then
     select min(liste.key) into konu_anahtari
     from public.organization_curriculum(kayit.organization_id) as liste
     where liste.in_scope and liste.retired_year is null
-      and lower(btrim(liste.topic)) = lower(btrim(kayit.topic))
+      and lower(btrim(liste.topic)) = lower(konu_metni)
     having count(*) = 1;
   end if;
 
@@ -193,7 +220,8 @@ begin
       (select bolum.name from public.exam_sections as bolum where bolum.id = kayit.section_id),
       ''
     ),
-    'konu', kayit.topic,
+    -- Öğrencinin yazdığı konu; boşsa optik eşlemesinden (2026-12-24).
+    'konu', konu_metni,
     'not', kayit.note,
     'sinav', (select sinav.name from public.exams as sinav where sinav.id = kayit.exam_id),
     'soruNo', kayit.question_number,
@@ -225,7 +253,8 @@ begin
     'adaylar', case when konu_anahtari is null then (
       select coalesce(jsonb_agg(jsonb_build_object(
                'a', aday.key,
-               'k', aday.exam || ' ' || aday.subject || ' / ' || aday.unit || ' / ' || aday.topic
+               'k', aday.exam || ' ' || aday.subject || ' / ' || aday.unit || ' / ' || aday.topic,
+               't', aday.topic
              ) order by aday.sort, aday.key), '[]'::jsonb)
       from (
         select liste.* from public.organization_curriculum(kayit.organization_id) as liste
@@ -292,3 +321,38 @@ grant execute on function public.internal_pick_pool_questions(uuid, text, uuid) 
 
 comment on function public.internal_pick_pool_questions(uuid, text, uuid) is
   'Soru havuzundan her basamaktan bir görülmemiş, çapraz çözümden geçmiş soru; yoksa null. Yalnız ai-similar-questions (service_role).';
+
+-- ---------------------------------------------------------------------------
+-- 6. Bulunan konu deftere yazılır (yalnız sunucu fonksiyonu)
+-- ---------------------------------------------------------------------------
+
+-- Kurum sahibi (2026-12-24): yapay zekânın sorudan bulduğu konu, öğrenci
+-- konuyu boş bıraktıysa kaydın "Konu" alanına yazılır; öğrencinin yazdığına
+-- dokunulmaz, öğrenci sonradan değiştirebilir. Döner: yazıldı mı.
+create function public.internal_fill_mistake_topic(target_entry_id uuid, new_topic text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  adet integer;
+begin
+  if new_topic is null or btrim(new_topic) = '' then
+    return false;
+  end if;
+  update public.mistake_entries
+  set topic = left(btrim(new_topic), 80)
+  where id = target_entry_id
+    and btrim(topic) = ''
+    and archived_at is null;
+  get diagnostics adet = row_count;
+  return adet = 1;
+end;
+$$;
+
+revoke all on function public.internal_fill_mistake_topic(uuid, text) from public, anon, authenticated;
+grant execute on function public.internal_fill_mistake_topic(uuid, text) to service_role;
+
+comment on function public.internal_fill_mistake_topic(uuid, text) is
+  'Yapay zekânın sorudan bulduğu konuyu, boşsa defter kaydına yazar. Yalnız ai-similar-questions (service_role).';
