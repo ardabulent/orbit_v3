@@ -18,8 +18,30 @@ export const SIMILAR_STEP_LABEL: Record<SimilarStep, string> = {
   zor: "Bir adım zor",
 };
 
+/**
+ * Yöneticinin eklediği sorular (`kaynak: "kurum"`) basamak adı yerine zorluk
+ * yazar (kurum sahibi, 2026-12-24): yönetici Excel'de Kolay/Orta/Zor seçer.
+ */
+export const INSTITUTION_LEVEL_LABEL: Record<SimilarStep, string> = {
+  ikiz: "Kolay",
+  baglam: "Orta",
+  zor: "Zor",
+};
+
+export function stepLabel(question: {
+  basamak?: SimilarStep;
+  kurum?: boolean;
+}): string | null {
+  if (!question.basamak) return null;
+  return question.kurum
+    ? INSTITUTION_LEVEL_LABEL[question.basamak]
+    : SIMILAR_STEP_LABEL[question.basamak];
+}
+
 export type SimilarQuestion = {
   basamak?: SimilarStep;
+  /** Yöneticinin eklediği soru (etiket Kolay/Orta/Zor). */
+  kurum?: boolean;
   soru: string;
   secenekler: string[];
   dogru: string;
@@ -62,6 +84,7 @@ export function readSimilarQuestions(row: unknown): SimilarQuestionSet | null {
             ...(typeof q.basamak === "string" && q.basamak in SIMILAR_STEP_LABEL
               ? { basamak: q.basamak as SimilarStep }
               : {}),
+            ...(q.kaynak === "kurum" ? { kurum: true } : {}),
             soru: q.soru,
             secenekler,
             dogru: q.dogru,

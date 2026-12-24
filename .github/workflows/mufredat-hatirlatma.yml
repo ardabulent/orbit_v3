@@ -1,0 +1,59 @@
+# Yıllık müfredat hatırlatması (PR D, 2026-12-24; kurum sahibi onayı: "her yıl
+# Temmuz'da kendiliğinden açılan bir hatırlatma kaydı").
+#
+# Her yıl 1 Temmuz 09:00'da (Türkiye saati) "Müfredat güncellemesi <yıl>"
+# başlıklı bir issue açar. Issue depo sahibine GitHub e-postasıyla gelir ve
+# yapılacakları sayar: MEB öğretim programı ve ÖSYM kılavuzu çıkınca ulusal
+# konu listesinin göçle güncellenmesi (ops/mufredat-guncelleme.md) ve
+# kurumlara "Yeni öğretim yılı" bölümünün hatırlatılması. İş hiçbir şeyi
+# değiştirmez; aynı yılın issue'su zaten varsa yenisini açmaz.
+
+name: Müfredat hatırlatması
+
+on:
+  schedule:
+    - cron: "0 6 1 7 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: mufredat-hatirlatma
+  cancel-in-progress: false
+
+jobs:
+  hatirlat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Issue aç (yoksa)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          yil=$(TZ=Europe/Istanbul date +%Y)
+          baslik="Müfredat güncellemesi ${yil}"
+          var=$(gh issue list --state all --search "\"${baslik}\" in:title" --json title \
+            --jq "map(select(.title == \"${baslik}\")) | length")
+          if [ "${var}" != "0" ]; then
+            echo "Bu yılın issue'su zaten var: ${baslik}"
+            exit 0
+          fi
+          gh issue create --title "${baslik}" --body "$(cat <<EOF
+          Yeni öğretim yılı (${yil}–$((yil + 1))) için müfredat güncellemesi zamanı.
+
+          **İnsan işi**
+          - [ ] MEB öğretim programları (LGS dersleri) ve ÖSYM YKS kılavuzu yayımlandı mı? Yayımlanmadıysa bu issue'yu açık bırak, çıkınca devam et.
+          - [ ] Ajana "müfredat güncellemesine başla" de. Tarif: \`ops/mufredat-guncelleme.md\`.
+
+          **Ajanın işi** (tarifteki sırayla)
+          - [ ] Yeni listeyle eskisinin farkını çıkar: yeni konu, kalkan konu (\`retired_year\`), yerine gelen (\`replaced_by\`).
+          - [ ] Farkı kurum sahibine sade dille göster, onay al.
+          - [ ] Göçü yaz; kod silinmez. PR aç.
+
+          **Birleşince**
+          - [ ] Kurum yöneticilerine haber ver: Yapay Zekâ → "Yeni öğretim yılı" bölümünde kendi programlarını yükleyebilirler; Soru Havuzu'nda "Konusu değişen sorular" listesi oluşur.
+          EOF
+          )"

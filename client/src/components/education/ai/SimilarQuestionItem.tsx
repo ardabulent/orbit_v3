@@ -2,11 +2,11 @@ import { type ReactNode, useState } from "react";
 import {
   OPTION_LETTERS,
   type SimilarQuestion,
-  SIMILAR_STEP_LABEL,
+  stepLabel,
 } from "@/education/aiSimilarQuestionsService";
 
 /**
- * Tek benzer soru: basamak etiketi, seçenekler, "Cevabı göster". Defterdeki
+ * Tek benzer soru: basamak etiketi (kurum sorusunda Kolay/Orta/Zor), seçenekler, "Cevabı göster". Defterdeki
  * benzer sorular, favoriler ve bildirilen sorular listesi aynı kartı kullanır.
  */
 export function SimilarQuestionItem({
@@ -27,9 +27,9 @@ export function SimilarQuestionItem({
     <li className="rounded-lg border border-slate-200 bg-white p-3">
       {notice}
       <p className="whitespace-pre-line text-[12px] font-semibold leading-5 text-slate-800">
-        {question.basamak ? (
+        {stepLabel(question) ? (
           <span className="mr-1.5 inline-block rounded bg-violet-50 px-1.5 py-0.5 align-middle text-[10px] font-bold text-violet-700">
-            {SIMILAR_STEP_LABEL[question.basamak]}
+            {stepLabel(question)}
           </span>
         ) : null}
         {index + 1}. {question.soru}

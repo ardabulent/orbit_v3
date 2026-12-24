@@ -261,6 +261,7 @@
 - Havuz sorusu geri bildirimi: favori, zorluk, iki öğrenci bildirince gizlenir, öğretmen/yönetici inceler
 - Yöneticinin Soru Havuzu sekmesi: Excel şablonuyla toplu ekleme, yönetici onayı yeter, soru silinmez
 - "Anlamadım": yapay zekâ basit, adım adım anlatır, açıklama soruya kaydedilir; öğretmen anlaşılmayan soruları liste görür
+- Yeni öğretim yılı: yapay zekâ programı kurumun konu listesiyle karşılaştırıp önerir, yönetici onaylar; konusu değişen havuz soruları da öneri listesinde
 
 ---
 
@@ -7101,6 +7102,44 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - _Çapraz çözümü yalnız şüpheli sorularda yapmak._ Hangi sorunun şüpheli olduğunu önceden bilmenin yolu yok; denemede biçimce kusursuz görünen soru yanlış çıktı.
 - _Tutmayan soruyu "ikinci kontrolde farklı cevap bulundu" uyarısıyla göstermek_ (ilk sürüm, aynı gün geri alındı). Kurum sahibi: öğrenci hatalı olabilecek soru görmemeli, hatayı yapay zekâ düzeltmeli.
 - _Bir soru takılınca üç sorunun hepsini çöpe atmak_ (önceki davranış). Yalnız takılan basamak yeniden üretilir.
+
+---
+
+### Karar: Yeni öğretim yılı: yapay zekâ programı kurumun konu listesiyle karşılaştırıp önerir, yönetici onaylar; konusu değişen havuz soruları da öneri listesinde
+
+**Durum:** Kabul edildi · PR'da (PR D)
+**Tarih:** 2026-12-24
+**Onaylayan:** Arda Bülent ("öneri sistemi olsun"; program "Metin + PDF, tarayıcıda"; kurum soruları "Kolay / Orta / Zor")
+**Bağlam:** "Müfredat ve kapsam" kararı, ulusal listenin yılda bir göçle güncelleneceğini ve kurumların yeni yılda kendi programlarını yapay zekâ önerisiyle uyarlayacağını söylüyordu. Bu iki akış ve havuz sorularının yeni listeye uyması eksikti.
+**Karar:**
+
+- **Kurumun yeni yılı** (Yapay Zekâ → "Yeni öğretim yılı", yalnız yönetici):
+  - Yönetici sınavı ve dersi seçer. Programın o derse ait bölümünü yapıştırır ya da PDF seçip sayfa aralığı verir.
+  - PDF **tarayıcıda** metne çevrilir (`pdfjs-dist`, yalnız o anda yüklenir). Dosyanın kendisi hiçbir yere gitmez.
+  - Yapay zekâya (`ai-curriculum-review`, Claude Sonnet 5.5) yalnız metin gider, en çok 60.000 karakter. E-posta, cep telefonu ve TC kimlik numarası modele gitmeden silinir.
+  - Yapay zekâ üç tür öneri yazar:
+    - **yeni konu** → onaylanınca kuruma özel konu olur;
+    - **programda yok** → onaylanınca konu kapsam dışı olur; kurum konusuysa arşivlenir;
+    - **kapsamı değişti** → onaylanınca o konunun havuz soruları onay listesine düşer.
+  - Listede olmayan kod, yinelenen ya da listede zaten bulunan "yeni" konu, sınırı aşan ad ve yasak iz taşıyan öneri atılır.
+  - Aynı ders yeniden karşılaştırılırsa bekleyen eski öneriler "eskidi" olur.
+  - Yanında "Yapay zekâ hata yapabilir" notu durur.
+  - **Hiçbir öneri kendiliğinden uygulanmaz.** Kurumun aylık tavanı ve saatte 10 çağrı sınırı geçerlidir.
+- **Konusu değişen havuz soruları** (Soru Havuzu sekmesi, yalnız yönetici, liste boşsa görünmez):
+  - **taşındı** (ulusal konu kalktı, yerine gelen var) → öneri **taşı**; zincir en son geçerli koda kadar izlenir;
+  - **kalktı** (yerine gelen yok ya da kurum konusu arşivlendi) → öneri **arşivle**;
+  - **kapsamı değişti** → **kalsın** ya da **arşivle**.
+  - Soru silinmez. Her kararın denetim kaydında yalnız sayılar tutulur.
+- **Ulusal liste** yine yalnız göçle değişir. Tarif `ops/mufredat-guncelleme.md`; hatırlatıcı her yıl 1 Temmuz'da açılan issue (`mufredat-hatirlatma.yml`). Kod silinmez.
+- **Kurum soruları** (yöneticinin Excel'le eklediği) "Kolay / Orta / Zor" diye görünür; içerikte `kaynak: "kurum"` işareti taşır. Yapay zekânın benzer soruları basamak adlarını korur.
+
+**Reddedilen:**
+
+- _PDF'i olduğu gibi modele göndermek._ MEB programları yüzlerce sayfa; tek seferde aylık 10 $ tavanının önemli bir kısmı giderdi.
+- _Yalnız metin yapıştırma._ Yeni bağımlılık gerektirmezdi ama yönetici için zahmetli. Kurum sahibi PDF'i istedi.
+- _"Yeniden yaz" diye ayrı bir düğme._ Arşivlemeyle aynı sonucu verir: havuz o konuda azalınca yeni soru zaten üretilir. İki düğme aynı işi yapsaydı kafa karıştırırdı.
+- _Kapsam dışı yapılan konunun sorularını listeye düşürmek._ Kapsam dışı konudan soru zaten seçilmez. Konu yeniden kapsama alınınca sorular olduğu gibi geri gelir. Listeye düşürmek gürültü olurdu.
+- _Ulusal listeyi kurum önerileriyle değiştirmek._ Ulusal liste bütün kurumlarındır. Bir kurumun programı yalnız kendi uyarlamasını değiştirir.
 
 ---
 

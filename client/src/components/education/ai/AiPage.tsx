@@ -8,6 +8,7 @@ import type { Role } from "../types";
 import { AiInstitutionInsightCard } from "./AiInstitutionInsightCard";
 import { AiStudentInsightCard } from "./AiStudentInsightCard";
 import { CurriculumSettings } from "./CurriculumSettings";
+import { CurriculumYearReview } from "./CurriculumYearReview";
 import { ConfusingQuestions } from "./ConfusingQuestions";
 import { FavoriteQuestions } from "./FavoriteQuestions";
 import { ReportedQuestions } from "./ReportedQuestions";
@@ -17,7 +18,7 @@ type StudentOption = { id: string; name: string };
 
 /**
  * Yapay Zekâ sekmesi (2026-12-23). Analizlerin tek yeri:
- * - yönetici: kurum analizi + müfredat ve kapsam + öğrenci seçerek öğrenci analizi,
+ * - yönetici: kurum analizi + müfredat ve kapsam + yeni öğretim yılı önerileri (PR D) + öğrenci seçerek öğrenci analizi,
  * - öğretmen: öğrenci seçerek öğrenci analizi,
  * - yönetici ve öğretmen: bildirilen havuz soruları ve kendi favori soruları (C2),
  * - öğrenci / veli: kendi (çocuğunun) analizi; benzer soru Yanlış Defteri'nde.
@@ -92,6 +93,18 @@ export function AiPage({
                 Müfredat ve kapsam
               </h2>
               <CurriculumSettings />
+            </section>
+          ) : null}
+
+          {role === "admin" ? (
+            <section aria-labelledby="yz-yeni-yil" className="grid gap-2">
+              <h2
+                id="yz-yeni-yil"
+                className="text-[13px] font-extrabold text-slate-900"
+              >
+                Yeni öğretim yılı
+              </h2>
+              <CurriculumYearReview />
             </section>
           ) : null}
 
