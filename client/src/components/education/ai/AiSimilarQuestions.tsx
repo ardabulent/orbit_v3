@@ -14,6 +14,7 @@ import {
   SIMILAR_STEP_LABEL,
 } from "@/education/aiSimilarQuestionsService";
 import { educationKeys } from "@/education/queries/educationKeys";
+import { AiCaution } from "./AiCaution";
 import { AI_UNAVAILABLE_TEXT, aiPreviewVisible } from "./aiUnavailable";
 
 /**
@@ -172,13 +173,15 @@ function SimilarPanel({
               />
             ))}
           </ol>
-          <p className="text-[10px] text-slate-500">
-            {data.placeholder
-              ? "Yer tutucu: yapay zekâ henüz bağlanmadı; bu metin kuralla yazıldı. "
-              : ""}
-            Sorular yapay zekâ tarafından yazıldı ve hatalı olabilir; emin
-            olamadığında öğretmenine sor.
-          </p>
+          <AiCaution
+            compact
+            detail="Sorular yapay zekâ tarafından yazıldı; emin olamadığında öğretmenine sor."
+          />
+          {data.placeholder ? (
+            <p className="text-[10px] text-slate-500">
+              Yer tutucu: yapay zekâ henüz bağlanmadı; bu metin kuralla yazıldı.
+            </p>
+          ) : null}
         </>
       ) : (
         <p className="text-[12px] text-slate-600">

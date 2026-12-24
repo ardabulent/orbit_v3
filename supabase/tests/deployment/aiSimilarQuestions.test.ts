@@ -271,16 +271,11 @@ describe("benzer soruların denetimi", () => {
     ).toBe(true);
   });
 
-  it("yer tutucu kendi denetiminden geçer", () => {
+  it("yer tutucu, olduğu gibi kendi denetiminden geçer", () => {
     for (const p of [payload, buildSimilarPayload({})]) {
-      const placeholder = placeholderSimilarQuestions(p);
-      const withResults = {
-        sorular: placeholder.sorular.map(q => ({
-          ...q,
-          sonuc: q.secenekler["ABCDE".indexOf(q.dogru)],
-        })),
-      };
-      expect(checkSimilarQuestions(withResults).ok).toBe(true);
+      expect(checkSimilarQuestions(placeholderSimilarQuestions(p)).ok).toBe(
+        true
+      );
     }
   });
 

@@ -255,6 +255,7 @@
 - Ölçüm ve hata kaydı oturumsuzken gönderilmez
 - Yapay zekâ iki sağlayıcılı: Claude canlıya, Gemini ücretsiz katmanı yalnız yerel ve demoda
 - Yapay zekâ talimatları: veri etiket içinde, ortak güvenlik kuralları, çıktıda kişisel bilgi denetimi; benzer soru üç basamak
+- Yapay zekâ çıktısının yanında "Yapay zekâ hata yapabilir; kontrol edin" notu
 - Müfredat ve kapsam: ulusal konu listesi bir kez göçle, kurum uyarlar, yıllık güncelleme öneri + onayla
 
 ---
@@ -7002,6 +7003,7 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - Üç `ai-*` fonksiyonu modeli `_shared/aiProvider.ts` üzerinden çağırır: aynı istek (talimat, veri, JSON şeması, isteğe bağlı fotoğraf) Claude'a ya da Gemini'ye gider. Claude çağrısı resmî kütüphaneyle `_shared/aiModel.ts`'te; Gemini düz `fetch` ile REST'ten (yeni paket yok, taşınabilirlik kuralı).
 - Seçim sunucu ayarıyla: `AI_PROVIDER` (`claude` varsayılan, `gemini`), `GEMINI_API_KEY`, isteğe bağlı `GEMINI_MODEL` (varsayılan `gemini-3.5-flash-lite`).
 - **Canlı kilidi:** Gemini yalnız `ORBIT_ORTAM` `yerel` ya da `demo` iken çalışır. Ayar yoksa ya da başka bir değerse fonksiyon `503 ai_misconfigured` döner ve dışarıya hiçbir şey göndermez (kilitli taraf). Birim testi ve yerel uçtan uca denemeyle doğrulandı.
+  > **Sonradan düzeltme (2026-12-24):** izin listesine `prova` eklendi (kurum sahibi: _"prova da açılsın"_). Kendi sunucumuzdaki prova ortamı yalnız sahte veri taşır; planın E adımındaki kapsamlı test ücretsiz Gemini ile yapılabilsin diye. Canlı ve tanımsız ortam yine kilitli.
 - Gemini çağrıları da `ai_usage`'a model adıyla yazılır, maliyet 0: sayım ve tavan mantığı değişmez.
 - Sağlayıcının kota/yoğunluk cevabı (429; Gemini'de 503, Claude'da 529 da) kullanıcıya `ai_busy` — "Yapay zekâ şu an yoğun" — olarak döner. Gemini'nin 503'ünde bir kez, 1,5 sn bekleyip yeniden denenir; daha fazla zorlanmaz, 429 hiç yeniden denenmez.
 - **İlk gerçek deneme (2026-12-24, yerel, sahte veri, `gemini-3.5-flash-lite`):** üç fonksiyon da uçtan uca çalıştı: öğrenci analizi ~5 sn, 579 girdi + 210 çıktı token; benzer soru 434 + 469 token; kurum analizi denetimden geçti. Maliyet 0 yazıldı. Google ilk dakikalarda üç kez 503 ("high demand") döndü; yeniden deneme bu yüzden eklendi.
@@ -7045,14 +7047,21 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 
 ---
 
+### Karar: Yapay zekâ çıktısının yanında "Yapay zekâ hata yapabilir; kontrol edin" notu
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-24
+**Onaylayan:** Arda Bülent (_"yapay zeka olan kısımlara yapay zeka hata yapabilir kontrol edin notu da eklensin"_)
+
+**Karar:** Yapay zekânın yazdığı her çıktının (öğrenci analizi, kurum analizi, benzer sorular) yanında aynı görünümde bir not durur (`ai/AiCaution.tsx`): kalın _"Yapay zekâ hata yapabilir; kontrol edin."_ ve bağlama göre bir cümle (öğrenciye "öğretmenine sor", yöneticiye "raporlarla karşılaştır"). Önceden her kartta farklı sözcüklerle küçük gri bir satır vardı; kolay gözden kaçıyordu. Yeni yapay zekâ ekranı (soru havuzu, müfredat önerileri) aynı bileşeni kullanır.
+
+---
+
 ### Karar: Müfredat ve kapsam: ulusal konu listesi bir kez göçle, kurum uyarlar, yıllık güncelleme öneri + onayla
 
 **Durum:** Kabul edildi · PR'da (yapı); yıllık güncelleme akışı ve soru havuzu ayrı PR'larda
-**Tarih:** 2026-12-24
 **Onaylayan:** Arda Bülent (_"yönetici rolüne yapay zeka kısmında bir müfredat belirle kısmı oluştururuz"_; _"öneri sistemi olsun, hepsi uygun"_)
-
 **Bağlam:** Kurum içi soru havuzu soruları alt konuya göre saklayacak. Konu adları bugün serbest metin (deneme konu dağılımı, yanlış defteri); aynı konu kurum kurum farklı yazılıyor. Kurum sahibi müfredatın her yıl güncel kalmasını ve yapay zekânın her seferinde internette aramamasını istedi.
-
 **Karar:**
 
 - **Ulusal liste veritabanında:** `curriculum_topics`, YKS (TYT + AYT) ve LGS, alt konu düzeyinde (ilk sürüm 567 konu). Kod biçimi `SINAV.DERS.ÜNİTE.KONU` (ör. `TYT.MAT.08.02`); kod bir kez verilir, anlamı değişmez. Yalnız göçle değişir. Yapay zekâ bu listeye bakar, internette aramaz.
@@ -7060,9 +7069,7 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - **Kurum uyarlar** (Yapay Zekâ sekmesi → Müfredat ve kapsam, yalnız yönetici): konu kapsam dışı yapılır, dönem (1/2) verilir, kuruma özel konu eklenir (sınav: TYT/AYT/LGS/Diğer). Kurum konusu silinmez, arşivlenir. Ayarı kurumun bütün üyeleri okur (öğretmen konu seçer, öğrenci konu adını görür); yalnız yönetici yazar, yalnız fonksiyonla; kayıt başına tek iz (yalnız sayılar).
 - **Kod silinmez:** kalkan konu `retired_year` alır, yerine gelen `replaced_by` ile bağlanır; havuz soruları ve geçmiş raporlar bozulmaz.
 - **Yıllık güncelleme (PR D):** yönetici yeni programı (metin/PDF) yükler → yapay zekâ farkı **önerir** → yönetici onaylar. Havuzdaki sorular için de öneri sistemi: yapay zekâ silmez ve değiştirmez; kalkan konunun soruları arşive gider, taşınan konunun soruları yeni koda bağlanır, şüpheli sorular onay listesine düşer (kalsın / arşivle / yeniden yaz).
-
-**Reddedilen:**
-
+  **Reddedilen:**
 - _Yöneticinin listeyi sıfırdan yazması._ Aynı konu farklı yazımlarla çoğalır ("Üslü Sayılar", "Üsler"), soru havuzu eşleşemez.
 - _Yapay zekânın havuzdaki uyumsuz soruları kendiliğinden silmesi ya da değiştirmesi._ Model yanılabilir (2026-12-24 denemesinde yanlış şık işaretledi); silinen soru geri gelmez, öğrencinin favorisi kaybolur.
 - _Yapay zekânın her istekte internette konu araması._ Yavaş, pahalı ve her seferinde farklı sonuç verir.

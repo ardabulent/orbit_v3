@@ -6,21 +6,22 @@
  * ya da Gemini'ye gider; hangisinin çalışacağını sunucu ayarı belirler.
  *
  *   AI_PROVIDER    claude (varsayılan) | gemini
- *   ORBIT_ORTAM    yerel | demo | canli ... — Gemini yalnız yerel ve demoda
+ *   ORBIT_ORTAM    yerel | demo | prova | canli ... — Gemini yalnız yerel, demo ve provada
  *   GEMINI_MODEL   isteğe bağlı; yoksa DEFAULT_GEMINI_MODEL
  *
  * **Canlı kilidi:** Gemini yalnız ücretsiz katmanla, yalnız SAHTE veriyle
  * kullanılır. Google'ın ücretsiz katman koşulları gönderilen içeriğin ürün
  * geliştirmede kullanılabileceğini ve insanlarca okunabileceğini söyler
- * (2026-03-23 tarihli koşullar). Bu yüzden `ORBIT_ORTAM` yerel ya da demo
- * değilse — ayar hiç yoksa da — Gemini REDDEDİLİR, kilitli tarafta kalınır.
+ * (2026-03-23 tarihli koşullar). Bu yüzden `ORBIT_ORTAM` yerel, demo ya da
+ * prova değilse — ayar hiç yoksa da — Gemini REDDEDİLİR, kilitli tarafta kalınır.
  *
  * Bu dosya bilerek dış paket içermez (vitest'te sınanır). Claude çağrısı,
  * resmî kütüphaneyi kullandığı için `aiClaude.ts`'te durur.
  */
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
-const GEMINI_ALLOWED_ENVS = ["yerel", "demo"] as const;
+// prova: kendi sunucumuzdaki deneme ortamı, yalnız sahte veri (2026-12-24).
+const GEMINI_ALLOWED_ENVS = ["yerel", "demo", "prova"] as const;
 const GEMINI_ENDPOINT =
   "https://generativelanguage.googleapis.com/v1beta/models";
 
