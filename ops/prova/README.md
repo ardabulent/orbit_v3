@@ -74,6 +74,11 @@ Kart hesapları `client/src/auth/demoSiteAccounts.ts`'teki numaralar (yönetici 
 - **Kurtarma kipi (T4, 2026-12-21):** ortam değişkeni `PROVA_KURTARMA=evet` ise kurulum yalnız
   göçleri uygular; veritabanı boş kalır ve veri yedekten gelir (`ops/tatbikat/README.md`). İşi
   bitince değişken silinir.
+- **Yapay zekâ (2026-12-24):** varsayılan kapalı (anahtar yok → kuralla yazılmış yer tutucu).
+  Ücretsiz Gemini ile denemek için Coolify'da `PROVA_AI_PROVIDER=gemini` ve `PROVA_GEMINI_API_KEY`
+  girilir (isteğe bağlı `PROVA_GEMINI_MODEL`); fonksiyon kabı `ORBIT_ORTAM=prova` taşıdığı için
+  Gemini kilidi burada açıktır. Ücretsiz katmana gönderilen veriyi Google okuyabilir: provaya
+  yalnız sahte veri yüklenir. Anahtarı kurum sahibi girer; deneme bitince silinir.
 
 ## Yayından sonra kontrol
 

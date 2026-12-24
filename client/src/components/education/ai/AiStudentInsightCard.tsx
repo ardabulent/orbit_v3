@@ -10,6 +10,7 @@ import {
   setStudentInsightHidden,
 } from "@/education/aiInsightService";
 import { educationKeys } from "@/education/queries/educationKeys";
+import { AiCaution } from "./AiCaution";
 import { AiFeatureCard } from "./AiFeatureCard";
 
 /**
@@ -22,9 +23,6 @@ import { AiFeatureCard } from "./AiFeatureCard";
  * Veritabanısız yerelde ve özelliğin kapalı olduğu demo sitesinde eski
  * önizleme kartı (GH4) çizilir.
  */
-
-const DISCLAIMER =
-  "Yapay zekâ tarafından hazırlandı ve hatalı olabilir. Sorunuz varsa öğretmeninize danışın.";
 
 function dateText(iso: string): string {
   const date = new Date(iso);
@@ -188,11 +186,12 @@ function LiveInsightCard({
               ))}
             </ol>
           </div>
+          <AiCaution detail="Sorunuz varsa öğretmeninize danışın." />
           <p className="text-[11px] text-slate-500">
             {data.placeholder
               ? "Yer tutucu: yapay zekâ henüz bağlanmadı; bu metin kuralla yazıldı. "
               : ""}
-            {DISCLAIMER} Hazırlanma: {dateText(data.createdAt)}.
+            Hazırlanma: {dateText(data.createdAt)}.
           </p>
         </div>
       ) : (

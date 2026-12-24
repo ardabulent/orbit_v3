@@ -272,8 +272,15 @@ services:
       SMTP_FROM_NAME: ORBIT prova
       # Cloudflare'in herkese açık deneme anahtarı: her doğrulama geçer.
       TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
-      # Yapay zekâ kapalı: anahtar yok, fonksiyonlar "ayarlı değil" der.
+      # Yapay zekâ: varsayılan kapalı (anahtar yok → yer tutucu). Ücretsiz Gemini
+      # ile denemek için Coolify'da PROVA_AI_PROVIDER=gemini ve
+      # PROVA_GEMINI_API_KEY girilir; prova yalnız sahte veri taşıdığı için
+      # Gemini kilidi burada açıktır (2026-12-24). Claude anahtarı girilmez.
       ANTHROPIC_API_KEY: ""
+      ORBIT_ORTAM: prova
+      AI_PROVIDER: ${PROVA_AI_PROVIDER:-}
+      GEMINI_API_KEY: ${PROVA_GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${PROVA_GEMINI_MODEL:-}
     command:
       [
         "start",
