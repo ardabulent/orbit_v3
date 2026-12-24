@@ -105,6 +105,17 @@ export const AI_INSIGHT_ERROR_TEXT: Record<string, string> = {
     "Yapay zekâ ayarı bu ortamda geçerli değil. ORBIT destek ekibine haber verin.",
   insight_rejected:
     "Hazırlanan analiz kalite denetiminden geçmedi ve gösterilmedi. Yeniden deneyin.",
+  insight_failed:
+    "Analiz hazırlanırken bir sorun oluştu. Biraz sonra yeniden deneyin.",
+  questions_failed:
+    "Sorular hazırlanırken bir sorun oluştu. Biraz sonra yeniden deneyin.",
+  service_unavailable:
+    "Yapay zekâ hizmeti şu an kullanılamıyor. Birkaç dakika sonra deneyin.",
+  invalid_input: "İstek geçersiz. Sayfayı yenileyip yeniden deneyin.",
+  method_not_allowed:
+    "İstek kabul edilmedi. Sayfayı yenileyip yeniden deneyin.",
+  origin_not_allowed:
+    "İstek kabul edilmedi. Sayfayı yenileyip yeniden deneyin.",
   password_change_required:
     "Bu işlemi yapmadan önce şifrenizi değiştirmeniz gerekiyor.",
   unauthorized: "Oturumunuz düşmüş görünüyor. Tekrar giriş yapın.",

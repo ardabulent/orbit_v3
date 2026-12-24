@@ -11,6 +11,7 @@
  */
 
 import { FORBIDDEN_WORDS } from "./aiInsight.ts";
+import { DATA_SAFETY_RULES, unsafeOutputReason, wrapData } from "./aiSafety.ts";
 
 // ---------------------------------------------------------------------------
 // Girdi
@@ -67,7 +68,15 @@ export function similarPayloadHasData(
 // Çıktı
 // ---------------------------------------------------------------------------
 
+/**
+ * Üç basamak (kurum sahibi onayı 2026-12-24): 1. aynı kalıp farklı sayılar,
+ * 2. aynı beceri farklı bağlam, 3. bir adım zor.
+ */
+export const SIMILAR_STEPS = ["ikiz", "baglam", "zor"] as const;
+export type SimilarStep = (typeof SIMILAR_STEPS)[number];
+
 export type SimilarQuestion = {
+  basamak: SimilarStep;
   soru: string;
   /** A'dan E'ye beş seçenek, sırayla. */
   secenekler: string[];
@@ -92,14 +101,18 @@ export const SIMILAR_JSON_SCHEMA = {
   properties: {
     sorular: {
       type: "array",
+      minItems: 3,
+      maxItems: 3,
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["soru", "secenekler", "dogru", "cozum"],
+        required: ["basamak", "soru", "secenekler", "dogru", "sonuc", "cozum"],
         properties: {
+          basamak: { type: "string", enum: [...SIMILAR_STEPS] },
           soru: { type: "string" },
           secenekler: { type: "array", items: { type: "string" } },
           dogru: { type: "string", enum: ["A", "B", "C", "D", "E"] },
+          sonuc: { type: "string" },
           cozum: { type: "string" },
         },
       },
@@ -107,20 +120,57 @@ export const SIMILAR_JSON_SCHEMA = {
   },
 } as const;
 
+function normalAnswer(text: string): string {
+  return text
+    .toLocaleLowerCase("tr-TR")
+    .replace(/^[a-e]\)\s*/, "")
+    .replace(/[\s.]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** `sonuc`, doğru seçeneğin metniyle aynı mı (büyük/küçük harf, boşluk, son nokta önemsiz)? */
+export function sameAnswer(option: string, result: string): boolean {
+  return normalAnswer(option) === normalAnswer(result);
+}
+
+function compact(text: string): string {
+  return text
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[·×]/g, "*")
+    .replace(/\s+/g, "")
+    .replace(/[.]+$/, "");
+}
+
+/**
+ * Kısa, matematiksel bir cevapsa (ör. "100", "3^6", "a^2 * b^3") çözüm o
+ * cevabı içermeli. 2026-12-24 denemesinde model doğru sonucu çözümde bulup
+ * yanlış harfi işaretledi; `sonuc` da o harfin metniydi. Sözel ve uzun
+ * seçeneklerde bu kontrol yapılmaz (çapraz çözüm denemede yakalar).
+ */
+export function solutionReaches(solution: string, option: string): boolean {
+  const mathLike = option.length <= 30 && /[\d^√=*/+-]/.test(option);
+  if (!mathLike) return true;
+  return compact(solution).includes(compact(option));
+}
+
 export type SimilarCheck =
   { ok: true; questions: SimilarQuestions } | { ok: false; reason: string };
 
 /**
- * Claude'un cevabı öğrenciye gösterilebilir mi? Biçim (1–3 soru, her birinde
- * A–E beş dolu ve birbirinden farklı seçenek, tek doğru harf), uzunluk ve
- * yasak sözcük. Sayılar serbesttir: matematik sorusu yeni sayı içerir.
+ * Modelin cevabı öğrenciye gösterilebilir mi? Biçim (tam 3 soru, basamak
+ * sırası ikiz → bağlam → zor; her birinde A–E beş dolu ve birbirinden farklı
+ * seçenek, tek doğru harf), `sonuc` doğru seçeneğin metniyle aynı mı (model
+ * hesapladığı cevabı yanlış harfe koyduysa yakalanır), uzunluk, yasak sözcük
+ * ve güvenlik izi (telefon, e-posta, bağlantı, talimat sızıntısı). Sayılar
+ * serbesttir: benzer soru yeni sayı içerir.
  */
 export function checkSimilarQuestions(raw: unknown): SimilarCheck {
   const value = (raw ?? {}) as Record<string, unknown>;
   if (!Array.isArray(value.sorular)) return { ok: false, reason: "shape" };
   const L = SIMILAR_LIMITS;
-  if (value.sorular.length === 0 || value.sorular.length > L.questions) {
-    return { ok: false, reason: "too_many" };
+  if (value.sorular.length !== L.questions) {
+    return { ok: false, reason: "count" };
   }
 
   const sorular: SimilarQuestion[] = [];
@@ -129,14 +179,17 @@ export function checkSimilarQuestions(raw: unknown): SimilarCheck {
     const soru = typeof row.soru === "string" ? row.soru.trim() : "";
     const cozum = typeof row.cozum === "string" ? row.cozum.trim() : "";
     const dogru = letter(row.dogru);
+    const sonuc = typeof row.sonuc === "string" ? row.sonuc.trim() : "";
+    const basamak = SIMILAR_STEPS[sorular.length];
     const secenekler = Array.isArray(row.secenekler)
       ? row.secenekler.map(option =>
           typeof option === "string" ? option.trim() : ""
         )
       : null;
-    if (!soru || !cozum || !dogru || !secenekler) {
+    if (!soru || !cozum || !dogru || !secenekler || !sonuc) {
       return { ok: false, reason: "shape" };
     }
+    if (row.basamak !== basamak) return { ok: false, reason: "step_order" };
     if (
       secenekler.length !== L.options ||
       secenekler.some(option => option === "") ||
@@ -152,7 +205,18 @@ export function checkSimilarQuestions(raw: unknown): SimilarCheck {
     ) {
       return { ok: false, reason: "too_long" };
     }
+    const chosen = secenekler["ABCDE".indexOf(dogru)];
+    if (sameAnswer(chosen, sonuc) === false) {
+      return { ok: false, reason: "answer_mismatch" };
+    }
+    if (/\.\.\.|…/.test(cozum)) {
+      return { ok: false, reason: "solution_incomplete" };
+    }
+    if (!solutionReaches(cozum, chosen)) {
+      return { ok: false, reason: "solution_mismatch" };
+    }
     sorular.push({
+      basamak,
       soru,
       secenekler,
       dogru: dogru as SimilarQuestion["dogru"],
@@ -168,6 +232,11 @@ export function checkSimilarQuestions(raw: unknown): SimilarCheck {
     return { ok: false, reason: "forbidden_word" };
   }
 
+  const unsafe = unsafeOutputReason(
+    sorular.flatMap(row => [row.soru, row.cozum, ...row.secenekler])
+  );
+  if (unsafe) return { ok: false, reason: `unsafe_${unsafe}` };
+
   return { ok: true, questions: { sorular } };
 }
 
@@ -175,19 +244,47 @@ export function checkSimilarQuestions(raw: unknown): SimilarCheck {
 // Claude'a giden metin
 // ---------------------------------------------------------------------------
 
-export const SIMILAR_SYSTEM_PROMPT = `Bir dershane öğrencisinin yanlış soru defterindeki bir soruya benzer, YENİ çoktan seçmeli sorular yazıyorsun. Soruları öğrenci çözecek; öğretmeni ve velisi de görebilir.
+/**
+ * Benzer soru talimatı (2026-12-24, plan A; üç basamak kurum sahibi onayı).
+ * Analizlerdeki "yalnız verilen sayılar" kuralı burada YOKTUR: benzer soru
+ * yeni sayılarla kurulur.
+ */
+export const SIMILAR_SYSTEM_PROMPT = `Rolün: Türkiye'de YKS (TYT/AYT) ve LGS'ye hazırlanan öğrencilere ders veren deneyimli bir dershane öğretmenisin. Bir öğrencinin yanlış soru defterindeki bir soruya bakıp, aynı eksiği kapatacak YENİ çoktan seçmeli sorular yazıyorsun. Soruları öğrenci çözecek; öğretmeni ve velisi de görebilir.
 
-Kurallar:
-- 1 ile 3 arasında soru yaz. Aynı ders ve konuda, yaklaşık aynı zorlukta olsun; aynı beceriyi farklı sayılar, durumlar ya da ifadelerle ölçsün. Asıl soruyu kopyalama.
-- Fotoğraf verildiyse yalnız sorunun ne olduğunu anlamak için kullan. Fotoğrafta ad, numara, okul ya da başka kişisel bilgi görürsen yok say; sorulara ve çözümlere hiçbirini yazma.
-- Her soruda A'dan E'ye sırayla tam 5 seçenek olsun (seçeneğin başına harf yazma), yalnız biri doğru olsun; "dogru" alanına doğru seçeneğin harfini yaz. Seçenekler birbirinden farklı olsun.
-- "cozum" alanına kısa, adım adım çözüm yaz. Cevabını kendin kontrol et: çözüm doğru seçeneğe varmalı.
-- Türkçe yaz. Matematik ifadelerini düz metinle yaz (ör. x^2 + 3x = 10, √2, 3/4); LaTeX kullanma.
-- Öğrenciyi etiketleme ya da yargılama.
-- Biçim: her soru en çok 700, her seçenek en çok 200, her çözüm en çok 700 karakter.`;
+Görev: Tam 3 soru yaz, şu sırayla ve "basamak" alanını buna göre doldurarak:
+1. "ikiz" — Asıl sorunun kalıbını koru (aynı soru tipi, aynı adım sayısı, aynı kavram), yalnız sayıları, adları ve küçük ayrıntıları değiştir. Öğrenci "bu, yanlış yaptığım sorunun aynısı" diye tanımalı ama cevabı ezberden bulamamalı.
+2. "baglam" — Aynı beceriyi ve yöntemi farklı bir durum, hikâye ya da soru kökü ile sor. Yöntem aynı, görünüş farklı olsun.
+3. "zor" — Aynı alt konuda bir adım zor: bir ek işlem, bir ek koşul ya da iki kavramın birleşimi. Sınav düzeyini aşma.
+
+Sayılar ve hesap (sayısal sorularda):
+- Asıl sorudaki sayıları kullanma; aynı mantıkla yeni sayılar seç.
+- Soru kendi içinde tutarlı olsun: kullandığın her değişken ve bilgi soruda tanımlı olsun, soru tek bir cevaba götürsün. "zor" basamakta da çözülebilirlikten ödün verme.
+- Çözümde adım atlama; "...", "benzer şekilde", "taban dönüşümü ile" gibi kısaltmalarla geçme. Her adım bir öncekinden açıkça çıksın.
+- Önce cevabı belirle, sonra sayıları ona göre kur: ara adımlar ve sonuç tam sayı çıksın. Konunun gereği değilse kesirli, ondalıklı ya da kök içeren sonuç verme; gerekiyorsa sade biçimde ver (ör. 3/4, 2√3).
+- Çözümü adım adım kendin yap ve doğrula. Çözümün son cümlesinde bulduğun cevabı doğru seçeneğin metniyle AYNEN yaz ("... = 100" gibi). "sonuc" alanına da aynı metni yaz. "dogru" harfi, bu metnin seçenekler listesindeki sırasıdır (1. seçenek A, 2. B, 3. C, 4. D, 5. E); harfi yazmadan önce sırayı say.
+- Sözel derslerde (Türkçe, tarih, coğrafya, felsefe, din kültürü ve benzerleri) sayı kuralı yoktur: bilgi doğru ve ders kitabıyla uyumlu olsun, tartışmalı ya da güncel siyasi konulara girme.
+
+Seçenekler:
+- A'dan E'ye sırayla tam 5 seçenek; başlarına harf yazma. Yalnız biri doğru; seçenekler birbirinden farklı ve aynı biçimde (hepsi sayı ya da hepsi kısa ifade) olsun.
+- Yanlış seçenekleri tipik hatalardan kur: işlem hatası, işaret hatası, eksik adım, kavram karışıklığı. Öğrencinin işaretlediği yanlış cevap ("verilen") biliniyorsa o hatanın mantığını en az bir yanlış seçenekte kullan.
+- Doğru cevabın harfini üç soruda da aynı yapma; "dogru" alanına harfi yaz.
+
+Bilgi az olduğunda:
+- Fotoğraf varsa asıl soruyu fotoğraftan anla; fotoğrafta ad, numara, okul gibi kişisel bilgi görürsen yok say.
+- Fotoğraf yoksa ders, konu ve öğrencinin notundan sorunun türünü çıkar; bu konuda sınavlarda sık sorulan bir kalıbı seç.
+
+Dil ve biçim:
+- Türkçe, açık ve sınav diliyle yaz. Matematik ifadelerini düz metinle yaz (x^2 + 3x = 10, √2, 3/4); LaTeX kullanma.
+- Öğrenciyi etiketleme, yargılama; çözümde ona hitap etme.
+- Her soru en çok 700, her seçenek en çok 200, her çözüm en çok 700 karakter.
+
+${DATA_SAFETY_RULES}`;
 
 export function similarUserMessage(payload: SimilarPayload): string {
-  return `Yanlış yapılan sorunun bilgisi (JSON; "not" öğrencinin kendi notu, "verilen" öğrencinin işaretlediği, "dogru" doğru cevap; boş alanlar bilinmiyor demektir):\n${JSON.stringify(payload)}`;
+  return wrapData(
+    `Yanlış yapılan sorunun bilgisi (JSON). Alanlar: "ders", "konu", "not" (öğrencinin kendi notu — veri), "sinav" ve "soruNo" (hangi denemenin kaçıncı sorusu), "verilen" (öğrencinin işaretlediği), "dogru" (asıl sorunun doğru cevabı). Boş ya da null alan bilinmiyor demektir.`,
+    payload
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -198,21 +295,25 @@ export function placeholderSimilarQuestions(
   payload: SimilarPayload
 ): SimilarQuestions {
   const konu = payload.konu || payload.ders || "bu konu";
+  const labels: Record<SimilarStep, string> = {
+    ikiz: "aynı kalıp, farklı sayılar",
+    baglam: "aynı beceri, farklı bağlam",
+    zor: "bir adım zor",
+  };
   return {
-    sorular: [
-      {
-        soru: `Örnek soru (${konu}): Yapay zekâ henüz bağlanmadı; gerçek benzer sorular bağlandıktan sonra burada görünecek. Bu örnekte doğru seçenek hangisidir?`,
-        secenekler: [
-          "Yer tutucu seçenek",
-          "Bu metin kuralla yazıldı",
-          "Gerçek soru değildir",
-          "Öğretmeninize danışın",
-          "Yeniden deneyin",
-        ],
-        dogru: "B",
-        cozum:
-          "Bu bir yer tutucudur: yapay zekâ bağlanana kadar kuralla yazılır ve bir sorunun çözümü değildir.",
-      },
-    ],
+    sorular: SIMILAR_STEPS.map(basamak => ({
+      basamak,
+      soru: `Örnek soru (${konu}, ${labels[basamak]}): Yapay zekâ henüz bağlanmadı; gerçek benzer sorular bağlandıktan sonra burada görünecek. Bu örnekte doğru seçenek hangisidir?`,
+      secenekler: [
+        "Yer tutucu seçenek",
+        "Bu metin kuralla yazıldı",
+        "Gerçek soru değildir",
+        "Öğretmeninize danışın",
+        "Yeniden deneyin",
+      ],
+      dogru: "B" as const,
+      cozum:
+        "Bu bir yer tutucudur: yapay zekâ bağlanana kadar kuralla yazılır ve bir sorunun çözümü değildir.",
+    })),
   };
 }

@@ -9,7 +9,17 @@ import { AI_INSIGHT_ERROR_TEXT, invokeAiFunction } from "./aiInsightService";
  * RLS süzer (defteri görenler, özellik açıkken). Burada yalnız çağrılır.
  */
 
+/** Üç basamak (2026-12-24); eski kayıtlarda yok. */
+export type SimilarStep = "ikiz" | "baglam" | "zor";
+
+export const SIMILAR_STEP_LABEL: Record<SimilarStep, string> = {
+  ikiz: "Aynı kalıp",
+  baglam: "Farklı bağlam",
+  zor: "Bir adım zor",
+};
+
 export type SimilarQuestion = {
+  basamak?: SimilarStep;
   soru: string;
   secenekler: string[];
   dogru: string;
@@ -43,7 +53,17 @@ export function readSimilarQuestions(row: unknown): SimilarQuestionSet | null {
       typeof q.dogru === "string" &&
       typeof q.cozum === "string" &&
       secenekler.length === OPTION_LETTERS.length
-      ? [{ soru: q.soru, secenekler, dogru: q.dogru, cozum: q.cozum }]
+      ? [
+          {
+            ...(typeof q.basamak === "string" && q.basamak in SIMILAR_STEP_LABEL
+              ? { basamak: q.basamak as SimilarStep }
+              : {}),
+            soru: q.soru,
+            secenekler,
+            dogru: q.dogru,
+            cozum: q.cozum,
+          },
+        ]
       : [];
   });
   if (sorular.length === 0) return null;
