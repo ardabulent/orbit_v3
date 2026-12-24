@@ -258,6 +258,7 @@
 - Yapay zekâ çıktısının yanında "Yapay zekâ hata yapabilir; kontrol edin" notu
 - Müfredat ve kapsam: ulusal konu listesi bir kez göçle, kurum uyarlar, yıllık güncelleme öneri + onayla
 - Kurum içi soru havuzu: konuya göre saklanır, önce havuz sonra yapay zekâ, öğrenciye yalnız doğrulanmış soru
+- Havuz sorusu geri bildirimi: favori, zorluk, iki öğrenci bildirince gizlenir, öğretmen/yönetici inceler
 
 ---
 
@@ -7098,3 +7099,25 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - _Çapraz çözümü yalnız şüpheli sorularda yapmak._ Hangi sorunun şüpheli olduğunu önceden bilmenin yolu yok; denemede biçimce kusursuz görünen soru yanlış çıktı.
 - _Tutmayan soruyu "ikinci kontrolde farklı cevap bulundu" uyarısıyla göstermek_ (ilk sürüm, aynı gün geri alındı). Kurum sahibi: öğrenci hatalı olabilecek soru görmemeli, hatayı yapay zekâ düzeltmeli.
 - _Bir soru takılınca üç sorunun hepsini çöpe atmak_ (önceki davranış). Yalnız takılan basamak yeniden üretilir.
+
+---
+
+### Karar: Havuz sorusu geri bildirimi: favori, zorluk, iki öğrenci bildirince gizlenir, öğretmen/yönetici inceler
+
+**Durum:** Kabul edildi · PR'da (C2)
+**Tarih:** 2026-12-24
+**Onaylayan:** Arda Bülent (_"hata bildir ve favorilere ekleme tuşu da ekleyelim"_; iki farklı öğrenci bildirirse gizlensin, öğretmene ve yöneticiye bildirim gitsin; favoriler Yanlış Defteri'nde ayrı bölüm, öğrenci ve öğretmen kullanır; zorluk geri bildirimi; havuz denetimi öneri sistemiyle, yapay zekâ ve otomatik kural silmez)
+**Bağlam:** Kurum içi havuz (önceki kayıt) doğrulanmış soruları başka öğrencilere dağıtıyor. Doğrulama her hatayı yakalayamaz; hatalı bir soru havuzda kalırsa birçok öğrenciye gider. Öğrencinin işine yarayan soruyu saklayabilmesi, öğretmenin de iyi soruları toplayabilmesi istendi.
+**Karar:**
+
+- **Kişi başına tek satır** (`question_pool_feedback`): favori, zorluk (kolay / tam bana göre / zor) ve hata bildirimi (isteğe bağlı 300 karakterlik açıklama). Yazma yalnız fonksiyonlarla (`set_question_favorite`, `set_question_difficulty`, `report_question`, `review_reported_question`); tablo istemciye salt okunur. Kişi kendi satırını, kurumun öğretmeni ve yöneticisi bütün satırları görür.
+- **Kim ne yapar:** favoriyi soruyu görmüş öğrenci ya da kurumun öğretmeni/yöneticisi ekler; zorluk ve hata bildirimi soruyu çözen öğrencinindir. Veli yalnız okur.
+- **Gizleme:** incelenmemiş bildirimi olan farklı öğrenci sayısı 2'ye ulaşınca soru `hidden` olur, havuzdan dağıtılmaz. Soru silinmez. Soruyu daha önce almış öğrenci defterinde görmeye devam eder, üstünde "hatalı bildirildi, öğretmen inceliyor" notuyla.
+- **Bildirim** (tür `pool_report`, tıklayınca Yapay Zekâ açılır): kurumun yöneticilerine ve branşı sorunun dersine uyan öğretmenlere. Branş, ders adının konu listesindeki ders adıyla karşılaştırılmasıyla bulunur. Bildirime öğrenci adı yazılmaz.
+- **İnceleme:** Yapay Zekâ sayfasında "Bildirilen sorular" (öğretmen ve yönetici). İki seçenek var: "Soru doğru, yayına geri al" ya da "Hatalı, arşivle". İki durumda da açık bildirimler incelendi sayılır; yayına geri alınan soru eski bildirimlerle yeniden gizlenmez. Her karar denetim kaydına girer. Yöneticinin Soru Havuzu sekmesi gelince liste oraya da taşınır.
+- **Favoriler:** öğrencide Yanlış Defteri'nin üstünde ayrı bölüm (favori yoksa görünmez). Öğretmen ve yöneticinin defter sekmesi olmadığı için onlarınki Yapay Zekâ sayfasında.
+- Yalnız havuzdaki sorularda düğme çıkar; eski kayıtlar ve yer tutucu sorular havuzda değil.
+  **Reddedilen:**
+- _Tek bildirimle gizlemek._ Bir öğrencinin yanlış anlaması iyi bir soruyu herkesten saklardı; kurum sahibi iki öğrenci dedi.
+- _Öğretmen/yönetici bildiriminin de eşiğe sayılması._ Onlar soruyu doğrudan inceler; bildirme düğmesi öğrencinin.
+- _Gizlenen soruyu defterlerden de kaldırmak._ Öğrencinin elindeki kayıt değişmez; not yeterli, öğretmen yayına geri alabilir.

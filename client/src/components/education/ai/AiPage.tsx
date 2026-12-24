@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isDemoMode } from "@/auth/runtime";
 import { NotebookTabs, Sparkles } from "lucide-react";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
 import { useGuardianChild } from "../guardianChild/guardianChildState";
@@ -7,6 +8,8 @@ import type { Role } from "../types";
 import { AiInstitutionInsightCard } from "./AiInstitutionInsightCard";
 import { AiStudentInsightCard } from "./AiStudentInsightCard";
 import { CurriculumSettings } from "./CurriculumSettings";
+import { FavoriteQuestions } from "./FavoriteQuestions";
+import { ReportedQuestions } from "./ReportedQuestions";
 import { useAiTab } from "./aiTab";
 
 type StudentOption = { id: string; name: string };
@@ -15,6 +18,7 @@ type StudentOption = { id: string; name: string };
  * Yapay Zekâ sekmesi (2026-12-23). Analizlerin tek yeri:
  * - yönetici: kurum analizi + müfredat ve kapsam + öğrenci seçerek öğrenci analizi,
  * - öğretmen: öğrenci seçerek öğrenci analizi,
+ * - yönetici ve öğretmen: bildirilen havuz soruları ve kendi favori soruları (C2),
  * - öğrenci / veli: kendi (çocuğunun) analizi; benzer soru Yanlış Defteri'nde.
  * Kartlar kendi kapılarını taşır (kurumda kapalıyken, yetki); sayfa yalnız
  * düzenler. Seçilebilen öğrenciler kişinin zaten gördüğü listedir.
@@ -130,6 +134,22 @@ export function AiPage({
               </p>
             )}
           </section>
+
+          {isStaff && !isDemoMode ? (
+            <section aria-labelledby="yz-bildirilen" className="grid gap-2">
+              <h2
+                id="yz-bildirilen"
+                className="text-[13px] font-extrabold text-slate-900"
+              >
+                Bildirilen sorular
+              </h2>
+              <ReportedQuestions />
+            </section>
+          ) : null}
+
+          {isStaff && !isDemoMode ? (
+            <FavoriteQuestions variant="staff" />
+          ) : null}
 
           {!isStaff ? (
             <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-4">

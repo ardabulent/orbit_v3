@@ -24,6 +24,7 @@ import { CardSkeleton, EmptyState, ErrorState } from "../shared";
 import { MistakeEntryCard } from "./MistakeEntryCard";
 import { MistakeEntryDialog, type PhotoChange } from "./MistakeEntryDialog";
 import { compressPhoto } from "@/education/mistakePhoto";
+import { FavoriteQuestions } from "../ai/FavoriteQuestions";
 import { MistakeSuggestions } from "./MistakeSuggestions";
 import { suggestionLabel } from "./mistakeLabels";
 import { MistakeNotebookPrint } from "./MistakeNotebookPrint";
@@ -333,6 +334,9 @@ export function MistakeNotebook({
       {canEdit ? (
         <MistakeSuggestions suggestions={suggestions} onAdd={fromSuggestion} />
       ) : null}
+
+      {/* C2 (2026-12-24): öğrencinin favori soruları defterde ayrı bölüm. */}
+      {canEdit ? <FavoriteQuestions variant="student" /> : null}
 
       {entries.length === 0 ? (
         <EmptyState

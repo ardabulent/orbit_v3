@@ -101,6 +101,14 @@ export const educationKeys = {
     ["education", "institutionAiInsight", { organizationId }] as const,
   similarQuestions: (entryId: string) =>
     ["education", "similarQuestions", { entryId }] as const,
+  // C2 (2026-12-24): havuz sorusu geri bildirimi. Hepsi "questionPool" altında;
+  // bir işlemden sonra üçü birlikte tazelenir.
+  poolFeedback: (userId: string, itemIds: readonly string[]) =>
+    ["education", "questionPool", "feedback", { userId, itemIds }] as const,
+  favoriteQuestions: (userId: string) =>
+    ["education", "questionPool", "favorites", { userId }] as const,
+  reportedQuestions: (organizationId: string) =>
+    ["education", "questionPool", "reported", { organizationId }] as const,
   /** Konu tablosu (KB3): denemede konu konu toplam; süzgeç öğrenci listesi. */
   examTopicSuccess: (examId: string, studentIds: readonly string[] | null) =>
     ["education", "examTopicSuccess", { examId, studentIds }] as const,
