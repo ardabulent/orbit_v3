@@ -100,6 +100,9 @@ export const AI_INSIGHT_ERROR_TEXT: Record<string, string> = {
   rate_limited: "Kısa sürede çok fazla istek gönderildi. Biraz sonra deneyin.",
   ai_unavailable:
     "Yapay zekâ hizmetine şu an ulaşılamıyor. Birkaç dakika sonra deneyin.",
+  ai_busy: "Yapay zekâ şu an yoğun. Biraz sonra yeniden deneyin.",
+  ai_misconfigured:
+    "Yapay zekâ ayarı bu ortamda geçerli değil. ORBIT destek ekibine haber verin.",
   insight_rejected:
     "Hazırlanan analiz kalite denetiminden geçmedi ve gösterilmedi. Yeniden deneyin.",
   password_change_required:
