@@ -257,6 +257,7 @@
 - Yapay zekâ talimatları: veri etiket içinde, ortak güvenlik kuralları, çıktıda kişisel bilgi denetimi; benzer soru üç basamak
 - Yapay zekâ çıktısının yanında "Yapay zekâ hata yapabilir; kontrol edin" notu
 - Müfredat ve kapsam: ulusal konu listesi bir kez göçle, kurum uyarlar, yıllık güncelleme öneri + onayla
+- Kurum içi soru havuzu: konuya göre saklanır, önce havuz sonra yapay zekâ, öğrenciye yalnız doğrulanmış soru
 
 ---
 
@@ -7074,3 +7075,26 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - _Yapay zekânın havuzdaki uyumsuz soruları kendiliğinden silmesi ya da değiştirmesi._ Model yanılabilir (2026-12-24 denemesinde yanlış şık işaretledi); silinen soru geri gelmez, öğrencinin favorisi kaybolur.
 - _Yapay zekânın her istekte internette konu araması._ Yavaş, pahalı ve her seferinde farklı sonuç verir.
 - _MEB/ÖSYM örnek sorularını depoya koymak._ Telif; kurum sahibi "şimdilik gerek yok" dedi.
+
+---
+
+### Karar: Kurum içi soru havuzu: konuya göre saklanır, önce havuz sonra yapay zekâ, öğrenciye yalnız doğrulanmış soru
+
+**Durum:** Kabul edildi · PR'da (havuz, konu bulma, doğrulama ve düzeltme); favori, hata bildirimi, zorluk, "anlamadım" ve yöneticinin Soru Havuzu sekmesi sonraki PR'larda
+**Tarih:** 2026-12-24
+**Onaylayan:** Arda Bülent (_"aynı kazanımdan soru oluşturmak isteyen başkalarına aynı soruyu göndersek hem maliyeti de kısarız"_; _"kurum içi olsun havuzu ekleyelim"_; _"neden uyarı gösteriyoruz onun yerine sorunu çözsün yz, ayrıca öğrenci deftere konu başlığını yazmayacak yz soruya bakarak kendisi anlaması gerekecek"_; düzelmeyen soru için "o basamak baştan üretilsin"; bulunan konu "boşsa deftere yazılsın")
+**Bağlam:** Yapay zekânın yazdığı benzer sorular yalnız ilk öğrencinin defterinde kalıyordu; aynı konuda yanlış yapan her öğrenci için yeniden ücret ödeniyordu. Gemini denemelerinde (2026-12-24) üretilen bir soru yanlış cevap anahtarıyla geldi ("zor" basamak: çözüm x = 1, doğrusu x = 2); ücretsiz "lite" model beş üretimden dördünde biçim denetimine takıldı ve aynı kayıt için aynı soruyu üç kez yazdı.
+**Karar:**
+
+- **Havuz kurum içidir** (`question_pool_items`): kurumlar arası paylaşım yok. Her soru müfredat koduna ya da kuruma özel konuya bağlıdır; RAG/vektör araması yok, düz Postgres. Aynı metinli soru kurumun havuzuna ikinci kez girmez (metnin SHA-256 parmak izi).
+- **Konuyu öğrenci yazmak zorunda değil.** Sıra: bu kayıt için daha önce bulunan konu → öğrencinin yazdığı konu adı → optikten gelen kayıtta sınavın soru–konu eşlemesi → bunların hiçbiri kurum listesinde tek eşleşmezse yapay zekâ soruya (onaylıysa fotoğrafa, yoksa nota) bakıp kurumun konu listesinden seçer (`question_topic`, havuza bakmadan önce). Listede olmayan değer kabul edilmez. Bulunan konu, kayıtta konu boşsa deftere yazılır; öğrencinin yazdığına dokunulmaz.
+- **Önce havuz:** konu belliyse ve havuzda öğrencinin görmediği, doğrulanmış her basamaktan (ikiz, bağlam, zor) bir soru varsa sorular havuzdan gelir. Üretim yapılmaz, günlük 5 üretim hakkından düşmez (havuz için ayrı günlük 20). Aynı soru aynı kişiye ikinci kez gelmez (`question_pool_views`).
+- **Öğrenciye yalnız doğrulanmış soru gider; uyarıyla soru gösterilmez.** Üretilen her soru cevap anahtarı gösterilmeden ayrıca çözdürülür (kör çözüm). Harf tutmazsa en çok 2 düzeltme turu: model soruyu, anahtarı ve kör çözümü birlikte görüp hatayı bulur (anahtar yanlışsa anahtarı düzeltir, soru bozuksa yeniden yazar), düzeltilen soru yeniden kör çözülür. Yine tutmazsa o basamak baştan üretilir (denetime takılırsa bir kez daha), kör çözülür, gerekirse bir düzeltme turu daha. Biçim denetimine takılan basamak doğrudan baştan üretilir. Hâlâ olmazsa ya da 110 saniyelik süre dolduysa o soru gösterilmez; hiç soru kalmazsa kayıt yapılmaz ve hak düşmez. Bütün çağrılar kurum tavanına sayılır (`question_verify`, `question_repair`).
+- **Tekrar yok:** "Yeni sorular üret" denince bu kayıt için daha önce verilen sorular modele "bunları tekrarlama" diye gönderilir (yalnız yapay zekânın kendi yazdığı soru metinleri).
+- **Okuma:** yönetici ve öğretmen kurumun havuzunu görür; öğrenci (ve velisi defterden) yalnız kendisine gelen soruları. Havuza yalnız sunucu fonksiyonu yazar. Öğrenci silinse de soru kalır (kişiye bağlı değil).
+  **Reddedilen:**
+- _Kurumlar arası ortak havuz._ Bir kurumun içeriği başka kuruma gider; kurum sahibi "kurum içi olsun" dedi.
+- _Vektör araması (RAG) ile benzer soru bulmak._ Alt konu kodu eşleşmesi yeterli, ek altyapı ve sağlayıcı bağımlılığı gerektirmez.
+- _Çapraz çözümü yalnız şüpheli sorularda yapmak._ Hangi sorunun şüpheli olduğunu önceden bilmenin yolu yok; denemede biçimce kusursuz görünen soru yanlış çıktı.
+- _Tutmayan soruyu "ikinci kontrolde farklı cevap bulundu" uyarısıyla göstermek_ (ilk sürüm, aynı gün geri alındı). Kurum sahibi: öğrenci hatalı olabilecek soru görmemeli, hatayı yapay zekâ düzeltmeli.
+- _Bir soru takılınca üç sorunun hepsini çöpe atmak_ (önceki davranış). Yalnız takılan basamak yeniden üretilir.

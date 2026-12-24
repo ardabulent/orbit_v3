@@ -24,6 +24,8 @@ export type SimilarQuestion = {
   secenekler: string[];
   dogru: string;
   cozum: string;
+  /** Kurum içi havuzdaki satır (2026-12-24); favori ve hata bildirimi buna bağlanır. */
+  havuzId?: string;
 };
 
 export type SimilarQuestionSet = {
@@ -31,6 +33,8 @@ export type SimilarQuestionSet = {
   createdAt: string;
   /** Anahtar tanımlı değilken kuralla yazılmış örnek mi? */
   placeholder: boolean;
+  /** Kurum içi havuzdan mı geldi (yapay zekâ bu öğrenci için çağrılmadı)? */
+  fromPool: boolean;
   usedPhoto: boolean;
   sorular: SimilarQuestion[];
 };
@@ -62,6 +66,7 @@ export function readSimilarQuestions(row: unknown): SimilarQuestionSet | null {
             secenekler,
             dogru: q.dogru,
             cozum: q.cozum,
+            ...(typeof q.havuz_id === "string" ? { havuzId: q.havuz_id } : {}),
           },
         ]
       : [];
@@ -71,6 +76,7 @@ export function readSimilarQuestions(row: unknown): SimilarQuestionSet | null {
     id: r.id,
     createdAt: String(r.created_at ?? ""),
     placeholder: r.model === "yer-tutucu",
+    fromPool: r.model === "havuz",
     usedPhoto: r.used_photo === true,
     sorular,
   };
@@ -107,7 +113,7 @@ export const AI_SIMILAR_ERROR_TEXT: Record<string, string> = {
 export function requestSimilarQuestions(
   entryId: string,
   includePhoto: boolean
-): Promise<"created" | "cached"> {
+): Promise<"created" | "cached" | "from_pool"> {
   return invokeAiFunction(
     "ai-similar-questions",
     { entryId, includePhoto },
