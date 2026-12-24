@@ -3,6 +3,7 @@ import {
   CalendarRange,
   CalendarDays,
   ClipboardCheck,
+  Library,
   History,
   FileText,
   LayoutDashboard,
@@ -88,6 +89,12 @@ export const allNav: {
     // 2026-12-23: menüde yalnız yapay zekâ açıkken görünür (`useAiInsightsEnabled`).
     label: "Yapay Zekâ",
     icon: Sparkles,
+    group: "Ana çalışma alanı",
+  },
+  {
+    // 2026-12-24: yönetici; yapay zekâ açıkken görünür.
+    label: "Soru Havuzu",
+    icon: Library,
     group: "Ana çalışma alanı",
   },
   {

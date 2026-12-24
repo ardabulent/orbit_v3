@@ -259,6 +259,7 @@
 - Müfredat ve kapsam: ulusal konu listesi bir kez göçle, kurum uyarlar, yıllık güncelleme öneri + onayla
 - Kurum içi soru havuzu: konuya göre saklanır, önce havuz sonra yapay zekâ, öğrenciye yalnız doğrulanmış soru
 - Havuz sorusu geri bildirimi: favori, zorluk, iki öğrenci bildirince gizlenir, öğretmen/yönetici inceler
+- Yöneticinin Soru Havuzu sekmesi: Excel şablonuyla toplu ekleme, yönetici onayı yeter, soru silinmez
 
 ---
 
@@ -7099,6 +7100,28 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - _Çapraz çözümü yalnız şüpheli sorularda yapmak._ Hangi sorunun şüpheli olduğunu önceden bilmenin yolu yok; denemede biçimce kusursuz görünen soru yanlış çıktı.
 - _Tutmayan soruyu "ikinci kontrolde farklı cevap bulundu" uyarısıyla göstermek_ (ilk sürüm, aynı gün geri alındı). Kurum sahibi: öğrenci hatalı olabilecek soru görmemeli, hatayı yapay zekâ düzeltmeli.
 - _Bir soru takılınca üç sorunun hepsini çöpe atmak_ (önceki davranış). Yalnız takılan basamak yeniden üretilir.
+
+---
+
+### Karar: Yöneticinin Soru Havuzu sekmesi: Excel şablonuyla toplu ekleme, yönetici onayı yeter, soru silinmez
+
+**Durum:** Kabul edildi · PR'da
+**Tarih:** 2026-12-24
+**Onaylayan:** Arda Bülent (_"yöneticinin soru havuzunu görebilmesini istiyorum ek bir sekme yaparız. İsterlerse toplu soru ekleme ve soru onaylama yapabilirler. Ayrıca öğrencilerin hatalı işaretlediği sorular da buraya gelir"_; toplu ekleme biçimi: Excel şablonu; onay: yönetici onayı yeter)
+**Bağlam:** Havuz şimdiye kadar yalnız yapay zekânın yazıp doğruladığı sorularla doluyordu ve yönetici onu göremiyordu. Kurumların kendi soru bankaları var; bunları havuza koyabilmeleri, havuzda ne olduğunu görüp kötü soruyu çıkarabilmeleri istendi.
+**Karar:**
+
+- **Yeni sekme "Soru Havuzu"**: yalnız yönetici; menüde yalnız yapay zekâ kurumda açıkken. Dört süzgeç: Yayında · Onay bekleyen · Bildirilen · Arşiv. Her soruda konu, kimin yazdığı (yapay zekâ / kurum), favori sayısı, zorluk dağılımı ve açık bildirim sayısı. Sayfa başına 30 soru.
+- **Toplu ekleme Excel şablonuyla** (`import_pool_questions`). Şablonun ilk sayfası sorular (konu, seviye, soru, A–E, doğru cevap, çözüm), ikinci sayfası kurumun kapsamdaki konuları ve kodları. Konu sütununa kod ya da kurum listesinde tek eşleşen konu adı yazılır. Seviye Kolay/Orta/Zor; havuzun üç basamağına (ikiz/bağlam/zor) çevrilir. Bir seferde en çok 200 soru. Dosya tarayıcıda okunur; sunucuya yalnız satırlar gider.
+- **Önce ön izleme:** satırlar denetlenir (konu bulunamadı, seçenek eksik ya da aynı, cevap harfi yanlış, soru dosyada iki kez, soru havuzda zaten var). **Bir satırda bile hata varsa hiçbir soru eklenmez**; yönetici dosyayı düzeltip yeniden yükler.
+- **Onay:** eklenen soru "onay bekliyor" girer (`verify_status = 'pending'`; dağıtım yalnız `passed` soruları seçer). Yönetici tek tek ya da sayfadakileri toplu onaylar (`manage_pool_questions`); onaylanan soru öğrencilere açılır. Yapay zekâ kontrolü yok (kurum sahibi: yönetici onayı yeter).
+- **Arşivle / yayına al:** yönetici her soruyu arşivleyebilir ve arşivden ya da "Bildirilen"den yayına alabilir. Soru hiçbir zaman silinmez. Arşivlenen ya da yayına alınan sorunun açık bildirimleri incelendi sayılır. Her işlem denetim kaydına girer.
+- Öğretmen "Bildirilen sorular"ı Yapay Zekâ sayfasında görmeye devam eder (önceki kayıt); yönetici iki yerde de görür.
+  **Reddedilen:**
+- _Metin yapıştırıp yapay zekâya ayırtmak._ Hızlı ama yapay zekâ çağrısı ve hata payı var; kurum sahibi Excel'i seçti.
+- _Eklenen soruyu yapay zekâya ayrıca çözdürmek._ Kurum sahibi yönetici onayının yeteceğini söyledi; çağrı maliyeti ve beklemesi olmaz.
+- _Hatalı satırları atlayıp kalanları eklemek._ Yönetici hangi soruların girdiğini takip edemezdi; düzeltip yeniden yüklemek daha açık.
+- _Öğretmenin de soru eklemesi._ İstek yöneticiydi; öğretmen eklemesi gerekirse onay akışıyla sonra açılır.
 
 ---
 

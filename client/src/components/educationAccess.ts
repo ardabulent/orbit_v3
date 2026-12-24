@@ -16,6 +16,7 @@ export type EducationSection =
   | "Kayıt ve Ödemeler"
   | "Raporlar"
   | "Yapay Zekâ"
+  | "Soru Havuzu"
   | "Denetim Kaydı"
   | "Ayarlar";
 
@@ -34,6 +35,8 @@ const access: Record<EducationRole, EducationSection[]> = {
     "Kayıt ve Ödemeler",
     "Raporlar",
     "Yapay Zekâ",
+    // 2026-12-24: yalnız yönetici; menüde yalnız yapay zekâ açıkken.
+    "Soru Havuzu",
     "Denetim Kaydı",
     "Ayarlar",
   ],
