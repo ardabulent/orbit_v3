@@ -20,6 +20,9 @@ export const NOTIFICATION_SECTIONS: readonly Section[] = [
   // D1 (2026-12-13): ayın 1'indeki saklama uyarısı yöneticide Ayarlar →
   // Veri ve Saklama'yı açar (kategori `EducationPlatform`'da seçilir).
   "Ayarlar",
+  // C2 (2026-12-24): hatalı bildirilen havuz sorusu yönetici ve öğretmende
+  // Yapay Zekâ → Bildirilen sorular'ı açar.
+  "Yapay Zekâ",
 ];
 
 export function notificationSection(section: string | null): Section | null {

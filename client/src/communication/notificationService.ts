@@ -35,7 +35,10 @@ export type NotificationKind =
   | "schedule"
   // D1 (2026-12-13): ayın 1'i, önümüzdeki ay süresi dolacak kayıtlar;
   // kurum geneli yöneticiye gider, Ayarlar → Veri ve Saklama açılır.
-  | "retention";
+  | "retention"
+  // C2 (2026-12-24): iki öğrenci bir havuz sorusunu hatalı bildirdi, soru
+  // gizlendi; yöneticiye ve dersin öğretmenine gider, Yapay Zekâ açılır.
+  | "pool_report";
 
 export type AppNotification = {
   id: string;
