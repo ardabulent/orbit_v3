@@ -130,7 +130,7 @@ export async function invokeAiFunction(
   name: string,
   body: Record<string, unknown>,
   texts: Record<string, string>
-): Promise<"created" | "cached"> {
+): Promise<"created" | "cached" | "from_pool"> {
   const { data, error } = await supabase.functions.invoke(name, { body });
   if (error) {
     let payload: { error?: string } | undefined;
@@ -147,13 +147,14 @@ export async function invokeAiFunction(
     throw new Error(text, { cause: error });
   }
   const status = (data as { data?: { status?: unknown } } | null)?.data?.status;
-  return status === "cached" ? "cached" : "created";
+  if (status === "cached" || status === "from_pool") return status;
+  return "created";
 }
 
 export function requestStudentInsight(
   studentId: string,
   refresh = false
-): Promise<"created" | "cached"> {
+): Promise<"created" | "cached" | "from_pool"> {
   return invokeAiFunction(
     "ai-student-insight",
     { studentId, refresh },

@@ -177,6 +177,13 @@ function SimilarPanel({
             compact
             detail="Sorular yapay zekâ tarafından yazıldı; emin olamadığında öğretmenine sor."
           />
+          {data.fromPool ? (
+            <p className="text-[10px] leading-4 text-slate-500">
+              Bu sorular kurumundaki soru havuzundan geldi: aynı konuda başka
+              bir öğrenci için yazılmış ve ikinci kontrolden geçmiş sorular.
+              Günlük üretim hakkından düşmedi.
+            </p>
+          ) : null}
           {data.placeholder ? (
             <p className="text-[10px] text-slate-500">
               Yer tutucu: yapay zekâ henüz bağlanmadı; bu metin kuralla yazıldı.
@@ -209,7 +216,9 @@ function SimilarPanel({
           <p>
             Dersin, konun ve notun yapay zekâ hizmetine (Anthropic, yurt dışı)
             gönderilir; adın ve numaran gönderilmez. Günde en çok{" "}
-            {SIMILAR_DAILY_LIMIT} kez üretebilirsin.
+            {SIMILAR_DAILY_LIMIT} kez üretebilirsin. Kurumunun soru havuzunda bu
+            konuda görmediğin sorular varsa önce onlar gelir; bu durumda hiçbir
+            şey gönderilmez ve hakkından düşmez.
           </p>
           {hasPhoto ? (
             <label className="flex items-start gap-2 font-semibold">
@@ -284,6 +293,15 @@ function SimilarQuestionItem({
         ) : null}
         {index + 1}. {question.soru}
       </p>
+      {question.dogrulandi === false ? (
+        <p
+          role="note"
+          className="mt-1.5 rounded bg-amber-50 px-2 py-1 text-[10px] font-semibold leading-4 text-amber-800"
+        >
+          İkinci kontrolde yapay zekâ bu soruya farklı bir cevap buldu; soru ya
+          da cevap hatalı olabilir. Öğretmenine sor.
+        </p>
+      ) : null}
       <ul className="mt-2 space-y-1 text-[12px] text-slate-700">
         {question.secenekler.map((option, i) => {
           const letter = OPTION_LETTERS[i];

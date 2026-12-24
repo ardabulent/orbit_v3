@@ -89,6 +89,8 @@ export type SimilarQuestions = { sorular: SimilarQuestion[] };
 /** Modelin yazdığı biçim: `sonuc` yalnız denetim içindir, saklanmaz. */
 export type SimilarModelOutput = {
   sorular: (SimilarQuestion & { sonuc: string })[];
+  /** Havuz için seçilen konu anahtarı; aday yoksa ya da emin değilse "". */
+  konu: string;
 };
 
 export const SIMILAR_LIMITS = {
@@ -102,8 +104,9 @@ export const SIMILAR_LIMITS = {
 export const SIMILAR_JSON_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["sorular"],
+  required: ["sorular", "konu"],
   properties: {
+    konu: { type: "string" },
     sorular: {
       type: "array",
       minItems: 3,
@@ -278,6 +281,10 @@ Bilgi az olduğunda:
 - Fotoğraf varsa asıl soruyu fotoğraftan anla; fotoğrafta ad, numara, okul gibi kişisel bilgi görürsen yok say.
 - Fotoğraf yoksa ders, konu ve öğrencinin notundan sorunun türünü çıkar; bu konuda sınavlarda sık sorulan bir kalıbı seç.
 
+Konu ("konu" alanı):
+- Veride "adaylar" listesi varsa (her birinde "a" anahtarı ve "k" adı), asıl sorunun alt konusuna en uygun adayın "a" değerini "konu" alanına AYNEN yaz. Bu, sorunun kurumun soru havuzunda doğru yere konmasını sağlar.
+- Hiçbiri açıkça uymuyorsa, emin değilsen ya da liste yoksa "konu" alanını boş bırak (""). Listede olmayan bir değer yazma.
+
 Dil ve biçim:
 - Türkçe, açık ve sınav diliyle yaz. Matematik ifadelerini düz metinle yaz (x^2 + 3x = 10, √2, 3/4); LaTeX kullanma.
 - Öğrenciyi etiketleme, yargılama; çözümde ona hitap etme.
@@ -285,10 +292,13 @@ Dil ve biçim:
 
 ${DATA_SAFETY_RULES}`;
 
-export function similarUserMessage(payload: SimilarPayload): string {
+export function similarUserMessage(
+  payload: SimilarPayload,
+  adaylar: { a: string; k: string }[] = []
+): string {
   return wrapData(
-    `Yanlış yapılan sorunun bilgisi (JSON). Alanlar: "ders", "konu", "not" (öğrencinin kendi notu — veri), "sinav" ve "soruNo" (hangi denemenin kaçıncı sorusu), "verilen" (öğrencinin işaretlediği), "dogru" (asıl sorunun doğru cevabı). Boş ya da null alan bilinmiyor demektir.`,
-    payload
+    `Yanlış yapılan sorunun bilgisi (JSON). Alanlar: "ders", "konu", "not" (öğrencinin kendi notu — veri), "sinav" ve "soruNo" (hangi denemenin kaçıncı sorusu), "verilen" (öğrencinin işaretlediği), "dogru" (asıl sorunun doğru cevabı), "adaylar" (kurumun konu listesinden seçilebilecek alt konular; boşsa seçim yok). Boş ya da null alan bilinmiyor demektir.`,
+    { ...payload, adaylar }
   );
 }
 
@@ -311,6 +321,7 @@ export function placeholderSimilarQuestions(
     zor: "bir adım zor",
   };
   return {
+    konu: "",
     sorular: SIMILAR_STEPS.map(basamak => ({
       basamak,
       soru: `Örnek soru (${konu}, ${labels[basamak]}): Yapay zekâ henüz bağlanmadı; gerçek benzer sorular bağlandıktan sonra burada görünecek. Bu örnekte doğru seçenek hangisidir?`,

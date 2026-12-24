@@ -1,4 +1,4 @@
-import { createClient, z } from "../_shared/deps.ts";
+import { createClient, type SupabaseClient, z } from "../_shared/deps.ts";
 import {
   AiUnavailableError,
   chooseProvider,
@@ -26,7 +26,24 @@ import {
   similarPayloadHasData,
   similarUserMessage,
   type SimilarPayload,
+  type SimilarQuestion,
 } from "../_shared/aiSimilarQuestions.ts";
+import {
+  isTopicKey,
+  pickTopicKey,
+  POOL_DAILY_LIMIT,
+  POOL_MODEL,
+  type PoolQuestion,
+  readCandidates,
+  readPoolPick,
+  readVerifyResult,
+  type TopicCandidate,
+  topicColumns,
+  VERIFY_JSON_SCHEMA,
+  VERIFY_SYSTEM_PROMPT,
+  verifyStatus,
+  verifyUserMessage,
+} from "../_shared/aiQuestionPool.ts";
 
 /**
  * Yanlış defterindeki soruya benzer soru (6.6 / YZ3, 2026-12-13).
@@ -48,6 +65,15 @@ import {
  *      claude ya da gemini (Gemini yalnız `ORBIT_ORTAM` yerel/demo/prova iken).
  *   7. Cevap `checkSimilarQuestions`'tan geçmezse kaydedilmez. Maliyet her
  *      gerçek çağrıda `ai_usage`'a yazılır.
+ *
+ * Kurum içi soru havuzu (2026-12-24):
+ *   * Kaydın konusu biliniyorsa (`konu_anahtari`) ve havuzda bu öğrencinin
+ *     görmediği, çapraz çözümden geçmiş her basamaktan bir soru varsa, sorular
+ *     havuzdan gelir: yapay zekâ çağrılmaz, 5'lik üretim hakkı düşmez (ayrı
+ *     günlük 20). Adım 3'ten önce bakılır.
+ *   * Üretilen sorular cevabı gösterilmeden ayrıca çözdürülür (çapraz çözüm,
+ *     `question_verify` harcaması). Konusu belli olanlar havuza girer; tutmayan
+ *     "failed" girer ve dağıtılmaz. Yer tutucu havuza girmez.
  * Gönderilen ve gelen metin, fotoğraf loga YAZILMAZ; yalnız kod ve sebep.
  */
 
@@ -78,7 +104,8 @@ type Generated = {
 async function generate(
   choice: Exclude<ProviderChoice, { kind: "blocked" }>,
   payload: SimilarPayload,
-  photo: Photo | null
+  photo: Photo | null,
+  adaylar: TopicCandidate[]
 ): Promise<Generated> {
   if (choice.kind === "placeholder") {
     return {
@@ -91,7 +118,7 @@ async function generate(
   }
   const result = await callModel(choice, {
     system: SIMILAR_SYSTEM_PROMPT,
-    user: similarUserMessage(payload),
+    user: similarUserMessage(payload, adaylar),
     schema: SIMILAR_JSON_SCHEMA,
     photo,
     maxOutputTokens: 8000,
@@ -107,6 +134,54 @@ async function generate(
     outputTokens: result.outputTokens,
     free: result.free,
   };
+}
+
+type Verified = {
+  result: (boolean | null)[];
+  model: string | null;
+  inputTokens: number;
+  outputTokens: number;
+  free: boolean;
+};
+
+/** Çapraz çözüm: soruları cevabı göstermeden çözdür, harfleri karşılaştır. */
+async function crossSolve(
+  choice: Extract<ProviderChoice, { kind: "claude" } | { kind: "gemini" }>,
+  sorular: SimilarQuestion[]
+): Promise<Verified> {
+  const empty = sorular.map(() => null);
+  try {
+    const result = await callModel(choice, {
+      system: VERIFY_SYSTEM_PROMPT,
+      user: verifyUserMessage(sorular),
+      schema: VERIFY_JSON_SCHEMA,
+      photo: null,
+      maxOutputTokens: 6000,
+      effort: "medium",
+      timeoutMs: 90_000,
+      claudeModel: MODEL,
+      claudeFallback: true,
+    });
+    return {
+      result: readVerifyResult(result.json, sorular) ?? empty,
+      model: result.model,
+      inputTokens: result.inputTokens,
+      outputTokens: result.outputTokens,
+      free: result.free,
+    };
+  } catch (error) {
+    // Çapraz çözüm yapılamadıysa sorular yine gösterilir; havuza "pending"
+    // girer ve kimseye dağıtılmaz.
+    const known = error instanceof AiUnavailableError ? error : null;
+    console.error(`${TAG} cross-solve failed`, known?.status ?? "network");
+    return {
+      result: empty,
+      model: null,
+      inputTokens: 0,
+      outputTokens: 0,
+      free: true,
+    };
+  }
 }
 
 function base64(bytes: Uint8Array): string {
@@ -243,6 +318,44 @@ Deno.serve(async request => {
     return finish(403, { error: "feature_off" });
   }
 
+  // 2b. Havuz: konu belliyse ve görülmemiş üç soru varsa yapay zekâ çağrılmaz
+  const topicKey = isTopicKey(s.konu_anahtari) ? s.konu_anahtari : null;
+  if (
+    topicKey &&
+    typeof s.bugun_havuz === "number" &&
+    s.bugun_havuz < POOL_DAILY_LIMIT
+  ) {
+    const { data: picked, error: pickError } = await adminClient.rpc(
+      "internal_pick_pool_questions",
+      {
+        target_organization_id: organizationId,
+        topic_key: topicKey,
+        viewer_id: userData.user.id,
+      }
+    );
+    if (pickError) {
+      // Havuz okunamazsa üretime düşülür; hata kullanıcıya yansımaz.
+      console.error(`${TAG} pool pick failed`, pickError.code);
+    }
+    const fromPool = pickError ? null : readPoolPick(picked);
+    if (fromPool) {
+      const saved = await saveQuestions(adminClient, {
+        organizationId,
+        studentId,
+        entryId: input.entryId,
+        viewerId: userData.user.id,
+        sorular: fromPool,
+        model: POOL_MODEL,
+        usedPhoto: false,
+        fromPool: true,
+        topicKey,
+      });
+      return saved
+        ? finish(200, { status: "from_pool" })
+        : finish(500, { error: "questions_failed" });
+    }
+  }
+
   // 3. Günlük sınır
   if (typeof s.bugun !== "number" || s.bugun >= DAILY_LIMIT) {
     return finish(429, { error: "daily_limit", limit: DAILY_LIMIT });
@@ -269,6 +382,7 @@ Deno.serve(async request => {
   }
 
   const payload = buildSimilarPayload(source);
+  const adaylar = topicKey ? [] : readCandidates(s.adaylar);
   if (!similarPayloadHasData(payload, photo !== null)) {
     return finish(422, { error: "not_enough_data" });
   }
@@ -294,7 +408,7 @@ Deno.serve(async request => {
   }
   let generated: Generated;
   try {
-    generated = await generate(choice, payload, photo);
+    generated = await generate(choice, payload, photo, adaylar);
   } catch (error) {
     const known = error instanceof AiUnavailableError ? error : null;
     console.error(`${TAG} model call failed`, known?.status ?? "network");
@@ -333,20 +447,140 @@ Deno.serve(async request => {
     return finish(502, { error: "questions_rejected" });
   }
 
-  const { error: insertError } = await adminClient
-    .from("ai_similar_questions")
-    .insert({
-      organization_id: organizationId,
-      student_id: studentId,
-      mistake_entry_id: input.entryId,
-      content: check.questions,
-      model: generated.model.slice(0, 80),
-      used_photo: photo !== null,
-    });
-  if (insertError) {
-    console.error(`${TAG} questions write failed`, insertError.code);
-    return finish(500, { error: "questions_failed" });
+  // 8. Çapraz çözüm ve havuz (yalnız gerçek model)
+  const live = choice.kind === "placeholder" ? null : choice;
+  const verified = live
+    ? await crossSolve(live, check.questions.sorular)
+    : null;
+  if (verified?.model) {
+    const { error: verifyUsageError } = await adminClient
+      .from("ai_usage")
+      .insert({
+        organization_id: organizationId,
+        feature: "question_verify",
+        model: verified.model.slice(0, 80),
+        input_tokens: verified.inputTokens,
+        output_tokens: verified.outputTokens,
+        cost_micro_usd: verified.free
+          ? 0
+          : costMicroUsd(
+              verified.model,
+              verified.inputTokens,
+              verified.outputTokens
+            ),
+      });
+    if (verifyUsageError) {
+      console.error(`${TAG} verify usage write failed`, verifyUsageError.code);
+      return finish(500, { error: "questions_failed" });
+    }
   }
+  const chosenTopic =
+    topicKey ??
+    pickTopicKey(
+      ((generated.questions ?? {}) as Record<string, unknown>).konu,
+      adaylar
+    );
+
+  let sorular: (SimilarQuestion & Partial<PoolQuestion>)[] =
+    check.questions.sorular.map((row, index) => ({
+      ...row,
+      ...(verified ? { dogrulandi: verified.result[index] } : {}),
+    }));
+
+  if (live && chosenTopic && generated.model !== PLACEHOLDER_MODEL) {
+    const columns = topicColumns(chosenTopic);
+    const { data: poolRows, error: poolError } = await adminClient
+      .from("question_pool_items")
+      .insert(
+        check.questions.sorular.map((row, index) => ({
+          organization_id: organizationId,
+          ...columns,
+          step: row.basamak,
+          content: row,
+          model: generated.model.slice(0, 80),
+          verify_status: verifyStatus(verified?.result[index] ?? null),
+        }))
+      )
+      .select("id, step");
+    if (poolError || !poolRows) {
+      // Havuza yazılamazsa sorular yine öğrenciye gösterilir.
+      console.error(`${TAG} pool write failed`, poolError?.code);
+    } else {
+      const byStep = new Map(
+        (poolRows as { id: string; step: string }[]).map(row => [
+          row.step,
+          row.id,
+        ])
+      );
+      sorular = sorular.map(row => {
+        const id = byStep.get(row.basamak);
+        return id ? { ...row, havuz_id: id } : row;
+      });
+    }
+  }
+
+  const saved = await saveQuestions(adminClient, {
+    organizationId,
+    studentId,
+    entryId: input.entryId,
+    viewerId: userData.user.id,
+    sorular,
+    model: generated.model,
+    usedPhoto: photo !== null,
+    fromPool: false,
+    topicKey: chosenTopic,
+  });
+  if (!saved) return finish(500, { error: "questions_failed" });
 
   return finish(200, { status: "created" });
 });
+
+type SaveInput = {
+  organizationId: string;
+  studentId: string;
+  entryId: string;
+  viewerId: string;
+  sorular: (SimilarQuestion & Partial<PoolQuestion>)[];
+  model: string;
+  usedPhoto: boolean;
+  fromPool: boolean;
+  topicKey: string | null;
+};
+
+/**
+ * Soruları deftere bağlar; havuz sorularını "görüldü" işaretler ki aynı kişiye
+ * bir daha gelmesin. Görüldü yazılamazsa kayıt yine yapılır (en kötü ihtimalle
+ * aynı soru bir kez daha gelir).
+ */
+async function saveQuestions(
+  adminClient: SupabaseClient,
+  input: SaveInput
+): Promise<boolean> {
+  const seen = input.sorular.flatMap(row =>
+    row.havuz_id ? [{ item_id: row.havuz_id, user_id: input.viewerId }] : []
+  );
+  if (seen.length > 0) {
+    const { error: viewError } = await adminClient
+      .from("question_pool_views")
+      .upsert(seen, { onConflict: "item_id,user_id", ignoreDuplicates: true });
+    if (viewError)
+      console.error(`${TAG} pool view write failed`, viewError.code);
+  }
+  const { error: insertError } = await adminClient
+    .from("ai_similar_questions")
+    .insert({
+      organization_id: input.organizationId,
+      student_id: input.studentId,
+      mistake_entry_id: input.entryId,
+      content: { sorular: input.sorular },
+      model: input.model.slice(0, 80),
+      used_photo: input.usedPhoto,
+      from_pool: input.fromPool,
+      ...topicColumns(input.topicKey),
+    });
+  if (insertError) {
+    console.error(`${TAG} questions write failed`, insertError.code);
+    return false;
+  }
+  return true;
+}

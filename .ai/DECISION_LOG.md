@@ -257,6 +257,7 @@
 - Yapay zekâ talimatları: veri etiket içinde, ortak güvenlik kuralları, çıktıda kişisel bilgi denetimi; benzer soru üç basamak
 - Yapay zekâ çıktısının yanında "Yapay zekâ hata yapabilir; kontrol edin" notu
 - Müfredat ve kapsam: ulusal konu listesi bir kez göçle, kurum uyarlar, yıllık güncelleme öneri + onayla
+- Kurum içi soru havuzu: konuya göre saklanır, önce havuz sonra yapay zekâ, havuza çapraz çözümle girer
 
 ---
 
@@ -7074,3 +7075,24 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - _Yapay zekânın havuzdaki uyumsuz soruları kendiliğinden silmesi ya da değiştirmesi._ Model yanılabilir (2026-12-24 denemesinde yanlış şık işaretledi); silinen soru geri gelmez, öğrencinin favorisi kaybolur.
 - _Yapay zekânın her istekte internette konu araması._ Yavaş, pahalı ve her seferinde farklı sonuç verir.
 - _MEB/ÖSYM örnek sorularını depoya koymak._ Telif; kurum sahibi "şimdilik gerek yok" dedi.
+
+---
+
+### Karar: Kurum içi soru havuzu: konuya göre saklanır, önce havuz sonra yapay zekâ, havuza çapraz çözümle girer
+
+**Durum:** Kabul edildi · PR'da (havuz, seçim, çapraz çözüm); favori, hata bildirimi, zorluk ve "anlamadım" sonraki PR'larda
+**Tarih:** 2026-12-24
+**Onaylayan:** Arda Bülent (_"aynı kazanımdan soru oluşturmak isteyen başkalarına aynı soruyu göndersek hem maliyeti de kısarız"_; _"kurum içi olsun havuzu ekleyelim"_; çapraz çözümün havuza girerken yapılması)
+**Bağlam:** Yapay zekânın yazdığı benzer sorular yalnız ilk öğrencinin defterinde kalıyordu; aynı konuda yanlış yapan her öğrenci için yeniden ücret ödeniyordu. Gemini denemelerinde (2026-12-24) üretilen sorulardan biri yanlış cevap anahtarıyla geldi ("zor" basamak: çözüm x = 1, doğrusu x = 2).
+**Karar:**
+
+- **Havuz kurum içidir** (`question_pool_items`): kurumlar arası paylaşım yok. Her soru müfredat koduna ya da kuruma özel konuya bağlıdır; RAG/vektör araması yok, düz Postgres.
+- **Konu nasıl bulunur:** önce bu defter kaydı için daha önce seçilen konu; yoksa defterdeki konu adı kurumun kapsamdaki konularıyla birebir (harf büyüklüğüne bakmadan) tek eşleşirse o; yoksa yapay zekâ, dersin adaylar listesinden seçer. Listede olmayan değer kabul edilmez; emin değilse konu boş kalır ve soru havuza girmez.
+- **Önce havuz:** konu belliyse ve havuzda öğrencinin görmediği, çapraz çözümden geçmiş her basamaktan (ikiz, bağlam, zor) bir soru varsa sorular havuzdan gelir. Yapay zekâ çağrılmaz, dışarıya veri gitmez, günlük 5 üretim hakkından düşmez (havuz için ayrı günlük 20). Aynı soru aynı kişiye ikinci kez gelmez (`question_pool_views`).
+- **Çapraz çözüm havuza girerken:** üretilen sorular cevap anahtarı gösterilmeden yapay zekâya ayrıca çözdürülür. Harf tutmazsa soru havuza "failed" girer ve kimseye dağıtılmaz; ilk öğrenci soruyu "ikinci kontrolde farklı cevap bulundu, öğretmenine sor" notuyla görür. Çapraz çözüm yapılamazsa soru "pending" kalır, dağıtılmaz. Maliyeti `question_verify` olarak kurum tavanına sayılır.
+- **Okuma:** yönetici ve öğretmen kurumun havuzunu görür; öğrenci (ve velisi defterden) yalnız kendisine gelen soruları. Havuza yalnız sunucu fonksiyonu yazar. Öğrenci silinse de soru kalır (kişiye bağlı değil).
+  **Reddedilen:**
+- _Kurumlar arası ortak havuz._ Bir kurumun içeriği başka kuruma gider; kurum sahibi "kurum içi olsun" dedi.
+- _Vektör araması (RAG) ile benzer soru bulmak._ Alt konu kodu eşleşmesi yeterli, ek altyapı ve sağlayıcı bağımlılığı gerektirmez.
+- _Çapraz çözümü yalnız şüpheli sorularda yapmak._ Hangi sorunun şüpheli olduğunu önceden bilmenin yolu yok; denemede biçimce kusursuz görünen soru yanlış çıktı.
+- _Tutmayan soruyu ilk öğrenciden de gizlemek._ Öğrenci hakkını harcamış olur; uyarıyla göstermek hem dürüst hem öğretici.

@@ -84,7 +84,7 @@ export const AI_INSTITUTION_ERROR_TEXT: Record<string, string> = {
 export function requestInstitutionInsight(
   organizationId: string,
   refresh = false
-): Promise<"created" | "cached"> {
+): Promise<"created" | "cached" | "from_pool"> {
   return invokeAiFunction(
     "ai-institution-insight",
     { organizationId, refresh },
