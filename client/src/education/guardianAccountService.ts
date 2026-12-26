@@ -38,11 +38,13 @@ export async function createGuardianAccount(
     }
     const code = await readFunctionErrorCode(error);
     throw new Error(
-      code === "forbidden"
-        ? "Veli hesabını yalnız öğrencinin kendisi ya da kurum yöneticisi açabilir."
-        : code === "rate_limited"
-          ? "Kısa sürede çok fazla deneme yapıldı; biraz sonra tekrar deneyin."
-          : "Veli hesabı açılamadı. Biraz sonra tekrar deneyin.",
+      code === "unauthorized"
+        ? "Oturumunuz düşmüş görünüyor. Tekrar giriş yapın."
+        : code === "forbidden"
+          ? "Veli hesabını yalnız öğrencinin kendisi ya da kurum yöneticisi açabilir."
+          : code === "rate_limited"
+            ? "Kısa sürede çok fazla deneme yapıldı; biraz sonra tekrar deneyin."
+            : "Veli hesabı açılamadı. Biraz sonra tekrar deneyin.",
       { cause: error }
     );
   }

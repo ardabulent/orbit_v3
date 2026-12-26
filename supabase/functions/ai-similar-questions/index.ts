@@ -15,6 +15,7 @@ import {
   finishFunctionCall,
 } from "../_shared/requestGuard.ts";
 import { pickApiKey } from "../_shared/apiKeys.ts";
+import { tokenRejection } from "../_shared/tokenCheck.ts";
 import { costMicroUsd, PLACEHOLDER_MODEL } from "../_shared/aiInsight.ts";
 import {
   buildSimilarPayload,
@@ -202,7 +203,8 @@ Deno.serve(async request => {
     authorization.slice("Bearer ".length)
   );
   if (userError || !userData.user) {
-    return jsonResponse({ error: "forbidden" }, 403, origin);
+    const rejection = tokenRejection(userError);
+    return jsonResponse({ error: rejection.error }, rejection.status, origin);
   }
 
   let input: z.infer<typeof requestSchema>;

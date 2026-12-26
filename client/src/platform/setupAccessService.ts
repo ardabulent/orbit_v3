@@ -55,11 +55,13 @@ async function functionError(error: unknown, fallback: string) {
   }
   const code = await readFunctionErrorCode(error);
   return new Error(
-    code === "forbidden"
-      ? "Bu işlem için platform operatörü yetkisi gerekiyor."
-      : code === "rate_limited"
-        ? "Kısa sürede çok fazla işlem yapıldı; biraz sonra tekrar deneyin."
-        : fallback,
+    code === "unauthorized"
+      ? "Oturumunuz düşmüş görünüyor. Tekrar giriş yapın."
+      : code === "forbidden"
+        ? "Bu işlem için platform operatörü yetkisi gerekiyor."
+        : code === "rate_limited"
+          ? "Kısa sürede çok fazla işlem yapıldı; biraz sonra tekrar deneyin."
+          : fallback,
     { cause: error }
   );
 }

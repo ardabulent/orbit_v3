@@ -43,7 +43,7 @@ bağlantıyı yeniden kullanması) testi düşürmez, rapora **uyarı** olarak y
 | 14    | `guvenlik.e2e.ts`         | Öğrenci ve veli yönetici bölümlerine menüden, sekme belleğinden ve doğrudan veritabanından erişemez |
 | 15    | `iki-adim.e2e.ts`         | İki adımlı giriş: aç, girişte kod, kodsuz oturum veritabanı ve sunucu fonksiyonunda kilitli, kapat  |
 | 16    | `destek.e2e.ts`           | Destek sıfırlaması: öğrenci açar, operatör notsuz sıfırlayamaz, notla sıfırlar, kişi kodsuz girer   |
-| 17    | `fonksiyon-kapisi.e2e.ts` | Oturumlu 12 sunucu fonksiyonu jetonsuz isteğe 401, sahte jetona 403 verir (`verify_jwt` kapalı)     |
+| 17    | `fonksiyon-kapisi.e2e.ts` | Oturumlu 12 sunucu fonksiyonu jetonsuz isteğe de sahte jetona da 401 verir (`verify_jwt` kapalı)    |
 
 ## Yerelde koşmak
 

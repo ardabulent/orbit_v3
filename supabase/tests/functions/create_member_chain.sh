@@ -279,7 +279,7 @@ echo "6/8 yeni üye giriş numarası ve geçici şifresiyle giriş yaptı"
 #
 # Her fonksiyon için beş sözleşme (gerçek HTTP, gerçek JWT):
 #   tanınmayan origin → 403 · GET → 405 · başlıksız → 401 ·
-#   sahte jeton → 403 · gerçek yönetici + boş gövde →
+#   sahte jeton → 401 (2026-12-26 öncesi 403) · gerçek yönetici + boş gövde →
 #     üye işlemleri 400 (girdi şeması) / operatör işlemleri 403 (yönetici
 #     platform operatörü değil).
 
@@ -304,7 +304,8 @@ sozlesme() {
 
   kod=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url" -H "Origin: ${IZINLI_ORIGIN}" \
     -H "Authorization: Bearer ${ANON_KEY}" -H "Content-Type: application/json" -d '{}')
-  [ "$kod" = "403" ] || fail "${fn}: kullanıcısız jeton ${kod} döndü, 403 bekleniyordu"
+  # 2026-12-26: geçersiz jeton "yetkin yok" (403) değil "kimsin" (401) alır.
+  [ "$kod" = "401" ] || fail "${fn}: kullanıcısız jeton ${kod} döndü, 401 bekleniyordu"
 
   kod=$(curl -s -o /tmp/zincir_sozlesme -w '%{http_code}' -X POST "$url" -H "Origin: ${IZINLI_ORIGIN}" \
     -H "Authorization: Bearer ${access_token}" -H "Content-Type: application/json" -d '{}')

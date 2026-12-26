@@ -11,6 +11,7 @@ import {
   idempotencyKeyFrom,
 } from "../_shared/requestGuard.ts";
 import { pickApiKey } from "../_shared/apiKeys.ts";
+import { tokenRejection } from "../_shared/tokenCheck.ts";
 
 /**
  * Bekleyen öğretmen kayıtlarına toplu giriş hesabı açar (2026-12-17, kurum
@@ -82,7 +83,8 @@ Deno.serve(async request => {
     authorization.slice("Bearer ".length)
   );
   if (userError || !userData.user) {
-    return jsonResponse({ error: "forbidden" }, 403, origin);
+    const rejection = tokenRejection(userError);
+    return jsonResponse({ error: rejection.error }, rejection.status, origin);
   }
 
   let input: z.infer<typeof requestSchema>;

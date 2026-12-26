@@ -6069,6 +6069,9 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 
 - supabase-js 2.119.2 yeni tip anahtarla REST'te `service_role`'e açık RPC'yi, Auth yönetim çağrısını ve `getUser`'ı doğru yürüttü. Kütüphane `sb_` anahtarlarını tanıyor; yalnız `apikey` başlığında gönderiyor.
 - Sahte jeton önce ağ geçidinde 401 alıyordu, şimdi fonksiyonun kendisinden 403 alıyor.
+
+> **Sonradan düzeltme (2026-12-26):** sahte ya da süresi dolmuş jeton artık fonksiyonun kendisinden **401 `unauthorized`** alıyor; kimlik servisi yanıt vermezse 503. Ortak yardımcı `_shared/tokenCheck.ts`, 19 fonksiyonun hepsinde; `functionAuth.test.ts` ve uçtan uca senaryo 17 zorlar. Sebep: 403 ekranda "yalnız yönetici yapabilir" gibi yanıltıcı mesajlara düşüyordu (yapay zekâ prova testi bulgusu).
+
 - Uçtan uca testler 23/23 geçti; gerçek jetonla fonksiyon çağıran senaryolar da çalıştı.
 
 **Bilinen:**

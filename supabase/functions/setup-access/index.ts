@@ -12,6 +12,7 @@ import {
   idempotencyKeyFrom,
 } from "../_shared/requestGuard.ts";
 import { pickApiKey } from "../_shared/apiKeys.ts";
+import { tokenRejection } from "../_shared/tokenCheck.ts";
 
 /**
  * Kurum kurulum erişimi (K2b, 2026-12-07; DECISION_LOG "Kurum kurulum
@@ -79,7 +80,8 @@ Deno.serve(async request => {
     authorization.slice("Bearer ".length)
   );
   if (userError || !userData.user) {
-    return jsonResponse({ error: "forbidden" }, 403, origin);
+    const rejection = tokenRejection(userError);
+    return jsonResponse({ error: rejection.error }, rejection.status, origin);
   }
   const operatorId = userData.user.id;
 

@@ -84,7 +84,7 @@ kapatılabilir.
    > `default` varsa o, yoksa eski); 17'sinin hepsinde `verify_jwt = false`.
    > Jeton denetiminin yönetici istemcisinden önce geldiğini
    > `functionAuth.test.ts` zorlar; uçtan uca senaryo 17 on iki fonksiyonu
-   > jetonsuz (401) ve sahte jetonla (403) dener. Birleşince ve canlıya
+   > jetonsuz (401) ve sahte jetonla (403; 2026-12-26'dan beri 401) dener. Birleşince ve canlıya
    > çıkınca 2–4. adımlar yapılabilir. Canlıda eski anahtara bağlı başka bir
    > şey yok: zamanlanmış işler parolayla, site ve demo sıfırlaması yeni tip
    > anahtarla çalışıyor; eski anahtarı okuyan betikler yalnız yerelde.

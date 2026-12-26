@@ -226,6 +226,8 @@ export const TEACHER_ACCOUNT_BATCH = 10;
 const STOPPING_CODES = new Set([
   "rate_limited",
   "forbidden",
+  // Oturum düştüyse sonraki partiler de reddedilir (2026-12-26).
+  "unauthorized",
   "password_change_required",
 ]);
 

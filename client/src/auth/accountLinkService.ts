@@ -265,6 +265,13 @@ export async function switchAccount(targetUserId: string): Promise<void> {
       // JSON okunamadıysa sessiz kal
     }
 
+    // Süresi dolmuş ya da geçersiz jeton: 401 (2026-12-26'ya kadar 403'tü).
+    if (status === 401 || errorCode === "unauthorized") {
+      throw new Error("Oturumunuz düşmüş görünüyor. Tekrar giriş yapın.", {
+        cause: error,
+      });
+    }
+
     if (
       status === 403 ||
       errorCode === "switch_refused" ||

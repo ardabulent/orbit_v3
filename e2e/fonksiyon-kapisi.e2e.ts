@@ -64,7 +64,9 @@ test("17 · oturumlu fonksiyonlar jetonsuz ve sahte jetonlu isteği reddeder", a
       },
       body: govde,
     });
-    expect(sahte.status, `${ad} sahte jeton`).toBe(403);
-    expect(await sahte.json()).toEqual({ error: "forbidden" });
+    // 2026-12-26'ya kadar 403 `forbidden`; geçersiz jeton "yetkin yok" değil
+    // "kim olduğunu bilmiyorum" demektir (`_shared/tokenCheck.ts`).
+    expect(sahte.status, `${ad} sahte jeton`).toBe(401);
+    expect(await sahte.json()).toEqual({ error: "unauthorized" });
   }
 });

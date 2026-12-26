@@ -15,6 +15,7 @@ import {
   finishFunctionCall,
 } from "../_shared/requestGuard.ts";
 import { pickApiKey } from "../_shared/apiKeys.ts";
+import { tokenRejection } from "../_shared/tokenCheck.ts";
 
 const requestSchema = z.object({
   organizationName: z.string().trim().min(2).max(120),
@@ -83,7 +84,8 @@ Deno.serve(async request => {
     await authClient.auth.getUser(token);
 
   if (userError || !userData.user) {
-    return jsonResponse({ error: "forbidden" }, 403, origin);
+    const rejection = tokenRejection(userError);
+    return jsonResponse({ error: rejection.error }, rejection.status, origin);
   }
 
   // Operatörlük `platform_operators` tablosundan okunur, JWT'deki
