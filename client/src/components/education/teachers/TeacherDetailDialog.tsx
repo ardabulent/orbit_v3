@@ -271,7 +271,9 @@ function TeacherDetail({
             {subs.map(s => (
               <li key={s.id}>
                 {formatTrDate(s.startsOn)}
-                {s.endsOn !== s.startsOn ? ` – ${formatTrDate(s.endsOn)}` : ""}:{" "}
+                {s.endsOn !== s.startsOn
+                  ? ` – ${formatTrDate(s.endsOn)}`
+                  : ""}:{" "}
                 {s.absentMembershipId === teacher.membershipId
                   ? `izinli, vekili ${names.get(s.substituteMembershipId) ?? "—"}`
                   : `${names.get(s.absentMembershipId) ?? "—"} yerine vekil`}

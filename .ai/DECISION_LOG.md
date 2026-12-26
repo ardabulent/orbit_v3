@@ -7215,6 +7215,7 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 **Bağlam:** kurum sahibi yerel denemede yöneticinin öğretmenleri toplu göremediğini, öğretmen işlerinin Ayarlar'a (üyeler, görevlendirme, çevrim içi ders, veri içe aktarma) ve Ders Programı'na dağıldığını söyledi.
 
 **Karar:**
+
 - Menüde yalnız yöneticiye açık **Öğretmenler** sekmesi. Liste: özet sayılar (sınıfı yok, branşı yok, ilk giriş bekliyor, bugün izinli), arama (ad, giriş no, telefon, branş), branş/sınıf/durum süzgeci. Kartta branş, sınıflar, haftalık ders sayısı ve saati.
 - Öğretmene tıklayınca ayrıntı: iletişim, branş (düzenlenir), sınıflar, görevler, haftalık program, vekillikler, uygunluk (düzenlenir), çevrim içi oda.
 - Veri tek okumada: `teacher_directory(org)` (göç `20270309000000`), yalnız tam yönetici (`internal_is_org_admin`); oda bağlantısı dönmez, yalnız "var mı".
@@ -7222,5 +7223,6 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - **Kalanlar:** Vekiller ve Uygunluk Ders Programı'nda kalır (program görevli öğretmen de kullanır); ayrıntıdan oraya geçilir. Şifre ve hesap işlemleri Ayarlar → Üyeler'de.
 
 **Reddedilen:**
+
 - _Ayarlar'daki üye listesine öğretmen ayrıntısı eklemek._ Üye listesi bütün rollerin hesap işleri için; öğretmen işlerinin (program, uygunluk, vekillik) yeri değil.
 - _Vekilleri de taşımak._ Görevli öğretmen Ders Programı'ndan kullanıyor; iki yerde aynı ekran bakım borcu.
