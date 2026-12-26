@@ -82,3 +82,97 @@ export function unsafeOutputReason(texts: readonly string[]): string | null {
   }
   return null;
 }
+
+/**
+ * Türkçe harfleri düşmüş (ASCII'ye dönmüş) yaygın sınav sözcükleri. 2026-12-26
+ * prova testinde Gemini bir soruyu "olduguna gore, x degeri kactir" diye yazdı
+ * ve soru denetimden geçip havuza girdi. Sözcükler tek tek değişken adıyla
+ * karışabileceği için en az iki farklısı aranır.
+ */
+const ASCII_TURKISH_WORDS = [
+  "olduguna",
+  "oldugu",
+  "oldugunda",
+  "oldugundan",
+  "gore",
+  "kactir",
+  "kac",
+  "degeri",
+  "degerini",
+  "degeridir",
+  "seklinde",
+  "esit",
+  "esittir",
+  "esitligi",
+  "esitliginden",
+  "sayisi",
+  "sayisinin",
+  "sayilar",
+  "carpimi",
+  "cozum",
+  "cozumu",
+  "dogru",
+  "asagidaki",
+  "asagidakilerden",
+  "icin",
+  "buyuk",
+  "buyuktur",
+  "kucuk",
+  "kucuktur",
+  "ogrenci",
+  "uzere",
+  "olusan",
+  "yapilir",
+  "isleminin",
+  "islemi",
+  "toplami",
+  "farki",
+  "bolumu",
+  "orani",
+  "katina",
+  "sonuc",
+  "once",
+  "islemini",
+  "isleminde",
+  "yazalim",
+  "alalim",
+  "ustleri",
+  "tabanlari",
+  "yazilir",
+  "bulunan",
+  "ifadesinin degeri",
+];
+const ASCII_TURKISH_PATTERN = new RegExp(
+  `(?<![\\p{L}])(${ASCII_TURKISH_WORDS.join("|")})(?![\\p{L}])`,
+  "gu"
+);
+const TURKISH_LETTERS = /[çğıöşüÇĞİÖŞÜ]/;
+
+/**
+ * Metin Türkçe harflerini yitirmiş mi? İki ölçüt: ASCII'ye dönmüş en az iki
+ * farklı sınav sözcüğü ya da 60 harften uzun olup hiç Türkçe harf içermemesi
+ * (bu uzunlukta gerçek Türkçe metinde ı, ş, ü, ğ... hemen hep geçer).
+ */
+export function lostTurkishLetters(text: string): boolean {
+  const lower = text.toLocaleLowerCase("tr-TR");
+  const hits = new Set(
+    [...lower.matchAll(new RegExp(ASCII_TURKISH_PATTERN.source, "gu"))].map(
+      match => match[1]
+    )
+  );
+  if (hits.size >= 2) return true;
+  const letters = (text.match(/\p{L}/gu) ?? []).length;
+  return letters > 60 && !TURKISH_LETTERS.test(text);
+}
+
+/**
+ * Model metnindeki küçük biçim kusurlarını düzeltir: küçük harften hemen sonra
+ * gelen büyük harfli kısaltma ("netleriTYT" → "netleri TYT"; 2026-12-26 prova
+ * testi) ve çoklu boşluk. Anlamı değiştirmez.
+ */
+export function tidyText(text: string): string {
+  return text
+    .replace(/([a-zçğıöşü])([A-ZÇĞİÖŞÜ]{2,})/gu, "$1 $2")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}

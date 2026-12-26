@@ -16,7 +16,13 @@
  *      placeholder koy") aynı biçimde, kuralla yazılmış bir analiz üretir.
  */
 
-import { DATA_SAFETY_RULES, unsafeOutputReason, wrapData } from "./aiSafety.ts";
+import {
+  DATA_SAFETY_RULES,
+  lostTurkishLetters,
+  tidyText,
+  unsafeOutputReason,
+  wrapData,
+} from "./aiSafety.ts";
 
 // ---------------------------------------------------------------------------
 // Girdi: sunucunun topladığı sayılar
@@ -250,7 +256,7 @@ export function payloadNumbers(payload: unknown): Set<number> {
 function stringList(value: unknown): string[] | null {
   if (!Array.isArray(value)) return null;
   if (!value.every(item => typeof item === "string")) return null;
-  return (value as string[]).map(item => item.trim()).filter(Boolean);
+  return (value as string[]).map(item => tidyText(item)).filter(Boolean);
 }
 
 /**
@@ -264,7 +270,7 @@ export function checkInsight(
   payload: InsightPayload
 ): InsightCheck {
   const value = (raw ?? {}) as Record<string, unknown>;
-  const ozet = typeof value.ozet === "string" ? value.ozet.trim() : "";
+  const ozet = typeof value.ozet === "string" ? tidyText(value.ozet) : "";
   const gucluYanlar = stringList(value.gucluYanlar);
   const haftalikPlan = stringList(value.haftalikPlan);
   const calisilacaklarRaw = Array.isArray(value.calisilacaklar)
@@ -280,7 +286,7 @@ export function checkInsight(
     if (typeof row.konu !== "string" || typeof row.neden !== "string") {
       return { ok: false, reason: "shape" };
     }
-    calisilacaklar.push({ konu: row.konu.trim(), neden: row.neden.trim() });
+    calisilacaklar.push({ konu: row.konu.trim(), neden: tidyText(row.neden) });
   }
 
   const L = INSIGHT_LIMITS;
@@ -309,6 +315,9 @@ export function checkInsight(
 
   const unsafe = unsafeOutputReason([ozet, ...items]);
   if (unsafe) return { ok: false, reason: `unsafe_${unsafe}` };
+  if (lostTurkishLetters([ozet, ...items].join("\n"))) {
+    return { ok: false, reason: "turkish_letters" };
+  }
 
   // Çalışılacak konu yalnız verideki konulardan seçilir (uydurma konu olmasın).
   // "Konu" ya da "Konu (Ders)" biçimi kabul edilir (yer tutucu ikincisini yazar).

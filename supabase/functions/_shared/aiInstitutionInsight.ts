@@ -12,7 +12,13 @@
  */
 
 import { FORBIDDEN_WORDS, numbersIn, payloadNumbers } from "./aiInsight.ts";
-import { DATA_SAFETY_RULES, unsafeOutputReason, wrapData } from "./aiSafety.ts";
+import {
+  DATA_SAFETY_RULES,
+  lostTurkishLetters,
+  tidyText,
+  unsafeOutputReason,
+  wrapData,
+} from "./aiSafety.ts";
 
 // ---------------------------------------------------------------------------
 // Girdi
@@ -192,7 +198,7 @@ export type InstitutionCheck =
 function stringList(value: unknown): string[] | null {
   if (!Array.isArray(value)) return null;
   if (!value.every(item => typeof item === "string")) return null;
-  return (value as string[]).map(item => item.trim()).filter(Boolean);
+  return (value as string[]).map(item => tidyText(item)).filter(Boolean);
 }
 
 /**
@@ -205,7 +211,7 @@ export function checkInstitutionInsight(
   payload: InstitutionPayload
 ): InstitutionCheck {
   const value = (raw ?? {}) as Record<string, unknown>;
-  const ozet = typeof value.ozet === "string" ? value.ozet.trim() : "";
+  const ozet = typeof value.ozet === "string" ? tidyText(value.ozet) : "";
   const gucluYanlar = stringList(value.gucluYanlar);
   const oneriler = stringList(value.oneriler);
   const onceliklerRaw = Array.isArray(value.oncelikler)
@@ -221,7 +227,10 @@ export function checkInstitutionInsight(
     if (typeof row.baslik !== "string" || typeof row.neden !== "string") {
       return { ok: false, reason: "shape" };
     }
-    oncelikler.push({ baslik: row.baslik.trim(), neden: row.neden.trim() });
+    oncelikler.push({
+      baslik: tidyText(row.baslik),
+      neden: tidyText(row.neden),
+    });
   }
 
   const L = INSTITUTION_LIMITS;
@@ -275,6 +284,18 @@ export function checkInstitutionInsight(
     ...oneriler,
   ]);
   if (unsafe) return { ok: false, reason: `unsafe_${unsafe}` };
+  if (
+    lostTurkishLetters(
+      [
+        ozet,
+        ...gucluYanlar,
+        ...oncelikler.flatMap(row => [row.baslik, row.neden]),
+        ...oneriler,
+      ].join("\n")
+    )
+  ) {
+    return { ok: false, reason: "turkish_letters" };
+  }
 
   return { ok: true, insight: { ozet, gucluYanlar, oncelikler, oneriler } };
 }

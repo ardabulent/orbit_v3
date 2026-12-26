@@ -20,6 +20,8 @@
 import {
   DATA_SAFETY_RULES,
   isNationalId,
+  lostTurkishLetters,
+  tidyText,
   unsafeOutputReason,
   wrapData,
 } from "./aiSafety.ts";
@@ -133,13 +135,15 @@ export const REVIEW_SYSTEM_PROMPT = `Rolün: Bir dershanenin müfredat sorumlusu
 - "yeni": programda açıkça geçen ama listede karşılığı olmayan bir konu. "kod" boş, "unite" ve "konu" programdaki adlarla dolu.
 - "yok": listede olan ama programda hiç geçmeyen bir konu. "kod" listedeki kod, "unite" ve "konu" listedeki adlar.
 - "degisti": iki yerde de olan ama programda kapsamı belirgin biçimde değişmiş (genişlemiş, daralmış, başka sınıfa taşınmış) bir konu. "kod" listedeki kod.
+- Program bir konunun "çıkarıldığını", "kaldırıldığını" ya da "kapsam dışı" olduğunu söylüyorsa tür "yok"tur, "degisti" değil.
 
 Kurallar:
 - Yalnız verilen program metnine dayan; bilgi uydurma, metinde olmayanı varsayma. Emin değilsen öneri yazma.
 - Aynı konuyu farklı adla anan program maddesi "yeni" değildir; listedeki karşılığıyla eşleştir.
 - Program metni dersin yalnız bir bölümünü içeriyorsa, metinde geçmeyen konular için "yok" yazma; "yok" yalnız metnin bütün dersi kapsadığı açıksa yazılır.
 - Gerekçe tek kısa cümle olsun ve programdaki ifadeye dayansın; alıntı yapacaksan birkaç kelimeyi geçme.
-- Konu ve ünite adları en çok 80, gerekçe en çok 300 karakter. En çok 40 öneri.
+- Program yeni konuları liste hâlinde sayıyorsa her biri için ayrı öneri yaz; listeyi kısaltma, birleştirme ya da örnekle geçiştirme.
+- Konu ve ünite adları en çok 80, gerekçe en çok 300 karakter. En çok 40 öneri; daha fazlası varsa en önemli 40'ını yaz.
 - Türkçe karakterleri (ç, ğ, ı, ö, ş, ü) doğru kullan.
 - Önerecek bir şey yoksa boş liste döndür.
 
@@ -165,6 +169,19 @@ export function reviewUserMessage(input: {
       program_metni: input.programText,
     }
   );
+}
+
+/**
+ * Gerekçe konunun programdan çıkarıldığını söylüyor mu? 2026-12-26 prova
+ * testinde model aynı metinde "Polinomlar çıkarıldı" gerekçesiyle bir kez
+ * "yok", bir kez "degisti" yazdı. "degisti" onaylanınca konu kapsamda kalır;
+ * gerekçeyle çelişir. Böyle bir öneri "yok"a çevrilir (onay yine yöneticide).
+ */
+const REMOVED_REASON =
+  /(çıkarıl|çıkartıl|kaldırıl|kapsam(ı)? dışı|programda yer alma|programdan çık)/u;
+
+export function reasonSaysRemoved(reason: string): boolean {
+  return REMOVED_REASON.test(reason.toLocaleLowerCase("tr-TR"));
 }
 
 /** Karşılaştırma için sade ad: küçük harf, Türkçe harfler, tek boşluk. */
@@ -203,7 +220,8 @@ export function checkReview(
   for (const item of list) {
     const row = (item ?? {}) as Record<string, unknown>;
     const tur = row.tur;
-    const gerekce = typeof row.gerekce === "string" ? row.gerekce.trim() : "";
+    const gerekce =
+      typeof row.gerekce === "string" ? tidyText(row.gerekce) : "";
     const unite = typeof row.unite === "string" ? row.unite.trim() : "";
     const konu = typeof row.konu === "string" ? row.konu.trim() : "";
     const kod = typeof row.kod === "string" ? row.kod.trim() : "";
@@ -213,7 +231,8 @@ export function checkReview(
     if (
       (tur !== "yeni" && tur !== "yok" && tur !== "degisti") ||
       !reasonOk ||
-      unsafeOutputReason([gerekce, unite, konu]) !== null
+      unsafeOutputReason([gerekce, unite, konu]) !== null ||
+      lostTurkishLetters(`${gerekce}\n${unite}\n${konu}`)
     ) {
       dropped += 1;
       continue;
@@ -244,6 +263,7 @@ export function checkReview(
       continue;
     }
 
+    const kind = tur === "degisti" && reasonSaysRemoved(gerekce) ? "yok" : tur;
     const topic = byCode.get(kod);
     const key = `kod:${kod}`;
     if (!topic || seen.has(key)) {
@@ -252,7 +272,7 @@ export function checkReview(
     }
     seen.add(key);
     suggestions.push({
-      tur,
+      tur: kind,
       kod: topic.custom_id ? null : topic.kod,
       custom_id: topic.custom_id ?? null,
       unite: topic.unite,

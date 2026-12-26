@@ -219,7 +219,7 @@ describe("callGemini", () => {
       { status: 200 }
     );
 
-  it("503'te bir kez yeniden dener; ikincisi başarılıysa sonuç döner", async () => {
+  it("503'te yeniden dener; ikincisi başarılıysa sonuç döner", async () => {
     const fetchImpl = vi
       .fn()
       .mockResolvedValueOnce(new Response("", { status: 503 }))
@@ -234,12 +234,28 @@ describe("callGemini", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
-  it("503 iki kez → yoğun; 429 yeniden denenmez → yoğun", async () => {
-    const twice = vi.fn(async () => new Response("", { status: 503 }));
+  it("503 iki kez, üçüncüsü başarılı → sonuç döner (2026-12-26)", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("", { status: 503 }))
+      .mockResolvedValueOnce(new Response("", { status: 503 }))
+      .mockResolvedValueOnce(okBody());
+    const result = await callGemini(
+      { apiKey: "g", model: "m" },
+      request,
+      fetchImpl as unknown as typeof fetch,
+      noWait
+    );
+    expect(result.json).toEqual({ a: 1 });
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it("503 üç kez → yoğun; 429 yeniden denenmez → yoğun", async () => {
+    const thrice = vi.fn(async () => new Response("", { status: 503 }));
     await expect(
-      callGemini({ apiKey: "g", model: "m" }, request, twice, noWait)
+      callGemini({ apiKey: "g", model: "m" }, request, thrice, noWait)
     ).rejects.toMatchObject({ busy: true, status: 503 });
-    expect(twice).toHaveBeenCalledTimes(2);
+    expect(thrice).toHaveBeenCalledTimes(3);
     const quota = vi.fn(async () => new Response("", { status: 429 }));
     await expect(
       callGemini({ apiKey: "g", model: "m" }, request, quota, noWait)
