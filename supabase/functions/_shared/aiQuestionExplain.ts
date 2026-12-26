@@ -10,7 +10,13 @@
  * bilgisi gitmez.
  */
 
-import { DATA_SAFETY_RULES, unsafeOutputReason, wrapData } from "./aiSafety.ts";
+import {
+  DATA_SAFETY_RULES,
+  lostTurkishLetters,
+  tidyText,
+  unsafeOutputReason,
+  wrapData,
+} from "./aiSafety.ts";
 import { solutionReaches } from "./aiSimilarQuestions.ts";
 
 /** Öğrenci başına günlük yeni açıklama (kurum sahibi, 2026-12-24); sayım `mark_question_confused`. */
@@ -113,9 +119,9 @@ export function checkExplanation(
   }
   const adimlar = row.adimlar
     .filter((step): step is string => typeof step === "string")
-    .map(step => step.trim())
+    .map(step => tidyText(step))
     .filter(step => step.length > 0);
-  const ipucu = row.ipucu.trim();
+  const ipucu = tidyText(row.ipucu);
   if (
     adimlar.length !== row.adimlar.length ||
     adimlar.length < EXPLAIN_LIMITS.minSteps ||
@@ -131,6 +137,9 @@ export function checkExplanation(
   }
   if (!solutionReaches(adimlar[adimlar.length - 1], correctOption(question))) {
     return { ok: false, reason: "answer" };
+  }
+  if (lostTurkishLetters([...adimlar, ipucu].join("\n"))) {
+    return { ok: false, reason: "turkish_letters" };
   }
   const unsafe = unsafeOutputReason([...adimlar, ipucu]);
   if (unsafe) return { ok: false, reason: unsafe };

@@ -189,14 +189,18 @@ export function parseGeminiResponse(model: string, body: unknown): AiResult {
   return result;
 }
 
-/** 503'te tek yeniden deneme öncesi bekleme (ms). */
-export const GEMINI_RETRY_DELAY_MS = 1500;
+/**
+ * 503'te yeniden deneme öncesi beklemeler (ms). 2026-12-26 prova testinde
+ * Gemini çağrılarının ~dörtte biri 503 aldı; tek deneme yetmedi. İki deneme,
+ * artan beklemeyle; süre sınırı yetmiyorsa denenmez.
+ */
+export const GEMINI_RETRY_DELAYS_MS = [1500, 4000] as const;
 
 /**
  * Gemini'yi çağırır. Anahtar URL'ye değil başlığa yazılır (loglara düşmesin).
- * Google'ın "şu an yoğun" (503) cevabında bir kez, kısa bekleyip yeniden
- * dener (2026-12-24 denemesinde sık görüldü); daha fazla zorlamaz. 429
- * (kota) yeniden denenmez.
+ * Google'ın "şu an yoğun" (503) cevabında en çok iki kez, artan beklemeyle
+ * yeniden dener (2026-12-24 ve 12-26 denemelerinde sık görüldü); daha fazla
+ * zorlamaz. 429 (kota) yeniden denenmez.
  */
 export async function callGemini(
   choice: { apiKey: string; model: string },
@@ -228,12 +232,13 @@ export async function callGemini(
     if (!response.ok) {
       // Gövde okunmaz: hata metni istemi yansıtabilir, loga gitmesin.
       await response.body?.cancel();
+      const delay = GEMINI_RETRY_DELAYS_MS[attempt];
       const retry =
         response.status === 503 &&
-        attempt === 0 &&
-        deadline - Date.now() > GEMINI_RETRY_DELAY_MS * 2;
+        delay !== undefined &&
+        deadline - Date.now() > delay * 2;
       if (retry) {
-        await wait(GEMINI_RETRY_DELAY_MS);
+        await wait(delay);
         continue;
       }
       // 429: kota; 503: Google'ın "şu an yoğun" cevabı.

@@ -11,7 +11,12 @@
  */
 
 import { FORBIDDEN_WORDS } from "./aiInsight.ts";
-import { DATA_SAFETY_RULES, unsafeOutputReason, wrapData } from "./aiSafety.ts";
+import {
+  DATA_SAFETY_RULES,
+  lostTurkishLetters,
+  unsafeOutputReason,
+  wrapData,
+} from "./aiSafety.ts";
 
 // ---------------------------------------------------------------------------
 // Girdi
@@ -119,7 +124,8 @@ export const SIMILAR_LIMITS = {
   options: 5,
   questionChars: 700,
   optionChars: 200,
-  solutionChars: 700,
+  /** 2026-12-26: 700'de Gemini çözümleri sık "too_long"a takılıyordu. */
+  solutionChars: 900,
 } as const;
 
 export const SIMILAR_JSON_SCHEMA = {
@@ -183,6 +189,17 @@ export function solutionReaches(solution: string, option: string): boolean {
   return compact(solution).includes(compact(option));
 }
 
+/**
+ * İşaretten sonra değişkeni düşmüş soru kökü: "x * çarpımı kaçtır?" gibi
+ * (2026-12-26 prova testinde "y" düşmüş soru denetimden geçti).
+ */
+const DANGLING_OPERATOR =
+  /[*×·+/=^-]\s*(çarpımı|toplamı|farkı|bölümü|oranı|değeri|kaçtır)/u;
+
+export function danglingOperator(text: string): boolean {
+  return DANGLING_OPERATOR.test(text);
+}
+
 export type SimilarCheck =
   { ok: true; questions: SimilarQuestions } | { ok: false; reason: string };
 
@@ -240,6 +257,12 @@ export function checkQuestion(
   }
   if (!solutionReaches(cozum, chosen)) {
     return { ok: false, reason: "solution_mismatch" };
+  }
+  if (lostTurkishLetters(`${soru}\n${cozum}`)) {
+    return { ok: false, reason: "turkish_letters" };
+  }
+  if (danglingOperator(soru)) {
+    return { ok: false, reason: "broken_question" };
   }
   const texts = [soru, cozum, ...secenekler];
   const allText = texts.join("\n").toLocaleLowerCase("tr-TR");
@@ -314,9 +337,10 @@ Konu ("konu" alanı):
 - Hiçbiri açıkça uymuyorsa, emin değilsen ya da liste yoksa "konu" alanını boş bırak (""). Listede olmayan bir değer yazma.
 
 Dil ve biçim:
-- Türkçe, açık ve sınav diliyle yaz. Matematik ifadelerini düz metinle yaz (x^2 + 3x = 10, √2, 3/4); LaTeX kullanma.
+- Türkçe, açık ve sınav diliyle yaz. Türkçe harfleri (ç, ğ, ı, ö, ş, ü) mutlaka kullan; "olduguna gore", "kactir" gibi harfsiz yazım geçersizdir. Matematik ifadelerini düz metinle yaz (x^2 + 3x = 10, √2, 3/4); LaTeX kullanma.
+- Soru kökündeki her ifade tam olsun: "x * y çarpımı" yaz, "x * çarpımı" gibi eksik bırakma.
 - Öğrenciyi etiketleme, yargılama; çözümde ona hitap etme.
-- Her soru en çok 700, her seçenek en çok 200, her çözüm en çok 700 karakter.
+- Her soru en çok 700, her seçenek en çok 200, her çözüm en çok 900 karakter. Çözümü kısa adımlarla yaz; aynı şeyi iki kez anlatma.
 
 ${DATA_SAFETY_RULES}`;
 
