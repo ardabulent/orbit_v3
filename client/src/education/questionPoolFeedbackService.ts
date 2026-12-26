@@ -68,6 +68,7 @@ export function readPoolContent(content: unknown): SimilarQuestion | null {
     ...(typeof q.basamak === "string" && q.basamak in SIMILAR_STEP_LABEL
       ? { basamak: q.basamak as SimilarStep }
       : {}),
+    ...(q.kaynak === "kurum" ? { kurum: true } : {}),
     soru: q.soru,
     secenekler,
     dogru: q.dogru,

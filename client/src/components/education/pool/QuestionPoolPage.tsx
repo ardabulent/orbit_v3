@@ -16,6 +16,7 @@ import { DIFFICULTY_LABEL } from "@/education/questionPoolFeedbackService";
 import { SimilarQuestionItem } from "../ai/SimilarQuestionItem";
 import { PageHeader } from "../shared";
 import { PoolImportPanel } from "./PoolImportPanel";
+import { PoolTopicReview } from "./PoolTopicReview";
 
 /**
  * Soru Havuzu sekmesi (yönetici, 2026-12-24). Kurum sahibi: havuzu görme,
@@ -23,6 +24,8 @@ import { PoolImportPanel } from "./PoolImportPanel";
  * burada. Kararlar: Excel şablonu; yönetici onayı yeter.
  *
  * Süzgeçler: Yayında · Onay bekleyen · Bildirilen · Arşiv. Soru silinmez.
+ * Konusu kalkan, taşınan ya da kapsamı değişen sorular üstte ayrı listede
+ * (PR D, 2026-12-24).
  * Yetki SQL'de; menüde yalnız yöneticide ve yapay zekâ açıkken görünür.
  */
 
@@ -146,6 +149,8 @@ export function QuestionPoolPage() {
             {manage.error.message}
           </p>
         ) : null}
+
+        <PoolTopicReview organizationId={organizationId} />
 
         {filter === "pending" && rows.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
