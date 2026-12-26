@@ -262,6 +262,7 @@
 - Yöneticinin Soru Havuzu sekmesi: Excel şablonuyla toplu ekleme, yönetici onayı yeter, soru silinmez
 - "Anlamadım": yapay zekâ basit, adım adım anlatır, açıklama soruya kaydedilir; öğretmen anlaşılmayan soruları liste görür
 - Yeni öğretim yılı: yapay zekâ programı kurumun konu listesiyle karşılaştırıp önerir, yönetici onaylar; konusu değişen havuz soruları da öneri listesinde
+- Öğretmenler sekmesi: yönetici öğretmenleri tek listede görür; öğretmen ekleme, görevlendirme ve öğretmen odaları Ayarlar'dan buraya taşındı
 
 ---
 
@@ -5600,6 +5601,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Karar:**
 
 1. **Ayarlar → Çevrim İçi Ders.** Her öğretmenin kalıcı Zoom/Meet/Teams odası bir kez girilir. Yönetici kurumun bütün öğretmenlerini (ve programda dersi olan yöneticileri), öğretmen yalnız kendisini görür ve girer. Liste adresi döndürmez; "Oda kayıtlı / girilmedi" yazar.
+   > **Sonradan düzeltme (2026-12-26):** yöneticinin bütün odalar listesi **Öğretmenler → Çevrim içi odalar**'a taşındı; Ayarlar → Çevrim İçi Ders artık yalnız öğretmenin kendi odası.
 2. **Hangi adres açılır:** dersin kendi bağlantısı (U1) → yoksa o gün dersi veren vekilin odası → yoksa dersin öğretmeninin odası. Vekilin odası yoksa izinli öğretmenin odasına düşer.
 3. **Saklama ve denetim U1 ile aynı:** `online_teacher_rooms` kilitli tablo; adres yalnız `join_online_lesson` ile ders saatinde ve yetkiliye döner; denetim izi adresi yazmaz.
 
@@ -5858,6 +5860,8 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 **Uygulama ayrıntısı (GH8, 2026-12-07):** göç `20270112000000`. `student_exam_goals` (öğrenci başına bir satır: sınav türü YKS/LGS/KPSS/ALES/DGS/YDS/diğer, ek ad, tarih, hedef okul ve bölüm) yalnız `save_my_exam_goal` ile ve **yalnız öğrencinin kendisi** tarafından yazılır; okuma `students` okuma kuralıyla (öğrenci, velisi, öğrenciyi gören personel). Hedef net ikinci kez tutulmaz: aynı RPC `student_targets`'ın toplam satırını günceller (öğretmenin Takip'te yazdığıyla tek satır; son yazan geçerli, iz `audit_row_change`'te). Hedef net boş bırakılırsa mevcut hedef silinmez. Kart (`exam_goal_of`, çağıranın yetkisiyle) öğrenci ve veli Genel Bakış'ında, personelde Takip → öğrenci profilinde; geri sayım, hedefe kalan net, son 6 deneme.
 
 **Uygulama ayrıntısı (GH5, 2026-12-07):** göç `20270113000000`. `staff_duties` kilitli (RLS açık, yetki yok); yalnız `staff_duties_of`, `assign_staff_duty`, `remove_staff_duty` ile ve yalnız kurum yöneticisi. Görev: ödemeleri görür / yönetir, tüm sınıfları görür, kurum geneline duyuru, ders programını düzenler; kapsam kurum ya da şube; isteğe bağlı bitiş günü; yalnız etkin öğretmene; aynı görev ikinci kez verilemez; geri alma arşivler; ikisi de `audit_events`'e düşer. **Hiçbir RLS kuralı ve başka hiçbir fonksiyon tabloyu okumaz** — pgTAP bunu ölçer; Y yetkiye bağladığında o test bilinçli olarak güncellenir. Ekran (Ayarlar → Görevlendirme) bunu baştaki notla söyler. Kurum boşaltmada içerik tablosu olarak temizlenir.
+
+> **Sonradan düzeltme (2026-12-26):** ekran **Öğretmenler → Görevlendirme**'ye taşındı. Tabloyu okuyan fonksiyonlara `teacher_directory` eklendi (yalnız yönetici, görev adlarını gösterir, yetki vermez); pgTAP izin listesi buna göre güncellendi.
 
 > **Sonradan düzeltme (2026-12-11, Y1):** "hiçbir kural tabloyu okumaz" artık doğru değil. Tabloyu yalnız görev çekirdeği okur (`current_user_valid_duties`, `my_staff_duties`); ödeme kuralları çekirdeği çağırır, tabloyu değil. pgTAP testi (`staff_duties.test.sql` #12) buna göre güncellendi: izinli fonksiyon listesi dışında hiçbir kural ve fonksiyon tabloyu okumaz.
 
@@ -7205,3 +7209,18 @@ Sebebi şu. Yanıt süresi paketi ilk kez açılıştan 0–5 dk sonra, rastgele
 - _Tek bildirimle gizlemek._ Bir öğrencinin yanlış anlaması iyi bir soruyu herkesten saklardı; kurum sahibi iki öğrenci dedi.
 - _Öğretmen/yönetici bildiriminin de eşiğe sayılması._ Onlar soruyu doğrudan inceler; bildirme düğmesi öğrencinin.
 - _Gizlenen soruyu defterlerden de kaldırmak._ Öğrencinin elindeki kayıt değişmez; not yeterli, öğretmen yayına geri alabilir.
+
+### Karar: Öğretmenler sekmesi — öğretmen işleri tek yerde (2026-12-26)
+
+**Bağlam:** kurum sahibi yerel denemede yöneticinin öğretmenleri toplu göremediğini, öğretmen işlerinin Ayarlar'a (üyeler, görevlendirme, çevrim içi ders, veri içe aktarma) ve Ders Programı'na dağıldığını söyledi.
+
+**Karar:**
+- Menüde yalnız yöneticiye açık **Öğretmenler** sekmesi. Liste: özet sayılar (sınıfı yok, branşı yok, ilk giriş bekliyor, bugün izinli), arama (ad, giriş no, telefon, branş), branş/sınıf/durum süzgeci. Kartta branş, sınıflar, haftalık ders sayısı ve saati.
+- Öğretmene tıklayınca ayrıntı: iletişim, branş (düzenlenir), sınıflar, görevler, haftalık program, vekillikler, uygunluk (düzenlenir), çevrim içi oda.
+- Veri tek okumada: `teacher_directory(org)` (göç `20270309000000`), yalnız tam yönetici (`internal_is_org_admin`); oda bağlantısı dönmez, yalnız "var mı".
+- **Taşınanlar:** öğretmen ekleme ve içe aktarma (Veri İçe Aktarma'dan), Görevlendirme, yöneticinin öğretmen odaları listesi. Kurulum sihirbazının "Öğretmen aktar" adımı Öğretmenler'e gider.
+- **Kalanlar:** Vekiller ve Uygunluk Ders Programı'nda kalır (program görevli öğretmen de kullanır); ayrıntıdan oraya geçilir. Şifre ve hesap işlemleri Ayarlar → Üyeler'de.
+
+**Reddedilen:**
+- _Ayarlar'daki üye listesine öğretmen ayrıntısı eklemek._ Üye listesi bütün rollerin hesap işleri için; öğretmen işlerinin (program, uygunluk, vekillik) yeri değil.
+- _Vekilleri de taşımak._ Görevli öğretmen Ders Programı'ndan kullanıyor; iki yerde aynı ekran bakım borcu.

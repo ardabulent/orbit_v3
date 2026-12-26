@@ -88,7 +88,10 @@ select is((select count(*)::int from pg_policies where qual ilike '%staff_duties
              where n.nspname = 'public' and p.prosrc ilike '%staff_duties%'
                and p.proname not in ('staff_duties_of', 'assign_staff_duty', 'remove_staff_duty',
                                      'internal_organization_content_tables', 'internal_delete_organization',
-                                     'current_user_valid_duties', 'my_staff_duties')),
+                                     'current_user_valid_duties', 'my_staff_duties',
+                                     -- 2026-12-26: Öğretmenler listesi görev adlarını yalnız
+                                     -- yöneticiye gösterir; yetki vermez.
+                                     'teacher_directory')),
   0, 'only the duty core reads duties; no policy reads the table directly');
 
 select * from finish();

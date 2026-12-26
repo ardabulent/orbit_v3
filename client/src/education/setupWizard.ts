@@ -32,7 +32,10 @@ export type SetupStatus = {
 
 /** Adımın götürdüğü yer: bir sayfa ya da bir Ayarlar kategorisi. */
 export type SetupTarget =
-  | { section: "Ders Programı" | "Sınıflar" | "Kayıt ve Ödemeler" }
+  | {
+      section:
+        "Ders Programı" | "Sınıflar" | "Öğretmenler" | "Kayıt ve Ödemeler";
+    }
   | {
       section: "Ayarlar";
       category: "kurum" | "ders-saatleri" | "veri-ice-aktarma" | "hesaplar";
@@ -100,7 +103,7 @@ export function buildSetupSteps(s: SetupStatus): SetupStep[] {
           ? "Öğretmen listesini aktarın"
           : `${s.teachers} öğretmen · branşı girilen ${of(s.teachers_with_subjects, s.teachers)}`,
       action: "Öğretmen aktar",
-      target: { section: "Ayarlar", category: "veri-ice-aktarma" },
+      target: { section: "Öğretmenler" },
     },
     {
       id: "siniflar",
