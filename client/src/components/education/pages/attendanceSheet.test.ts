@@ -10,6 +10,8 @@ import {
   attendanceTargetLabel,
   countStatuses,
   describeCounts,
+  markJoinedPresent,
+  joinedUnmarkedCount,
   markRemainingPresent,
 } from "./attendanceSheet";
 
@@ -143,5 +145,26 @@ describe("kaydedilmiş işaret kaldırılamaz (2026-10-03, v1.5-23)", () => {
       "Katıldı"
     );
     expect(nextAttendanceState(null, "Geç kaldı", null)).toBe("Geç kaldı");
+  });
+});
+
+describe("derse girenleri var işaretleme (2026-12-26)", () => {
+  const ids = ["a", "b", "c"];
+  const joined = new Map([
+    ["a", "2026-12-26T09:02:00Z"],
+    ["c", "2026-12-26T09:05:00Z"],
+  ]);
+
+  it("yalnız girmiş ve işaretlenmemiş öğrenciyi Katıldı yapar", () => {
+    expect(markJoinedPresent(ids, joined, { c: "Gelmedi" })).toEqual({
+      a: "Katıldı",
+      c: "Gelmedi",
+    });
+  });
+
+  it("işaretlenecek öğrenci sayısını verir", () => {
+    expect(joinedUnmarkedCount(ids, joined, {})).toBe(2);
+    expect(joinedUnmarkedCount(ids, joined, { a: "Katıldı" })).toBe(1);
+    expect(joinedUnmarkedCount(ids, undefined, {})).toBe(0);
   });
 });

@@ -1,5 +1,6 @@
 import { RegistrationTabs } from "./forms/RegistrationTabs";
 import { StudentResourcesPage } from "./resources/StudentResourcesPage";
+import { StaffResourcesPage } from "./resources/StaffResourcesPage";
 import { SetupAccessBanner } from "./SetupAccessBanner";
 import { SetupProgressCard } from "./dashboards/SetupProgressCard";
 import type { SettingsCategoryId } from "./pages/settingsCategories";
@@ -525,7 +526,12 @@ export function EducationPlatform({
         </>
       );
     if (active === "Yanlış Defteri") return <MistakeNotebookPage role={role} />;
-    if (active === "Kaynaklar") return <StudentResourcesPage />;
+    if (active === "Kaynaklar")
+      return role === "student" ? (
+        <StudentResourcesPage />
+      ) : (
+        <StaffResourcesPage />
+      );
     if (active === "Yapay Zekâ")
       return (
         <AiPage

@@ -5751,6 +5751,7 @@ Kurum sahibinin sorusu: _"optik sadece soruların cevaplarını göstermiyor mu 
 2. **Yükleme (C, U4b):** hassas belgeler (PDF, görsel) ORBIT'in kapalı deposuna yüklenir, yetkiliye kısa süreli imzalı bağlantı verilir; dosya başına 10 MB, sınıf başına 100 dosya.
 3. **Kim:** sınıfın öğrencileri, sınıfın öğretmenleri (atama, rehberlik, bugün geçerli vekillik) ve yöneticiler görür; öğretmenler ve yöneticiler ekler/kaldırır. **Veli görmez.**
 4. **Yer:** sınıf detayında "Kaynaklar" (personel); öğrencinin Sınıflar bölümü olmadığı için menüsünde yeni "Kaynaklar" bölümü (bütün sınıflarının kaynakları).
+   > **Sonradan düzeltme (2026-12-26):** kurum sahibi yerel denemede kaynak eklemenin sınıf sınıf gezmeyi gerektirdiğini gördü. Öğretmen ve yöneticinin menüsüne de "Kaynaklar" eklendi: öğretmen kendi sınıflarının, yönetici bütün sınıfların kaynaklarını tek sayfada görür (sınıf/ders süzgeci, arama), bir kaynağı aynı anda birden çok sınıfa ekler (her sınıf için mevcut ekleme yolu ayrı çağrılır; belge her sınıfın klasörüne ayrı yüklenir), adını ve dersini düzenler, kaldırır. Göç `20270308000000` (`staff_class_resources`, `update_class_resource`); yetki kuralı değişmedi, veli yine görmez. Sınıf detayındaki bölüm yerinde kaldı.
 
 **Alternatifler:** Google Workspace alan adıyla kısıtlı paylaşım — gerçekten kuruma özel ama her öğrencinin kurum Google hesabıyla oturum açmasını ister. Her şeyi yükleme (videolar dahil) — tamamen kuruma özel ama ücretli plana iter.
 

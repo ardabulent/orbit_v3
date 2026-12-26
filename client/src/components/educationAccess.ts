@@ -34,6 +34,8 @@ const access: Record<EducationRole, EducationSection[]> = {
     "Yoklama",
     "Sınavlar",
     "Ödevler",
+    // 2026-12-26: personelin Kaynaklar sayfası (bütün sınıfları tek yerde).
+    "Kaynaklar",
     "İletişim",
     "Kayıt ve Ödemeler",
     "Raporlar",
@@ -53,6 +55,7 @@ const access: Record<EducationRole, EducationSection[]> = {
     "Yoklama",
     "Sınavlar",
     "Ödevler",
+    "Kaynaklar",
     "İletişim",
     "Raporlar",
     "Yapay Zekâ",
