@@ -1,6 +1,5 @@
 import {
   Archive,
-  BadgeCheck,
   Bell,
   Clock,
   KeyRound,
@@ -24,7 +23,6 @@ export type SettingsCategoryId =
   | "kurulum"
   | "kurum"
   | "uyeler"
-  | "gorevler"
   | "hesaplar"
   | "bildirimler"
   | "cevrim-ici"
@@ -48,7 +46,6 @@ export type SettingsCategoryMeta = {
 
 const ALL_ROLES: Role[] = ["admin", "teacher", "student", "parent"];
 const ADMIN_ONLY: Role[] = ["admin"];
-const STAFF: Role[] = ["admin", "teacher"];
 
 export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
   {
@@ -84,15 +81,7 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
     eyebrow: "Kullanıcılar ve roller",
     roles: ADMIN_ONLY,
   },
-  {
-    // GH5 (2026-12-07): öğretmene görev; Y1 (2026-12-11) ödeme görevleri yetki verir.
-    id: "gorevler",
-    title: "Görevlendirme",
-    subtitle: "Öğretmene ek görev verin",
-    icon: BadgeCheck,
-    eyebrow: "Görev ve yetki",
-    roles: ADMIN_ONLY,
-  },
+  // GH5 Görevlendirme 2026-12-26'da Öğretmenler sekmesine taşındı.
   {
     // G1a-2 (2026-12-06): ilk giriş kodu, hesap durumu, dağıtılacak listeler.
     id: "hesaplar",
@@ -111,13 +100,14 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
     roles: ALL_ROLES,
   },
   {
-    // U1b (2026-12-06): öğretmenin kalıcı Zoom/Meet/Teams odası.
+    // U1b (2026-12-06): öğretmenin kalıcı Zoom/Meet/Teams odası. Yöneticinin
+    // bütün odalar listesi 2026-12-26'da Öğretmenler sekmesine taşındı.
     id: "cevrim-ici",
     title: "Çevrim İçi Ders",
-    subtitle: "Öğretmenlerin Zoom, Meet, Teams odası",
+    subtitle: "Zoom, Meet, Teams odanız",
     icon: Video,
     eyebrow: "Çevrim içi ders",
-    roles: STAFF,
+    roles: ["teacher"],
   },
   {
     // U3a (2026-12-06): ders programı oluşturucunun saatleri.

@@ -16,8 +16,10 @@ describe("education role access", () => {
     // 2026-12-02: "Haftalık Rapor" eklendi (ana plan 4.18), bütün roller: 13 -> 14.
     // 2026-12-23: "Yapay Zekâ" eklendi, bütün roller (menüde yalnız açıkken): 14 -> 15.
     // 2026-12-24: "Soru Havuzu" eklendi, yalnız yönetici: 15 -> 16.
-    // 2026-12-26: "Kaynaklar" yönetici ve öğretmene de açıldı: 16 -> 17.
-    expect(availableEducationSections("admin")).toHaveLength(17);
+    // 2026-12-26: "Kaynaklar" (16 -> 17) ve yalnız yöneticiye "Öğretmenler" (17 -> 18).
+    expect(availableEducationSections("admin")).toHaveLength(18);
+    expect(canAccessEducationSection("admin", "Öğretmenler")).toBe(true);
+    expect(canAccessEducationSection("teacher", "Öğretmenler")).toBe(false);
     expect(canAccessEducationSection("admin", "Kaynaklar")).toBe(true);
     expect(canAccessEducationSection("teacher", "Kaynaklar")).toBe(true);
     expect(availableEducationSections("admin")).toContain("Soru Havuzu");
@@ -113,6 +115,6 @@ describe("görevle açılan sekmeler (Y1)", () => {
         { duty: "all_classes" },
       ])
     ).toBe(false);
-    expect(availableEducationSections("admin", view)).toHaveLength(17);
+    expect(availableEducationSections("admin", view)).toHaveLength(18);
   });
 });

@@ -101,6 +101,7 @@ import { useRecordActions } from "./useRecordActions";
 import { useEducationLists } from "./useEducationLists";
 import { AiPage } from "./ai/AiPage";
 import { QuestionPoolPage } from "./pool/QuestionPoolPage";
+import { TeachersPage } from "./teachers/TeachersPage";
 import { AiTabContext, useAiInsightsEnabled } from "./ai/aiTab";
 import type {
   AttendanceState,
@@ -954,6 +955,7 @@ export function EducationPlatform({
       );
     if (active === "Denetim Kaydı") return <AuditLogPage />;
     if (active === "Soru Havuzu") return <QuestionPoolPage />;
+    if (active === "Öğretmenler") return <TeachersPage onNavigate={navigate} />;
     return (
       <SettingsPage
         key={settingsStart.n}

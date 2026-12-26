@@ -6,6 +6,7 @@ export type EducationSection =
   | "Gün Planı"
   | "Öğrenciler"
   | "Sınıflar"
+  | "Öğretmenler"
   | "Ders Programı"
   | "Yoklama"
   | "Sınavlar"
@@ -27,6 +28,8 @@ const access: Record<EducationRole, EducationSection[]> = {
     "Gün Planı",
     "Öğrenciler",
     "Sınıflar",
+    // 2026-12-26: yalnız yönetici; öğretmen işleri tek yerde.
+    "Öğretmenler",
     "Ders Programı",
     "Yoklama",
     "Sınavlar",

@@ -51,7 +51,7 @@ Sırayla. Her adımın yanına saat yazılır.
    çizelgesi, öğretmenler, öğrenciler). Yardım gerekirse yönetici **ORBIT Kurulum
    erişimini** açar (7 gün, uzatılabilir); siz yalnız o süre içinde ve yöneticinin
    izniyle girersiniz.
-6. **Excel'den öğrenci ve öğretmen:** `Ayarlar → Veri İçe Aktarma` (öğrenci) ve öğretmen içe aktarma. Önce 3–5
+6. **Excel'den öğrenci ve öğretmen:** `Ayarlar → Veri İçe Aktarma` (öğrenci) ve `Öğretmenler → Ekle ve içe aktar` (öğretmen; 2026-12-26'dan beri). Önce 3–5
    satırlık bir deneme dosyası, sonra tamamı. Aktarımdan sonra sayıyı Excel'deki
    satır sayısıyla karşılaştırın. Toplu geri alma yok (`ops/kurtarma.md` §3.5).
 7. **Dört rolle deneme:** yönetici, bir öğretmen, bir öğrenci, bir veli girer.

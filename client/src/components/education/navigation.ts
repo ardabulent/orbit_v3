@@ -6,6 +6,7 @@ import {
   Library,
   History,
   FileText,
+  GraduationCap,
   LayoutDashboard,
   ListTodo,
   MessageSquare,
@@ -48,6 +49,11 @@ export const allNav: {
   {
     label: "Sınıflar",
     icon: School,
+    group: "Ana çalışma alanı",
+  },
+  {
+    label: "Öğretmenler",
+    icon: GraduationCap,
     group: "Ana çalışma alanı",
   },
   {

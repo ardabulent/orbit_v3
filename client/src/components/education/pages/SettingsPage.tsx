@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { SettingsDutiesSection } from "./SettingsDutiesSection";
 import { PageHeader } from "../shared";
 import type { Role } from "../types";
 import { SettingsAccessMatrix } from "./SettingsAccessMatrix";
@@ -15,7 +14,6 @@ import { SettingsOnlineSection } from "./SettingsOnlineSection";
 import { SettingsTimetableSection } from "./SettingsTimetableSection";
 import { SettingsOpticalSection } from "./SettingsOpticalSection";
 import { SettingsProfileSection } from "./SettingsProfileSection";
-import { TeacherImportSection } from "./TeacherImportSection";
 import { SetupWizardSection } from "./SetupWizardSection";
 import type { SetupTarget } from "@/education/setupWizard";
 import { SettingsSecuritySection } from "./SettingsSecuritySection";
@@ -69,8 +67,6 @@ export function SettingsPage({
         return <SettingsInstitutionSection />;
       case "uyeler":
         return <SettingsMembersSection />;
-      case "gorevler":
-        return <SettingsDutiesSection />;
       case "hesaplar":
         return <SettingsAccountsSection />;
       case "bildirimler":
@@ -95,7 +91,13 @@ export function SettingsPage({
         return (
           <>
             <SettingsDataImportSection />
-            <TeacherImportSection />
+            {/* Öğretmen ekleme ve içe aktarma 2026-12-26'da Öğretmenler
+                sekmesine taşındı. */}
+            <p className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-3 text-[12px] text-slate-600">
+              Öğretmenleri eklemek ve Excel'den aktarmak için menüdeki{" "}
+              <strong>Öğretmenler → Ekle ve içe aktar</strong> sekmesini
+              kullanın.
+            </p>
           </>
         );
       case "optik-okuyucu":
