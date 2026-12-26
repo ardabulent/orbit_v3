@@ -58,6 +58,32 @@ export function markRemainingPresent(
   return next;
 }
 
+/**
+ * Çevrim içi derse bağlantıdan girenleri "Katıldı" yapar (2026-12-26, kurum
+ * sahibi). Yalnız henüz işaretlenmemiş öğrencilere dokunur; öğretmenin elle
+ * verdiği karar değişmez. Otomatik değildir: öğretmen düğmeye basınca çalışır.
+ */
+export function markJoinedPresent(
+  studentIds: string[],
+  joined: ReadonlySet<string> | ReadonlyMap<string, unknown>,
+  statuses: StatusMap
+): StatusMap {
+  const next: StatusMap = { ...statuses };
+  for (const id of studentIds) {
+    if (!next[id] && joined.has(id)) next[id] = "Katıldı";
+  }
+  return next;
+}
+
+export function joinedUnmarkedCount(
+  studentIds: string[],
+  joined: ReadonlySet<string> | ReadonlyMap<string, unknown> | undefined,
+  statuses: StatusMap
+): number {
+  if (!joined) return 0;
+  return studentIds.filter(id => !statuses[id] && joined.has(id)).length;
+}
+
 /** "Matematik · 12-A · 28 Eylül 2026 · 09:00" */
 export function attendanceTargetLabel(target: AttendanceTarget): string {
   return [
