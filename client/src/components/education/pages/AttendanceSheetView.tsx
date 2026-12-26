@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, CheckCheck, QrCode } from "lucide-react";
+import { ArrowLeft, CheckCheck, QrCode, Video } from "lucide-react";
 import { toast } from "sonner";
 import {
   ATTENDANCE_STATES,
@@ -21,6 +21,8 @@ import {
   countStatuses,
   describeCounts,
   markRemainingPresent,
+  markJoinedPresent,
+  joinedUnmarkedCount,
   nextAttendanceState,
   type AttendanceTarget,
   type StatusMap,
@@ -146,6 +148,11 @@ export function AttendanceSheetView({
     );
   };
   const counts = countStatuses(studentIds, statuses);
+  const joinedUnmarked = joinedUnmarkedCount(
+    studentIds,
+    onlineJoins.data,
+    statuses
+  );
 
   useEffect(() => {
     onDirtyChange?.(isDirty);
@@ -240,6 +247,26 @@ export function AttendanceSheetView({
               >
                 <QrCode className="h-4 w-4" />
                 <span className="text-[12px] font-bold">QR ile yoklama</span>
+              </button>
+            ) : null}
+            {joinedUnmarked > 0 ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setStatuses(current =>
+                    markJoinedPresent(
+                      studentIds,
+                      onlineJoins.data ?? new Map(),
+                      current
+                    )
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-blue-700 transition hover:bg-blue-100"
+              >
+                <Video className="h-4 w-4" />
+                <span className="text-[12px] font-bold">
+                  Derse girenleri var işaretle ({joinedUnmarked})
+                </span>
               </button>
             ) : null}
             <button

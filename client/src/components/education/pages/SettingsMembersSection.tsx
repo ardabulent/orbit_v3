@@ -46,6 +46,13 @@ import { Badge, ErrorState, TableSkeleton } from "../shared";
 import { AssignRecordPopover } from "./AssignRecordPopover";
 import { TeacherSubjectsCell } from "./TeacherSubjectsCell";
 import { ChoiceSelect } from "@/components/ChoiceSelect";
+import {
+  countMembersByRole,
+  filterMembers,
+  pageOf,
+  type MemberRoleTab,
+} from "./memberFilters";
+import { MemberListPager, MemberListToolbar } from "./MemberListToolbar";
 
 const ASSIGNABLE_ROLES: { value: MemberRole; label: string }[] = [
   { value: "admin", label: "Yönetici" },
@@ -149,6 +156,12 @@ export function SettingsMembersSection() {
     null
   );
   const [createOpen, setCreateOpen] = useState(false);
+  const [roleTab, setRoleTab] = useState<MemberRoleTab>("all");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const roleCounts = countMembersByRole(members);
+  const filtered = filterMembers(members, roleTab, search);
+  const visible = pageOf(filtered, page);
 
   const [changeRoleTarget, setChangeRoleTarget] =
     useState<OrganizationMember | null>(null);
@@ -305,173 +318,206 @@ export function SettingsMembersSection() {
           </p>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200">
-          <table className="w-full text-left text-[12px]">
-            <thead className="border-b border-slate-200 bg-slate-50/80 font-bold text-slate-600">
-              <tr>
-                <th className="px-4 py-3">Ad Soyad</th>
-                <th className="px-4 py-3">Giriş Numarası</th>
-                <th className="px-4 py-3">Rol</th>
-                <th className="px-4 py-3">Kayıt / Branş</th>
-                <th className="px-4 py-3">Şube</th>
-                <th className="px-4 py-3">Durum</th>
-                {showMail ? (
-                  <th className="px-4 py-3">Kurtarma e-postası</th>
-                ) : null}
-                <th className="px-4 py-3 text-right">İşlem</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
-              {members.map(member => (
-                <tr
-                  key={member.membershipId}
-                  className="transition hover:bg-slate-50/60"
-                >
-                  <td className="px-4 py-3 font-bold text-slate-900">
-                    {member.displayName ? (
-                      member.displayName
-                    ) : (
-                      <span className="font-sans font-normal italic text-slate-400">
-                        adı okunamadı
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-slate-600">
-                    {member.loginNumber ? (
-                      member.loginNumber
-                    ) : (
-                      <span className="font-sans italic text-slate-400">
-                        numarası yok
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">
-                    {roleMeta[member.role]?.label ?? member.role}
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">
-                    {member.role === "student" || member.role === "parent" ? (
-                      member.linkedPerson ? (
-                        <span className="font-semibold text-slate-800">
-                          {member.linkedPerson.name}
-                        </span>
-                      ) : (
-                        <div className="flex flex-col items-start gap-1">
-                          <Badge tone="amber">Kayda atanmadı</Badge>
-                          {isAdmin && !demoMode && organizationId ? (
-                            <AssignRecordPopover
-                              member={member}
-                              organizationId={organizationId}
-                            />
-                          ) : null}
-                        </div>
-                      )
-                    ) : member.role === "teacher" &&
-                      !demoMode &&
-                      organizationId &&
-                      member.status === "active" ? (
-                      <TeacherSubjectsCell
-                        organizationId={organizationId}
-                        membershipId={member.membershipId}
-                        teacherName={member.displayName ?? "Öğretmen"}
-                        subjects={
-                          teacherSubjects.data?.get(member.membershipId) ?? []
-                        }
-                        state={
-                          teacherSubjects.data
-                            ? "ready"
-                            : teacherSubjects.isError
-                              ? "error"
-                              : "loading"
-                        }
-                        canEdit={isAdmin}
-                      />
-                    ) : (
-                      <span className="text-slate-400">—</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600">
-                    {member.branchName ?? (
-                      <span className="italic text-slate-400">
-                        Kurum geneli
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge tone={STATUS_META[member.status]?.tone ?? "slate"}>
-                      {STATUS_META[member.status]?.label ?? member.status}
-                    </Badge>
-                  </td>
-                  {showMail ? (
-                    <td className="min-w-[200px] px-4 py-3 text-[11px] leading-4">
-                      <MemberMailCell
-                        status={mailStatus?.get(member.membershipId)}
-                      />
-                    </td>
-                  ) : null}
-                  <td className="px-4 py-3 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenReset(member)}
-                        // Demo sitesinde örnek hesapların şifresi sunucuda
-                        // kilitli (`scripts/demo/kilitler.sql`); düğme açık
-                        // görünüp hata vermesin.
-                        disabled={!member.loginNumber || isDemoSite}
-                        title={
-                          isDemoSite
-                            ? "Demo sitesinde şifre sıfırlanmaz"
-                            : member.loginNumber
-                              ? undefined
-                              : "Giriş numarası olmayan üyenin şifresi sıfırlanamaz"
-                        }
-                        className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-700"
-                      >
-                        Şifre sıfırla
-                      </button>
-                      {isAdmin ? (
-                        <>
+        <>
+          <MemberListToolbar
+            tab={roleTab}
+            onTabChange={tab => {
+              setRoleTab(tab);
+              setPage(1);
+            }}
+            counts={roleCounts}
+            search={search}
+            onSearchChange={value => {
+              setSearch(value);
+              setPage(1);
+            }}
+          />
+          {filtered.length === 0 ? (
+            <div className="mt-4 flex items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-8">
+              <p className="text-[12px] font-medium text-slate-500">
+                Aramaya uyan üye yok.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+              <table className="w-full text-left text-[12px]">
+                <thead className="border-b border-slate-200 bg-slate-50/80 font-bold text-slate-600">
+                  <tr>
+                    <th className="px-4 py-3">Ad Soyad</th>
+                    <th className="px-4 py-3">Giriş Numarası</th>
+                    <th className="px-4 py-3">Rol</th>
+                    <th className="px-4 py-3">Kayıt / Branş</th>
+                    <th className="px-4 py-3">Şube</th>
+                    <th className="px-4 py-3">Durum</th>
+                    {showMail ? (
+                      <th className="px-4 py-3">Kurtarma e-postası</th>
+                    ) : null}
+                    <th className="px-4 py-3 text-right">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 bg-white">
+                  {visible.items.map(member => (
+                    <tr
+                      key={member.membershipId}
+                      className="transition hover:bg-slate-50/60"
+                    >
+                      <td className="px-4 py-3 font-bold text-slate-900">
+                        {member.displayName ? (
+                          member.displayName
+                        ) : (
+                          <span className="font-sans font-normal italic text-slate-400">
+                            adı okunamadı
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-[11px] text-slate-600">
+                        {member.loginNumber ? (
+                          member.loginNumber
+                        ) : (
+                          <span className="font-sans italic text-slate-400">
+                            numarası yok
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-slate-700">
+                        {roleMeta[member.role]?.label ?? member.role}
+                      </td>
+                      <td className="px-4 py-3 text-slate-700">
+                        {member.role === "student" ||
+                        member.role === "parent" ? (
+                          member.linkedPerson ? (
+                            <span className="font-semibold text-slate-800">
+                              {member.linkedPerson.name}
+                            </span>
+                          ) : (
+                            <div className="flex flex-col items-start gap-1">
+                              <Badge tone="amber">Kayda atanmadı</Badge>
+                              {isAdmin && !demoMode && organizationId ? (
+                                <AssignRecordPopover
+                                  member={member}
+                                  organizationId={organizationId}
+                                />
+                              ) : null}
+                            </div>
+                          )
+                        ) : member.role === "teacher" &&
+                          !demoMode &&
+                          organizationId &&
+                          member.status === "active" ? (
+                          <TeacherSubjectsCell
+                            organizationId={organizationId}
+                            membershipId={member.membershipId}
+                            teacherName={member.displayName ?? "Öğretmen"}
+                            subjects={
+                              teacherSubjects.data?.get(member.membershipId) ??
+                              []
+                            }
+                            state={
+                              teacherSubjects.data
+                                ? "ready"
+                                : teacherSubjects.isError
+                                  ? "error"
+                                  : "loading"
+                            }
+                            canEdit={isAdmin}
+                          />
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">
+                        {member.branchName ?? (
+                          <span className="italic text-slate-400">
+                            Kurum geneli
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <Badge
+                          tone={STATUS_META[member.status]?.tone ?? "slate"}
+                        >
+                          {STATUS_META[member.status]?.label ?? member.status}
+                        </Badge>
+                      </td>
+                      {showMail ? (
+                        <td className="min-w-[200px] px-4 py-3 text-[11px] leading-4">
+                          <MemberMailCell
+                            status={mailStatus?.get(member.membershipId)}
+                          />
+                        </td>
+                      ) : null}
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
-                            onClick={() => setChangeRoleTarget(member)}
-                            className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-blue-600 transition hover:bg-blue-50 hover:text-blue-700"
+                            onClick={() => handleOpenReset(member)}
+                            // Demo sitesinde örnek hesapların şifresi sunucuda
+                            // kilitli (`scripts/demo/kilitler.sql`); düğme açık
+                            // görünüp hata vermesin.
+                            disabled={!member.loginNumber || isDemoSite}
+                            title={
+                              isDemoSite
+                                ? "Demo sitesinde şifre sıfırlanmaz"
+                                : member.loginNumber
+                                  ? undefined
+                                  : "Giriş numarası olmayan üyenin şifresi sıfırlanamaz"
+                            }
+                            className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-700"
                           >
-                            Rol değiştir
+                            Şifre sıfırla
                           </button>
-                          {member.erased ? (
-                            <span className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-500">
-                              Verisi silindi
-                            </span>
-                          ) : member.status === "suspended" &&
-                            (member.role === "teacher" ||
-                              member.role === "admin") &&
-                            !demoMode ? (
-                            // 7.3: çıkarılmış personelin verisi buradan;
-                            // öğrenci ve velininki Arşiv'den silinir.
-                            <button
-                              type="button"
-                              onClick={() => setEraseTarget(member)}
-                              className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
-                            >
-                              Verilerini sil
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setRemoveTarget(member)}
-                              className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
-                            >
-                              Kurumdan çıkar
-                            </button>
-                          )}
-                        </>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                          {isAdmin ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setChangeRoleTarget(member)}
+                                className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-blue-600 transition hover:bg-blue-50 hover:text-blue-700"
+                              >
+                                Rol değiştir
+                              </button>
+                              {member.erased ? (
+                                <span className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-500">
+                                  Verisi silindi
+                                </span>
+                              ) : member.status === "suspended" &&
+                                (member.role === "teacher" ||
+                                  member.role === "admin") &&
+                                !demoMode ? (
+                                // 7.3: çıkarılmış personelin verisi buradan;
+                                // öğrenci ve velininki Arşiv'den silinir.
+                                <button
+                                  type="button"
+                                  onClick={() => setEraseTarget(member)}
+                                  className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
+                                >
+                                  Verilerini sil
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setRemoveTarget(member)}
+                                  className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
+                                >
+                                  Kurumdan çıkar
+                                </button>
+                              )}
+                            </>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <MemberListPager
+            page={visible.page}
+            pageCount={visible.pageCount}
+            total={filtered.length}
+            onPageChange={setPage}
+          />
+        </>
       )}
 
       {resetTarget ? (
