@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { pickApiKey } from "../../functions/_shared/apiKeys";
+import { tokenRejection } from "../../functions/_shared/tokenCheck";
 
 /**
  * C2c (2026-12-12): sunucu fonksiyonları yeni tip anahtarı tercih eder ve
@@ -99,5 +100,44 @@ describe("every signed-in function checks the token before the service client", 
     expect(servis, "service istemcisi doğrulamadan sonra").toBeGreaterThan(
       dogrulama
     );
+  });
+});
+
+/**
+ * 2026-12-26: jetonu reddedilen istek 401 alır (eskiden 403). Kimlik servisi
+ * yanıt vermiyorsa 503; ikisinde de istek geri çevrilir.
+ */
+describe("tokenRejection", () => {
+  it("answers 401 for a rejected or missing user", () => {
+    const yetkisiz = { status: 401, error: "unauthorized" };
+    expect(tokenRejection(null)).toEqual(yetkisiz);
+    expect(tokenRejection({ status: 401, name: "AuthApiError" })).toEqual(
+      yetkisiz
+    );
+    expect(tokenRejection({ status: 403, code: "bad_jwt" })).toEqual(yetkisiz);
+    expect(
+      tokenRejection({ status: 400, name: "AuthSessionMissingError" })
+    ).toEqual(yetkisiz);
+  });
+
+  it("answers 503 when the auth service itself fails", () => {
+    const servis = { status: 503, error: "service_unavailable" };
+    expect(tokenRejection({ status: 500 })).toEqual(servis);
+    expect(
+      tokenRejection({ status: 0, name: "AuthRetryableFetchError" })
+    ).toEqual(servis);
+    expect(tokenRejection(new Error("fetch failed"))).toEqual(servis);
+    expect(tokenRejection("tuhaf")).toEqual(servis);
+  });
+});
+
+describe("every signed-in function answers a rejected token through tokenRejection", () => {
+  const oturumlu = fonksiyonlar.filter(ad => !(ad in OTURUMSUZ));
+  it.each(oturumlu)("%s", ad => {
+    const kaynak = readFileSync(path.join(kok, ad, "index.ts"), "utf8");
+    const dogrulama = kaynak.indexOf(".auth.getUser(");
+    const sonrasi = kaynak.slice(dogrulama, dogrulama + 400);
+    expect(sonrasi).toContain("tokenRejection(userError)");
+    expect(sonrasi).not.toContain('{ error: "forbidden" }, 403');
   });
 });

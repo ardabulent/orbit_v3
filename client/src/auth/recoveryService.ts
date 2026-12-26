@@ -47,6 +47,7 @@ const ERROR_TEXT: Record<string, string> = {
   email_failed: "E-posta gönderilemedi. Adresi kontrol edip tekrar deneyin.",
   rate_limited: "Çok fazla deneme yapıldı. Bir saat sonra tekrar deneyin.",
   password_change_required: "Önce şifrenizi değiştirmeniz gerekiyor.",
+  unauthorized: "Oturumunuz düşmüş görünüyor. Tekrar giriş yapın.",
   request_in_progress:
     "İsteğiniz işleniyor, birkaç saniye sonra tekrar deneyin.",
   invalid_input: "Giriş numaranızı (8 hane) ya da e-posta adresinizi yazın.",

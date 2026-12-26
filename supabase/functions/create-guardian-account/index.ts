@@ -12,6 +12,7 @@ import {
   idempotencyKeyFrom,
 } from "../_shared/requestGuard.ts";
 import { pickApiKey } from "../_shared/apiKeys.ts";
+import { tokenRejection } from "../_shared/tokenCheck.ts";
 
 /**
  * Veli hesabı oluştur (G1b-1, 2026-12-06).
@@ -83,7 +84,8 @@ Deno.serve(async request => {
     authorization.slice("Bearer ".length)
   );
   if (userError || !userData.user) {
-    return jsonResponse({ error: "forbidden" }, 403, origin);
+    const rejection = tokenRejection(userError);
+    return jsonResponse({ error: rejection.error }, rejection.status, origin);
   }
 
   let input: z.infer<typeof requestSchema>;

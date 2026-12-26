@@ -10,6 +10,7 @@ import {
   idempotencyKeyFrom,
 } from "../_shared/requestGuard.ts";
 import { pickApiKey } from "../_shared/apiKeys.ts";
+import { tokenRejection } from "../_shared/tokenCheck.ts";
 
 /**
  * Kurum yöneticisi, kendi kurumundaki bir üyeyi kurumdan çıkarır (v1.4-07).
@@ -76,7 +77,8 @@ Deno.serve(async request => {
   );
 
   if (userError || !userData.user) {
-    return jsonResponse({ error: "forbidden" }, 403, origin);
+    const rejection = tokenRejection(userError);
+    return jsonResponse({ error: rejection.error }, rejection.status, origin);
   }
 
   let input: z.infer<typeof requestSchema>;

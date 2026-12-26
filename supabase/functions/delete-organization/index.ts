@@ -9,6 +9,7 @@ import {
   preflightResponse,
 } from "../_shared/http.ts";
 import { pickApiKey } from "../_shared/apiKeys.ts";
+import { tokenRejection } from "../_shared/tokenCheck.ts";
 
 /**
  * Kurumu ve ona bağlı her şeyi siler. **Geri alınamaz.**
@@ -68,7 +69,8 @@ Deno.serve(async request => {
   );
 
   if (userError || !userData.user) {
-    return jsonResponse({ error: "forbidden" }, 403, origin);
+    const rejection = tokenRejection(userError);
+    return jsonResponse({ error: rejection.error }, rejection.status, origin);
   }
 
   const adminClient = createClient(supabaseUrl, serviceRoleKey, {
