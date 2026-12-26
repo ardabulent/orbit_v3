@@ -236,3 +236,61 @@ export async function classFileUrl(storagePath: string): Promise<string> {
     SIGNED_URL_SECONDS
   );
 }
+
+// Personelin "Kaynaklar" sayfası (2026-12-26) ------------------------------
+
+export type StaffClassResource = ClassResource & {
+  classId: string;
+  className: string;
+};
+
+/**
+ * Öğretmenin kendi sınıflarının, yöneticinin bütün sınıfların kaynakları
+ * (`staff_class_resources`). Bağlantı burada da dönmez.
+ */
+export async function loadStaffClassResources(
+  organizationId: string
+): Promise<StaffClassResource[]> {
+  const { data, error } = await supabase.rpc("staff_class_resources", {
+    target_organization_id: organizationId,
+  });
+  if (error) throw fail(error, "Kaynaklar okunamadı.");
+  return (
+    (data ?? []) as {
+      id: string;
+      title: string;
+      kind: ResourceKind;
+      class_id: string;
+      class_name: string;
+      subject_id: string | null;
+      subject_name: string | null;
+      added_by: string | null;
+      created_at: string;
+    }[]
+  ).map(row => ({
+    id: row.id,
+    title: row.title,
+    kind: row.kind,
+    classId: row.class_id,
+    className: row.class_name,
+    subjectId: row.subject_id,
+    subjectName: row.subject_name,
+    addedBy: row.added_by,
+    createdAt: row.created_at,
+    canEdit: true,
+  }));
+}
+
+/** Ad ve ders düzenlenir; bağlantı ya da dosya değişmez. */
+export async function updateClassResource(input: {
+  resourceId: string;
+  title: string;
+  subjectId: string | null;
+}): Promise<void> {
+  const { error } = await supabase.rpc("update_class_resource", {
+    target_resource_id: input.resourceId,
+    resource_title: input.title.trim(),
+    ...(input.subjectId ? { target_subject_id: input.subjectId } : {}),
+  });
+  if (error) throw fail(error, "Kaynak güncellenemedi.");
+}
